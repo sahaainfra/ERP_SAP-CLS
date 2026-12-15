@@ -236,10 +236,13 @@ test('Authentication Policy and Login History: a change is a request the other a
   await expect(page.getByTestId('sessions-admin-notice')).toContainText(`watch-${s} was signed out`);
 
   await page.getByRole('tab', { name: 'Users' }).click();
-  await expect(page.getByTestId(`user-admin-${s}`)).toContainText('Enrolled');
-  await expect(page.getByTestId(`user-itadm-${s}`)).toContainText('Enrolled');
-  await expect(page.getByTestId(`user-field-${s}`)).toContainText('Not set up');
-  await expect(page.getByTestId(`user-lock-${s}`)).toContainText('Locked');
+  // Other account tests add users to the company. Search each account so
+  // page boundaries and the order of the specs cannot change this check.
+  const search = page.getByPlaceholder('Search username or name');
+  for (const [name, status] of [['admin', 'Enrolled'], ['itadm', 'Enrolled'], ['field', 'Not set up'], ['lock', 'Locked']]) {
+    await search.fill(`${name}-${s}`);
+    await expect(page.getByTestId(`user-${name}-${s}`)).toContainText(status);
+  }
   await page.getByRole('button', { name: `Unlock lock-${s}` }).click();
   await page.getByRole('dialog').getByLabel(/Reason/).fill('identity confirmed by phone');
   await page.getByRole('dialog').getByRole('button', { name: 'Unlock', exact: true }).click();

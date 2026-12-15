@@ -1,6 +1,11 @@
+import QueryState from '../components/QueryState.jsx';
+import Truncate from '../../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../../platform/forms/layout.jsx';
+import SettingsLink from '../components/SettingsLink.jsx';
+import '../iam.css';
 import { useRef, useState } from 'react';
 import { formatDateTime } from '../../../platform/format.js';
-import { Field, QueryState, usePageTitle } from '../../core/pages/ui.jsx';
+import { Field, usePageTitle } from '../../core/pages/ui.jsx';
 import { useChangePassword, useMe, usePhoneBegin, usePhoneConfirm, useRegenerateBackup, useRemoveFactor, useTotpBegin, useTotpConfirm } from '../api/index.js';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { useT } from '../../../platform/i18n/index.js';
@@ -46,7 +51,7 @@ function BackupCodes({ codes }) {
   const t = useT('iam');
   return (
     <div className="card" data-testid="backup-codes">
-      <h3>{t('security.saveYourBackupCodes')}</h3>
+      <h3><Truncate lines={2} text={t('security.saveYourBackupCodes')} /></h3>
       <p className="muted small">{t('security.eachWorksOnceIf')}</p>
       <ul className="plain codes">{codes.map((c) => <li key={c}><code>{c}</code></li>)}</ul>
     </div>
@@ -68,24 +73,24 @@ function Authenticator({ me }) {
 
   return (
     <section aria-labelledby="totp-title" className="card">
-      <h2 id="totp-title">{t('security.authenticatorApp')}</h2>
+      <h2 id="totp-title"><Truncate lines={2} text={t('security.authenticatorApp')} /></h2>
       <ActionError error={error} section="totp" labels={{ code: t('security.codeFromTheApp') }} />
       {totp ? (
         <>
-          <p><span className="chip chip-pass">{t('security.setUp')}</span>{' '}{t('security.confirmed', { verifiedAt: formatDateTime(totp.verifiedAt) })}{totp.lastUsedAt ? `, last used ${formatDateTime(totp.lastUsedAt)}` : ''}{t('security.backupCodesLeft')}{' '}<strong data-testid="backup-left">{me.mfa.backupCodesLeft}</strong>.</p>
+          <p><span className="chip chip-pass"><Truncate text={t('security.setUp')} /></span>{' '}{t('security.confirmed', { verifiedAt: formatDateTime(totp.verifiedAt) })}{totp.lastUsedAt ? t('feedback.used', { value: formatDateTime(totp.lastUsedAt) }) : ''}{t('security.backupCodesLeft')}{' '}<strong data-testid="backup-left">{me.mfa.backupCodesLeft}</strong>.</p>
           <div className="actions">
             <button type="button" className="btn" disabled={busy} onClick={() => run(async () => {
               setCodes(null);
               setCodes((await regenerate.mutateAsync()).backupCodes);
-            })}>{t('security.newBackupCodes')}</button>
-            <button type="button" className="btn" disabled={busy || required} onClick={() => run(async () => { await remove.mutateAsync(totp.id); setCodes(null); })}>{t('security.remove')}</button>
+            })}><Truncate text={t('security.newBackupCodes')} /></button>
+            <button type="button" className="btn" disabled={busy || required} onClick={() => run(async () => { await remove.mutateAsync(totp.id); setCodes(null); })}><Truncate text={t('security.remove')} /></button>
           </div>
           {required && <p className="muted small">{t('security.lastFactor')}</p>}
         </>
       ) : !setup ? (
         <>
           <p className="muted">{me.mfaRequired ? t('security.yourRoleNeedsA2') : t('security.addsASecondStep')}</p>
-          <button type="button" className="btn btn-primary" disabled={busy} onClick={() => run(async () => setSetup(await begin.mutateAsync()))}>{t('security.setUpAnAuthenticator')}</button>
+          <button type="button" className="btn btn-primary" disabled={busy} onClick={() => run(async () => setSetup(await begin.mutateAsync()))}><Truncate text={t('security.setUpAnAuthenticator')} /></button>
         </>
       ) : (
         <form onInvalid={invalid}
@@ -103,10 +108,10 @@ function Authenticator({ me }) {
           <img src={setup.qr} alt={t('security.qrCodeForThe')} width="200" height="200" className="qr" />
           <p>{t('security.keyToTypeBy')}{' '}<code data-testid="totp-secret">{setup.secret}</code></p>
           <Field label={t('security.codeFromTheApp')} name="code" error={error}><input id={fieldId('totp-code')} disabled={busy} name="code" inputMode="numeric" autoComplete="one-time-code" required minLength={6} maxLength={8} /></Field>
-          <div className="actions">
-            <button type="button" className="btn" disabled={busy} onClick={() => { setSetup(null); clear(); }}>{t('security.cancel')}</button>
-            <button type="submit" className="btn btn-primary" disabled={busy}>{t('security.confirm')}</button>
-          </div>
+          <ActionBar>
+            <button type="button" className="btn" disabled={busy} onClick={() => { setSetup(null); clear(); }}><Truncate text={t('security.cancel')} /></button>
+            <button type="submit" className="btn btn-primary" disabled={busy}><Truncate text={t('security.confirm')} /></button>
+          </ActionBar>
         </form>
       )}
       {busy && <p role="status">{t('security.working')}</p>}
@@ -131,14 +136,14 @@ function PhoneCode({ me }) {
 
   return (
     <section aria-labelledby="phone-title" className="card">
-      <h2 id="phone-title">{t('security.textMessageOrWhatsapp')}</h2>
+      <h2 id="phone-title"><Truncate lines={2} text={t('security.textMessageOrWhatsapp')} /></h2>
       <p className="muted small">{t('security.aCodeIsSent')}</p>
       <ActionError error={error} section="phone" labels={{ phone: t('security.mobileNumberWithCountry'), channel: t('security.sendCodesBy'), code: t('security.codeYouReceived') }} />
       <ul className="plain">
         {phones.map((f) => (
           <li key={f.id} data-testid={`phone-${f.type}`}>
             {f.type === 'sms' ? t('security.textMessage') : t('security.whatsapp')}{' '}{t('security.to')}{' '}<code>{f.phone}</code>
-            <button type="button" className="link" disabled={busy || required} onClick={() => run(() => remove.mutateAsync(f.id))}>{t('security.remove')}</button>
+            <button type="button" className="link" disabled={busy || required} onClick={() => run(() => remove.mutateAsync(f.id))}><Truncate text={t('security.remove')} /></button>
           </li>
         ))}
       </ul>
@@ -151,14 +156,14 @@ function PhoneCode({ me }) {
             void run(async () => {
               await begin.mutateAsync({ phone: phone.trim(), channel });
               setPending({ channel });
-              setNotice('A code was sent. Enter it below.');
+              setNotice(t('feedback.sentCode'));
             });
           }}
           className="row"
         >
           <Field label={t('security.sendCodesBy')} name="channel" error={error}><select id={fieldId('phone-channel')} name="channel" value={channel} disabled={busy} onChange={e => setChannel(e.target.value)}><option value="sms">{t('security.textMessage')}</option><option value="whatsapp">{t('security.whatsapp')}</option></select></Field>
           <Field label={t('security.mobileNumberWithCountry')} name="phone" error={error}><input id={fieldId('phone-phone')} name="phone" type="tel" autoComplete="tel" pattern="\s*[+]?[0-9]{10,15}\s*" value={phone} disabled={busy} onChange={e => setPhone(e.target.value)} inputMode="tel" placeholder="+919876543210" required /></Field>
-          <button type="submit" className="btn" disabled={busy}>{t('security.sendACode')}</button>
+          <button type="submit" className="btn" disabled={busy}><Truncate text={t('security.sendACode')} /></button>
         </form>
       ) : (
         <form key="phone-code" onInvalid={invalid}
@@ -170,14 +175,14 @@ function PhoneCode({ me }) {
               setPending(null);
               setPhone('');
               setChannel('sms');
-              setNotice('Phone verified.');
+              setNotice(t('feedback.phone'));
             });
           }}
           className="row"
         >
           <Field label={t('security.codeYouReceived')} name="code" error={error}><input id={fieldId('phone-code')} disabled={busy} name="code" inputMode="numeric" autoComplete="one-time-code" required minLength={6} maxLength={8} /></Field>
-          <button type="button" className="btn" disabled={busy} onClick={() => { setPending(null); setNotice(''); clear(); }}>{t('security.cancel')}</button>
-          <button type="submit" className="btn btn-primary" disabled={busy}>{t('security.verify')}</button>
+          <button type="button" className="btn" disabled={busy} onClick={() => { setPending(null); setNotice(''); clear(); }}><Truncate text={t('security.cancel')} /></button>
+          <button type="submit" className="btn btn-primary" disabled={busy}><Truncate text={t('security.verify')} /></button>
         </form>
       )}
       <p role="status" className="notice">{notice}</p>
@@ -199,18 +204,18 @@ function Password({ me }) {
     void run(async () => {
       const out = await change.mutateAsync({ currentPassword: String(f.get('currentPassword')), newPassword: String(f.get('newPassword')) });
       form.reset();
-      setNotice(`Password changed.${out.otherSessionsEnded ? ` ${out.otherSessionsEnded} other session(s) were signed out.` : ''}`);
+      setNotice(t('feedback.password', { value: out.otherSessionsEnded ? t('detail.otherSessions', { count: out.otherSessionsEnded }) : '' }));
     });
   };
   return (
     <section aria-labelledby="password-title" className="card">
-      <h2 id="password-title">{t('security.password')}</h2>
-      <p className="muted small">{t('security.atLeastCharactersNot', { minPasswordLength: me.policy.minPasswordLength ?? '' })}{' '}{me.passwordExpiresAt ? `It expires on ${formatDateTime(me.passwordExpiresAt)}.` : ''}</p>
+      <h2 id="password-title"><Truncate lines={2} text={t('security.password')} /></h2>
+      <p className="muted small">{t('security.atLeastCharactersNot', { minPasswordLength: me.policy.minPasswordLength ?? '' })}{' '}{me.passwordExpiresAt ? t('feedback.expires', { value: formatDateTime(me.passwordExpiresAt) }) : ''}</p>
       <form onInvalid={invalid} onSubmit={submit} className="form-grid" aria-label={t('security.changePassword')}>
         <ActionError error={error} section="password" labels={{ currentPassword: t('security.currentPassword'), newPassword: t('security.newPassword') }} />
         <Field label={t('security.currentPassword')} name="currentPassword" error={error}><input id={fieldId('password-currentPassword')} disabled={change.isPending} name="currentPassword" type="password" autoComplete="current-password" required /></Field>
         <Field label={t('security.newPassword')} name="newPassword" error={error}><input id={fieldId('password-newPassword')} disabled={change.isPending} name="newPassword" type="password" autoComplete="new-password" required minLength={me.policy.minPasswordLength} /></Field>
-        <div className="actions"><button type="submit" className="btn btn-primary" disabled={change.isPending}>{t('security.changePassword')}</button></div>
+        <ActionBar><button type="submit" className="btn btn-primary" disabled={change.isPending}><Truncate text={t('security.changePassword')} /></button></ActionBar>
       </form>
       <p role="status" className="notice" data-testid="password-notice">{change.isPending ? t('security.working') : notice}</p>
     </section>
@@ -222,10 +227,11 @@ export default function SecurityPage() {
   usePageTitle(t('security.securityMfa'));
   const me = useMe();
   return (
-    <section className="account-security" aria-labelledby="page-title">
+    <section className="iam-page iam-security account-security" aria-labelledby="page-title">
       <nav aria-label={t('security.breadcrumb')} className="breadcrumb">{t('security.accountSecurityMfa')}</nav>
+      <SettingsLink />
       <PageHeader id="page-title" title={t('security.securityMfa')} />
-      <QueryState query={me} what="your security settings" permission="a signed-in account" />
+      <QueryState query={me} what={t('query.yourSecuritySettings')} permission={t('query.aSignedInAccount')} />
       {me.data && (
         <>
           {me.data.mfaRequired && me.data.mfa.factors.length === 0 && <p className="state state-warn" role="alert">{t('security.yourRoleNeedsA')}</p>}

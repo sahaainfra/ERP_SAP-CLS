@@ -1,3 +1,5 @@
+import { ActionBar } from '../../platform/forms/layout.jsx';
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../platform/api/index.js';
@@ -80,23 +82,23 @@ function ConnectorCard({ c, data }) {
     {c.lastRun && <p className="muted small">{t('lastRun', { s: t(`r.${c.lastRun.status}`), at: c.lastRun.at ? dateTime(c.lastRun.at) : '—' })}</p>}
     {data.canRun && !off && <div className="con-actions" aria-busy={act.busy}>
       <FormErrors error={act.error} labels={labels} testid="con-errors" />
-      <div className="actions-row"><button type="button" className="btn" disabled={act.busy} onClick={() => run('test', 'health', {}, {})} data-testid="con-test">{label('test', t('test'), t('testing'))}</button></div>
+      <div className="actions-row"><button type="button" className="btn" disabled={act.busy} onClick={() => run('test', 'health', {}, {})} data-testid="con-test"><Truncate text={label('test', t('test'), t('testing'))} /></button></div>
       {tested && <p className="small" role="status" data-testid="con-test-result">{tested.status === 'ok' ? t('testOk') : t('testFail', { m: tested.message })}</p>}
       {c.kinds.includes('BANK_STATEMENT') && <form className="con-form" noValidate onSubmit={(e) => { e.preventDefault(); run('bank', 'bank-statement', { bankAccountId: Number(form.bankAccountId), from: form.from, to: form.to }, { [id('acct')]: !form.bankAccountId ? t('v.bankAccount') : null, ...period(t, form.from, form.to, id('from'), id('to')) }); }}>
         <Field name={id('acct')} label={`${t('bankAccount')} *`} error={act.error}><select id={id('acct')} name={id('acct')} value={form.bankAccountId} onChange={set('bankAccountId')}>{!data.bankAccounts.length && <option value="">{t('noBankAccount')}</option>}{data.bankAccounts.map((b) => <option key={b.id} value={b.id}>{b.label}</option>)}</select></Field>
         <Field name={id('from')} label={`${t('from')} *`} error={act.error}><input id={id('from')} name={id('from')} type="date" value={form.from} onChange={set('from')} /></Field>
         <Field name={id('to')} label={`${t('to')} *`} error={act.error}><input id={id('to')} name={id('to')} type="date" max={today()} value={form.to} onChange={set('to')} /></Field>
-        <button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="con-fetch">{label('bank', t('fetchStatement'), t('fetching'))}</button>
+        <button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="con-fetch"><Truncate text={label('bank', t('fetchStatement'), t('fetching'))} /></button>
       </form>}
       {c.kinds.includes('PENNY_DROP') && <form className="con-form" noValidate onSubmit={(e) => { e.preventDefault(); const ifsc = form.ifsc.trim().toUpperCase(); const ac = form.accountNo.trim(); run('penny', 'validate-account', { ifsc, accountNo: ac, name: form.name.trim() }, { [id('ifsc')]: !/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc) ? t('v.ifsc') : null, [id('ac')]: !/^\d{6,18}$/.test(ac) ? t('v.accountNo') : null, [id('name')]: form.name.trim().length < 2 ? t('v.name') : null }); }}>
         <Field name={id('ifsc')} label={`${t('ifsc')} *`} hint={t('ifscHint')} error={act.error}><input id={id('ifsc')} name={id('ifsc')} value={form.ifsc} onChange={set('ifsc')} autoCapitalize="characters" /></Field>
         <Field name={id('ac')} label={`${t('accountNo')} *`} error={act.error}><input id={id('ac')} name={id('ac')} value={form.accountNo} onChange={set('accountNo')} inputMode="numeric" autoComplete="off" /></Field>
         <Field name={id('name')} label={`${t('payeeName')} *`} error={act.error}><input id={id('name')} name={id('name')} value={form.name} onChange={set('name')} /></Field>
-        <button type="submit" className="btn" disabled={act.busy} data-testid="con-validate">{label('penny', t('validate'), t('validating'))}</button>
+        <button type="submit" className="btn" disabled={act.busy} data-testid="con-validate"><Truncate text={label('penny', t('validate'), t('validating'))} /></button>
       </form>}
       {(c.kinds.includes('BIOMETRIC') || (c.kinds.includes('TELEMATICS') && c.provider === 'telematics_http')) && <form className="con-form" noValidate onSubmit={(e) => { e.preventDefault(); run('pull', c.type === 'biometric' ? 'biometric' : 'telematics', { since: form.since }, { [id('since')]: Number.isNaN(Date.parse(form.since)) ? t('v.since') : Date.parse(form.since) > Date.now() ? t('v.future') : null }); }}>
         <Field name={id('since')} label={`${t('since')} *`} hint={t('sinceHint')} error={act.error}><input id={id('since')} name={id('since')} value={form.since} onChange={set('since')} /></Field>
-        <button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="con-pull">{label('pull', c.type === 'biometric' ? t('pullPunches') : t('pullReadings'), t('pulling'))}</button>
+        <button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="con-pull"><Truncate text={label('pull', c.type === 'biometric' ? t('pullPunches') : t('pullReadings'), t('pulling'))} /></button>
       </form>}
     </div>}
     {off && <p className="muted small">{t('enableFirst')}</p>}
@@ -134,10 +136,10 @@ function Overview() {
         <Field name="con-ex-to" label={`${t('to')} *`} error={exp.error}><input id="con-ex-to" name="con-ex-to" type="date" max={today()} value={ex.to} onChange={(e) => setEx({ ...ex, to: e.target.value })} /></Field>
         <Field name="con-ex-co" label={t('tallyCompany')} error={exp.error}><input id="con-ex-co" name="con-ex-co" value={ex.companyName} onChange={(e) => setEx({ ...ex, companyName: e.target.value })} maxLength={120} /></Field>
         <p className="muted small" id="con-ex-note">{t('tallyNote')}</p>
-        <button type="submit" className="btn btn-primary" disabled={exp.busy} aria-describedby="con-ex-note" data-testid="con-export">{exp.busy ? t('exporting') : t('export')}</button>
+        <button type="submit" className="btn btn-primary" disabled={exp.busy} aria-describedby="con-ex-note" data-testid="con-export"><Truncate text={exp.busy ? t('exporting') : t('export')} /></button>
       </form>
       {exRun && <><RunResult run={exRun} /><p className="small" data-testid="con-recon">{t('recon', { j: exRun.detail.journals, x: exRun.detail.exported, dr: exRun.detail.debit, cr: exRun.detail.credit })} {exRun.detail.balanced ? t('balanced') : t('unbalanced')}</p>
-        {exRun.hasOutput && <div className="actions-row"><button type="button" className="btn" disabled={file.busy} onClick={() => file.get(() => downloadReport(`/api/v1/admin/connectors/runs/${exRun.id}/output`, `tally-${ex.from}-${ex.to}.xml`), t('xmlSaved', { from: ex.from, to: ex.to }))} data-testid="con-xml">{file.busy ? t('exporting') : t('downloadXml')}</button></div>}
+        {exRun.hasOutput && <div className="actions-row"><button type="button" className="btn" disabled={file.busy} onClick={() => file.get(() => downloadReport(`/api/v1/admin/connectors/runs/${exRun.id}/output`, `tally-${ex.from}-${ex.to}.xml`), t('xmlSaved', { from: ex.from, to: ex.to }))} data-testid="con-xml"><Truncate text={file.busy ? t('exporting') : t('downloadXml')} /></button></div>}
         <ExportOutcome x={file} testid="con-xml-outcome" /></>}
     </Card>}
   </>;
@@ -179,7 +181,7 @@ function Mappings() {
         <Field name="con-m-ext" label={`${t('external')} *`} error={propose.error}><input id="con-m-ext" name="con-m-ext" value={f.external} onChange={set('external')} maxLength={120} /></Field>
         <Field name="con-m-reason" label={`${t('reason')} *`} error={propose.error}><input id="con-m-reason" name="con-m-reason" value={f.reason} onChange={set('reason')} maxLength={500} /></Field>
         <p className="muted small" id="con-m-note">{t('m.note')}</p>
-        <button type="submit" className="btn btn-primary" disabled={propose.busy} aria-describedby="con-m-note" data-testid="con-m-send">{propose.busy ? t('sending') : t('send')}</button>
+        <button type="submit" className="btn btn-primary" disabled={propose.busy} aria-describedby="con-m-note" data-testid="con-m-send"><Truncate text={propose.busy ? t('sending') : t('send')} /></button>
       </form>
     </Card>}
     <p className="muted small" data-testid="con-m-scope">{t('m.scope', { n: rows.length, p: pending })}</p>
@@ -191,8 +193,8 @@ function Mappings() {
         {m.canApprove && m.status === 'PENDING' && <form className="con-decide" noValidate onSubmit={(e) => { e.preventDefault(); decide(m, 'approve'); }} aria-busy={act.busy}>
           <FormErrors error={mine} labels={{ [`con-c-${m.id}`]: t('comment') }} testid="con-act-errors" />
           <Field name={`con-c-${m.id}`} label={t('commentReject')} error={mine}><input id={`con-c-${m.id}`} name={`con-c-${m.id}`} value={comment[m.id] ?? ''} onChange={(e) => setComment({ ...comment, [m.id]: e.target.value })} /></Field>
-          <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="con-m-approve">{t('approve')}</button>
-            <button type="button" className="btn" disabled={act.busy} onClick={() => decide(m, 'reject')} data-testid="con-m-reject">{t('reject')}</button></div>
+          <ActionBar><button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="con-m-approve"><Truncate text={t('approve')} /></button>
+            <button type="button" className="btn" disabled={act.busy} onClick={() => decide(m, 'reject')} data-testid="con-m-reject"><Truncate text={t('reject')} /></button></ActionBar>
         </form>}
       </li>; })}</ul>}
   </>;
@@ -211,13 +213,13 @@ function Runs() {
   return <>
     <div className="toolbar">
       <Field name="con-status" label={t('status')}><select value={status} onChange={(e) => go({ status: e.target.value })}><option value="">{t('all')}</option>{['SUCCEEDED', 'PARTIAL', 'FAILED', 'RUNNING'].map((s) => <option key={s} value={s}>{t(`r.${s}`)}</option>)}</select></Field>
-      <button type="button" className="btn" disabled={x.busy || none} aria-describedby="con-runs-note" onClick={() => exp('xlsx')} data-testid="con-runs-xlsx">{x.busy ? t('exporting') : t('exportXlsx')}</button>
-      <button type="button" className="btn" disabled={x.busy || none} aria-describedby="con-runs-note" onClick={() => exp('csv')} data-testid="con-runs-csv">{x.busy ? t('exporting') : t('exportCsv')}</button>
+      <button type="button" className="btn" disabled={x.busy || none} aria-describedby="con-runs-note" onClick={() => exp('xlsx')} data-testid="con-runs-xlsx"><Truncate text={x.busy ? t('exporting') : t('exportXlsx')} /></button>
+      <button type="button" className="btn" disabled={x.busy || none} aria-describedby="con-runs-note" onClick={() => exp('csv')} data-testid="con-runs-csv"><Truncate text={x.busy ? t('exporting') : t('exportCsv')} /></button>
     </div>
     {q.data && <p className="muted small" id="con-runs-note" data-testid="con-runs-scope">{t('runs.scope', { shown: q.data.rows.length, n: q.data.total, status: what })}</p>}
     <ExportOutcome x={x} testid="con-runs-outcome" />
     {q.isPending ? <Skeleton label={t('tab.runs')} rows={5} /> : q.error?.status === 403 ? denied(t) : q.error ? <ErrorState error={q.error} onRetry={q.refetch} /> : !q.data.rows.length
-      ? <EmptyState title={status ? t('noRunsOf', { status: what }) : t('noRuns')} message={status ? t('noRunsOfBody') : t('noRunsBody')} action={<button type="button" className="btn" onClick={() => go(status ? { status: '' } : { tab: '', status: '' })}>{status ? t('showAll') : t('tab.connectors')}</button>} /> :
+      ? <EmptyState title={status ? t('noRunsOf', { status: what }) : t('noRuns')} message={status ? t('noRunsOfBody') : t('noRunsBody')} action={<button type="button" className="btn" onClick={() => go(status ? { status: '' } : { tab: '', status: '' })}><Truncate text={status ? t('showAll') : t('tab.connectors')} /></button>} /> :
       <Card title={t('tab.runs')} count={{ shown: q.data.rows.length, total: q.data.total }} testid="con-runs">
         <ul className="con-cards">{q.data.rows.map((r) => <li key={r.id} className="con-card" data-testid="con-run">
           <div className="actions-row"><strong>{t(`k.${r.kind}`)} · {r.connector === 'ACCOUNTING_EXPORT' ? t('accountingExport') : r.connector}</strong><StatusBadge status={RUN[r.status]} label={t(`r.${r.status}`)} size="sm" /></div>
@@ -234,7 +236,7 @@ export function BusinessConnectors() {
   usePageTitle(t('title'));
   const tabs = ['connectors', 'mappings', 'runs'];
   const tab = tabs.includes(search.get('tab')) ? search.get('tab') : 'connectors';
-  return <section aria-labelledby="con-h" className="fin-page fin-masters adm-con" data-testid="con-page">
+  return <section aria-labelledby="con-h" className="admin-page fin-page fin-masters adm-con" data-testid="con-page">
     <PageHeader id="con-h" title={t('title')} subtitle={t('subtitle')} />
     <div data-testid="con-tabs"><Tabs prefix="con" label={t('title')} tabs={tabs.map((k) => [k, t(`tab.${k}`)])} value={tab} onChange={(k) => go({ tab: k === 'connectors' ? '' : k, status: '' })} /></div>
     <div id="con-panel" role="tabpanel" aria-labelledby={`con-tab-${tab}`}>

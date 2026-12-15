@@ -1,3 +1,5 @@
+import Truncate from '../../../platform/design/Truncate.jsx';
+import '../iam.css';
 import './WelcomePage.css';
 import { ErrorState, Skeleton } from '../../../platform/feedback/states.jsx';
 import { Link, usePageTitle } from '../../core/pages/ui.jsx';
@@ -12,12 +14,12 @@ export default function WelcomePage() {
   const me = useMe();
   const u = me.data;
   return (
-    <section className="welcome-page" aria-labelledby="page-title">
+    <section className="iam-page welcome-page" aria-labelledby="page-title">
       <PageHeader id="page-title" title={<>{t('welcome.welcome')}{u?.displayName ? `, ${u.displayName}` : ''}</>} />
       {me.isPending && <Skeleton rows={1} label={t('welcome.loadingProfile')} />}
       {me.isError && <ErrorState title={t('welcome.profileUnavailable')} error={me.error} onRetry={() => me.refetch()} />}
       <div className="card" data-testid="welcome-card">
-        <h2>{t('welcome.yourAccountIsReady')}</h2>
+        <h2><Truncate lines={2} text={t('welcome.yourAccountIsReady')} /></h2>
         <p>{t('welcome.nobodyGetsAccessTo')}</p>
         <ol className="steps">
           <li>{t('welcome.yourAccountWasCreated')}</li>

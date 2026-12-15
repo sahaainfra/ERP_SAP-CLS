@@ -1,7 +1,13 @@
+import QueryState from '../components/QueryState.jsx';
+import Truncate from '../../../platform/design/Truncate.jsx';
+import { iamLabel } from '../labels.js';
+import { EmptyState } from '../../../platform/feedback/states.jsx';
+import { SortArrow } from '../../../platform/list/SortMenu.jsx';
+import '../iam.css';
 import { useEffect, useRef, useState } from 'react';
 import { saveBlob } from '../../../platform/documents/api.js';
 import { formatDateTime } from '../../../platform/format.js';
-import { Field, FormDialog, Pager, QueryState, can, errorInfo, usePageTitle } from '../../core/pages/ui.jsx';
+import { Field, FormDialog, Pager, can, errorInfo, usePageTitle } from '../../core/pages/ui.jsx';
 import { FieldInput, readForm } from '../components/OrgList.jsx';
 import UserImport from '../components/UserImport.jsx';
 import { CHANNELS, USER_FIELDS, USER_STATUS, USER_TYPES, UserStatusChip, roleLabel, typeLabel } from '../components/userCommon.jsx';
@@ -19,12 +25,12 @@ const COLUMNS = [
   { key: 'username', label: 'Username', sort: 'username' },
   { key: 'email', label: 'Email' },
   { key: 'mobile', label: 'Mobile' },
-  { key: 'userType', label: 'Type', render: (r) => typeLabel(r.userType) },
+  { key: 'userType', label: 'Type', render: (r, t) => iamLabel(t, typeLabel(r.userType)) },
   { key: 'departmentName', label: 'Department' },
   { key: 'projectName', label: 'Home project' },
-  { key: 'roles', label: 'Roles', render: (r) => (r.roles.length ? r.roles.map(roleLabel).join(', ') : 'None yet') },
+  { key: 'roles', label: 'Roles', render: (r, t) => (r.roles.length ? r.roles.map(role => iamLabel(t, roleLabel(role))).join(', ') : iamLabel(t, 'None yet')) },
   { key: 'status', label: 'Status', sort: 'status' },
-  { key: 'lastLoginAt', label: 'Last sign-in', sort: 'lastLoginAt', render: (r) => (r.lastLoginAt ? formatDateTime(r.lastLoginAt) : 'Never') },
+  { key: 'lastLoginAt', label: 'Last sign-in', sort: 'lastLoginAt', render: (r, t) => (r.lastLoginAt ? formatDateTime(r.lastLoginAt) : iamLabel(t, 'Never')) },
 ];
 const FILTERS = ['status', 'type', 'departmentId', 'projectId', 'role'];
 const SORTS = COLUMNS.filter(c => c.sort).flatMap(c => [c.sort, '-' + c.sort]);
@@ -179,7 +185,7 @@ function UserList({ session, onOpen, location, restored }) {
     setVariants(next);
     write(VARIANT_KEY, next);
     variantDialog.current?.close();
-    setNotice(`View "${name}" was saved in this browser.`);
+    setNotice(t('feedback.view', { value: name }));
   };
   const applyVariant = (name) => {
     const v = variants.find((x) => x.name === name);
@@ -196,7 +202,7 @@ function UserList({ session, onOpen, location, restored }) {
       const out = await bulk.mutateAsync({ action, ids: [...selected], ...(reason ? { reason } : {}) });
       setResult(out);
       setSelected(new Set());
-      setNotice(`${action === 'invite' ? 'Invited' : 'Suspended'} ${out.succeeded} of ${out.requested}${out.failed ? `; ${out.failed} could not be done (below)` : ''}.`);
+      setNotice(t('detail.bulk', { action: t(action === 'invite' ? 'labels.invited' : 'labels.suspended'), count: out.succeeded, total: out.requested, failed: out.failed ? t('feedback.failedCount', { failed: out.failed }) : '' }));
       return true;
     } catch (err) {
       setNotice(errorInfo(err).form);
@@ -211,13 +217,15 @@ function UserList({ session, onOpen, location, restored }) {
   };
 
   return (
-    <section className="audit-list user-directory" aria-labelledby="page-title">
+    <section className="iam-page audit-list user-directory" aria-labelledby="page-title">
       <nav aria-label={t('users.breadcrumb')} className="breadcrumb">{t('users.administrationUsers')}</nav>
-      <PageHeader id="page-title" title={t('users.users')} subtitle={t('users.everyPersonHasOne')} />
+      <PageHeader id="page-title" title={t('users.users')}
+        actions={manage && <button type="button" className="btn btn-primary" onClick={() => { setError(null); setDupes([]); setFormKey((k) => k + 1); createDialog.current?.showModal(); }}><Truncate text={t('users.inviteUser')} /></button>}
+        subtitle={t('users.everyPersonHasOne')} />
       <p role="status" className="notice" data-testid="users-notice">{notice}</p>
       {result?.failed > 0 && (
         <div className="state state-error" role="alert" data-testid="bulk-result">
-          <h3>{t('users.notDone')}</h3>
+          <h3><Truncate lines={2} text={t('users.notDone')} /></h3>
           <ul>{result.results.filter((r) => !r.ok).map((r) => <li key={r.id}>{t('users.user', { id: r.id ?? '' })}: {r.error}</li>)}</ul>
         </div>
       )}
@@ -229,13 +237,13 @@ function UserList({ session, onOpen, location, restored }) {
             <label className="field field-inline"><span className="sr-only">{t('users.status')}</span>
               <select aria-label={t('users.status')} value={filter.status ?? ''} onChange={(e) => setF('status', e.target.value)}>
                 <option value="">{t('users.statusAny')}</option>
-                {Object.entries(USER_STATUS).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}
+                {Object.entries(USER_STATUS).map(([k, [l]]) => <option key={k} value={k}>{iamLabel(t, l)}</option>)}
               </select>
             </label>
             <label className="field field-inline"><span className="sr-only">{t('users.type')}</span>
               <select aria-label={t('users.type')} value={filter.type ?? ''} onChange={(e) => setF('type', e.target.value)}>
                 <option value="">{t('users.typeAny')}</option>
-                {USER_TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                {USER_TYPES.map(([k, l]) => <option key={k} value={k}>{iamLabel(t, l)}</option>)}
               </select>
             </label>
             <Lookup entity="departments" label={t('users.department')} value={filter.departmentId ?? ''} onChange={(v) => setF('departmentId', v)} />
@@ -243,7 +251,7 @@ function UserList({ session, onOpen, location, restored }) {
             <label className="field field-inline"><span className="sr-only">{t('users.role')}</span>
               <select aria-label={t('users.role')} value={filter.role ?? ''} onChange={(e) => setF('role', e.target.value)}>
                 <option value="">{t('users.roleAny')}</option>
-                {(roles.data ?? []).map((r) => <option key={r.code} value={r.code}>{roleLabel(r.code)}</option>)}
+                {(roles.data ?? []).map((r) => <option key={r.code} value={r.code}>{iamLabel(t, roleLabel(r.code))}</option>)}
               </select>
             </label>
             <label className="field field-inline"><span className="sr-only">{t('users.rowsPerPage')}</span>
@@ -251,16 +259,16 @@ function UserList({ session, onOpen, location, restored }) {
             </label>
             <label className="field field-inline directory-sort"><span>{t('users.sortBy')}</span>
               <select aria-label={t('users.sortBy')} value={sort} onChange={e => set('sort', e.target.value)}>
-                {COLUMNS.filter(c => c.sort).flatMap(c => [c.sort, '-' + c.sort].map(key => <option key={key} value={key}>{c.label} {key.startsWith('-') ? '▼' : '▲'}</option>))}
+                {COLUMNS.filter(c => c.sort).flatMap(c => [c.sort, '-' + c.sort].map(key => <option key={key} value={key}>{iamLabel(t, c.label)} {key.startsWith('-') ? '▼' : '▲'}</option>))}
               </select>
             </label>
           </div>
         </AuditListFilters>
         <details className="col-chooser">
-          <summary className="btn">{t('users.columns')}</summary>
+          <summary className="btn"><Truncate text={t('users.columns')} /></summary>
           <div className="col-chooser-list" role="group" aria-label={t('users.chooseColumns')}>
             {COLUMNS.map((c) => (
-              <label key={c.key}><input type="checkbox" checked={visible.includes(c.key)} disabled={visible.length === 1 && visible.includes(c.key)} onChange={(e) => setCols(e.target.checked ? [...visible, c.key] : visible.filter((k) => k !== c.key))} /> {c.label}</label>
+              <label key={c.key}><input type="checkbox" checked={visible.includes(c.key)} disabled={visible.length === 1 && visible.includes(c.key)} onChange={(e) => setCols(e.target.checked ? [...visible, c.key] : visible.filter((k) => k !== c.key))} /> {iamLabel(t, c.label)}</label>
             ))}
           </div>
         </details>
@@ -272,33 +280,28 @@ function UserList({ session, onOpen, location, restored }) {
             </select>
           </label>
         )}
-        <button type="button" className="btn" onClick={() => variantDialog.current?.showModal()}>{t('users.saveView')}</button>
-        {can(session, 'iam.user.export') && <button type="button" className="btn" disabled={!rows.length || exporting} onClick={exportCsv}>{t('users.exportCsv')}</button>}
-        {manage && <button type="button" className="btn" onClick={() => importDialog.current?.showModal()}>{t('users.importUsers')}</button>}
-        {manage && <button type="button" className="btn btn-primary" onClick={() => { setError(null); setDupes([]); setFormKey((k) => k + 1); createDialog.current?.showModal(); }}>{t('users.inviteUser')}</button>}
+        <button type="button" className="btn" onClick={() => variantDialog.current?.showModal()}><Truncate text={t('users.saveView')} /></button>
+        {can(session, 'iam.user.export') && <button type="button" className="btn" disabled={!rows.length || exporting} onClick={exportCsv}><Truncate text={t('users.exportCsv')} /></button>}
+        {manage && <button type="button" className="btn" onClick={() => importDialog.current?.showModal()}><Truncate text={t('users.importUsers')} /></button>}
       </div>
 
       {approvalId && can(session, 'iam.user.export') && <div className="notice" role="status">
-        {t('users.exportApproval', { id: approvalId })} <button type="button" className="btn" onClick={() => update({ approvalId: '' })}>{t('users.clearRequest')}</button>
+        {t('users.exportApproval', { id: approvalId })} <button type="button" className="btn" onClick={() => update({ approvalId: '' })}><Truncate text={t('users.clearRequest')} /></button>
       </div>}
       {exporting && <p role="status">{t('users.exporting')}</p>}
       {exportError && <p role="alert" className="field-error">{exportError.form} {exportError.correlationId && <code>{exportError.correlationId}</code>}</p>}
       {selected.size > 0 && (
         <div className="toolbar" role="group" aria-label={t('users.actionsForTheSelected')} data-testid="bulk-bar">
           <strong>{t('users.selected', { size: selected.size ?? '' })}</strong>
-          {manage && <button type="button" className="btn" disabled={bulk.isPending} onClick={() => runBulk('invite')}>{t('users.sendInvitations')}</button>}
-          {suspend && <button type="button" className="btn" disabled={bulk.isPending} onClick={() => suspendDialog.current?.showModal()}>{t('users.suspend')}</button>}
-          <button type="button" className="btn" onClick={() => setSelected(new Set())}>{t('users.clearSelection')}</button>
+          {manage && <button type="button" className="btn" disabled={bulk.isPending} onClick={() => runBulk('invite')}><Truncate text={t('users.sendInvitations')} /></button>}
+          {suspend && <button type="button" className="btn" disabled={bulk.isPending} onClick={() => suspendDialog.current?.showModal()}><Truncate text={t('users.suspend')} /></button>}
+          <button type="button" className="btn" onClick={() => setSelected(new Set())}><Truncate text={t('users.clearSelection')} /></button>
         </div>
       )}
 
-      <QueryState query={loading ? { isPending: true } : list} what="users" permission="iam.user.view" />
+      <QueryState query={loading ? { isPending: true } : list} what={t('query.users')} permission="iam.user.view" />
       {confirmed && rows.length === 0 && (
-        <div className="state">
-          <h2>{t('users.noUsers')}</h2>
-          <p>{q || Object.values(filter).some(Boolean) ? t('users.nothingMatchesThoseFilters') : manage ? t('users.inviteTheFirstPerson') : t('users.noUsersHaveBeen')}</p>
-          {manage && !q && <button type="button" className="btn btn-primary" onClick={() => { setError(null); setDupes([]); setFormKey((k) => k + 1); createDialog.current?.showModal(); }}>{t('users.inviteUser')}</button>}
-        </div>
+        <EmptyState title={t('users.noUsers')} message={q || Object.values(filter).some(Boolean) ? t('users.nothingMatchesThoseFilters') : manage ? t('users.inviteTheFirstPerson') : t('users.noUsersHaveBeen')} action={manage && !q && <button type="button" className="btn" onClick={() => { setError(null); setDupes([]); setFormKey((k) => k + 1); createDialog.current?.showModal(); }}><Truncate text={t('users.inviteUser')} /></button>} />
       )}
       {rows.length > 0 && (
         <>
@@ -310,7 +313,7 @@ function UserList({ session, onOpen, location, restored }) {
                   <th><input type="checkbox" aria-label={t('users.selectAllUsersOn')} checked={allOnPage} onChange={(e) => setSelected(e.target.checked ? new Set(rows.map((r) => r.id)) : new Set())} /></th>
                   {shown.map((c) => (
                     <th key={c.key} aria-sort={sort === c.sort ? 'ascending' : sort === `-${c.sort}` ? 'descending' : undefined}>
-                      {c.sort ? <button type="button" className="th-sort" onClick={() => set('sort', sort === c.sort ? '-' + c.sort : c.sort)}>{c.label}{sort === c.sort ? ' ▲' : sort === `-${c.sort}` ? ' ▼' : ''}</button> : c.label}
+                      {c.sort ? <button type="button" className="th-sort" onClick={() => set('sort', sort === c.sort ? '-' + c.sort : c.sort)}>{iamLabel(t, c.label)}<SortArrow direction={sort === c.sort ? 'ascending' : sort === `-${c.sort}` ? 'descending' : 'none'} /></button> : iamLabel(t, c.label)}
                     </th>
                   ))}
                 </tr>
@@ -318,21 +321,21 @@ function UserList({ session, onOpen, location, restored }) {
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id} data-testid={`user-row-${r.username}`}>
-                    <td data-label="Select"><input type="checkbox" aria-label={`Select ${r.displayName}`} checked={selected.has(r.id)} onChange={() => toggle(r.id)} /></td>
+                    <td data-label={t('labels.select')}><input type="checkbox" aria-label={`Select ${r.displayName}`} checked={selected.has(r.id)} onChange={() => toggle(r.id)} /></td>
                     {shown.map((c, i) => (
-                      <td key={c.key} data-label={c.label}>
+                      <td key={c.key} data-label={iamLabel(t, c.label)}>
                         {i === 0 ? <a id={'directory-user-' + r.id} href={detailHref(r.id)} onClick={e => {
                           if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
                           e.preventDefault();
                           onOpen(r.id, selected);
-                        }}>{c.render ? c.render(r) : r[c.key] || r.displayName}</a>
+                        }}><Truncate text={c.render ? c.render(r, t) : r[c.key] || r.displayName} /></a>
                           : c.key === 'status' ? (
                             <>
                               <UserStatusChip status={r.status} />
-                              {r.status === 'INVITED' && r.invitation && <div className="muted small">{r.invitation.status === 'PENDING' ? `Invitation expires ${formatDateTime(r.invitation.expiresAt)}` : `Invitation ${r.invitation.status.toLowerCase()}`}</div>}
+                              {r.status === 'INVITED' && r.invitation && <div className="muted small">{r.invitation.status === 'PENDING' ? t('feedback.inviteExpiry', { value: formatDateTime(r.invitation.expiresAt) }) : t('detail.inviteState', { status: r.invitation.status.toLowerCase() })}</div>}
                               {r.status === 'INVITED' && !r.invitation && <div className="muted small">{t('users.notInvitedYet')}</div>}
                             </>
-                          ) : c.render ? c.render(r) : (r[c.key] ?? '')}
+                          ) : <Truncate text={c.render ? c.render(r, t) : (r[c.key] ?? '')} />}
                       </td>
                     ))}
                   </tr>
@@ -340,7 +343,7 @@ function UserList({ session, onOpen, location, restored }) {
               </tbody>
             </table>
           </div>
-          <Pager meta={list.data.meta} page={page} setPage={setPage} noun="users" />
+          <Pager meta={list.data.meta} page={page} setPage={setPage} noun={t('labels.users')} />
         </>
       )}
 
@@ -348,7 +351,7 @@ function UserList({ session, onOpen, location, restored }) {
         dialogRef={createDialog}
         title={t('users.inviteAUser')}
         reason={false}
-        submitLabel="Create user"
+        submitLabel={t('labels.createUser')}
         error={error}
         busy={create.isPending}
         onSubmit={async (f) => {
@@ -357,8 +360,8 @@ function UserList({ session, onOpen, location, restored }) {
             const body = { ...readForm(f, USER_FIELDS, { creating: true }), invite: f.get('invite') === 'on', ...(f.get('channel') ? { channel: f.get('channel') } : {}) };
             const out = await create.mutateAsync(body);
             createDialog.current?.close();
-            const sent = out.inviteResult?.invitation ? ` An invitation was sent by ${out.inviteResult.invitation.channel}${out.inviteResult.delivered ? '' : ' but could not be delivered; check the connector and resend'}.` : out.inviteResult?.error ? ` The invitation was not sent: ${out.inviteResult.error}` : ' No invitation was sent yet.';
-            setNotice(`${out.displayName} (${out.username}) was created as Invited.${sent}${out.inviteResult?.devLink ? ` Development link: ${out.inviteResult.devLink}` : ''}`);
+            const sent = out.inviteResult?.invitation ? t('feedback.invited', { channel: out.inviteResult.invitation.channel, detail: out.inviteResult.delivered ? '' : t('detail.resend') }) : out.inviteResult?.error ? t('feedback.inviteError', { error: out.inviteResult.error }) : t('feedback.noInvite');
+            setNotice(t('detail.created', { name: out.displayName, user: out.username, sent, link: out.inviteResult?.devLink ? t('detail.devLink', { url: out.inviteResult.devLink }) : '' }));
           } catch (err) {
             setError(errorInfo(err));
           }
@@ -369,23 +372,23 @@ function UserList({ session, onOpen, location, restored }) {
           <Field label={t('users.sendTheInvitationBy')} name="channel" error={error}>
             <select name="channel" defaultValue="">
               <option value="">{t('users.emailIfThereIs')}</option>
-              {CHANNELS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              {CHANNELS.map(([v, l]) => <option key={v} value={v}>{iamLabel(t, l)}</option>)}
             </select>
           </Field>
           <label className="field"><span><input type="checkbox" name="invite" defaultChecked />{' '}{t('users.sendTheInvitationNow')}</span></label>
         </div>
         {dupes.length > 0 && (
           <div className="state state-error" role="alert" data-testid="duplicate-warning">
-            <h3>{t('users.thisPersonMayAlready')}</h3>
-            <ul>{dupes.map((d, i) => <li key={i}>{d.otherCompany ? `The ${d.field} is used by an account of another company.` : `The ${d.field} matches ${d.displayName} (${d.username}, ${USER_STATUS[d.status]?.[0].toLowerCase()}).`}</li>)}</ul>
+            <h3><Truncate lines={2} text={t('users.thisPersonMayAlready')} /></h3>
+            <ul>{dupes.map((d, i) => <li key={i}>{d.otherCompany ? t('feedback.duplicate', { field: d.field }) : t('detail.duplicate', { field: d.field, name: d.displayName, user: d.username, status: iamLabel(t, USER_STATUS[d.status]?.[0])?.toLowerCase() })}</li>)}</ul>
           </div>
         )}
       </FormDialog>
 
       <FormDialog
         dialogRef={suspendDialog}
-        title={`Suspend ${selected.size} user(s)`}
-        submitLabel="Suspend"
+        title={t('detail.suspendUsers', { count: selected.size })}
+        submitLabel={t('users.suspend')}
         busy={bulk.isPending}
         onSubmit={async (f) => { if (await runBulk('suspend', String(f.get('reason')))) suspendDialog.current?.close(); }}
       >

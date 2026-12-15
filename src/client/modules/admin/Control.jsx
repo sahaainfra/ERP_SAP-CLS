@@ -1,3 +1,6 @@
+import Truncate from '../../platform/design/Truncate.jsx';
+import ReportTable from './ReportTable.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../platform/api/index.js';
@@ -11,7 +14,7 @@ import { useSession } from '../core/api/index.js';
 import { Field, Link, can, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { useSearch } from '../eng/common.js';
 import { downloadReport } from '../bi/api.js';
-import { ExportOutcome, FormErrors, Scroll, Tabs, check, onFields, summary, useAdmAct, useExport } from './adminParts.jsx';
+import { ExportOutcome, FormErrors, Tabs, check, onFields, summary, useAdmAct, useExport } from './adminParts.jsx';
 
 // Part 29.01: the Enterprise Control Center (overview page, UI v3 §3.4) with the admin change approvals (worklist), the configuration
 // export/import with its diff (form) and the company onboarding checklist (wizard). Every configuration change is a request a checker
@@ -51,12 +54,15 @@ function Dashboard() {
       {d.metrics.filter((m) => m.key !== 'approvals').map((m) => <KpiTile key={m.key} testid={`adm-m-${m.key}`} label={t(`m.${m.key}`)} value={shown(m)}
         tone={m.key === 'ai' ? 'neutral' : tone(m)} to={m.drill}>{note(m)}</KpiTile>)}
     </KpiRow>
-    <div className="actions-row"><button type="button" className="btn" aria-expanded={table} aria-controls="adm-metrics" onClick={() => setTable(!table)} data-testid="adm-table-toggle">{table ? t('dash.hideTable') : t('dash.showTable')}</button></div>
-    {table && <Scroll label={t('dash.table')}><table className="data-table" id="adm-metrics" data-testid="adm-metrics">
-      <caption className="sr-only">{t('dash.table')}</caption>
-      <thead><tr><th scope="col">{t('dash.figure')}</th><th scope="col" className="num">{t('dash.value')}</th><th scope="col">{t('dash.counts')}</th><th scope="col">{t('dash.open')}</th></tr></thead>
-      <tbody>{d.metrics.map((m) => <tr key={m.key} data-key={m.key}><th scope="row">{t(`m.${m.key}`)}</th><td className="num" data-label={t('dash.value')}>{shown(m)}</td><td data-label={t('dash.counts')}>{note(m)}</td><td data-label={t('dash.open')}>{m.drill ? <Link to={m.drill}>{t('dash.see', { what: t(`m.${m.key}`) })}</Link> : '—'}</td></tr>)}</tbody>
-    </table></Scroll>}
+    <div className="actions-row"><button type="button" className="btn" aria-expanded={table} aria-controls="adm-metrics" onClick={() => setTable(!table)} data-testid="adm-table-toggle"><Truncate text={table ? t('dash.hideTable') : t('dash.showTable')} /></button></div>
+    {table && <ReportTable title={t('dash.table')} id="adm-metrics" data-testid="adm-metrics" rows={d.metrics} columns={[
+        { key: 'key', label: t('dash.figure'), value: m => t(`m.${m.key}`) },
+        { key: 'value', label: t('dash.value'), type: 'number', value: m => m.key === 'backup' ? null : m.value },
+        { key: 'note', label: t('dash.counts'), value: note },
+        { key: 'open', label: t('dash.open'), sortable: false, filterable: false },
+      ]}>
+        {(m) => <tr key={m.key} data-key={m.key}><th scope="row">{t(`m.${m.key}`)}</th><td className="num" data-label={t('dash.value')}>{shown(m)}</td><td data-label={t('dash.counts')}>{note(m)}</td><td data-label={t('dash.open')}>{m.drill ? <Link to={m.drill}>{t('dash.see', { what: t(`m.${m.key}`) })}</Link> : '—'}</td></tr>}
+      </ReportTable>}
     <p className="muted small">{t('env', { env: d.environment })}</p>
   </>;
 }
@@ -84,7 +90,7 @@ function Approvals() {
     <div className="toolbar"><Field name="adm-status" label={t('status')}><select value={status} onChange={(e) => go({ status: e.target.value === 'SUBMITTED' ? '' : e.target.value })}>{['SUBMITTED', 'APPROVED', 'REJECTED', 'RETURNED'].map((s) => <option key={s} value={s}>{t(`s.${s}`)}</option>)}</select></Field></div>
     <p className="muted small" data-testid="adm-scope">{t('ap.scope', { n: rows.length, status: t(`s.${status}`) })}</p>
     <Notice text={notice} testid="adm-notice" />
-    {!rows.length ? <EmptyState title={t('noRequests')} message={t('noRequestsBody')} action={<button type="button" className="btn" onClick={() => go({ tab: 'change', status: '' })}>{t('raise')}</button>} /> :
+    {!rows.length ? <EmptyState title={t('noRequests')} message={t('noRequestsBody')} action={<button type="button" className="btn" onClick={() => go({ tab: 'change', status: '' })}><Truncate text={t('raise')} /></button>} /> :
       <ul className="adm-cards" data-testid="adm-requests">{rows.map((r) => { const mine = act.error?.at === r.id ? act.error : null; return <li key={r.id} className="adm-card" data-testid="adm-request">
         <div className="actions-row"><strong>{r.title}</strong><StatusBadge status={ST[r.status]} label={t(`s.${r.status}`)} size="sm" /></div>
         <p className="muted small">{t('by', { by: r.requestedBy, at: dateTime(r.requestedAt) })} · {t('chain', { chain: r.chain.join(' → '), step: r.currentStep })}</p>
@@ -92,12 +98,12 @@ function Approvals() {
         {r.steps?.filter((s) => s.decision).map((s) => <p key={`${s.stepNo}-${s.decidedAt}`} className="muted small">{t('decided', { role: s.role, who: s.decidedBy, d: t(`d.${s.decision}`) })}{s.comment ? `: ${s.comment}` : ''}</p>)}
         {r.canDecide && <form className="adm-decide" noValidate onSubmit={(e) => { e.preventDefault(); decide(r, 'approve'); }} aria-busy={act.busy}>
           <FormErrors error={mine} labels={{ [`adm-c-${r.id}`]: t('comment') }} testid="adm-act-errors"
-            action={mine?.status === 409 ? <button type="button" className="btn" onClick={() => act.reload()} data-testid="adm-reload">{t('reload')}</button> : null} />
+            action={mine?.status === 409 ? <button type="button" className="btn" onClick={() => act.reload()} data-testid="adm-reload"><Truncate text={t('reload')} /></button> : null} />
           <Field name={`adm-c-${r.id}`} label={t('comment')} error={mine}><input id={`adm-c-${r.id}`} name={`adm-c-${r.id}`} value={comment[r.id] ?? ''} onChange={(e) => setComment({ ...comment, [r.id]: e.target.value })} /></Field>
           <p className="muted small" id={`adm-act-note-${r.id}`}>{t('ap.note')}</p>
-          <div className="actions-row adm-actions"><button type="submit" className="btn btn-primary" disabled={act.busy} aria-describedby={`adm-act-note-${r.id}`} data-testid="adm-approve">{t('approve')}</button>
-            <button type="button" className="btn" disabled={act.busy} onClick={() => decide(r, 'return')} data-testid="adm-return">{t('return')}</button>
-            <button type="button" className="btn" disabled={act.busy} onClick={() => decide(r, 'reject')} data-testid="adm-reject">{t('reject')}</button></div>
+          <div className="actions-row adm-actions"><button type="submit" className="btn btn-primary" disabled={act.busy} aria-describedby={`adm-act-note-${r.id}`} data-testid="adm-approve"><Truncate text={t('approve')} /></button>
+            <button type="button" className="btn" disabled={act.busy} onClick={() => decide(r, 'return')} data-testid="adm-return"><Truncate text={t('return')} /></button>
+            <button type="button" className="btn" disabled={act.busy} onClick={() => decide(r, 'reject')} data-testid="adm-reject"><Truncate text={t('reject')} /></button></div>
         </form>}
       </li>; })}</ul>}
   </>;
@@ -147,7 +153,7 @@ function Change() {
         : <Field name="adm-value" label={`${t('newValue')} *`} error={act.error}><input id="adm-value" name="adm-value" value={f.value} inputMode={['integer', 'decimal'].includes(cur?.type) ? 'decimal' : 'text'} onChange={(e) => setF({ ...f, value: e.target.value })} /></Field>}
       <Field name="adm-reason" label={`${t('reason')} *`} error={act.error}><input id="adm-reason" name="adm-reason" value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} /></Field>
       <p className="muted small" id="adm-change-note">{t('changeNote')}</p>
-      <div className="actions-row adm-actions"><button type="submit" className="btn btn-primary" disabled={act.busy} aria-describedby="adm-change-note" data-testid="adm-submit-change">{act.busy ? t('sending') : t('send')}</button></div>
+      <ActionBar><button type="submit" className="btn btn-primary" disabled={act.busy} aria-describedby="adm-change-note" data-testid="adm-submit-change"><Truncate text={act.busy ? t('sending') : t('send')} /></button></ActionBar>
       {sent && <p role="status" data-testid="adm-sent">{t('sent', { chain: sent.chain.join(' → ') })}</p>}
     </form>
   </Card>;
@@ -178,11 +184,11 @@ function Emergency() {
         <FormErrors error={act.error} labels={{ 'adm-why': t('reason'), 'adm-flag': t('killFlag') }} testid="adm-em-errors" />
         <Field name="adm-why" label={`${t('reason')} *`} hint={t('em.hint')} error={act.error}><input id="adm-why" name="adm-why" value={why} onChange={(x) => setWhy(x.target.value)} /></Field>
         <div className="actions-row adm-actions">
-          <button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="adm-ro">{e.readOnly ? t('roEnd') : t('roStart')}</button>
-          <button type="button" className="btn" disabled={act.busy} onClick={() => run('force-logout', {}, t('n.loggedOut'))} data-testid="adm-logout">{t('logout')}</button>
+          <button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="adm-ro"><Truncate text={e.readOnly ? t('roEnd') : t('roStart')} /></button>
+          <button type="button" className="btn" disabled={act.busy} onClick={() => run('force-logout', {}, t('n.loggedOut'))} data-testid="adm-logout"><Truncate text={t('logout')} /></button>
         </div>
         <Field name="adm-flag" label={t('killFlag')} error={act.error}><input id="adm-flag" name="adm-flag" value={flag} placeholder={t('control.ffModulePnnnn')} onChange={(x) => setFlag(x.target.value)} /></Field>
-        <div className="actions-row adm-actions"><button type="button" className="btn" disabled={act.busy} onClick={() => run('kill', { key: flag.trim() }, t('n.killed', { key: flag.trim() }), { 'adm-flag': !/^ff\.[a-z0-9_.-]+$/i.test(flag.trim()) ? t('v.flag') : null })} data-testid="adm-kill">{t('kill')}</button></div>
+        <div className="actions-row adm-actions"><button type="button" className="btn" disabled={act.busy} onClick={() => run('kill', { key: flag.trim() }, t('n.killed', { key: flag.trim() }), { 'adm-flag': !/^ff\.[a-z0-9_.-]+$/i.test(flag.trim()) ? t('v.flag') : null })} data-testid="adm-kill"><Truncate text={t('kill')} /></button></div>
       </form> : <p className="muted small" data-testid="adm-em-readonly">{t('em.viewOnly')}</p>}
     </Card>
     <Card title={t('actions')} testid="adm-actions">
@@ -224,13 +230,13 @@ function Snapshots() {
   return <>
     <Card title={t('takeTitle')} subtitle={t('takeSub')} testid="adm-take">
       <div className="form-grid"><Field name="adm-note" label={t('note')}><input value={note} onChange={(e) => setNote(e.target.value)} /></Field>
-        <div className="actions-row adm-actions"><button type="button" className="btn btn-primary" onClick={doTake} disabled={take.busy} data-testid="adm-take-btn">{take.busy ? t('taking') : t('take')}</button></div></div>
+        <div className="actions-row adm-actions"><button type="button" className="btn btn-primary" onClick={doTake} disabled={take.busy} data-testid="adm-take-btn"><Truncate text={take.busy ? t('taking') : t('take')} /></button></div></div>
       <FormErrors error={take.error} testid="adm-take-errors" />
       <Notice text={notice} testid="adm-take-notice" />
       {!q.data.length ? <p className="muted">{t('noSnapshots')}</p> : <>
         <p className="muted small" id="adm-export-note">{t('snap.exportNote', { n: q.data.length })}</p>
         <ul className="adm-cards" data-testid="adm-snapshots">{q.data.map((s) => <li key={s.id} className="adm-card">
-          <div className="actions-row"><strong>{s.environment} · {dateTime(s.takenAt)}</strong><button type="button" className="btn" aria-describedby="adm-export-note" disabled={x.busy} onClick={() => x.get(() => downloadReport(`/api/v1/admin/snapshots/${s.id}/export`, `config-${s.environment}.json`), t('snap.exported', { env: s.environment, at: dateTime(s.takenAt) }))} data-testid="adm-export">{x.busy ? t('exporting') : t('export')}</button></div>
+          <div className="actions-row"><strong>{s.environment} · {dateTime(s.takenAt)}</strong><button type="button" className="btn" aria-describedby="adm-export-note" disabled={x.busy} onClick={() => x.get(() => downloadReport(`/api/v1/admin/snapshots/${s.id}/export`, `config-${s.environment}.json`), t('snap.exported', { env: s.environment, at: dateTime(s.takenAt) }))} data-testid="adm-export"><Truncate text={x.busy ? t('exporting') : t('export')} /></button></div>
           <p className="muted small">{s.note ?? ''} <code>{s.checksum.slice(0, 12)}</code></p></li>)}</ul>
         <ExportOutcome x={x} testid="adm-export-outcome" />
       </>}
@@ -242,16 +248,22 @@ function Snapshots() {
       <FormErrors error={cmp.error} testid="adm-diff-errors" />
       {d && <>
         <p className="muted small" data-testid="adm-diff-summary">{t('diffSummary', { from: d.from.environment, at: dateTime(d.from.takenAt), to: d.to.environment, n: d.differences.length })}</p>
-        {!d.differences.length ? <p>{t('same')}</p> : <Scroll label={t('diffTitle')}><table className="data-table" data-testid="adm-diff-table">
-          <thead><tr><th>{t('pick')}</th><th>{t('area')}</th><th>{t('key')}</th><th>{t('here')}</th><th>{t('there')}</th><th>{t('change')}</th></tr></thead>
-          <tbody>{d.differences.map((y) => { const k = `${y.area}:${y.key}`; return <tr key={k} data-testid="adm-diff-row">
+        {!d.differences.length ? <p>{t('same')}</p> : <ReportTable title={t('diffTitle')} data-testid="adm-diff-table" rows={d.differences} columns={[
+          { key: 'pick', label: t('pick'), sortable: false, filterable: false },
+          { key: 'area', label: t('area'), value: y => t(`a.${y.area}`) },
+          { key: 'key', label: t('key') },
+          { key: 'current', label: t('here') },
+          { key: 'incoming', label: t('there') },
+          { key: 'change', label: t('change'), value: y => t(`c.${y.change}`) },
+        ]}>
+        {(y) => { const k = `${y.area}:${y.key}`; return <tr key={k} data-testid="adm-diff-row">
             <td data-label={t('pick')}>{y.canApply ? <input type="checkbox" aria-label={t('pickOne', { key: y.key })} checked={pick.includes(k)} onChange={(e) => setPick(e.target.checked ? [...pick, k] : pick.filter((p) => p !== k))} /> : '—'}</td>
-            <td data-label={t('area')}>{t(`a.${y.area}`)}</td><td data-label={t('key')}><code>{y.key}</code></td><td data-label={t('here')}>{y.current ?? '—'}</td><td data-label={t('there')}>{y.incoming ?? '—'}</td><td data-label={t('change')}>{t(`c.${y.change}`)}</td></tr>; })}</tbody>
-        </table></Scroll>}
+            <td data-label={t('area')}>{t(`a.${y.area}`)}</td><td data-label={t('key')}><code>{y.key}</code></td><td data-label={t('here')}>{y.current ?? '—'}</td><td data-label={t('there')}>{y.incoming ?? '—'}</td><td data-label={t('change')}>{t(`c.${y.change}`)}</td></tr>; }}
+      </ReportTable>}
         {pick.length > 0 && <form className="form-grid" noValidate onSubmit={doImport} aria-busy={imp.busy}>
           <FormErrors error={imp.error} labels={{ 'adm-imp-why': t('reason') }} testid="adm-imp-errors" />
           <Field name="adm-imp-why" label={`${t('reason')} *`} error={imp.error}><input id="adm-imp-why" name="adm-imp-why" value={why} onChange={(e) => setWhy(e.target.value)} /></Field>
-          <div className="actions-row adm-actions"><button type="submit" className="btn btn-primary" disabled={imp.busy} data-testid="adm-import">{t('importN', { n: pick.length })}</button></div></form>}
+          <ActionBar><button type="submit" className="btn btn-primary" disabled={imp.busy} data-testid="adm-import"><Truncate text={t('importN', { n: pick.length })} /></button></ActionBar></form>}
         {imported != null && <p role="status" data-testid="adm-imported">{t('imported', { n: imported })}</p>}
       </>}
     </Card>
@@ -300,7 +312,7 @@ export function ControlCenter() {
   usePageTitle(t('title'));
   const tabs = ['dashboard', 'approvals', ...(can(session.data, 'adm.change.create') ? ['change'] : []), 'emergency', ...(can(session.data, 'adm.snapshot.manage') ? ['snapshots'] : []), ...(can(session.data, 'adm.onboarding.run') ? ['onboarding'] : []), 'pages'];
   const tab = tabs.includes(search.get('tab')) ? search.get('tab') : 'dashboard';
-  return <section aria-labelledby="adm-h" className="fin-page fin-masters adm-cc" data-testid="adm-page">
+  return <section aria-labelledby="adm-h" className="admin-page fin-page fin-masters adm-cc" data-testid="adm-page">
     <PageHeader id="adm-h" title={t('title')} subtitle={t('subtitle')} />
     <div data-testid="adm-tabs"><Tabs prefix="adm" label={t('title')} tabs={tabs.map((k) => [k, t(`tab.${k}`)])} value={tab} onChange={(k) => go({ tab: k === 'dashboard' ? '' : k, status: '' })} /></div>
     <div id="adm-panel" role="tabpanel" aria-labelledby={`adm-tab-${tab}`}>

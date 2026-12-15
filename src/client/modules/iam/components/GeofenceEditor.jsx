@@ -1,3 +1,4 @@
+import Truncate from '../../../platform/design/Truncate.jsx';
 import { useMemo, useRef, useState } from 'react';
 import { MAX_RADIUS_M, MIN_RADIUS_M, geofenceProblems, polygonProblems } from '../../../../shared/geo.js';
 import { testShape } from '../api/org.js';
@@ -54,7 +55,7 @@ export default function GeofenceEditor({ value, onChange, readOnly = false }) {
 
   const run = async (lat, lng) => {
     setTest((t) => ({ ...t, lat: String(lat), lng: String(lng), result: null, error: null }));
-    if (!value || value.type === 'NONE' || geofenceProblems(value).length) return setTest((t) => ({ ...t, error: 'Draw a valid geofence first.' }));
+    if (!value || value.type === 'NONE' || geofenceProblems(value).length) return setTest((t) => ({ ...t, error: tt('feedback.draw') }));
     try {
       const result = await testShape({ geofence: { type: value.type, latitude: value.latitude ?? null, longitude: value.longitude ?? null, radiusM: value.radiusM ?? null, polygon: value.polygon ?? null }, latitude: lat, longitude: lng, toleranceM: Number(test.tolerance) });
       setTest((t) => ({ ...t, lat: String(lat), lng: String(lng), result, error: null }));
@@ -95,7 +96,7 @@ export default function GeofenceEditor({ value, onChange, readOnly = false }) {
 
   const zoom = (f) => setView((v) => ({ ...v, mpp: Math.min(8000, Math.max(0.1, v.mpp * f)) }));
   const jump = (lat, lng) => setView({ lat, lng, mpp: view.mpp > 100 ? 2 : view.mpp });
-  const here = () => navigator.geolocation?.getCurrentPosition((p) => jump(round6(p.coords.latitude), round6(p.coords.longitude)), () => setTest((t) => ({ ...t, error: 'Your location could not be read. Type the coordinates instead.' })));
+  const here = () => navigator.geolocation?.getCurrentPosition((p) => jump(round6(p.coords.latitude), round6(p.coords.longitude)), () => setTest((t) => ({ ...t, error: tt('feedback.location') })));
 
   const closeShape = () => { if (pts.length >= 3) { setClosed(true); onChange({ type: 'POLYGON', polygon: [...pts, pts[0]], latitude: null, longitude: null, radiusM: null }); } };
   const setPoint = (i, k, v) => {
@@ -141,12 +142,12 @@ export default function GeofenceEditor({ value, onChange, readOnly = false }) {
   return (
     <div className="geofence" data-testid="geofence-editor">
       <div className="toolbar" role="group" aria-label={tt('geofenceEditor.geofenceTools')}>
-        {!readOnly && <button type="button" className={`btn${mode === 'circle' ? ' btn-primary' : ''}`} aria-pressed={mode === 'circle'} onClick={() => setMode('circle')}>{tt('geofenceEditor.circle')}</button>}
-        {!readOnly && <button type="button" className={`btn${mode === 'polygon' ? ' btn-primary' : ''}`} aria-pressed={mode === 'polygon'} onClick={() => setMode('polygon')}>{tt('geofenceEditor.polygon')}</button>}
-        <button type="button" className={`btn${mode === 'test' ? ' btn-primary' : ''}`} aria-pressed={mode === 'test'} onClick={() => setMode('test')}>{tt('geofenceEditor.testAPoint')}</button>
+        {!readOnly && <button type="button" className={`btn${mode === 'circle' ? ' btn-primary' : ''}`} aria-pressed={mode === 'circle'} onClick={() => setMode('circle')}><Truncate text={tt('geofenceEditor.circle')} /></button>}
+        {!readOnly && <button type="button" className={`btn${mode === 'polygon' ? ' btn-primary' : ''}`} aria-pressed={mode === 'polygon'} onClick={() => setMode('polygon')}><Truncate text={tt('geofenceEditor.polygon')} /></button>}
+        <button type="button" className={`btn${mode === 'test' ? ' btn-primary' : ''}`} aria-pressed={mode === 'test'} onClick={() => setMode('test')}><Truncate text={tt('geofenceEditor.testAPoint')} /></button>
         <button type="button" className="btn" onClick={() => zoom(1 / 1.5)} aria-label={tt('geofenceEditor.zoomIn')}>+</button>
         <button type="button" className="btn" onClick={() => zoom(1.5)} aria-label={tt('geofenceEditor.zoomOut')}>&minus;</button>
-        {!readOnly && <button type="button" className="btn" onClick={clear}>{tt('geofenceEditor.clear')}</button>}
+        {!readOnly && <button type="button" className="btn" onClick={clear}><Truncate text={tt('geofenceEditor.clear')} /></button>}
       </div>
       <p className="muted small" id="gf-help">
         {mode === 'circle' && tt('geofenceEditor.clickTheMapTo')}
@@ -167,7 +168,7 @@ export default function GeofenceEditor({ value, onChange, readOnly = false }) {
       <div className="form-grid">
         <label className="field"><span>{tt('geofenceEditor.goToLatitude')}</span><input type="number" step="any" aria-label={tt('geofenceEditor.goToLatitude')} value={round6(view.lat)} onChange={(e) => Number.isFinite(e.target.valueAsNumber) && setView({ ...view, lat: e.target.valueAsNumber, mpp: view.mpp > 100 ? 2 : view.mpp })} /></label>
         <label className="field"><span>{tt('geofenceEditor.goToLongitude')}</span><input type="number" step="any" aria-label={tt('geofenceEditor.goToLongitude')} value={round6(view.lng)} onChange={(e) => Number.isFinite(e.target.valueAsNumber) && setView({ ...view, lng: e.target.valueAsNumber, mpp: view.mpp > 100 ? 2 : view.mpp })} /></label>
-        <div className="field"><span>&nbsp;</span><button type="button" className="btn" onClick={here}>{tt('geofenceEditor.useMyLocation')}</button></div>
+        <div className="field"><span>&nbsp;</span><button type="button" className="btn" onClick={here}><Truncate text={tt('geofenceEditor.useMyLocation')} /></button></div>
       </div>
 
       {mode === 'circle' && (
@@ -185,9 +186,9 @@ export default function GeofenceEditor({ value, onChange, readOnly = false }) {
         <>
           {!readOnly && (
             <div className="actions">
-              <button type="button" className="btn btn-primary" disabled={closed || pts.length < 3} onClick={closeShape}>{tt('geofenceEditor.closeShape')}</button>
-              <button type="button" className="btn" disabled={closed || pts.length === 0} onClick={() => setPts(pts.slice(0, -1))}>{tt('geofenceEditor.undoLastPoint')}</button>
-              <button type="button" className="btn" disabled={!closed} onClick={reopen}>{tt('geofenceEditor.reopen')}</button>
+              <button type="button" className="btn btn-primary" disabled={closed || pts.length < 3} onClick={closeShape}><Truncate text={tt('geofenceEditor.closeShape')} /></button>
+              <button type="button" className="btn" disabled={closed || pts.length === 0} onClick={() => setPts(pts.slice(0, -1))}><Truncate text={tt('geofenceEditor.undoLastPoint')} /></button>
+              <button type="button" className="btn" disabled={!closed} onClick={reopen}><Truncate text={tt('geofenceEditor.reopen')} /></button>
             </div>
           )}
           {pts.length > 0 && (
@@ -198,10 +199,10 @@ export default function GeofenceEditor({ value, onChange, readOnly = false }) {
                 <tbody>
                   {pts.map((p, i) => (
                     <tr key={i}>
-                      <td data-label="#">{i + 1}</td>
-                      <td data-label="Latitude"><input type="number" step="any" aria-label={`Corner ${i + 1} latitude`} readOnly={readOnly} value={p[0]} onChange={(e) => setPoint(i, 0, e.target.value)} /></td>
-                      <td data-label="Longitude"><input type="number" step="any" aria-label={`Corner ${i + 1} longitude`} readOnly={readOnly} value={p[1]} onChange={(e) => setPoint(i, 1, e.target.value)} /></td>
-                      <td>{!readOnly && <button type="button" className="btn btn-small" onClick={() => removePoint(i)} aria-label={`Remove corner ${i + 1}`}>{tt('geofenceEditor.remove')}</button>}</td>
+                      <td  data-label="#">{i + 1}</td>
+                      <td data-label={tt('geofenceEditor.latitude')}><input type="number" step="any" aria-label={`Corner ${i + 1} latitude`} readOnly={readOnly} value={p[0]} onChange={(e) => setPoint(i, 0, e.target.value)} /></td>
+                      <td data-label={tt('geofenceEditor.longitude')}><input type="number" step="any" aria-label={`Corner ${i + 1} longitude`} readOnly={readOnly} value={p[1]} onChange={(e) => setPoint(i, 1, e.target.value)} /></td>
+                      <td>{!readOnly && <button type="button" className="btn btn-small" onClick={() => removePoint(i)} aria-label={`Remove corner ${i + 1}`}><Truncate text={tt('geofenceEditor.remove')} /></button>}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -219,14 +220,14 @@ export default function GeofenceEditor({ value, onChange, readOnly = false }) {
           <label className="field"><span>{tt('geofenceEditor.latitude')}</span><input type="number" step="any" value={test.lat} onChange={(e) => setTest({ ...test, lat: e.target.value, result: null })} /></label>
           <label className="field"><span>{tt('geofenceEditor.longitude')}</span><input type="number" step="any" value={test.lng} onChange={(e) => setTest({ ...test, lng: e.target.value, result: null })} /></label>
           <label className="field"><span>{tt('geofenceEditor.edgeToleranceM')}</span><input type="number" min="0" max="100" value={test.tolerance} onChange={(e) => setTest({ ...test, tolerance: e.target.value, result: null })} /></label>
-          <div className="field"><span>&nbsp;</span><button type="button" className="btn" disabled={test.lat === '' || test.lng === ''} onClick={() => run(Number(test.lat), Number(test.lng))}>{tt('geofenceEditor.testThisCoordinate')}</button></div>
+          <div className="field"><span>&nbsp;</span><button type="button" className="btn" disabled={test.lat === '' || test.lng === ''} onClick={() => run(Number(test.lat), Number(test.lng))}><Truncate text={tt('geofenceEditor.testThisCoordinate')} /></button></div>
         </div>
         <div role="status" data-testid="gf-test-result">
           {test.error && <span className="field-error">{test.error}</span>}
           {test.result && (
             <span className={`chip ${test.result.inside ? 'chip-pass' : 'chip-fail'}`}>
               {test.result.inside ? (test.result.strictlyInside ? tt('geofenceEditor.insideTheFence') : tt('geofenceEditor.insideWithinTheEdge')) : tt('geofenceEditor.outsideTheFence')}
-              {test.result.edgeDistanceM != null && ` (${Math.abs(test.result.edgeDistanceM)} m ${test.result.edgeDistanceM <= 0 ? 'inside' : 'outside'} the edge)`}
+              {test.result.edgeDistanceM != null && tt('feedback.edge', { value: Math.abs(test.result.edgeDistanceM), detail: test.result.edgeDistanceM <= 0 ? 'inside' : 'outside' })}
             </span>
           )}
         </div>

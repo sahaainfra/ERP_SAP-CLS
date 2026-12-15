@@ -1,12 +1,16 @@
+import QueryState from '../components/QueryState.jsx';
+import Truncate from '../../../platform/design/Truncate.jsx';
+import { EmptyState } from '../../../platform/feedback/states.jsx';
+import '../iam.css';
 import AuditListFilters from '../../core/pages/AuditListFilters.jsx';
 import { useAuditListLocation, useAuditPageBounds } from '../../core/pages/useAuditListLocation.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { formatDateTime, toCsv } from '../../../platform/format.js';
-import { Field, FormDialog, Link, Pager, QueryState, can, downloadCsv, errorInfo, usePageTitle } from '../../core/pages/ui.jsx';
+import { Field, FormDialog, Link, Pager, can, downloadCsv, errorInfo, usePageTitle } from '../../core/pages/ui.jsx';
 import { useDormant, useResolveViolation, useScanDormant, useScanViolations, useSodViolation, useSodViolations } from '../api/privileged.js';
 import { SeverityChip, StatusChip } from '../components/privilegedCommon.jsx';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
-import { KpiRow } from '../../../platform/design/Kpi.jsx';
+import { KpiRow, KpiTile } from '../../../platform/design/Kpi.jsx';
 import { useT } from '../../../platform/i18n/index.js';
 
 /** The remedy for one violation: take a role away (system administrator) or accept the risk with a reason (auditor, director). */
@@ -36,7 +40,7 @@ function ResolveDialog({ id, session, onClose, onDone }) {
       canSubmit={Boolean(canAccept || canRemove)}
       reason={false}
       title={v ? `${v.ruleCode}: ${v.user}` : t('sodViolations.dealWithAViolation')}
-      submitLabel={mode === 'ACCEPT' ? 'Accept the risk' : 'Take the role away'}
+      submitLabel={mode === 'ACCEPT' ? t('feedback.acceptRisk') : t('feedback.takeRole')}
       error={error}
       busy={resolve.isPending}
       onSubmit={async (f) => {
@@ -46,11 +50,11 @@ function ResolveDialog({ id, session, onClose, onDone }) {
           const holding = v.holdings.find((h) => `${h.role}|${h.assignmentId ?? ''}` === role);
           await resolve.mutateAsync({ id, action: mode, ...(mode === 'REMOVE_ROLE' ? { roleCode: holding?.assignmentId ? undefined : holding?.role, assignmentId: holding?.assignmentId ?? undefined } : {}), reason: String(f.get('reason')) });
           dialogRef.current?.close();
-          onDone(mode === 'ACCEPT' ? `The risk of ${v.ruleCode} for ${v.user} was accepted.` : `The role was taken away from ${v.user}; the conflict is re-checked.`);
+          onDone(mode === 'ACCEPT' ? t('feedback.risk', { ruleCode: v.ruleCode, user: v.user }) : t('feedback.taken', { user: v.user }));
         } catch (err) { setError(errorInfo(err)); }
       }}
     >
-      <QueryState query={detail} what="the violation" permission="iam.sod.view" />
+      <QueryState query={detail} what={t('query.theViolation')} permission="iam.sod.view" />
       {v && (
         <>
           <p>{v.detail?.a ? <>{t('sodViolations.holds')}{' '}<strong>{v.detail.a.join(', ')}</strong> ({(v.detail.rolesA ?? []).join(', ')}{t('sodViolations.togetherWith')}{' '}<strong>{v.detail.b.join(', ')}</strong> ({(v.detail.rolesB ?? []).join(', ')}).</> : <>{t('sodViolations.youAlreadyDid')}{' '}<strong>{v.detail.did}</strong>{t('sodViolations.then')}{' '}<strong>{v.detail.doing}</strong>.</>}</p>
@@ -98,10 +102,10 @@ function ViolationsTab({ session, location }) {
       <p role="status" className="notice" data-testid="violation-notice">{notice}</p>
       {s && (
         <KpiRow data-testid="violation-summary">
-          <div className={`tile ${s.open ? 'tile-bad' : 'tile-ok'}`}><span>{t('sodViolations.open')}</span><strong>{s.open}</strong></div>
-          <div className="tile"><span>{t('sodViolations.blockedAttempts')}</span><strong>{s.blocked}</strong></div>
-          <div className="tile"><span>{t('sodViolations.resolved')}</span><strong>{s.resolved}</strong></div>
-          <div className="tile"><span>{t('sodViolations.riskAccepted')}</span><strong>{s.accepted}</strong></div>
+          <KpiTile kind="count" label={t('sodViolations.open')} value={s.open} tone={s.open ? 'error' : 'success'} />
+          <KpiTile kind="count" label={t('sodViolations.blockedAttempts')} value={s.blocked} />
+          <KpiTile kind="count" label={t('sodViolations.resolved')} value={s.resolved} />
+          <KpiTile kind="count" label={t('sodViolations.riskAccepted')} value={s.accepted} />
         </KpiRow>
       )}
       <div className="toolbar">
@@ -120,12 +124,12 @@ function ViolationsTab({ session, location }) {
             <select value={sort} onChange={e => set('sort', e.target.value)}><option value="-detectedAt">{t('sodViolations.newestFirst')}</option><option value="detectedAt">{t('sodViolations.oldestFirst')}</option></select>
           </label>
         </AuditListFilters>
-        <button type="button" className="btn" onClick={exportCsv} disabled={rows.length === 0}>{t('sodViolations.exportCsv')}</button>
-        {can(session, 'iam.sod.resolve') && <button type="button" className="btn btn-primary" disabled={scan.isPending} onClick={async () => { setScanError(''); try { const r = await scan.mutateAsync(); setNotice(`Checked ${r.users} people: ${r.conflicts} conflict(s) found.`); } catch (err) { setScanError(errorInfo(err).form); } }}>{scan.isPending ? t('sodViolations.scanning') : t('sodViolations.scanNow')}</button>}
+        <button type="button" className="btn" onClick={exportCsv} disabled={rows.length === 0}><Truncate text={t('sodViolations.exportCsv')} /></button>
+        {can(session, 'iam.sod.resolve') && <button type="button" className="btn btn-primary" disabled={scan.isPending} onClick={async () => { setScanError(''); try { const r = await scan.mutateAsync(); setNotice(t('detail.checked', { count: r.users, conflicts: r.conflicts })); } catch (err) { setScanError(errorInfo(err).form); } }}><Truncate text={scan.isPending ? t('sodViolations.scanning') : t('sodViolations.scanNow')} /></button>}
       </div>
       {scanError && <p className="field-error" role="alert">{scanError}</p>}
-      <QueryState query={list} what="the violations" permission="iam.sod.view" />
-      {list.isSuccess && !list.isPlaceholderData && rows.length === 0 && <div className="state"><h2>{t('sodViolations.noViolations')}</h2><p>{t('sodViolations.nothingMatchesThoseFilters')}</p></div>}
+      <QueryState query={list} what={t('query.theViolations')} permission="iam.sod.view" />
+      {list.isSuccess && !list.isPlaceholderData && rows.length === 0 && <EmptyState title={t('sodViolations.noViolations')} message={t('sodViolations.nothingMatchesThoseFilters')} />}
       {rows.length > 0 && (
         <>
           <div className="table-wrap">
@@ -135,19 +139,19 @@ function ViolationsTab({ session, location }) {
               <tbody>
                 {rows.map((v) => (
                   <tr key={v.id} data-testid={`violation-${v.id}`}>
-                    <td data-label="Detected">{formatDateTime(v.detectedAt)}</td>
-                    <td data-label="Person">{v.user}</td>
-                    <td data-label="Rule"><code>{v.ruleCode}</code> {v.ruleName}</td>
-                    <td data-label="Severity"><SeverityChip severity={v.severity} /></td>
-                    <td data-label="What happened">{v.source === 'ASSIGNMENT' ? `Holds both sides: ${(v.detail.a ?? []).join(', ')} and ${(v.detail.b ?? []).join(', ')}` : `${v.outcome === 'BLOCKED' ? 'Tried' : 'Did'} ${v.detail.doing} after ${v.detail.did} on ${v.documentType} ${v.documentId}`}</td>
-                    <td data-label="Status"><StatusChip status={v.status} /></td>
-                    <td data-label="Actions">{v.status === 'OPEN' && <button type="button" className="btn btn-small" id={`open-violation-${v.id}`} aria-label={`Open violation ${v.id}`} onClick={() => update({ violation: v.id }, true)}>{can(session, 'iam.sod.resolve') || (v.source === 'ASSIGNMENT' && can(session, 'iam.user.manage')) ? t('sodViolations.dealWithIt') : t('sodViolations.view')}</button>}</td>
+                    <td data-label={t('sodViolations.detected')}>{formatDateTime(v.detectedAt)}</td>
+                    <td data-label={t('elevation.person')}>{v.user}</td>
+                    <td data-label={t('sodViolations.rule')}><code>{v.ruleCode}</code> {v.ruleName}</td>
+                    <td data-label={t('sodViolations.severity')}><SeverityChip severity={v.severity} /></td>
+                    <td data-label={t('sodViolations.whatHappened')}>{v.source === 'ASSIGNMENT' ? t('feedback.both', { value: (v.detail.a ?? []).join(', '), detail: (v.detail.b ?? []).join(', ') }) : t('detail.sequence', { action: t(v.outcome === 'BLOCKED' ? 'detail.tried' : 'detail.did'), doing: v.detail.doing, did: v.detail.did, type: v.documentType, id: v.documentId })}</td>
+                    <td data-label={t('elevation.status')}><StatusChip status={v.status} /></td>
+                    <td data-label={t('elevation.actions')}>{v.status === 'OPEN' && <button type="button" className="btn btn-small" id={`open-violation-${v.id}`} aria-label={`Open violation ${v.id}`} onClick={() => update({ violation: v.id }, true)}><Truncate text={can(session, 'iam.sod.resolve') || (v.source === 'ASSIGNMENT' && can(session, 'iam.user.manage')) ? t('sodViolations.dealWithIt') : t('sodViolations.view')} /></button>}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <Pager meta={list.data.meta} page={page} setPage={setPage} noun="violations" />
+          <Pager meta={list.data.meta} page={page} setPage={setPage} noun={t('labels.violations')} />
         </>
       )}
       {target && <ResolveDialog key={target} id={target} onClose={close} session={session} onDone={setNotice} />}
@@ -171,10 +175,10 @@ function DormantTab({ session, location }) {
       <p role="status" className="notice" data-testid="dormant-notice">{notice}</p>
       <div className="toolbar">
         <label className="field field-inline"><span className="sr-only">{t('sodViolations.searchAccounts')}</span><input type="search" maxLength={100} placeholder={t('sodViolations.searchPerson')} value={q} onChange={(e) => { set('q', e.target.value); }} /></label>
-        {can(session, 'iam.sod.resolve') && <button type="button" className="btn btn-primary" disabled={scan.isPending} onClick={async () => { try { const r = await scan.mutateAsync(); setNotice(`${r.dormant} dormant account(s); ${r.suspended.length} suspended${r.skipped.length ? `; ${r.skipped.length} kept (${r.skipped.map((x) => `${x.user}: ${x.why}`).join(', ')})` : ''}.`); } catch (err) { setNotice(errorInfo(err).form); } }}>{scan.isPending ? t('sodViolations.checking') : t('sodViolations.checkNow')}</button>}
+        {can(session, 'iam.sod.resolve') && <button type="button" className="btn btn-primary" disabled={scan.isPending} onClick={async () => { try { const r = await scan.mutateAsync(); setNotice(t('feedback.dormant', { dormant: r.dormant, length: r.suspended.length, extra: r.skipped.length ? t('detail.kept', { count: r.skipped.length, details: r.skipped.map((x) => `${x.user}: ${x.why}`).join(', ') }) : '' })); } catch (err) { setNotice(errorInfo(err).form); } }}><Truncate text={scan.isPending ? t('sodViolations.checking') : t('sodViolations.checkNow')} /></button>}
       </div>
-      <QueryState query={list} what="the dormant accounts" permission="iam.sod.view" />
-      {list.isSuccess && !list.isPlaceholderData && rows.length === 0 && <div className="state"><h2>{t('sodViolations.noDormantAccounts')}</h2><p>{t('sodViolations.everybodyHasSignedIn')}{' '}{policy?.days ?? 90}{' '}{t('sodViolations.days')}</p></div>}
+      <QueryState query={list} what={t('query.theDormantAccounts')} permission="iam.sod.view" />
+      {list.isSuccess && !list.isPlaceholderData && rows.length === 0 && <EmptyState title={t('sodViolations.noDormantAccounts')} message={<>{t('sodViolations.everybodyHasSignedIn')}{' '}{policy?.days ?? 90}{' '}{t('sodViolations.days')}</>} />}
       {rows.length > 0 && (
         <>
           <div className="table-wrap">
@@ -184,17 +188,17 @@ function DormantTab({ session, location }) {
               <tbody>
                 {rows.map((u) => (
                   <tr key={u.id} data-testid={`dormant-${u.username}`}>
-                    <td data-label="Person">{can(session, 'iam.user.view') ? <Link to={`/admin/users?user=${u.id}`}>{u.displayName}</Link> : u.displayName} <span className="muted">({u.username})</span></td>
-                    <td data-label="Roles">{u.roles.join(', ') || t('sodViolations.none')}</td>
-                    <td data-label="Last sign-in">{u.neverSignedIn ? t('sodViolations.neverSignedIn') : formatDateTime(u.lastLoginAt)}</td>
-                    <td data-label="Days">{u.days}</td>
-                    <td data-label="State">{u.lifecycle}</td>
+                    <td data-label={t('elevation.person')}>{can(session, 'iam.user.view') ? <Link to={`/admin/users?user=${u.id}`}>{u.displayName}</Link> : u.displayName} <span className="muted">({u.username})</span></td>
+                    <td data-label={t('loginHistory.roles')}>{u.roles.join(', ') || t('sodViolations.none')}</td>
+                    <td data-label={t('loginHistory.lastSignIn')}>{u.neverSignedIn ? t('sodViolations.neverSignedIn') : formatDateTime(u.lastLoginAt)}</td>
+                    <td data-label={t('sodViolations.days2')}>{u.days}</td>
+                    <td data-label={t('loginHistory.state')}>{u.lifecycle}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <Pager meta={list.data.meta} page={page} setPage={setPage} noun="accounts" />
+          <Pager meta={list.data.meta} page={page} setPage={setPage} noun={t('labels.accounts')} />
         </>
       )}
     </>
@@ -219,12 +223,12 @@ export default function SodViolationsPage({ session }) {
     document.getElementById(`tab-${next}`)?.focus();
   };
   return (
-    <section className="audit-list" aria-labelledby="page-title">
+    <section className="iam-page audit-list" aria-labelledby="page-title">
       <nav aria-label={t('sodViolations.breadcrumb')} className="breadcrumb">{t('sodViolations.administrationSegregationOfDuties')}</nav>
       <PageHeader id="page-title" title={t('sodViolations.violationsDormantAccounts')} />
       <div role="tablist" onKeyDown={onTabKey} aria-label={t('sodViolations.report')} className="toolbar">
-        <button type="button" role="tab" tabIndex={tab === 'violations' ? 0 : -1} id="tab-violations" aria-selected={tab === 'violations'} aria-controls="panel-violations" className={`btn${tab === 'violations' ? ' btn-primary' : ''}`} onClick={() => setTab('violations')}>{t('sodViolations.violations')}</button>
-        <button type="button" role="tab" tabIndex={tab === 'dormant' ? 0 : -1} id="tab-dormant" aria-selected={tab === 'dormant'} aria-controls="panel-dormant" className={`btn${tab === 'dormant' ? ' btn-primary' : ''}`} onClick={() => setTab('dormant')}>{t('sodViolations.dormantAccounts')}</button>
+        <button type="button" role="tab" tabIndex={tab === 'violations' ? 0 : -1} id="tab-violations" aria-selected={tab === 'violations'} aria-controls="panel-violations" className={`btn${tab === 'violations' ? ' btn-primary' : ''}`} onClick={() => setTab('violations')}><Truncate text={t('sodViolations.violations')} /></button>
+        <button type="button" role="tab" tabIndex={tab === 'dormant' ? 0 : -1} id="tab-dormant" aria-selected={tab === 'dormant'} aria-controls="panel-dormant" className={`btn${tab === 'dormant' ? ' btn-primary' : ''}`} onClick={() => setTab('dormant')}><Truncate text={t('sodViolations.dormantAccounts')} /></button>
       </div>
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>{tab === 'violations' ? <ViolationsTab session={session} location={location} /> : <DormantTab session={session} location={location} />}</div>
     </section>

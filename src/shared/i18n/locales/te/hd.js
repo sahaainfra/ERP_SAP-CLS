@@ -1,5 +1,8 @@
 // తెలుగు పాఠం of the area "hd" (part 166.3; one file per area since PACK-59, as for Hindi and English, so no chunk of the Telugu text passes the bundle budget).
 export default {
+  "supportDesk.seCm": "SE, CM",
+  "supportDesk.siteDprs": "/site/dprs",
+  "supportDesk.finJournals": "fin_journals",
     "title": "సహాయం & మద్దతు",
     "subtitle": "ఏ పేజీ నుండైనా టికెట్ నమోదు చేయండి — పేజీ మరియు చివరి లోపం మద్దతు బృందం కోసం జతచేయబడతాయి — దాన్ని అనుసరించండి, నాలెడ్జ్ బేస్ మరియు విడుదల గమనికలలో సమాధానాలు చూడండి.",
     "tab.raise": "టికెట్ నమోదు",

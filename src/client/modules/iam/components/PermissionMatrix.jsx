@@ -1,8 +1,9 @@
+import Truncate from '../../../platform/design/Truncate.jsx';
+import { EmptyState } from '../../../platform/feedback/states.jsx';
 import { useMemo, useState } from 'react';
 import { useT } from '../../../platform/i18n/index.js';
 
 const NEXT = { none: 'allow', allow: 'deny', deny: 'none' };
-const LABEL = { allow: 'Allow', deny: 'Deny', none: '-' };
 
 /**
  * The permission matrix of a role: for each module, a grid of entities (rows) by actions (columns). A cell is Allow, Deny or empty.
@@ -11,6 +12,7 @@ const LABEL = { allow: 'Allow', deny: 'Deny', none: '-' };
  */
 export default function PermissionMatrix({ registry, grants, editable = false, onChange }) {
   const t = useT('iam');
+  const LABEL = { allow: t('query.allow'), deny: t('query.deny'), none: '-' };
   const [module, setModule] = useState('');
   const [q, setQ] = useState('');
   const modules = useMemo(() => [...new Set(registry.map((p) => p.module))].sort(), [registry]);
@@ -56,13 +58,13 @@ export default function PermissionMatrix({ registry, grants, editable = false, o
         </label>
         <span className="muted" data-testid="matrix-summary">{t('permissionMatrix.allowedDeniedOfPermissions', { allowed: allowed ?? '', denied: denied ?? '', registryCount: registry.length ?? '' })}</span>
       </div>
-      {byModule.length === 0 && <div className="state"><h2>{t('permissionMatrix.noPermissionsMatch')}</h2><p>{t('permissionMatrix.clearTheSearchTo')}</p></div>}
+      {byModule.length === 0 && <EmptyState title={t('permissionMatrix.noPermissionsMatch')} message={t('permissionMatrix.clearTheSearchTo')} />}
       {byModule.map(([mod, m]) => {
         const actions = [...m.actions].sort();
         return (
           <section key={mod} aria-label={`Permissions of ${mod}`} className="card">
-            <h3>{mod}{editable && <> <button type="button" className="btn btn-small" onClick={() => setAll(mod, 'allow')}>{t('permissionMatrix.allowAll')}</button> <button type="button" className="btn btn-small" onClick={() => setAll(mod, 'none')}>{t('permissionMatrix.clearAll')}</button></>}</h3>
-            <div className="table-wrap" data-no-cards="">
+            <h3>{mod}{editable && <> <button type="button" className="btn btn-small" onClick={() => setAll(mod, 'allow')}><Truncate text={t('permissionMatrix.allowAll')} /></button> <button type="button" className="btn btn-small" onClick={() => setAll(mod, 'none')}><Truncate text={t('permissionMatrix.clearAll')} /></button></>}</h3>
+            <div className="table-wrap">
               <table>
                 <caption className="sr-only">{t('permissionMatrix.permissionsOfEntitiesBy', { mod: mod ?? '' })}</caption>
                 <thead><tr><th>{t('permissionMatrix.entity')}</th>{actions.map((a) => <th key={a}>{a.replace(/_/g, ' ')}</th>)}</tr></thead>
@@ -78,7 +80,7 @@ export default function PermissionMatrix({ registry, grants, editable = false, o
                         return (
                           <td key={a} data-label={a.replace(/_/g, ' ')}>
                             {editable ? (
-                              <button type="button" className={`btn btn-small${state === 'allow' ? ' btn-primary' : ''}`} aria-label={`${p.key}: ${LABEL[state] === '-' ? 'not granted' : LABEL[state]}. Click to change`} aria-pressed={state !== 'none'} data-testid={`cell-${p.key}`} onClick={() => set(p.key)} title={p.description}>{text}</button>
+                              <button type="button" className={`btn btn-small${state === 'allow' ? ' btn-primary' : ''}`} aria-label={`${p.key}: ${LABEL[state] === '-' ? 'not granted' : LABEL[state]}. Click to change`} aria-pressed={state !== 'none'} data-testid={`cell-${p.key}`} onClick={() => set(p.key)} title={p.description}><Truncate text={text} /></button>
                             ) : (
                               <span className={`chip ${state === 'allow' ? 'chip-pass' : state === 'deny' ? 'chip-fail' : 'chip-never'}`} title={p.description} data-testid={`cell-${p.key}`}>{text}</span>
                             )}

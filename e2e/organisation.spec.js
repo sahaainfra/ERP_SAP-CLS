@@ -257,6 +257,7 @@ test('Site deactivation is blocked while a cost centre is still mapped to it, wi
   await page.getByRole('link', { name: 'BLK' }).first().click();
   await page.getByRole('tab', { name: 'Sites' }).click();
   await page.getByTestId('sites-row-BS1').getByRole('link', { name: 'BS1' }).click();
+  if (info.project.name === 'mobile') await page.getByTestId('ph-more').click();
   await page.getByRole('button', { name: 'Deactivate' }).click();
   await page.locator('dialog[open] textarea[name=reason]').fill('Site demobilised after handover');
   await page.getByRole('button', { name: 'Deactivate', exact: true }).last().click();

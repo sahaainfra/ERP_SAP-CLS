@@ -1,3 +1,5 @@
+import { iamLabel } from '../labels.js';
+import { useT } from '../../../platform/i18n/index.js';
 import { formatDateTime } from '../../../platform/format.js';
 
 const SEVERITY = { BLOCK: ['chip-bad', 'Blocks'], WARN: ['chip-not_applicable', 'Warns'], DETECT: ['chip-never', 'Detects'] };
@@ -8,19 +10,28 @@ const STATUS = {
 };
 
 /** What a rule does when it is broken, as a coloured word (never colour alone). */
-export const SeverityChip = ({ severity }) => <span className={`chip ${SEVERITY[severity]?.[0] ?? 'chip-never'}`}>{SEVERITY[severity]?.[1] ?? severity}</span>;
-export const StatusChip = ({ status }) => <span className={`chip ${STATUS[status]?.[0] ?? 'chip-never'}`}>{STATUS[status]?.[1] ?? status}</span>;
+export function SeverityChip({ severity }) {
+  const t = useT('iam');
+  return <span className={`chip ${SEVERITY[severity]?.[0] ?? 'chip-never'}`}>{iamLabel(t, SEVERITY[severity]?.[1]) ?? severity}</span>;
+}
+
+export const statusLabel = (t, status) => iamLabel(t, STATUS[status]?.[1]) ?? status;
+
+export function StatusChip({ status }) {
+  const t = useT('iam');
+  return <span className={`chip ${STATUS[status]?.[0] ?? 'chip-never'}`}>{statusLabel(t, status)}</span>;
+}
 
 /** The remaining time of an elevation, or when it ended. */
-export function remaining(e, now = Date.now()) {
-  if (e.status === 'REQUESTED') return `Asked for ${e.requestedHours} hour(s)`;
+export function remaining(e, t, now = Date.now()) {
+  if (e.status === 'REQUESTED') return t('time.asked', { hours: e.requestedHours });
   if (!e.endsAt) return '';
   const ms = Date.parse(e.endsAt) - now;
-  if (e.status !== 'ACTIVE') return `Ended ${formatDateTime(e.endsAt)}`;
-  if (Date.parse(e.startsAt) > now) return `Starts ${formatDateTime(e.startsAt)}`;
-  if (ms <= 0) return 'Ending now';
+  if (e.status !== 'ACTIVE') return t('time.ended', { time: formatDateTime(e.endsAt) });
+  if (Date.parse(e.startsAt) > now) return t('time.starts', { time: formatDateTime(e.startsAt) });
+  if (ms <= 0) return t('labels.endingNow');
   const m = Math.floor(ms / 60_000);
-  return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min left` : `${m} min left`;
+  return m >= 60 ? t('time.left', { h: Math.floor(m / 60), m: m % 60 }) : t('time.minutes', { m });
 }
 
 export const scopeWords = { COMPANY: 'The whole company', OWN: 'Own records', BRANCH: 'Branches', DEPARTMENT: 'Departments', PROJECT: 'Projects', SITE: 'Sites' };

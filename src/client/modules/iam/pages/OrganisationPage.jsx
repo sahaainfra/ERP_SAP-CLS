@@ -1,3 +1,6 @@
+import Truncate from '../../../platform/design/Truncate.jsx';
+import { iamLabel } from '../labels.js';
+import '../iam.css';
 import { useState } from 'react';
 import { GST_STATES } from '../../../../shared/gst.js';
 import { can, usePageTitle } from '../../core/pages/ui.jsx';
@@ -97,16 +100,16 @@ export default function OrganisationPage({ session }) {
     event.currentTarget.querySelectorAll('[role="tab"]')[next].focus();
   }
   return (
-    <section className="organisation-report" aria-labelledby="page-title">
+    <section className="iam-page organisation-report" aria-labelledby="page-title">
       <nav aria-label={tt('organisation.breadcrumb')} className="breadcrumb">{tt('organisation.administrationOrganisation')}</nav>
       <PageHeader id="page-title" title={tt('organisation.organisation')} />
       <div role="tablist" aria-label={tt('organisation.organisationLists')} className="actions" onKeyDown={moveTab}>
         {Object.entries(TABS).map(([id, x]) => (
-          <button key={id} type="button" role="tab" id={`tab-${id}`} aria-controls="organisation-panel" tabIndex={tab === id ? 0 : -1} aria-selected={tab === id} className={`btn${tab === id ? ' btn-primary' : ''}`} onClick={() => setTab(id)}>{x.label}</button>
+          <button key={id} type="button" role="tab" id={`tab-${id}`} aria-controls="organisation-panel" tabIndex={tab === id ? 0 : -1} aria-selected={tab === id} className={`btn${tab === id ? ' btn-primary' : ''}`} onClick={() => setTab(id)}><Truncate text={iamLabel(tt, x.label)} /></button>
         ))}
       </div>
       <div id="organisation-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
-        <OrgList key={`${session.companyId}-${tab}`} reportScope={scope} entity={tab} title={t.title} noun={t.noun} columns={t.columns} fields={t.fields} filters={t.filters} hint={t.hint} canManage={can(session, t.permission)} />
+        <OrgList key={`${session.companyId}-${tab}`} reportScope={scope} entity={tab} title={iamLabel(tt, t.title)} noun={iamLabel(tt, t.noun)} columns={t.columns} fields={t.fields} filters={t.filters} hint={iamLabel(tt, t.hint)} canManage={can(session, t.permission)} />
       </div>
     </section>
   );

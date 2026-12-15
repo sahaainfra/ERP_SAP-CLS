@@ -23,6 +23,7 @@ test('Style guide: themes side by side, the contrast report, typography with the
   await expect(page.getByRole('heading', { name: 'Design System', exact: true })).toBeVisible();
   await expect(page).toHaveTitle(/Design System/);
   await expect((await menu(page)).getByRole('link', { name: 'Design System' })).toBeVisible();
+  if (await page.locator('.sh-drawer[open]').isVisible()) await page.keyboard.press('Escape');
   for (const t of ['light', 'dark', 'high-contrast']) await expect(page.getByTestId(`preview-${t}`)).toBeVisible();
   // each preview really carries its own theme: the dark one has a dark page colour
   const bg = await page.getByTestId('preview-dark').evaluate((el) => getComputedStyle(el).backgroundColor);

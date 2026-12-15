@@ -1,3 +1,4 @@
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../platform/api/index.js';
@@ -38,8 +39,8 @@ function Secret({ label, value, onDone }) {
   return <div className="dev-secret" role="alert" data-testid="dev-secret">
     <strong>{label}</strong><p className="small">{t('secretOnce')}</p>
     <code className="dev-code">{value}</code>
-    <div className="actions-row"><button type="button" className="btn" onClick={async () => { try { await navigator.clipboard.writeText(value); setCopied(true); } catch { setCopied(false); } }}>{copied ? t('copied') : t('copy')}</button>
-      <button type="button" className="btn btn-primary" onClick={onDone}>{t('saved')}</button></div>
+    <div className="actions-row"><button type="button" className="btn" onClick={async () => { try { await navigator.clipboard.writeText(value); setCopied(true); } catch { setCopied(false); } }}><Truncate text={copied ? t('copied') : t('copy')} /></button>
+      <button type="button" className="btn btn-primary" onClick={onDone}><Truncate text={t('saved')} /></button></div>
     {copied === false && <p className="small field-error" data-testid="dev-copy-failed">{t('copyFailed')}</p>}
   </div>;
 }
@@ -68,18 +69,18 @@ function ClientCard({ c, d, act, notify, onSecret }) {
     <p className="muted small">{t('use30', { n: number(c.calls30d, { decimals: 0 }), e: number(c.errors30d, { decimals: 0 }), w: number(c.webhooks, { decimals: 0 }) })}{c.lastUsedAt ? ` · ${t('lastUsed', { at: dateTime(c.lastUsedAt) })}` : ''}</p>
     {(c.canApprove || manage) && <form className="dev-decide" noValidate onSubmit={(e) => { e.preventDefault(); if (c.canApprove) run('approve', `/admin/api/clients/requests/${c.requestId}/act`, { action: 'approve', comment: why.trim() || undefined }, () => t('n.approved', { name: c.name }), false); }} aria-busy={act.busy}>
       <FormErrors error={mine} labels={{ [f]: c.canApprove ? t('comment') : t('reason') }} testid="dev-act-errors"
-        action={mine?.status === 409 ? <button type="button" className="btn" onClick={() => act.reload()} data-testid="dev-reload">{t('reload')}</button> : null} />
+        action={mine?.status === 409 ? <button type="button" className="btn" onClick={() => act.reload()} data-testid="dev-reload"><Truncate text={t('reload')} /></button> : null} />
       <Field name={f} label={c.canApprove ? t('commentReject') : t('reasonKey')} error={mine}><input id={f} name={f} value={why} onChange={(e) => setWhy(e.target.value)} /></Field>
       <div className="actions-row">
-        {c.canApprove && <><button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="dev-approve">{t('approve')}</button>
-          <button type="button" className="btn" disabled={act.busy} onClick={() => run('reject', `/admin/api/clients/requests/${c.requestId}/act`, { action: 'reject', comment: why.trim() }, () => t('n.rejected', { name: c.name }))} data-testid="dev-reject">{t('reject')}</button></>}
-        {manage && <><button type="button" className="btn" disabled={act.busy} onClick={async () => { const r = await run('rotate', `/admin/api/clients/${c.id}/rotate`, { reason: why.trim() }, () => t('n.rotated', { name: c.name })); if (r) onSecret(r); }} data-testid="dev-rotate">{t('rotate')}</button>
-          <button type="button" className="btn" disabled={act.busy} aria-expanded={sure} onClick={() => { notify(null); if (check(tag, { [f]: why.trim().length < 5 ? t('v.reason') : null }, summary(tf))) setSure(true); }} data-testid="dev-revoke">{t('revoke')}</button></>}
+        {c.canApprove && <><button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="dev-approve"><Truncate text={t('approve')} /></button>
+          <button type="button" className="btn" disabled={act.busy} onClick={() => run('reject', `/admin/api/clients/requests/${c.requestId}/act`, { action: 'reject', comment: why.trim() }, () => t('n.rejected', { name: c.name }))} data-testid="dev-reject"><Truncate text={t('reject')} /></button></>}
+        {manage && <><button type="button" className="btn" disabled={act.busy} onClick={async () => { const r = await run('rotate', `/admin/api/clients/${c.id}/rotate`, { reason: why.trim() }, () => t('n.rotated', { name: c.name })); if (r) onSecret(r); }} data-testid="dev-rotate"><Truncate text={t('rotate')} /></button>
+          <button type="button" className="btn" disabled={act.busy} aria-expanded={sure} onClick={() => { notify(null); if (check(tag, { [f]: why.trim().length < 5 ? t('v.reason') : null }, summary(tf))) setSure(true); }} data-testid="dev-revoke"><Truncate text={t('revoke')} /></button></>}
       </div>
       {sure && <div className="dev-confirm" role="group" aria-label={t('revokeAsk', { name: c.name })} data-testid="dev-revoke-confirm">
         <p className="small">{t('revokeAsk', { name: c.name })}</p>
-        <div className="actions-row"><button type="button" className="btn" onClick={() => setSure(false)}>{t('keep')}</button>
-          <button type="button" className="btn btn-danger" disabled={act.busy} onClick={() => run('revoke', `/admin/api/clients/${c.id}/revoke`, { reason: why.trim() }, () => t('n.revoked', { name: c.name }))} data-testid="dev-revoke-yes">{t('revokeYes')}</button></div>
+        <div className="actions-row"><button type="button" className="btn" onClick={() => setSure(false)}><Truncate text={t('keep')} /></button>
+          <button type="button" className="btn btn-danger" disabled={act.busy} onClick={() => run('revoke', `/admin/api/clients/${c.id}/revoke`, { reason: why.trim() }, () => t('n.revoked', { name: c.name }))} data-testid="dev-revoke-yes"><Truncate text={t('revokeYes')} /></button></div>
       </div>}
     </form>}
   </li>;
@@ -125,7 +126,7 @@ function Clients() {
           {d.scopes.map((s) => <label key={s.code} className="dev-check"><input type="checkbox" checked={f.scopes.includes(s.code)} onChange={(e) => setF({ ...f, scopes: e.target.checked ? [...f.scopes, s.code] : f.scopes.filter((x) => x !== s.code) })} /> <code>{s.code}</code> {s.label}{s.write ? ` · ${t('writeScope')}` : ''}</label>)}</fieldset>
         <Field name="dev-reason" label={t('reason')} error={create.error}><input id="dev-reason" name="dev-reason" value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} maxLength={500} /></Field>
         {writes && <p className="small muted" data-testid="dev-needs-dir">{t('needsDir')}</p>}
-        <button type="submit" className="btn btn-primary" disabled={create.busy} data-testid="dev-create">{create.busy ? t('creating') : t('create')}</button>
+        <button type="submit" className="btn btn-primary" disabled={create.busy} data-testid="dev-create"><Truncate text={create.busy ? t('creating') : t('create')} /></button>
       </form>
     </Card>}
     {!d.rows.length ? <EmptyState title={t('noClients')} message={t('noClientsBody')} /> :
@@ -180,7 +181,7 @@ function Webhooks() {
         <Field name="dev-h-events" label={t('events')} error={create.error}><input id="dev-h-events" name="dev-h-events" value={f.events} onChange={(e) => setF({ ...f, events: e.target.value })} list="dev-event-list" aria-describedby="dev-h-events-help" /></Field>
         <p className="small muted" id="dev-h-events-help">{t('eventsHelp')}</p>
         <datalist id="dev-event-list">{(portal.data?.scopes ?? []).flatMap((s) => s.events).map((e) => <option key={e} value={e} />)}{(portal.data?.events ?? []).map((e) => <option key={e.type} value={e.type} />)}</datalist>
-        <button type="submit" className="btn btn-primary" disabled={create.busy} data-testid="dev-h-create">{create.busy ? t('creating') : t('subscribe')}</button>
+        <button type="submit" className="btn btn-primary" disabled={create.busy} data-testid="dev-h-create"><Truncate text={create.busy ? t('creating') : t('subscribe')} /></button>
       </form>
     </Card>}
     <FormErrors error={act.error} testid="dev-h-act-errors" />
@@ -191,9 +192,9 @@ function Webhooks() {
         <p className="small">{w.events.map((e) => <code key={e} className="dev-chip">{e}</code>)}</p>
         <p className="small">{t('hookStats', { ok: number(w.ok, { decimals: 0 }), wait: number(w.waiting, { decimals: 0 }), dead: number(w.dead, { decimals: 0 }) })}{w.lastDeliveryAt ? ` · ${t('lastDelivery', { at: dateTime(w.lastDeliveryAt) })}` : ''}</p>
         <div className="actions-row">
-          <button type="button" className="btn" onClick={() => go({ hook: w.id, status: '' })}>{t('showLog')}</button>
-          {q.data.canManage && <>{w.status === 'ACTIVE' && <button type="button" className="btn" disabled={act.busy} onClick={() => doAct(() => write(`/admin/api/webhooks/${w.id}/test`, {}), t('n.pinged', { url: w.url }))} data-testid="dev-ping">{t('ping')}</button>}
-            <button type="button" className="btn" disabled={act.busy} onClick={() => doAct(() => write(`/admin/api/webhooks/${w.id}/${w.status === 'ACTIVE' ? 'disable' : 'enable'}`, {}), w.status === 'ACTIVE' ? t('n.disabled', { url: w.url }) : t('n.enabled', { url: w.url }))} data-testid="dev-toggle">{w.status === 'ACTIVE' ? t('disable') : t('enable')}</button></>}
+          <button type="button" className="btn" onClick={() => go({ hook: w.id, status: '' })}><Truncate text={t('showLog')} /></button>
+          {q.data.canManage && <>{w.status === 'ACTIVE' && <button type="button" className="btn" disabled={act.busy} onClick={() => doAct(() => write(`/admin/api/webhooks/${w.id}/test`, {}), t('n.pinged', { url: w.url }))} data-testid="dev-ping"><Truncate text={t('ping')} /></button>}
+            <button type="button" className="btn" disabled={act.busy} onClick={() => doAct(() => write(`/admin/api/webhooks/${w.id}/${w.status === 'ACTIVE' ? 'disable' : 'enable'}`, {}), w.status === 'ACTIVE' ? t('n.disabled', { url: w.url }) : t('n.enabled', { url: w.url }))} data-testid="dev-toggle"><Truncate text={w.status === 'ACTIVE' ? t('disable') : t('enable')} /></button></>}
         </div>
         {q.data.canManage && w.status !== 'ACTIVE' && <p className="muted small">{t('enableToTest')}</p>}
       </li>)}</ul>}
@@ -201,18 +202,18 @@ function Webhooks() {
       <div className="toolbar">
         <Field name="dev-l-hook" label={t('webhook')}><select value={hook} onChange={(e) => go({ hook: e.target.value })}><option value="">{t('all')}</option>{q.data.rows.map((w) => <option key={w.id} value={w.id}>{w.url}</option>)}</select></Field>
         <Field name="dev-l-status" label={t('status')}><select value={status} onChange={(e) => go({ status: e.target.value })}><option value="">{t('all')}</option>{['DELIVERED', 'FAILED', 'PENDING', 'DEAD'].map((s) => <option key={s} value={s}>{t(`ds.${s}`)}</option>)}</select></Field>
-        <button type="button" className="btn" disabled={x.busy || !log.data?.total} aria-describedby="dev-log-scope" onClick={() => exp('xlsx')} data-testid="dev-log-xlsx">{x.busy ? t('exporting') : t('exportXlsx')}</button>
-        <button type="button" className="btn" disabled={x.busy || !log.data?.total} aria-describedby="dev-log-scope" onClick={() => exp('csv')} data-testid="dev-log-csv">{x.busy ? t('exporting') : t('exportCsv')}</button>
+        <button type="button" className="btn" disabled={x.busy || !log.data?.total} aria-describedby="dev-log-scope" onClick={() => exp('xlsx')} data-testid="dev-log-xlsx"><Truncate text={x.busy ? t('exporting') : t('exportXlsx')} /></button>
+        <button type="button" className="btn" disabled={x.busy || !log.data?.total} aria-describedby="dev-log-scope" onClick={() => exp('csv')} data-testid="dev-log-csv"><Truncate text={x.busy ? t('exporting') : t('exportCsv')} /></button>
       </div>
       {log.data && <p className="muted small" id="dev-log-scope" data-testid="dev-log-scope">{t('log.scope', { shown: log.data.rows.length, n: log.data.total, hook: hookName, status: what })}</p>}
       <ExportOutcome x={x} testid="dev-log-outcome" />
-      {log.isPending ? <Skeleton label={t('log')} rows={3} /> : log.error ? <ErrorState error={log.error} onRetry={log.refetch} /> : !log.data.rows.length ? <EmptyState compact title={t('noLog')} message={hook || status ? t('noLogFiltered') : t('noLogBody')} action={hook || status ? <button type="button" className="btn" onClick={() => go({ hook: '', status: '' })}>{t('showAllLog')}</button> : null} /> :
+      {log.isPending ? <Skeleton label={t('log')} rows={3} /> : log.error ? <ErrorState error={log.error} onRetry={log.refetch} /> : !log.data.rows.length ? <EmptyState compact title={t('noLog')} message={hook || status ? t('noLogFiltered') : t('noLogBody')} action={hook || status ? <button type="button" className="btn" onClick={() => go({ hook: '', status: '' })}><Truncate text={t('showAllLog')} /></button> : null} /> :
         <ul className="dev-cards">{log.data.rows.map((d) => <li key={d.id} className="dev-card" data-testid="dev-delivery">
           <div className="actions-row"><strong>{d.eventType}</strong><StatusBadge status={DL[d.status]} label={t(`ds.${d.status}`)} size="sm" /></div>
           <p className="muted small"><code>{d.eventId}</code> · {dateTime(d.createdAt)} · {t('attempts', { n: number(d.attempts, { decimals: 0 }) })}{d.responseCode ? ` · HTTP ${d.responseCode}` : ''}{d.replayOf ? ` · ${t('replayOf', { id: d.replayOf })}` : ''}</p>
           {d.error && <p className="small dev-problem">{d.error}</p>}
           {d.nextAttemptAt && <p className="muted small">{t('nextTry', { at: dateTime(d.nextAttemptAt) })}</p>}
-          {q.data.canManage && <div className="actions-row"><button type="button" className="btn" disabled={act.busy} onClick={() => doAct(() => write(`/admin/api/deliveries/${d.id}/replay`, {}), t('n.replayed', { id: d.eventId }))} data-testid="dev-replay">{t('replay')}</button></div>}
+          {q.data.canManage && <div className="actions-row"><button type="button" className="btn" disabled={act.busy} onClick={() => doAct(() => write(`/admin/api/deliveries/${d.id}/replay`, {}), t('n.replayed', { id: d.eventId }))} data-testid="dev-replay"><Truncate text={t('replay')} /></button></div>}
         </li>)}</ul>}
     </Card>
   </>;
@@ -263,7 +264,7 @@ function Portal() {
         <div className="actions-row"><strong><code>{e.method} {e.fullPath}</code></strong>{e.deprecated ? <StatusBadge status="AT_RISK" label={t('deprecated', { d: e.sunset })} size="sm" /> : <StatusBadge status="APPROVED" label={e.version} size="sm" />}</div>
         <p className="small">{e.summary}</p>
         <p className="muted small">{t('needs', { s: e.scope })}{e.bulk ? ` · ${t('bulkOk')}` : ''}{e.replacement ? ` · ${t('useInstead', { r: e.replacement })}` : ''}</p>
-        <div className="actions-row"><button type="button" className="btn" aria-expanded={open === e.id} onClick={() => setOpen(open === e.id ? null : e.id)}>{open === e.id ? t('hideCode') : t('showCode')}</button></div>
+        <div className="actions-row"><button type="button" className="btn" aria-expanded={open === e.id} onClick={() => setOpen(open === e.id ? null : e.id)}><Truncate text={open === e.id ? t('hideCode') : t('showCode')} /></button></div>
         {open === e.id && <pre className="dev-code" data-testid="dev-snippet">{snippet(lang, e, base)}</pre>}
       </li>)}</ul></div>
     </Card>
@@ -275,7 +276,7 @@ function Portal() {
         <Field name="dev-t-secret" label={t('clientSecret')} error={run.error}><input id="dev-t-secret" name="dev-t-secret" type="password" value={tryit.secret} onChange={(e) => setTry({ ...tryit, secret: e.target.value })} autoComplete="off" /></Field>
         <Field name="dev-t-endpoint" label={t('endpoint')} error={run.error}><select id="dev-t-endpoint" name="dev-t-endpoint" value={tryit.endpoint} onChange={(e) => setTry({ ...tryit, endpoint: e.target.value })}><option value="">{t('choose')}</option>{p.endpoints.filter((e) => e.method === 'GET').map((e) => <option key={e.id} value={e.id}>{e.method} {e.fullPath}</option>)}</select></Field>
         <Field name="dev-t-query" label={t('query')}><input value={tryit.query} onChange={(e) => setTry({ ...tryit, query: e.target.value })} placeholder={t('apiPlatform.page1Pagesize5')} /></Field>
-        <button type="submit" className="btn btn-primary" disabled={run.busy} data-testid="dev-t-send">{run.busy ? t('sending') : t('send')}</button>
+        <button type="submit" className="btn btn-primary" disabled={run.busy} data-testid="dev-t-send"><Truncate text={run.busy ? t('sending') : t('send')} /></button>
       </form>
       {result && <div data-testid="dev-t-result" role="status"><p className="small"><StatusBadge status={result.status < 400 ? 'APPROVED' : 'REJECTED'} label={`HTTP ${result.status}`} size="sm" />{result.limit != null ? ` · ${t('remaining', { n: result.limit })}` : ''}</p><pre className="dev-code">{JSON.stringify(result.body, null, 2).slice(0, 4000)}</pre></div>}
     </Card>
@@ -325,7 +326,7 @@ export function ApiPlatform() {
   usePageTitle(t('title'));
   const tabs = ['clients', 'webhooks', ...(can(session.data, 'adm.api.portal') ? ['portal'] : []), 'usage'];
   const tab = tabs.includes(search.get('tab')) ? search.get('tab') : 'clients';
-  return <section aria-labelledby="dev-h" className="fin-page fin-masters adm-dev" data-testid="dev-page">
+  return <section aria-labelledby="dev-h" className="admin-page fin-page fin-masters adm-dev" data-testid="dev-page">
     <PageHeader id="dev-h" title={t('title')} subtitle={t('subtitle')} />
     <div data-testid="dev-tabs"><Tabs prefix="dev" label={t('title')} tabs={tabs.map((k) => [k, t(`tab.${k}`)])} value={tab} onChange={(k) => go({ tab: k === 'clients' ? '' : k, hook: '', status: '' })} /></div>
     <div id="dev-panel" role="tabpanel" aria-labelledby={`dev-tab-${tab}`}>

@@ -1,5 +1,10 @@
+import QueryState from '../components/QueryState.jsx';
+import Truncate from '../../../platform/design/Truncate.jsx';
+import { iamLabel } from '../labels.js';
+import { EmptyState } from '../../../platform/feedback/states.jsx';
+import '../iam.css';
 import { useState } from 'react';
-import { QueryState, can, usePageTitle } from '../../core/pages/ui.jsx';
+import { can, usePageTitle } from '../../core/pages/ui.jsx';
 import { useOrgTree } from '../api/org.js';
 import OrgList, { StatusChip, labelOf } from '../components/OrgList.jsx';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
@@ -26,7 +31,7 @@ const Branch = ({ nodes }) => (
   <ul className="chart-plain">
     {nodes.map((n) => (
       <li key={n.id} data-testid={`cc-${n.code}`}>
-        <strong>{n.code}</strong> {n.name} <span className="chip chip-not_applicable">{labelOf(TYPES, n.type)}</span> {n.linkedType && <span className="muted small">{labelOf(LINKS, n.linkedType)} #{n.linkedId}</span>} {n.status !== 'ACTIVE' && <StatusChip status={n.status} />}
+        <strong>{n.code}</strong> {n.name} <span className="chip chip-not_applicable"><Truncate text={labelOf(TYPES, n.type)} /></span> {n.linkedType && <span className="muted small">{labelOf(LINKS, n.linkedType)} #{n.linkedId}</span>} {n.status !== 'ACTIVE' && <StatusChip status={n.status} />}
         {n.children.length > 0 && <Branch nodes={n.children} />}
       </li>
     ))}
@@ -43,11 +48,11 @@ function Hierarchy({ scope, canManage }) {
   const nodes = tree.isSuccess ? tree.data.costCentres : null;
   return (
     <>
-      <QueryState query={tree} what="the hierarchy" permission="org.view" />
+      <QueryState query={tree} what={t('query.theHierarchy')} permission="org.view" />
       {nodes && <p role="status" className="organisation-summary">
         {scope} · {t('organisation.allRecords')} · {t('organisation.matching', { total: countCentres(nodes) })} · {t('organisation.updated', { time: formatDateTime(new Date(tree.dataUpdatedAt).toISOString()) })}
       </p>}
-      {nodes && (nodes.length === 0 ? <div className="state"><h2>{t('costCentres.noCostOrProfit')}</h2>{canManage && <p>{t('costCentres.addTheFirstOne')}</p>}</div> : <Branch nodes={nodes} />)}
+      {nodes && (nodes.length === 0 ? <EmptyState title={t('costCentres.noCostOrProfit')} message={canManage && (t('costCentres.addTheFirstOne'))} /> : <Branch nodes={nodes} />)}
     </>
   );
 }
@@ -67,17 +72,17 @@ export default function CostCentresPage({ session }) {
     event.currentTarget.querySelector(`#cctab-${next}`).focus();
   }
   return (
-    <section className="organisation-report" aria-labelledby="page-title">
+    <section className="iam-page organisation-report" aria-labelledby="page-title">
       <nav aria-label={t('costCentres.breadcrumb')} className="breadcrumb">{t('costCentres.administrationOrganisationCostProfit')}</nav>
       <PageHeader id="page-title" title={t('costCentres.costProfitCentres')} />
       <div onKeyDown={moveTab} role="tablist" aria-label={t('costCentres.views')} className="actions">
         {[['list', 'List'], ['hierarchy', 'Hierarchy']].map(([id, label]) => (
-          <button key={id} type="button" role="tab" id={`cctab-${id}`} aria-controls="cost-centres-panel" tabIndex={view === id ? 0 : -1} aria-selected={view === id} className={`btn${view === id ? ' btn-primary' : ''}`} onClick={() => setView(id)}>{label}</button>
+          <button key={id} type="button" role="tab" id={`cctab-${id}`} aria-controls="cost-centres-panel" tabIndex={view === id ? 0 : -1} aria-selected={view === id} className={`btn${view === id ? ' btn-primary' : ''}`} onClick={() => setView(id)}><Truncate text={iamLabel(t, label)} /></button>
         ))}
       </div>
       <div id="cost-centres-panel" role="tabpanel" aria-labelledby={`cctab-${view}`}>
         {view === 'list'
-          ? <OrgList reportScope={scope} entity="cost-centres" title={t('costCentres.costCentres')} noun="cost centre" columns={COLUMNS} fields={FIELDS} canManage={canManage} filters={[{ name: 'type', label: 'Kind', options: TYPES }, { name: 'linkedType', label: 'Mapped to', options: LINKS }]} hint="Cost and profit centres form a hierarchy and can be mapped to a department, a project or a site." />
+          ? <OrgList reportScope={scope} entity="cost-centres" title={t('costCentres.costCentres')} noun={t('labels.costCentreLower')} columns={COLUMNS} fields={FIELDS} canManage={canManage} filters={[{ name: 'type', label: 'Kind', options: TYPES }, { name: 'linkedType', label: 'Mapped to', options: LINKS }]} hint={t('labels.costAndProfitCentresFormAHierarchy')} />
           : <Hierarchy scope={scope} canManage={canManage} />}
       </div>
     </section>

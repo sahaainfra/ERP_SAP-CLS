@@ -1,6 +1,10 @@
+import QueryState from './QueryState.jsx';
+import Truncate from '../../../platform/design/Truncate.jsx';
+import PlainTable from '../../../platform/list/TableTools.jsx';
+import { EmptyState } from '../../../platform/feedback/states.jsx';
 import { useState } from 'react';
 import { formatDate, formatDateTime } from '../../../platform/format.js';
-import { Field, FormDialog, Link, QueryState, errorInfo } from '../../core/pages/ui.jsx';
+import { Field, FormDialog, Link, errorInfo } from '../../core/pages/ui.jsx';
 import { useOrgAssign, useOrgCancelAssignment, useOrgHistory, useOrgRequests, useOrgUsers } from '../api/org.js';
 import { useT } from '../../../platform/i18n/index.js';
 
@@ -16,8 +20,8 @@ export function RequestsPanel({ entity, id }) {
   const rows = q.data ?? [];
   return (
     <>
-      <QueryState query={q} what="approval requests" permission="org.view" />
-      {q.data && rows.length === 0 && <div className="state"><h2>{t('objectPanels.noApprovalRequests')}</h2><p>{t('objectPanels.requestsToActivateThis')}</p></div>}
+      <QueryState query={q} what={t('query.approvalRequests')} permission="org.view" />
+      {q.data && rows.length === 0 && <EmptyState title={t('objectPanels.noApprovalRequests')} message={t('objectPanels.requestsToActivateThis')} />}
       {rows.map((r) => (
         <article key={r.id} className="card" data-testid={`request-${r.id}`}>
           <h3>{r.title} <span className={`chip ${REQUEST_CHIP[r.status]}`}>{REQUEST_STATUS[r.status] ?? r.status}</span></h3>
@@ -25,7 +29,7 @@ export function RequestsPanel({ entity, id }) {
           <ol className="steps">
             {r.chain.map((role, i) => {
               const s = r.steps.find((x) => x.stepNo === i + 1);
-              return <li key={role}>{role}: {s ? `${s.decision.toLowerCase()} by ${s.decidedBy}${s.comment ? ` (${s.comment})` : ''}` : r.status === 'SUBMITTED' && r.currentStep === i + 1 ? t('objectPanels.waitingForADecision') : t('objectPanels.notReached')}</li>;
+              return <li key={role}>{role}: {s ? t('detail.decision', { decision: s.decision.toLowerCase(), name: s.decidedBy, comment: s.comment ? ` (${s.comment})` : '' }) : r.status === 'SUBMITTED' && r.currentStep === i + 1 ? t('objectPanels.waitingForADecision') : t('objectPanels.notReached')}</li>;
             })}
           </ol>
         </article>
@@ -49,34 +53,34 @@ export function HistoryPanel({ entity, id, canManage }) {
   const h = q.data;
   return (
     <>
-      <QueryState query={q} what="the history" permission="org.view" />
+      <QueryState query={q} what={t('query.theHistory')} permission="org.view" />
       {h && (
         <>
           {h.assignments.length > 0 && (
             <>
-              <h3>{t('objectPanels.assignments')}</h3>
-              <div className="table-wrap">
-                <table>
-                  <caption className="sr-only">{t('objectPanels.effectiveDatedAssignments')}</caption>
-                  <thead><tr><th>{t('objectPanels.role')}</th><th>{t('objectPanels.person')}</th><th>{t('objectPanels.from')}</th><th>{t('objectPanels.to')}</th><th>{t('objectPanels.why')}</th><th /></tr></thead>
-                  <tbody>
-                    {h.assignments.map((a) => (
-                      <tr key={a.id} data-testid={`assignment-${a.id}`}>
-                        <td data-label="Role">{ROLE[a.role]}</td>
-                        <td data-label="Person">{a.userName ?? a.user ?? t('objectPanels.vacant')}</td>
-                        <td data-label="From">{formatDate(a.effectiveFrom)}{a.pending && <> <span className="chip chip-not_applicable">{t('objectPanels.scheduled')}</span></>}</td>
-                        <td data-label="To">{a.effectiveTo ? formatDate(a.effectiveTo) : a.pending ? '' : t('objectPanels.current')}</td>
-                        <td data-label="Why">{a.reason}</td>
-                        <td>{a.pending && canManage && <button type="button" className="btn btn-small" onClick={() => cancel.mutateAsync({ id, assignmentId: a.id }).catch((e) => setError(e.message))}>{t('objectPanels.cancel')}</button>}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <h3><Truncate lines={2} text={t('objectPanels.assignments')} /></h3>
+              <PlainTable title={t('objectPanels.effectiveDatedAssignments')} rows={h.assignments} actions={t('orgList.actions')} columns={[
+                { key: 'role', label: t('objectPanels.role'), value: row => ROLE[row.role] },
+                { key: 'user', label: t('objectPanels.person'), value: row => row.userName ?? row.user ?? t('objectPanels.vacant') },
+                { key: 'effectiveFrom', label: t('objectPanels.from'), type: 'date' },
+                { key: 'effectiveTo', label: t('objectPanels.to'), type: 'date' },
+                { key: 'reason', label: t('objectPanels.why') },
+              ]}>
+                {(a) => (
+                  <tr key={a.id} data-testid={`assignment-${a.id}`}>
+                    <td data-label={t('elevation.role')}>{ROLE[a.role]}</td>
+                    <td data-label={t('elevation.person')}>{a.userName ?? a.user ?? t('objectPanels.vacant')}</td>
+                    <td data-label={t('loginHistory.from')}>{formatDate(a.effectiveFrom)}{a.pending && <> <span className="chip chip-not_applicable"><Truncate text={t('objectPanels.scheduled')} /></span></>}</td>
+                    <td data-label={t('loginHistory.to')}>{a.effectiveTo ? formatDate(a.effectiveTo) : a.pending ? '' : t('objectPanels.current')}</td>
+                    <td data-label={t('effective.why')}><Truncate lines={2} text={a.reason} /></td>
+                    <td>{a.pending && canManage && <button type="button" className="btn btn-small" onClick={() => cancel.mutateAsync({ id, assignmentId: a.id }).catch((e) => setError(e.message))}><Truncate text={t('objectPanels.cancel')} /></button>}</td>
+                  </tr>
+                )}
+              </PlainTable>
               {error && <p className="field-error" role="alert">{error}</p>}
             </>
           )}
-          <h3>{t('objectPanels.auditTrail')}</h3>
+          <h3><Truncate lines={2} text={t('objectPanels.auditTrail')} /></h3>
           {h.audit.length === 0 ? <p className="muted">{t('objectPanels.nothingRecordedYet')}</p> : (
             <div className="table-wrap">
               <table>
@@ -84,7 +88,7 @@ export function HistoryPanel({ entity, id, canManage }) {
                 <thead><tr><th>{t('objectPanels.whenIst')}</th><th>{t('objectPanels.what')}</th><th>{t('objectPanels.by')}</th><th>{t('objectPanels.reason')}</th></tr></thead>
                 <tbody>
                   {h.audit.map((a, i) => (
-                    <tr key={i}><td data-label="When">{formatDateTime(a.at)}</td><td data-label="What">{describe(a)}</td><td data-label="By">{a.actor}</td><td data-label="Reason">{a.reason ?? ''}</td></tr>
+                    <tr key={i}><td data-label={t('elevation.when')}>{formatDateTime(a.at)}</td><td data-label={t('sessions.what')}>{describe(a)}</td><td data-label={t('policy.by')}><Truncate text={a.actor} /></td><td data-label={t('elevation.reason')}>{a.reason ?? ''}</td></tr>
                   ))}
                 </tbody>
               </table>
@@ -114,7 +118,7 @@ export function AssignDialog({ dialogRef, entity, row, role, onDone }) {
           const userId = String(f.get('userId'));
           const out = await assign.mutateAsync({ id: row.id, userId: userId ? Number(userId) : null, effectiveFrom: String(f.get('effectiveFrom')), reason: String(f.get('reason')) });
           dialogRef.current?.close();
-          onDone?.(out.applied ? 'The change took effect.' : `The change is scheduled for ${formatDate(out.effectiveFrom)}.`);
+          onDone?.(out.applied ? t('feedback.effective') : t('feedback.scheduled', { value: formatDate(out.effectiveFrom) }));
         } catch (err) {
           setError(errorInfo(err));
         }
@@ -126,7 +130,7 @@ export function AssignDialog({ dialogRef, entity, row, role, onDone }) {
           {(users.data ?? []).map((u) => <option key={u.id} value={u.id}>{u.displayName} ({u.username})</option>)}
         </select>
       </Field>
-      <Field label={t('objectPanels.effectiveFrom')} name="effectiveFrom" error={error} hint="Today or earlier takes effect now; a later date waits for that day.">
+      <Field label={t('objectPanels.effectiveFrom')} name="effectiveFrom" error={error} hint={t('labels.todayOrEarlierTakesEffectNowA')}>
         <input type="date" name="effectiveFrom" required defaultValue={today()} />
       </Field>
     </FormDialog>
@@ -161,7 +165,7 @@ export function ReasonDialog({ dialogRef, title, submitLabel, onRun, children, o
     >
       {children}
       {error?.blockers?.length > 0 && (
-        <div className="state state-error" role="alert" data-testid="blockers"><h3>{t('objectPanels.blockedByOpenRecords')}</h3><ul>{error.blockers.map((b, i) => <li key={i}>{b.message}</li>)}</ul></div>
+        <div className="state state-error" role="alert" data-testid="blockers"><h3><Truncate lines={2} text={t('objectPanels.blockedByOpenRecords')} /></h3><ul>{error.blockers.map((b, i) => <li key={i}>{b.message}</li>)}</ul></div>
       )}
     </FormDialog>
   );

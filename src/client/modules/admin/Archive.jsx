@@ -1,3 +1,5 @@
+import Truncate from '../../platform/design/Truncate.jsx';
+import ReportTable from './ReportTable.jsx';
 import { useRef, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { api } from '../../platform/api/index.js';
@@ -49,10 +51,10 @@ function Decide({ item, path, onDone }) {
   };
   return <form className="arc-form" noValidate onSubmit={(e) => { e.preventDefault(); decide('approve'); }} aria-busy={act.busy}>
     <FormErrors error={act.error} labels={{ [fld]: t('comment') }} testid="arc-act-errors"
-      action={act.error?.status === 409 ? <button type="button" className="btn" onClick={() => act.reload()} data-testid="arc-reload">{t('reload')}</button> : null} />
+      action={act.error?.status === 409 ? <button type="button" className="btn" onClick={() => act.reload()} data-testid="arc-reload"><Truncate text={t('reload')} /></button> : null} />
     <Field name={fld} label={t('comment')} error={act.error}><input id={fld} name={fld} value={comment} onChange={(e) => setComment(e.target.value)} maxLength={500} /></Field>
-    <button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="arc-approve">{t('approve')}</button>
-    <button type="button" className="btn" disabled={act.busy} onClick={() => decide('reject')} data-testid="arc-reject">{t('reject')}</button>
+    <button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="arc-approve"><Truncate text={t('approve')} /></button>
+    <button type="button" className="btn" disabled={act.busy} onClick={() => decide('reject')} data-testid="arc-reject"><Truncate text={t('reject')} /></button>
   </form>;
 }
 
@@ -88,7 +90,7 @@ function PolicyCard({ c, canManage }) {
       <Field name={n('y')} label={t('retention')} error={act.error}><input id={n('y')} name={n('y')} inputMode="numeric" value={f.years} onChange={set('years')} /></Field>
       <Field name={n('a')} label={t('after')}><select id={n('a')} name={n('a')} value={f.action} onChange={set('action')}>{['DISPOSE', 'ANONYMISE', 'REVIEW'].map((a) => <option key={a} value={a}>{t(`act.${a}`)}</option>)}</select></Field>
       <Field name={n('b')} label={t('basis')} error={act.error}><input id={n('b')} name={n('b')} value={f.basis} onChange={set('basis')} maxLength={300} /></Field>
-      <button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="arc-save-policy">{act.busy ? t('saving') : t('savePolicy')}</button>
+      <button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="arc-save-policy"><Truncate text={act.busy ? t('saving') : t('savePolicy')} /></button>
     </form>}
   </li>;
 }
@@ -128,7 +130,7 @@ function Jobs({ data }) {
         <div className="arc-form">
           <Field name="arc-j-class" label={t('recordClass')}><select id="arc-j-class" value={f.recordClass} onChange={(e) => change({ recordClass: e.target.value })}>{withPolicy.map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}</select></Field>
           <label className="arc-check"><input type="checkbox" checked={f.closedProjectsOnly} onChange={(e) => change({ closedProjectsOnly: e.target.checked })} /> {t('closedOnly')}</label>
-          <button type="button" className="btn" disabled={pv.isPending} aria-busy={pv.isPending || undefined} onClick={() => pv.mutate()} data-testid="arc-preview">{pv.isPending ? t('counting') : t('preview')}</button>
+          <button type="button" className="btn" disabled={pv.isPending} aria-busy={pv.isPending || undefined} onClick={() => pv.mutate()} data-testid="arc-preview"><Truncate text={pv.isPending ? t('counting') : t('preview')} /></button>
         </div>
         {pv.error && <div role="alert" className="field-error" data-testid="arc-preview-failed"><p>{t('previewFailed', { why: pv.error.message ?? '' })}</p></div>}
         {p && <p className="small" role="status" data-testid="arc-preview-result">{t('previewLine', { e: number(p.eligible, { decimals: 0 }), h: number(p.held, { decimals: 0 }) })} {p.cutoff ? t('cutoff', { d: p.cutoff }) : t('closedScope')}</p>}
@@ -136,7 +138,7 @@ function Jobs({ data }) {
         {p?.eligible > 0 && <form className="arc-form" noValidate onSubmit={(e) => { e.preventDefault(); create(); }} aria-busy={act.busy}>
           <FormErrors error={act.error} labels={{ 'arc-j-reason': t('reason') }} testid="arc-job-errors" />
           <Field name="arc-j-reason" label={t('reason')} error={act.error}><input id="arc-j-reason" name="arc-j-reason" value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} maxLength={500} /></Field>
-          <button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="arc-create-job">{act.busy ? t('sending') : t('sendJob')}</button>
+          <button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="arc-create-job"><Truncate text={act.busy ? t('sending') : t('sendJob')} /></button>
         </form>}
       </>}
     </Card>}
@@ -186,7 +188,7 @@ function Holds({ data }) {
         <Field name="arc-h-entity" label={t('holdOn')}><select id="arc-h-entity" value={f.entity} onChange={(e) => setF({ ...f, entity: e.target.value })}><option value="org_projects">{t('project')}</option>{data.classes.map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}</select></Field>
         <Field name="arc-h-id" label={t('recordId')} error={place.error}><input id="arc-h-id" name="arc-h-id" inputMode="numeric" value={f.entityId} onChange={(e) => setF({ ...f, entityId: e.target.value })} /></Field>
         <Field name="arc-h-reason" label={t('reason')} error={place.error}><input id="arc-h-reason" name="arc-h-reason" value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} maxLength={500} /></Field>
-        <button type="submit" className="btn btn-primary" disabled={place.busy} data-testid="arc-hold">{place.busy ? t('placing') : t('placeHold')}</button>
+        <button type="submit" className="btn btn-primary" disabled={place.busy} data-testid="arc-hold"><Truncate text={place.busy ? t('placing') : t('placeHold')} /></button>
       </form>
     </Card>}
     {q.isPending ? <Skeleton label={t('tab.holds')} rows={3} /> : q.error ? <ErrorState error={q.error} onRetry={q.refetch} /> : <>
@@ -197,9 +199,9 @@ function Holds({ data }) {
           <p className="small">{h.reason}</p><p className="muted small">{h.placedBy} · {dateTime(h.placedAt)}</p>
           {q.data.canHold && <form className="arc-form" noValidate onSubmit={(e) => { e.preventDefault(); release(h); }} aria-busy={rel.busy}>
             <FormErrors error={mine} labels={{ [`arc-r-${h.id}`]: t('releaseReason') }} testid="arc-release-errors"
-              action={mine?.status === 409 ? <button type="button" className="btn" onClick={() => rel.reload()} data-testid="arc-reload">{t('reload')}</button> : null} />
+              action={mine?.status === 409 ? <button type="button" className="btn" onClick={() => rel.reload()} data-testid="arc-reload"><Truncate text={t('reload')} /></button> : null} />
             <Field name={`arc-r-${h.id}`} label={t('releaseReason')} error={mine}><input id={`arc-r-${h.id}`} name={`arc-r-${h.id}`} value={why[h.id] ?? ''} onChange={(e) => setWhy({ ...why, [h.id]: e.target.value })} maxLength={500} /></Field>
-            <button type="submit" className="btn" disabled={rel.busy} data-testid="arc-release">{t('release')}</button>
+            <button type="submit" className="btn" disabled={rel.busy} data-testid="arc-release"><Truncate text={t('release')} /></button>
           </form>}
         </li>; })}</ul>}
     </>}
@@ -220,10 +222,10 @@ function RecordView({ id }) {
     <p className="small" data-testid="arc-integrity">{r.intact == null ? t('payloadGone') : r.intact ? t('intact') : t('notIntact')} · <code className="arc-code">{r.sha256}</code></p>
     <p className="muted small">{t('jobPolicy', { job: r.job.id, by: r.job.approvedBy ?? '—', y: r.policy.retentionYears ?? '—', basis: r.policy.legalBasis ?? '—' })}{r.held ? ` · ${t('onHold')}` : ''}</p>
     {masked && <p className="muted small" data-testid="arc-masked">{t('masked')}</p>}
-    {fields.length > 0 && <Scroll label={t('snapshot')}><table className="arc-table"><caption className="muted small">{t('snapshotCaption', { n: Math.min(fields.length, 40), total: fields.length })}</caption><tbody>{fields.slice(0, 40).map(([k, v]) => <tr key={k}><th scope="row">{k}</th><td>{String(v)}</td></tr>)}</tbody></table></Scroll>}
-    <h3 className="arc-h">{t('trail')}</h3>
+    {fields.length > 0 && <Scroll label={t('snapshot')}><table className="arc-table"><caption className="muted small">{t('snapshotCaption', { n: Math.min(fields.length, 40), total: fields.length })}</caption><tbody>{fields.slice(0, 40).map(([k, v]) => <tr key={k}><th scope="row">{k}</th><td data-label={k}>{String(v)}</td></tr>)}</tbody></table></Scroll>}
+    <h3 className="arc-h"><Truncate lines={2} text={t('trail')} /></h3>
     {!r.trail.length ? <p className="muted small">{t('noTrail')}</p> : <ul className="arc-list">{r.trail.map((x, i) => <li key={i} className="small">{dateTime(x.at)} · {x.action} · {x.actor}{x.reason ? ` · ${x.reason}` : ''}</li>)}</ul>}
-    <button type="button" className="btn" onClick={() => go({ record: '' })} data-testid="arc-close">{t('m.back')}</button>
+    <button type="button" className="btn" onClick={() => go({ record: '' })} data-testid="arc-close"><Truncate text={t('m.back')} /></button>
   </Card>;
 }
 
@@ -238,19 +240,19 @@ function Records() {
   return <>
     <form className="arc-form" role="search" onSubmit={(e) => { e.preventDefault(); go({ q: text.trim(), record: '' }); }}>
       <Field name="arc-q" label={t('searchRef')}><input id="arc-q" type="search" value={text} onChange={(e) => setText(e.target.value)} maxLength={60} /></Field>
-      <button type="submit" className="btn">{t('search')}</button>
+      <button type="submit" className="btn"><Truncate text={t('search')} /></button>
     </form>
     {sel && <RecordView key={sel} id={sel} />}
     {q.isPending ? <Skeleton label={t('tab.records')} rows={3} /> : q.error ? <ErrorState error={q.error} onRetry={q.refetch} /> : <>
       <p className="muted small" data-testid="arc-records-scope">{term ? t('records.scopeQ', { n: number(q.data.rows.length, { decimals: 0 }), total: number(q.data.total, { decimals: 0 }), q: term }) : t('records.scope', { n: number(q.data.rows.length, { decimals: 0 }), total: number(q.data.total, { decimals: 0 }) })}</p>
       {!q.data.rows.length ? (term
-        ? <EmptyState title={t('noMatch', { q: term })} message={t('noMatchBody')} action={<button type="button" className="btn" onClick={() => { setText(''); go({ q: '', record: '' }); }} data-testid="arc-show-all">{t('showAll')}</button>} />
+        ? <EmptyState title={t('noMatch', { q: term })} message={t('noMatchBody')} action={<button type="button" className="btn" onClick={() => { setText(''); go({ q: '', record: '' }); }} data-testid="arc-show-all"><Truncate text={t('showAll')} /></button>} />
         : <EmptyState title={t('noRecords')} message={t('noRecordsBody')} />) :
         <Card title={t('tab.records')} count={{ shown: q.data.rows.length, total: q.data.total }} testid="arc-records">
           <ul className="arc-cards">{q.data.rows.map((r) => <li key={r.id} className="arc-card" data-testid="arc-record">
             <div className="actions-row"><strong>{r.ref}</strong><StatusBadge status={r.disposedAt ? 'CANCELLED' : 'APPROVED'} label={r.disposedAt ? t(`d.${r.disposal}`) : t('archived')} size="sm" /></div>
             <p className="muted small">{r.label} · {r.recordDate} · {t('archivedAt', { at: dateTime(r.archivedAt) })}</p>
-            <button type="button" className="btn" onClick={() => go({ record: r.id })} aria-label={t('openRef', { ref: r.ref })} data-testid="arc-open">{t('open')}</button>
+            <button type="button" className="btn" onClick={() => go({ record: r.id })} aria-label={t('openRef', { ref: r.ref })} data-testid="arc-open"><Truncate text={t('open')} /></button>
           </li>)}</ul>
         </Card>}
     </>}
@@ -293,7 +295,7 @@ function Disposal({ data }) {
           <FormErrors error={prop.error} labels={{ 'arc-d-class': t('recordClass'), 'arc-d-reason': t('reason') }} testid="arc-propose-errors" />
           <Field name="arc-d-class" label={t('recordClass')} error={prop.error}><select id="arc-d-class" name="arc-d-class" value={f.recordClass} onChange={(ev) => setF({ ...f, recordClass: ev.target.value })}>{withPolicy.map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}</select></Field>
           <Field name="arc-d-reason" label={t('reason')} error={prop.error}><input id="arc-d-reason" name="arc-d-reason" value={f.reason} onChange={(ev) => setF({ ...f, reason: ev.target.value })} maxLength={500} /></Field>
-          <button type="submit" className="btn btn-primary" disabled={prop.busy} data-testid="arc-propose-send">{prop.busy ? t('sending') : t('proposeBtn')}</button>
+          <button type="submit" className="btn btn-primary" disabled={prop.busy} data-testid="arc-propose-send"><Truncate text={prop.busy ? t('sending') : t('proposeBtn')} /></button>
         </form>}
     </Card>}
     <Card title={t('disposals')} testid="arc-disposals">{dq.isPending ? <Skeleton label={t('disposals')} rows={2} /> : dq.error ? <ErrorState error={dq.error} onRetry={dq.refetch} /> : <>
@@ -302,7 +304,7 @@ function Disposal({ data }) {
         <div className="actions-row"><strong>{d.label} #{d.id}</strong><StatusBadge status={ST[d.status]} label={t(`s.${d.status}`)} size="sm" /></div>
         <p className="small">{t('disposalLine', { n: number(d.records, { decimals: 0 }), h: number(d.held, { decimals: 0 }), a: t(`act.${d.action}`) })}{d.status === 'DONE' ? ` · ${t('disposedLine', { d: d.disposed, a: d.anonymised })}` : ''}</p>
         <p className="muted small">{d.by} · {dateTime(d.createdAt)}</p>
-        {d.certificateNo && <button type="button" className="btn" disabled={x.busy} onClick={() => x.get(() => downloadReport(`/api/v1/admin/archive/disposals/${d.id}/certificate`, `${d.certificateNo}.pdf`), t('x.cert', { no: d.certificateNo }))} data-testid="arc-cert">{x.busy ? t('x.saving') : t('certificate', { no: d.certificateNo })}</button>}
+        {d.certificateNo && <button type="button" className="btn" disabled={x.busy} onClick={() => x.get(() => downloadReport(`/api/v1/admin/archive/disposals/${d.id}/certificate`, `${d.certificateNo}.pdf`), t('x.cert', { no: d.certificateNo }))} data-testid="arc-cert"><Truncate text={x.busy ? t('x.saving') : t('certificate', { no: d.certificateNo })} /></button>}
         <Decide item={d} path="/admin/archive/disposals" onDone={setNotice} />
       </li>)}</ul>}
     </>}</Card>
@@ -312,7 +314,7 @@ function Disposal({ data }) {
         <Field name="arc-e-id" label={t('employeeId')} error={er.error}><input id="arc-e-id" name="arc-e-id" inputMode="numeric" value={e.subjectId} onChange={(ev) => setE({ ...e, subjectId: ev.target.value })} /></Field>
         <Field name="arc-e-basis" label={t('requestBasis')} error={er.error}><input id="arc-e-basis" name="arc-e-basis" value={e.basis} onChange={(ev) => setE({ ...e, basis: ev.target.value })} maxLength={300} /></Field>
         <Field name="arc-e-reason" label={t('reason')} error={er.error}><input id="arc-e-reason" name="arc-e-reason" value={e.reason} onChange={(ev) => setE({ ...e, reason: ev.target.value })} maxLength={500} /></Field>
-        <button type="submit" className="btn btn-primary" disabled={er.busy} data-testid="arc-erase-send">{er.busy ? t('checking') : t('checkSend')}</button>
+        <button type="submit" className="btn btn-primary" disabled={er.busy} data-testid="arc-erase-send"><Truncate text={er.busy ? t('checking') : t('checkSend')} /></button>
       </form>
     </Card>}
     <Card title={t('erasures')} testid="arc-erasures">{eq.isPending ? <Skeleton label={t('erasures')} rows={2} /> : eq.error ? <ErrorState error={eq.error} onRetry={eq.refetch} /> : <>
@@ -328,6 +330,7 @@ function Disposal({ data }) {
 
 /** The figures of the page: each says what it counts; the table gives the exact values by record class, which add up to the tiles. */
 function Figures({ rep }) {
+  const [showFigures, setShowFigures] = useState(false);
   const t = useT('arc');
   const { dateTime, number } = useFormat();
   const n = (v) => number(v, { decimals: 0 });
@@ -342,15 +345,21 @@ function Figures({ rep }) {
       <KpiTile testid="arc-k-archived" kind="count" label={t('k.archived')} value={n(sum('archived'))} tone="neutral" to="/admin/archive?tab=records">{t('k.archivedHelp')}</KpiTile>
       <KpiTile testid="arc-k-disposed" kind="count" label={t('k.disposed')} value={n(sum('disposed'))} tone="neutral" to="/admin/archive?tab=disposal">{t('k.disposedHelp')}</KpiTile>
     </KpiRow>
-    <details className="arc-figures" data-testid="arc-figures">
-      <summary>{t('asTable')}</summary>
-      <Scroll label={t('figures')}><table className="arc-table arc-grid" data-testid="arc-figures-table">
-        <caption className="muted small">{t('tableCaption')}</caption>
-        <thead><tr><th scope="col">{t('recordClass')}</th><th scope="col">{t('col.policy')}</th><th scope="col" className="num">{t('col.live')}</th><th scope="col" className="num">{t('k.archived')}</th><th scope="col" className="num">{t('col.held')}</th><th scope="col" className="num">{t('k.disposed')}</th></tr></thead>
-        <tbody>{rows.map((r) => <tr key={r.recordClass} data-class={r.recordClass}><th scope="row">{r.label}</th><td>{r.policy ? t('policyShort', { m: r.policy.archiveAfterMonths, y: r.policy.retentionYears }) : t('noPolicy')}</td><td className="num">{n(r.live)}</td><td className="num">{n(r.archived)}</td><td className="num">{n(r.held)}</td><td className="num">{n(r.disposed)}</td></tr>)}
-          <tr><th scope="row">{t('projectHolds')}</th><td>—</td><td className="num">—</td><td className="num">—</td><td className="num">{n(rep.data.projectHolds)}</td><td className="num">—</td></tr></tbody>
-        <tfoot><tr><th scope="row">{t('total')}</th><td>{t('policiesOf', { n: rows.filter((r) => r.policy).length, of: rows.length })}</td><td className="num">{n(sum('live'))}</td><td className="num" data-testid="arc-t-archived">{n(sum('archived'))}</td><td className="num" data-testid="arc-t-held">{n(holds)}</td><td className="num" data-testid="arc-t-disposed">{n(sum('disposed'))}</td></tr></tfoot>
-      </table></Scroll>
+    <details className="arc-figures" data-testid="arc-figures" onToggle={e => { if (e.currentTarget.open) setShowFigures(true); }}>
+      <summary><Truncate text={t('asTable')} /></summary>
+      {showFigures && <ReportTable title={t('figures')} className="arc-table arc-grid" data-testid="arc-figures-table"
+        caption={t('tableCaption')} rows={rows} columns={[
+          { key: 'label', label: t('recordClass') },
+          { key: 'policy', label: t('col.policy'), value: r => r.policy ? t('policyShort', { m: r.policy.archiveAfterMonths, y: r.policy.retentionYears }) : t('noPolicy') },
+          { key: 'live', label: t('col.live'), type: 'number' },
+          { key: 'archived', label: t('k.archived'), type: 'number' },
+          { key: 'held', label: t('col.held'), type: 'number' },
+          { key: 'disposed', label: t('k.disposed'), type: 'number' },
+        ]} summary={<tfoot>
+          <tr><th scope="row">{t('projectHolds')}</th><td data-label={t('col.policy')}>—</td><td data-label={t('col.live')} className="num">—</td><td data-label={t('k.archived')} className="num">—</td><td data-label={t('col.held')} className="num">{n(rep.data.projectHolds)}</td><td data-label={t('k.disposed')} className="num">—</td></tr>
+        <tr><th scope="row">{t('total')}</th><td data-label={t('col.policy')}>{t('policiesOf', { n: rows.filter((r) => r.policy).length, of: rows.length })}</td><td data-label={t('col.live')} className="num">{n(sum('live'))}</td><td data-label={t('k.archived')} className="num" data-testid="arc-t-archived">{n(sum('archived'))}</td><td data-label={t('col.held')} className="num" data-testid="arc-t-held">{n(holds)}</td><td data-label={t('k.disposed')} className="num" data-testid="arc-t-disposed">{n(sum('disposed'))}</td></tr></tfoot>}>
+        {(r) => <tr key={r.recordClass} data-class={r.recordClass}><th scope="row">{r.label}</th><td data-label={t('col.policy')}>{r.policy ? t('policyShort', { m: r.policy.archiveAfterMonths, y: r.policy.retentionYears }) : t('noPolicy')}</td><td data-label={t('col.live')} className="num">{n(r.live)}</td><td data-label={t('k.archived')} className="num">{n(r.archived)}</td><td data-label={t('col.held')} className="num">{n(r.held)}</td><td data-label={t('k.disposed')} className="num">{n(r.disposed)}</td></tr>}
+      </ReportTable>}
     </details>
   </>;
 }
@@ -364,7 +373,7 @@ export function RetentionArchive() {
   const tabs = ['policies', 'jobs', 'holds', 'records', 'disposal'];
   const tab = tabs.includes(search.get('tab')) ? search.get('tab') : 'policies';
   const denied = q.error?.status === 403;
-  return <section aria-labelledby="arc-h" data-testid="arc-page" className="fin-page fin-masters adm-arc">
+  return <section aria-labelledby="arc-h" data-testid="arc-page" className="admin-page fin-page fin-masters adm-arc">
     <PageHeader id="arc-h" title={t('title')} subtitle={t('subtitle')} />
     {!denied && (rep.data ? <Figures rep={rep} /> : rep.error && rep.error.status !== 403 ? <ErrorState error={rep.error} onRetry={rep.refetch} /> : null)}
     <div data-testid="arc-tabs"><Tabs prefix="arc" label={t('title')} tabs={tabs.map((k) => [k, t(`tab.${k}`)])} value={tab} onChange={(k) => go({ tab: k === 'policies' ? '' : k, q: '', record: '' })} /></div>

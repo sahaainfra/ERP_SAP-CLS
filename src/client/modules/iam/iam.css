@@ -1,0 +1,79 @@
+/* Account and administration screens share the shell's content width and gutters. */
+.iam-page {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  padding-block-end: var(--erp-space-7);
+}
+.iam-page :is(fieldset, .field, .form-grid, .card, .toolbar, .table-wrap, .plain-table, .actions, .ff-actionbar, .kv dd) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.iam-page :is(.btn, button, select, input:not([type="hidden"]), textarea, summary, a) {
+  min-block-size: var(--erp-target-min);
+  max-inline-size: 100%;
+}
+.iam-page :is(button, input:not([type="hidden"]), select, a, summary) { min-inline-size: var(--erp-target-min); }
+.iam-page :is(a, .th-sort, .lr-sort, .iam-role-list, .check, label:has(> input[type="checkbox"]):not(.field)) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--erp-space-2);
+}
+.iam-page :is(.btn, .chip, [role="tab"], a, .th-sort) svg { flex: none; }
+.iam-page :is(.btn, a, .chip, [role="tab"]) > .t-clamp-1 { min-width: 0; line-height: 1.6; }
+.iam-page :is(.iam-role-list, .actions, .ff-actionbar) { flex-wrap: wrap; }
+.iam-page .ff-actionbar { grid-column: 1 / -1; }
+.iam-page .toolbar:not(.toolbar .toolbar, [role="tablist"]) {
+  background: var(--erp-color-bg-surface);
+  border: 1px solid var(--erp-color-border-subtle);
+  border-radius: var(--erp-radius-2xl);
+  padding: var(--erp-space-4);
+}
+.iam-page .toolbar .toolbar { margin: 0; }
+.iam-page .toolbar > :is(label:has(input[type="search"]), input[type="search"]) { flex: 1 1 13rem; }
+.iam-page .toolbar :is(input[type="search"], label select) { inline-size: 100%; }
+.iam-page .toolbar > label { flex: 0 1 auto; }
+.iam-page :is(.card, .table-wrap, .state, .plain-table) { margin-block: var(--erp-space-5); }
+.iam-page :is(.card, .table-wrap, .state) { border-radius: var(--erp-radius-2xl); }
+.iam-page .card {
+  background: var(--erp-color-bg-surface);
+  border: 1px solid var(--erp-color-border-subtle);
+  padding: var(--erp-space-5);
+}
+.iam-page .table-wrap { overscroll-behavior-inline: contain; }
+.iam-page th[aria-sort]:not([aria-sort="none"]) { color: var(--erp-color-brand-primary-text); }
+.iam-page :is(.th-sort, .lr-sort) { color: inherit; font: inherit; background: none; border: 0; }
+.iam-page .lr-unsorted { color: var(--erp-color-text-muted); }
+.iam-page tbody td { vertical-align: middle; }
+.iam-settings { display: flex; justify-content: flex-end; }
+.iam-settings a { gap: var(--erp-space-3); }
+.iam-security :is(.card, .state, .table-wrap) { margin-block: var(--erp-space-7); }
+.iam-security .card { padding: var(--erp-space-8); }
+.iam-security .card > h2:first-child { margin-block-start: 0; }
+.iam-security :is(.field, .actions) { min-inline-size: 0; }
+.account-security, .account-profile { max-inline-size: 52rem; margin-inline: auto; }
+@media (width < 1200px) {
+  .iam-security .card { padding: var(--erp-space-7); }
+  .iam-page :is(.toolbar, .form-grid, .actions) > * { max-inline-size: 100%; }
+}
+@media (600px <= width < 1200px) {
+  .iam-page .table-wrap tr > :first-child { position: sticky; inset-inline-start: 0; background: var(--erp-color-bg-surface); }
+  .iam-page .table-wrap thead tr > :first-child { z-index: 1; background: var(--erp-color-bg-page); }
+}
+@media (width < 600px) {
+  .iam-security :is(.card, .state, .table-wrap) { margin-block: var(--erp-space-5); }
+  .iam-security .card { padding: var(--erp-space-5); }
+  .iam-page :is(.form-grid, .ff-actionbar .actions) { grid-template-columns: minmax(0, 1fr); inline-size: 100%; }
+  .iam-page .toolbar > :is(label:has(input[type="search"]), input[type="search"]) { flex-basis: 100%; }
+  .iam-page .toolbar > .field { flex-grow: 1; }
+  .iam-page :is(.toolbar, .actions, .ff-actionbar) > .btn { flex: 1 1 auto; }
+  .iam-page .btn-primary { min-height: var(--erp-target-large); }
+  .iam-page .table-wrap :is(td, th[scope="row"]) { overflow-wrap: anywhere; white-space: normal; }
+  .iam-page .table-wrap th[scope="row"] { display: block; }
+  .iam-page :is(input, button, select, textarea) { scroll-margin-block-end: calc(var(--sh-clearance, 0px) + var(--erp-target-large) * 2); }
+}
+.iam-page .table-wrap .th-sort { min-inline-size: max-content; max-inline-size: none; padding-inline-end: var(--erp-space-3); white-space: nowrap; }
+.iam-page .table-wrap .th-sort svg { flex: none; }
+.iam-page .table-wrap td > .t-clamp-1 { max-inline-size: 24rem; }
+@media (width < 600px) {
+  .iam-page .table-wrap td > .t-clamp-1 { max-inline-size: 100%; }
+}
