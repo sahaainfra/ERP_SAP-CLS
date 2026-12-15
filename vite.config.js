@@ -27,8 +27,8 @@ function inShell(id, ctx) {
   return shellModules.has(id) && !VENDOR.test(id);
 }
 
-// The pages kept at install, so that they open with no connection from the first visit on: the homes and the field pages (part 166.4, FR-02).
-const OFFLINE_PAGES = /\/src\/client\/modules\/(ui\/(LaunchpadPage|FieldHomePage|ScannerPage)|eng\/(MobileApprovalsPage|FieldFormsPage|SyncStatusPage|ConflictPage)|site\/DprEntryPage)\.jsx$/;
+// The pages kept at install, so that they open with no connection from the first visit on: sign-in, keyboard navigation, help, homes and field pages (part 166.4, FR-02).
+const OFFLINE_PAGES = /\/src\/client\/(platform\/shell\/(CommandPalette|HelpPanel)|modules\/(iam\/pages\/LoginPage|ui\/(LaunchpadPage|FieldHomePage|ScannerPage)|eng\/(MobileApprovalsPage|FieldFormsPage|SyncStatusPage|ConflictPage)|site\/DprEntryPage))\.jsx$/;
 
 /** The entry script with everything it imports statically, and the same for the chunks of OFFLINE_PAGES. */
 function shellScripts(bundle) {

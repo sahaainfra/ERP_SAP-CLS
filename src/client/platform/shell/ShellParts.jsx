@@ -42,11 +42,14 @@ const useStored = (key, initial) => {
 };
 export const useStoredFlag = (key, initial) => useStored(key, initial);
 
-function NavLink({ item, path, go, language }) {
+function NavLink({ item, path, go, language, visible }) {
   const text = labelOf(item, language);
   return (
     <a href={item.route} onClick={go(item.route)} aria-current={item.route.split('?')[0] === path ? 'page' : undefined} title={text}>
-      <Icon name={knownIcon(item.icon) ? item.icon : 'erp.action.info'} size={20} /><Truncate className="sh-label" text={text} />
+      {visible ? <>
+        <Icon name={knownIcon(item.icon) ? item.icon : 'erp.action.info'} size={20} />
+        <Truncate className="sh-label" text={text} />
+      </> : <span className="sh-label t-clamp-1">{text}</span>}
     </a>
   );
 }
@@ -54,6 +57,17 @@ function NavLink({ item, path, go, language }) {
 function Section({ collapsed, group, path, go, language, name, closedGroups, setClosedGroups }) {
   const { open, setOpen, box, button } = usePopover();
   const label = name ?? labelOf(group, language);
+  // All links are immediately searchable and tabbable. Mount SVGs and text
+  // measurement only when a group approaches the visible part of the menu.
+  const [visible, setVisible] = useState(() => typeof IntersectionObserver === 'undefined');
+  useEffect(() => {
+    if (visible || collapsed) return undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) setVisible(true);
+    }, { root: box.current.closest('nav'), rootMargin: '200px' });
+    observer.observe(box.current);
+    return () => observer.disconnect();
+  }, [box, visible, collapsed]);
   useEffect(() => { setOpen(false); }, [collapsed, path]);
   const closed = collapsed ? !open : closedGroups.includes(group.code) && !groupHolds(group, path);
   const toggle = (e) => {
@@ -73,8 +87,8 @@ function Section({ collapsed, group, path, go, language, name, closedGroups, set
       </h2>
       {!closed && <div className={collapsed ? 'sh-flyout' : undefined}>
         {collapsed && <strong>{label}</strong>}
-        <ul>
-          {group.pages.map((p) => <li key={p.code}><NavLink item={p} path={path} go={(to) => (e) => { setOpen(false); go(to)(e); }} language={language} /></li>)}
+        <ul style={{ '--sh-links': group.pages.length }}>
+          {group.pages.map((p) => <li key={p.code}><NavLink item={p} visible={visible || collapsed} path={path} go={(to) => (e) => { setOpen(false); go(to)(e); }} language={language} /></li>)}
         </ul>
       </div>}
     </section>

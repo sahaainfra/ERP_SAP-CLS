@@ -1,4 +1,4 @@
-// Labels for the phone cards of tables (UI v3). Below 640 px every table reads as cards (styles.css, ui-v3.css): each cell shows
+// Labels for the phone cards of tables (UI v3). Below 600 px every table reads as cards (styles.css, ui-v3.css): each cell shows
 // its column name from data-label above the value. Many tables were written before that and name only some cells, so on a phone
 // their values appear without a name. This fills in the data-label that a cell lacks from its column header, once for the whole
 // application, by watching the page. A label written by the page (often translated or shorter) is never changed, and a table
@@ -11,8 +11,12 @@ export function columnNames(table) {
   if (table.closest('[data-no-cards]')) return null;
   const head = table.tHead;
   if (!head || head.rows.length !== 1) return null;
+  return headerNames(head.rows[0]);
+}
+
+export function headerNames(row) {
   const names = [];
-  for (const cell of head.rows[0].cells) {
+  for (const cell of row.cells) {
     const name = (cell.getAttribute('aria-label') || cell.textContent || '').trim();
     for (let i = 0; i < (cell.colSpan || 1); i += 1) names.push(name);
   }
@@ -22,7 +26,10 @@ export function columnNames(table) {
 /** Fill the missing data-label of the body cells; returns how many were filled. */
 export function labelTable(table) {
   const names = columnNames(table);
-  if (!names) return 0;
+  return names ? fillLabels(table, names) : 0;
+}
+
+export function fillLabels(table, names, includeRowHeaders = false) {
   let filled = 0;
   for (const body of table.tBodies) {
     for (const row of body.rows) {
@@ -31,7 +38,7 @@ export function labelTable(table) {
         const name = names[col];
         col += cell.colSpan || 1;
         // only data cells: a row header (th) is the card's title; a cell spanning the row (an empty or total row) has no column
-        if (cell.tagName !== 'TD' || cell.hasAttribute('data-label') || !name || (cell.colSpan || 1) > 1) continue;
+        if ((!includeRowHeaders && cell.tagName !== 'TD') || cell.hasAttribute('data-label') || !name || (cell.colSpan || 1) > 1) continue;
         cell.setAttribute('data-label', name);
         filled += 1;
       }
@@ -43,7 +50,7 @@ export function labelTable(table) {
 const tablesIn = (el) => (el.tagName === 'TABLE' ? [el] : [...el.querySelectorAll('table'), ...(el.closest?.('table') ? [el.closest('table')] : [])]);
 
 /** Watch the page and label tables as they appear or change; returns a function that stops watching. */
-export function installTableLabels(doc = document) {
+export function installTableLabels(doc = document, label = labelTable) {
   if (typeof MutationObserver === 'undefined' || !doc.body) return () => {};
   let queued = new Set();
   let frame = 0;
@@ -51,7 +58,7 @@ export function installTableLabels(doc = document) {
     frame = 0;
     const items = queued;
     queued = new Set();
-    for (const el of items) if (el.isConnected) for (const t of tablesIn(el)) labelTable(t);
+    for (const el of items) if (el.isConnected) for (const t of tablesIn(el)) label(t);
   };
   const observer = new MutationObserver((records) => {
     for (const r of records) {
@@ -61,6 +68,9 @@ export function installTableLabels(doc = document) {
     if (!frame) frame = (window.requestAnimationFrame ?? setTimeout)(flush);
   });
   observer.observe(doc.body, { childList: true, subtree: true });
-  for (const t of doc.querySelectorAll('table')) labelTable(t);
-  return () => observer.disconnect();
+  for (const t of doc.querySelectorAll('table')) label(t);
+  return () => {
+    observer.disconnect();
+    if (frame) (window.cancelAnimationFrame ?? clearTimeout)(frame);
+  };
 }

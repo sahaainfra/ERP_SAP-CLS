@@ -4,7 +4,6 @@ import { startOffline, unsentCount, wipeOnSignOut } from './platform/offline/eng
 import { loadIdentity, onAuthChange, saveIdentity, sessionEnd, signOut, signedInUser } from './platform/api/index.js';
 import { allRoutes, findRoute, routesFor } from './platform/shell/registry.js';
 import { useFeatureFlag, useSession } from './modules/core/api/index.js';
-import LoginPage from './modules/iam/pages/LoginPage.jsx';
 import ContextSwitcher from './modules/iam/components/ContextSwitcher.jsx';
 import AppearanceSync from './modules/ui/AppearanceSync.jsx';
 import Icon from './platform/design/Icon.jsx';
@@ -25,6 +24,8 @@ import { Suspense } from 'react';
 import { preloadModuleText, useT } from './platform/i18n/index.js';
 
 // The pages reached by a link without signing in, and the chat dock, are fetched when they are used (part 166.4).
+// Signed-in sessions do not need the sign-in form or its translations.
+const LoginPage = lazyPage(() => import('./modules/iam/pages/LoginPage.jsx'));
 const ApproveLinkPage = lazyPage(() => import('./modules/eng/ApproveLinkPage.jsx'));
 const VerifyPage = lazyPage(() => import('./modules/eng/VerifyPage.jsx'));
 const VendorQuotePage = lazyPage(() => import('./modules/proc/VendorQuotePage.jsx'));
@@ -143,15 +144,14 @@ function Shell({ iam, user, fromSignIn = false }) {
     return () => window.removeEventListener('popstate', onPop);
   }, [path]);
 
-  const go = (to) => (e) => {
+  const go = useCallback((to) => (e) => {
     e?.preventDefault?.();
     if (!confirmLeave()) return; // a form with unsaved changes asks first (part 03.02)
     window.history.pushState(null, '', to);
     setPath(to);
     // pages that keep their own view of the address (a record open, a form new) listen for popstate and follow it
     window.dispatchEvent(new PopStateEvent('popstate'));
-  };
-
+  }, []);
 
   // A different (development) identity sees different data: drop everything cached for the old one.
   useEffect(() => {
@@ -305,7 +305,7 @@ export default function App({ authMode = 'dev-headers' }) {
     // the person's own sign-out is said as such; a session the server ended (or that ran out) says the page comes back after signing in
     const notice = wasSignedIn.current ? (sessionEnd() === 'you' ? 'you-signed-out' : 'signed-out') : '';
     sawSignIn.current = true;
-    return <LoginPage notice={notice} />;
+    return <Suspense fallback={<Skeleton rows={6} />}><LoginPage notice={notice} /></Suspense>;
   }
   wasSignedIn.current = true;
   return <Shell iam user={user} fromSignIn={sawSignIn.current} />;

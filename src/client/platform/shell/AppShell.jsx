@@ -1,7 +1,7 @@
 import { ArrowLeft, Menu } from 'lucide-react';
 import PhoneDialog from './PhoneDialog.jsx';
 import NotificationBell from '../notifications/NotificationBell.jsx';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Icon from '../design/Icon.jsx';
 import { NoPermission, EmptyState, Skeleton, ErrorState } from '../feedback/states.jsx';
 import PageHeader from '../design/PageHeader.jsx';
@@ -19,10 +19,15 @@ import { API_UPDATED_EVENT, pwa } from '../device/pwa.js';
 import { useQueryClient } from '@tanstack/react-query';
 import DeviceMenu from '../device/DeviceMenu.jsx';
 import ContextSwitcher, { OPEN_CONTEXT_EVENT, readContext } from './ContextSwitcher.jsx';
-import CommandPalette, { ShortcutHelp } from './CommandPalette.jsx';
+import { lazyPage } from './lazyPage.js';
 import { BottomNav, Bell, Breadcrumbs, QuickCreate, Sidebar, UserMenu, useStoredFlag } from './ShellParts.jsx';
 import HelpWidget from './HelpWidget.jsx';
 import { accountGroup, consoleGroup, entryFor, forOnboarding, guard, shortcutMap, sidebarGroups, titleFor } from './nav.js';
+
+// Search and shortcut help share one chunk, fetched on first use.
+const loadPalette = () => import('./CommandPalette.jsx');
+const CommandPalette = lazyPage(loadPalette);
+const ShortcutHelp = lazyPage(loadPalette, 'ShortcutHelp');
 
 const typing = (el) => el && (['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName) || el.isContentEditable);
 
@@ -83,7 +88,8 @@ export default function AppShell({ path, go, route, session, onboarding, display
   const searchOn = useFlagOn('ff.ui.p0308'); // global search and the command palette (part 03.08)
   const device = useFlagOn('ff.ui.p0306'); // layouts, install and device capabilities (part 03.06)
   const uiV3 = useFlagOn('ff.ui.p16602'); // the UI v3 page patterns (part 166.2): src/client/ui-v3.css styles them under :root[data-ui-v3]
-  useEffect(() => {
+  // Apply the header padding and border before the browser paints the page.
+  useLayoutEffect(() => {
     const root = document.documentElement;
     if (uiV3) root.dataset.uiV3 = 'on'; else delete root.dataset.uiV3;
     return () => { delete root.dataset.uiV3; };
@@ -146,6 +152,15 @@ export default function AppShell({ path, go, route, session, onboarding, display
     return () => window.removeEventListener('keydown', onKey);
   }, [nav, open]);
 
+  // Keep the menu stable while header queries and page data settle.
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  const pathname = path.split('?')[0];
+  const sidebar = useMemo(() => nav && (
+    <Sidebar groups={sidebarGroups(nav)} account={accountGroup(nav)} consoleGroup={consoleGroup(nav)}
+      path={pathname} go={goTo} language={language} open={menuOpen} onClose={closeMenu}
+      collapsed={collapsed} drawOnOpen={perf && phone} />
+  ), [nav, pathname, goTo, language, menuOpen, closeMenu, collapsed, perf, phone]);
+
   if (navQuery.isError) {
     return (
       <div className="app-shell"><main id="main"><ErrorState title={t('menu.error')} error={navQuery.error} onRetry={() => navQuery.refetch()} /></main></div>
@@ -156,7 +171,6 @@ export default function AppShell({ path, go, route, session, onboarding, display
   const knownRoute = Boolean(route);
   const verdict = guard(nav, path, { knownRoute, context, route, permissions: session?.permissions })
   const profile = entryFor(nav, '/account/profile') ?? accountGroup(nav)?.pages.find((p) => p.code === 'profile');
-  const groups = sidebarGroups(nav);
   const home = (landsOnField(session?.roles) && entryFor(nav, '/field')) || entryFor(nav, '/home');
   const work = nav.groups.find((g) => g.code === 'g-mywork')?.pages[0];
   const scan = entryFor(nav, '/field/scan');
@@ -167,8 +181,6 @@ export default function AppShell({ path, go, route, session, onboarding, display
   const bottom = (nav.bottomBar?.length ? nav.bottomBar.map((b) => (b.item === 'page' ? { key: b.code, label: labelIn(b, language), icon: b.icon ?? 'erp.action.info', route: b.route } : builtIn[b.item])) : [builtIn.home, builtIn.work, builtIn.scan, builtIn.messages]).filter(Boolean);
   const shortcuts = <button type="button" className="sh-icon" aria-label={t('shortcuts.title')} title={t('shortcuts.title')} onClick={() => setHelp(true)}><Icon name="erp.action.why" size={20} /></button>;
   const openMenu = (event) => { menuTrigger.current = event.currentTarget; setMenuOpen(true); };
-  const closeMenu = () => setMenuOpen(false);
-  const sidebar = <Sidebar groups={groups} account={accountGroup(nav)} consoleGroup={consoleGroup(nav)} path={path.split('?')[0]} go={goTo} language={language} open={menuOpen} onClose={closeMenu} collapsed={collapsed} drawOnOpen={perf && phone} />;
   const tools = !onboarding && <>
     <ContextSwitcher context={context} onChange={setContext} />
     <QuickCreate items={nav.quickCreate} go={goTo} />
@@ -232,8 +244,10 @@ export default function AppShell({ path, go, route, session, onboarding, display
         </main>
       </div>
       {device && phone && <BottomNav items={bottom} path={path.split('?')[0]} go={goTo} moreOpen={menuOpen} onMore={openMenu} />}
-      <CommandPalette open={palette} onClose={() => setPalette(false)} nav={nav} favourites={favs.data ?? []} recent={recent.data ?? []} go={open} searchOn={searchOn} path={path} language={language} actions={{ setTheme, setLanguage, openHelp: () => setHelp(true) }} />
-      <ShortcutHelp open={help} onClose={() => setHelp(false)} nav={nav} language={language} />
+      <Suspense fallback={null}>
+        {palette && <CommandPalette open onClose={() => setPalette(false)} nav={nav} favourites={favs.data ?? []} recent={recent.data ?? []} go={open} searchOn={searchOn} path={path} language={language} actions={{ setTheme, setLanguage, openHelp: () => setHelp(true) }} />}
+        {help && <ShortcutHelp open onClose={() => setHelp(false)} nav={nav} language={language} />}
+      </Suspense>
       {phone && !onboarding && session && <HelpWidget path={path} />}
     </div>
   );

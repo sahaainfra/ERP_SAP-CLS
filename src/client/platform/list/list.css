@@ -103,7 +103,7 @@ html:has(.lr-sheet[open]) { overflow: hidden; }
   .lr :is(.lr-table, .plain-grid) td { display: table-cell; width: auto; }
   .lr :is(.lr-table, .plain-grid) td::before { content: none; }
 }
-@media (width < 600px) {
+@media (width <= 599.98px) {
   .lr .lr-controls .lr-heading .btn-primary { min-height: var(--erp-target-large); max-width: 50%; white-space: normal; }
   .lr .lr-heading .lr-more > summary { width: var(--erp-target-min); }
   .lr-more > summary span { position: absolute; clip-path: inset(50%); }
@@ -134,7 +134,7 @@ html:has(.lr-sheet[open]) { overflow: hidden; }
   .lr.plain-table .plain-grid :is(.chip, .link, .lr-sort) { white-space: nowrap; }
   .lr.plain-table .plain-grid code { overflow-wrap: break-word; }
 }
-@media (width < 600px) {
+@media (width <= 599.98px) {
   .lr.plain-table .lr-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lr.plain-table :is(th, td) { overflow-wrap: anywhere; white-space: normal; }
   .lr.plain-table tbody th[scope=row] { display: block; width: 100%; }
