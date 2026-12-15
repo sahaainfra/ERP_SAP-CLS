@@ -1,3 +1,6 @@
+import { optionLabel } from './optionLabel.js';
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ErrorState, Skeleton } from '../../platform/feedback/states.jsx';
@@ -74,8 +77,8 @@ export default function NewRequisitionPage() {
   const typed = editId ? false : !same({ ...v, requiredBy: '' }, { ...blank(), requiredBy: '' });
   const cancel = () => { if (!typed || window.confirm(tt('newRequisition.leaveTyped'))) navigateTo(editId ? `/hr/requisitions/requisition?id=${editId}` : '/hr/requisitions'); };
   return (
-    <section aria-labelledby="nr-title" data-testid="new-requisition" className="hr-cls">
-      <PageHeader id="nr-title" title={editId ? `Requisition ${existing.data?.docNo}` : tt('newRequisition.newRequisition')} />
+    <section aria-labelledby="nr-title" data-testid="new-requisition" className="hr-cls hr-workspace">
+      <PageHeader id="nr-title" title={editId ? tt('newRequisition.existing', { no: existing.data?.docNo }) : tt('newRequisition.newRequisition')} />
       <div data-testid="nr-error"><FormSummary title={error?.form ?? ''} items={items} correlationId={error?.correlationId} correlationLabel={tt('newRequisition.correlationId')} testid="nr-summary" /></div>
       <form className="mdm-fields" noValidate onSubmit={(e) => { e.preventDefault(); save(false); }}>
         <LookupField id="nr-department" label={tt('newRequisition.department')} lookup="iam/departments" value={v.departmentId} onChange={(x) => set({ departmentId: x })} error={fe('departmentId')} required />
@@ -84,7 +87,7 @@ export default function NewRequisitionPage() {
         <Field label={tt('newRequisition.positionsRequired')} name="positions" error={error}><input type="number" inputMode="numeric" min="1" max="500" value={v.positions} onChange={(e) => set({ positions: e.target.value })} id="nr-f-positions" data-testid="nr-positions" /></Field>
         <Field label={tt('newRequisition.reason')} name="reason" error={error}><select value={v.reason} onChange={(e) => set({ reason: e.target.value })} id="nr-f-reason" data-testid="nr-reason"><option value="NEW">{tt('newRequisition.newPosition')}</option><option value="REPLACEMENT">{tt('newRequisition.replacement')}</option></select></Field>
         {v.reason === 'REPLACEMENT' && <LookupField id="nr-replaces" label={tt('newRequisition.employeeReplaced')} lookup="hr/employees" value={v.replacesEmployeeId} onChange={(x) => set({ replacesEmployeeId: x })} error={fe('replacesEmployeeId')} required />}
-        <Field label={tt('newRequisition.employmentType')} name="employmentType" error={error}><select id="nr-f-employmentType" value={v.employmentType} onChange={(e) => set({ employmentType: e.target.value })}>{EMPLOYMENT_TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+        <Field label={tt('newRequisition.employmentType')} name="employmentType" error={error}><select id="nr-f-employmentType" value={v.employmentType} onChange={(e) => set({ employmentType: e.target.value })}>{EMPLOYMENT_TYPES.map(([k, l]) => <option key={k} value={k}>{optionLabel(l)}</option>)}</select></Field>
         <Field label={tt('newRequisition.workLocation')} name="locationType" error={error}><select value={v.locationType} onChange={(e) => set({ locationType: e.target.value })} id="nr-f-locationType" data-testid="nr-location"><option value="HO">{tt('newRequisition.headOffice')}</option><option value="SITE">{tt('newRequisition.site')}</option></select></Field>
         {v.locationType === 'SITE' && <LookupField id="nr-site" label={tt('newRequisition.site')} lookup="iam/sites" value={v.siteId} onChange={(x) => set({ siteId: x })} error={fe('siteId')} />}
         <LookupField id="nr-manager" label={tt('newRequisition.reportsTo')} lookup="hr/employees" value={v.managerId} onChange={(x) => set({ managerId: x })} error={fe('managerId')} />
@@ -94,11 +97,11 @@ export default function NewRequisitionPage() {
         <Field label={tt('newRequisition.why')} name="justification" error={error}><textarea rows="3" value={v.justification} onChange={(e) => set({ justification: e.target.value })} id="nr-f-justification" data-testid="nr-why" /></Field>
       </form>
       {plan && <div className={`mdm-banner${plan.beyond ? ' is-warning' : ''}`} role="status" data-testid="nr-plan"><strong>{plan.beyond ? (plan.hasPlan ? tt('newRequisition.beyondTheHeadcountPlan') : tt('newRequisition.noHeadcountPlanFor')) : tt('newRequisition.withinTheHeadcountPlan')}</strong>{' '}{tt('newRequisition.planned')}{' '}{plan.hasPlan ? plan.planned : '—'}{' '}{tt('newRequisition.inPostOtherOpen', { filled: plan.filled ?? '', open: plan.open ?? '', requested: plan.requested ?? '' })}.</div>}
-      <div className="actions">
-        <button type="button" className="btn" onClick={cancel} data-testid="nr-cancel">{tt('newRequisition.cancel')}</button>
-        <button type="button" className="btn" disabled={busy} aria-busy={busy} onClick={() => save(false)} data-testid="nr-save">{tt('newRequisition.saveDraft')}</button>
-        <button type="button" className="btn btn-primary" disabled={busy} aria-busy={busy} onClick={() => save(true)} data-testid="nr-send">{busy ? tt('newRequisition.saving') : tt('newRequisition.sendForApproval')}</button>
-      </div>
+      <ActionBar>
+        <button type="button" className="btn" onClick={cancel} data-testid="nr-cancel"><Truncate text={tt('newRequisition.cancel')} /></button>
+        <button type="button" className="btn" disabled={busy} aria-busy={busy} onClick={() => save(false)} data-testid="nr-save"><Truncate text={tt('newRequisition.saveDraft')} /></button>
+        <button type="button" className="btn btn-primary" disabled={busy} aria-busy={busy} onClick={() => save(true)} data-testid="nr-send"><Truncate text={busy ? tt('newRequisition.saving') : tt('newRequisition.sendForApproval')} /></button>
+      </ActionBar>
     </section>
   );
 }

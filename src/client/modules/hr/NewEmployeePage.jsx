@@ -1,3 +1,6 @@
+import { optionLabel } from './optionLabel.js';
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ErrorState, Skeleton } from '../../platform/feedback/states.jsx';
@@ -6,7 +9,7 @@ import { Field, errorInfo, navigateTo, usePageTitle } from '../core/pages/ui.jsx
 import { BLOOD_GROUPS, DOC_TYPES, EMPLOYMENT_TYPES, GENDERS, MARITAL, PAYMENT_MODES, employees } from './api.js';
 import { AddressFields, ContactsEditor, EmploymentFields, addressOrNull, blankAddress, blankContact, contactsOut } from './HrForms.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
-import { useT } from '../../platform/i18n/index.js';
+import { useT, translate } from '../../platform/i18n/index.js';
 import FormSummary from './FormSummary.jsx';
 import './hr-pages.css';
 
@@ -19,7 +22,7 @@ import './hr-pages.css';
 // 44 px targets.
 const IDS = { firstName: 'ne-f-firstName', gender: 'ne-f-gender', dob: 'ne-f-dob', mobile: 'ne-f-mobile', email: 'ne-f-email', departmentId: 'emp-department', designationId: 'emp-designation', siteId: 'emp-site', managerId: 'emp-manager', doj: 'ne-f-doj', employmentType: 'ne-f-type', 'statutory.pan': 'ne-f-pan', 'statutory.aadhaar': 'ne-f-aadhaar', 'bank.accountNo': 'ne-f-acct', 'bank.ifsc': 'ne-f-ifsc', 'bank.accountName': 'ne-f-acct-name' };
 const STEP_OF = { firstName: 0, gender: 0, dob: 0, mobile: 0, email: 0, permanentAddress: 0, currentAddress: 0, departmentId: 1, designationId: 1, siteId: 1, managerId: 1, doj: 1, employmentType: 1, statutory: 2, bank: 2, contacts: 3, education: 3, experience: 3 };
-const STEPS = ['Personal', 'Employment', 'Statutory and bank', 'Contacts and background', 'Review', 'Documents'];
+const STEPS = ['people.personal', 'newEmployee.employment', 'employee360.statutoryAndBank', 'people.contactsAndBackground', 'people.review', 'newEmployee.documents'];
 const DRAFT = 'erp.hr.employee-draft';
 const blank = () => ({
   firstName: '', lastName: '', gender: '', dob: '', bloodGroup: '', maritalStatus: '', mobile: '', email: '', permanentAddress: blankAddress(), currentAddress: blankAddress(), sameAddress: true,
@@ -118,51 +121,51 @@ export default function NewEmployeePage() {
   };
   const blocked = dups.some((d) => d.block);
   return (
-    <section aria-labelledby="ne-title" data-testid="new-employee" className="hr-cls">
-      <PageHeader id="ne-title" title={saved?.code ? `New Employee: ${saved.code}` : tt('newEmployee.newEmployee')} />
-      <ol className="wizard-steps" aria-label={tt('newEmployee.steps')}>{STEPS.map((s, i) => <li key={s} aria-current={i === step ? 'step' : undefined} className={i === step ? 'is-current' : i < step ? 'is-done' : ''}><button type="button" className="btn btn-small" onClick={() => setStep(i)} disabled={i > step || (i === 5 && !saved)}>{i + 1}. {s}</button></li>)}</ol>
+    <section aria-labelledby="ne-title" data-testid="new-employee" className="hr-cls hr-workspace">
+      <PageHeader id="ne-title" title={saved?.code ? tt('newEmployee.savedTitle', { code: saved.code }) : tt('newEmployee.newEmployee')} />
+      <ol className="wizard-steps" aria-label={tt('newEmployee.steps')}>{STEPS.map((s, i) => <li key={s} aria-current={i === step ? 'step' : undefined} className={i === step ? 'is-current' : i < step ? 'is-done' : ''}><button type="button" className="btn btn-small" onClick={() => setStep(i)} disabled={i > step || (i === 5 && !saved)}><Truncate text={`${i + 1}. ${tt(s)}`} /></button></li>)}</ol>
       {dups.length > 0 && <div className="mdm-check" role="status" data-testid="ne-duplicates"><p><strong>{blocked ? tt('newEmployee.alreadyEmployed') : tt('newEmployee.thisLooksLike')}</strong></p><ul>{dups.map((d) => <li key={`${d.id}${d.rule}`} className={d.block ? 'field-error' : ''}><a href={`/hr/employees/employee?id=${d.id}`} target="_blank" rel="noreferrer">{d.code} {d.name}</a>: {d.rule}{d.rehire ? " " + tt('newEmployee.hasLeftARehire') : ''}</li>)}</ul></div>}
-      {kept && <div className="mdm-banner" role="status" data-testid="ne-kept"><p>{tt('newEmployee.keptHere', { name: `${kept.firstName} ${kept.lastName}`.trim() || tt('newEmployee.noNameYet') })}</p><div className="actions-row"><button type="button" className="btn btn-primary" onClick={() => { setV(kept); setKept(null); }} data-testid="ne-resume">{tt('newEmployee.resume')}</button><button type="button" className="btn" onClick={() => { forgetDraft(); setKept(null); }} data-testid="ne-fresh">{tt('newEmployee.startAgain')}</button></div></div>}
-      <div data-testid="ne-error">{error?.form && stepOfError !== undefined && stepOfError !== step && <p className="small"><button type="button" className="btn btn-small" onClick={() => setStep(stepOfError)} data-testid="ne-error-step">{tt('newEmployee.goToStep', { step: STEPS[stepOfError] })}</button></p>}<FormSummary title={error?.form ?? ''} items={items} correlationId={error?.correlationId} correlationLabel={tt('newEmployee.correlationId')} testid="ne-summary" /></div>
+      {kept && <div className="mdm-banner" role="status" data-testid="ne-kept"><p>{tt('newEmployee.keptHere', { name: `${kept.firstName} ${kept.lastName}`.trim() || tt('newEmployee.noNameYet') })}</p><div className="actions-row"><button type="button" className="btn btn-primary" onClick={() => { setV(kept); setKept(null); }} data-testid="ne-resume"><Truncate text={tt('newEmployee.resume')} /></button><button type="button" className="btn" onClick={() => { forgetDraft(); setKept(null); }} data-testid="ne-fresh"><Truncate text={tt('newEmployee.startAgain')} /></button></div></div>}
+      <div data-testid="ne-error">{error?.form && stepOfError !== undefined && stepOfError !== step && <p className="small"><button type="button" className="btn btn-small" onClick={() => setStep(stepOfError)} data-testid="ne-error-step"><Truncate text={tt('newEmployee.goToStep', { step: tt(STEPS[stepOfError]) })} /></button></p>}<FormSummary title={error?.form ?? ''} items={items} correlationId={error?.correlationId} correlationLabel={tt('newEmployee.correlationId')} testid="ne-summary" /></div>
       {step === 0 && (
         <fieldset className="mdm-fields"><legend>{tt('newEmployee.personalDetails')}</legend>
           <Field label={tt('newEmployee.firstNameRequired')} name="firstName" error={error}><input value={v.firstName} maxLength={60} onChange={(e) => set({ firstName: e.target.value })} aria-invalid={Boolean(fe('firstName'))} id="ne-f-firstName" data-testid="ne-first" autoComplete="given-name" /></Field>
           <Field label={tt('newEmployee.lastName')} name="lastName" error={error}><input value={v.lastName} maxLength={60} onChange={(e) => set({ lastName: e.target.value })} data-testid="ne-last" autoComplete="family-name" /></Field>
-          <Field label={tt('newEmployee.genderRequired')} name="gender" error={error}><select value={v.gender} onChange={(e) => set({ gender: e.target.value })} id="ne-f-gender" data-testid="ne-gender"><option value="">{tt('newEmployee.choose')}</option>{GENDERS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+          <Field label={tt('newEmployee.genderRequired')} name="gender" error={error}><select value={v.gender} onChange={(e) => set({ gender: e.target.value })} id="ne-f-gender" data-testid="ne-gender"><option value="">{tt('newEmployee.choose')}</option>{GENDERS.map(([k, l]) => <option key={k} value={k}>{optionLabel(l)}</option>)}</select></Field>
           <Field label={tt('newEmployee.dateOfBirthRequired')} name="dob" error={error}><input type="date" value={v.dob} onChange={(e) => set({ dob: e.target.value })} id="ne-f-dob" data-testid="ne-dob" /></Field>
           <Field label={tt('newEmployee.bloodGroup')} name="bloodGroup" error={error}><select value={v.bloodGroup} onChange={(e) => set({ bloodGroup: e.target.value })}><option value="">{tt('newEmployee.notStated')}</option>{BLOOD_GROUPS.map((b) => <option key={b} value={b}>{b}</option>)}</select></Field>
-          <Field label={tt('newEmployee.maritalStatus')} name="maritalStatus" error={error}><select value={v.maritalStatus} onChange={(e) => set({ maritalStatus: e.target.value })}><option value="">{tt('newEmployee.notStated')}</option>{MARITAL.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
-          <Field label={tt('newEmployee.mobileRequired')} name="mobile" error={error} hint="Ten digits"><input inputMode="tel" value={v.mobile} maxLength={16} onChange={(e) => set({ mobile: e.target.value })} id="ne-f-mobile" data-testid="ne-mobile" autoComplete="tel" /></Field>
+          <Field label={tt('newEmployee.maritalStatus')} name="maritalStatus" error={error}><select value={v.maritalStatus} onChange={(e) => set({ maritalStatus: e.target.value })}><option value="">{tt('newEmployee.notStated')}</option>{MARITAL.map(([k, l]) => <option key={k} value={k}>{optionLabel(l)}</option>)}</select></Field>
+          <Field label={tt('newEmployee.mobileRequired')} name="mobile" error={error} hint={translate('hr', 'people.tenDigits')}><input inputMode="tel" value={v.mobile} maxLength={16} onChange={(e) => set({ mobile: e.target.value })} id="ne-f-mobile" data-testid="ne-mobile" autoComplete="tel" /></Field>
           <Field label={tt('newEmployee.eMail')} name="email" error={error}><input type="email" value={v.email} maxLength={160} onChange={(e) => set({ email: e.target.value })} id="ne-f-email" data-testid="ne-email" autoComplete="email" /></Field>
-          <AddressFields legend="Permanent address" prefix="permanentAddress" value={v.permanentAddress} onChange={(a) => set({ permanentAddress: a })} error={error} testId="ne-permanent" />
+          <AddressFields legend={translate('hr', 'people.permanentAddress')} prefix="permanentAddress" value={v.permanentAddress} onChange={(a) => set({ permanentAddress: a })} error={error} testId="ne-permanent" />
           <label className="check"><input type="checkbox" checked={v.sameAddress} onChange={(e) => set({ sameAddress: e.target.checked })} />{' '}{tt('newEmployee.theCurrentAddressIs')}</label>
-          {!v.sameAddress && <AddressFields legend="Current address" prefix="currentAddress" value={v.currentAddress} onChange={(a) => set({ currentAddress: a })} error={error} testId="ne-current" />}
+          {!v.sameAddress && <AddressFields legend={translate('hr', 'people.currentAddress')} prefix="currentAddress" value={v.currentAddress} onChange={(a) => set({ currentAddress: a })} error={error} testId="ne-current" />}
         </fieldset>
       )}
       {step === 1 && (
         <fieldset><legend>{tt('newEmployee.employment')}</legend>
           <EmploymentFields v={v} set={set} error={error} />
           <div className="mdm-fields">
-            <Field label={tt('newEmployee.employmentTypeRequired')} name="employmentType" error={error}><select value={v.employmentType} onChange={(e) => set({ employmentType: e.target.value })} id="ne-f-type" data-testid="ne-type">{EMPLOYMENT_TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+            <Field label={tt('newEmployee.employmentTypeRequired')} name="employmentType" error={error}><select value={v.employmentType} onChange={(e) => set({ employmentType: e.target.value })} id="ne-f-type" data-testid="ne-type">{EMPLOYMENT_TYPES.map(([k, l]) => <option key={k} value={k}>{optionLabel(l)}</option>)}</select></Field>
             <Field label={tt('newEmployee.dateOfJoiningRequired')} name="doj" error={error}><input type="date" value={v.doj} onChange={(e) => set({ doj: e.target.value })} id="ne-f-doj" data-testid="ne-doj" /></Field>
             <Field label={tt('newEmployee.confirmationDate')} name="confirmationDate" error={error}><input type="date" value={v.confirmationDate} onChange={(e) => set({ confirmationDate: e.target.value })} /></Field>
-            <Field label={tt('newEmployee.salaryPayment')} name="salaryPaymentMode" error={error}><select value={v.salaryPaymentMode} onChange={(e) => set({ salaryPaymentMode: e.target.value })}>{PAYMENT_MODES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+            <Field label={tt('newEmployee.salaryPayment')} name="salaryPaymentMode" error={error}><select value={v.salaryPaymentMode} onChange={(e) => set({ salaryPaymentMode: e.target.value })}>{PAYMENT_MODES.map(([k, l]) => <option key={k} value={k}>{optionLabel(l)}</option>)}</select></Field>
           </div>
         </fieldset>
       )}
       {step === 2 && (
         <fieldset className="mdm-fields"><legend>{tt('newEmployee.statutoryAndBankRestricted')}</legend>
-          <Field label={tt('newEmployee.panRequired')} name="statutory.pan" error={error} hint="Five letters, four digits, a letter; the fourth letter is P"><input value={v.pan} maxLength={10} onChange={(e) => set({ pan: e.target.value.toUpperCase() })} autoComplete="off" id="ne-f-pan" data-testid="ne-pan" /></Field>
-          <Field label={tt('newEmployee.aadhaar')} name="statutory.aadhaar" error={error} hint="Only the last four digits are kept"><input inputMode="numeric" value={v.aadhaar} maxLength={12} onChange={(e) => set({ aadhaar: e.target.value })} autoComplete="off" id="ne-f-aadhaar" data-testid="ne-aadhaar" /></Field>
+          <Field label={tt('newEmployee.panRequired')} name="statutory.pan" error={error} hint={translate('hr', 'people.fiveLettersFourDigitsALetter')}><input value={v.pan} maxLength={10} onChange={(e) => set({ pan: e.target.value.toUpperCase() })} autoComplete="off" id="ne-f-pan" data-testid="ne-pan" /></Field>
+          <Field label={tt('newEmployee.aadhaar')} name="statutory.aadhaar" error={error} hint={translate('hr', 'people.onlyTheLastFourDigitsAre')}><input inputMode="numeric" value={v.aadhaar} maxLength={12} onChange={(e) => set({ aadhaar: e.target.value })} autoComplete="off" id="ne-f-aadhaar" data-testid="ne-aadhaar" /></Field>
           <Field label={tt('newEmployee.uan')} name="statutory.uan" error={error}><input inputMode="numeric" value={v.uan} maxLength={12} onChange={(e) => set({ uan: e.target.value })} /></Field>
           <Field label={tt('newEmployee.esicInsuranceNumber')} name="statutory.esicIp" error={error}><input inputMode="numeric" value={v.esicIp} maxLength={17} onChange={(e) => set({ esicIp: e.target.value })} /></Field>
           <label className="check"><input type="checkbox" checked={v.pfApplicable} onChange={(e) => set({ pfApplicable: e.target.checked })} />{' '}{tt('newEmployee.pfApplicable')}</label>
           <label className="check"><input type="checkbox" checked={v.esiApplicable} onChange={(e) => set({ esiApplicable: e.target.checked })} />{' '}{tt('newEmployee.esiApplicable')}</label>
-          <Field label={tt('newEmployee.professionalTaxState')} name="statutory.ptState" error={error} hint="For example MH"><input value={v.ptState} maxLength={3} onChange={(e) => set({ ptState: e.target.value.toUpperCase() })} /></Field>
+          <Field label={tt('newEmployee.professionalTaxState')} name="statutory.ptState" error={error} hint={translate('hr', 'people.forExampleMh')}><input value={v.ptState} maxLength={3} onChange={(e) => set({ ptState: e.target.value.toUpperCase() })} /></Field>
           <Field label={tt('newEmployee.labourWelfareFundState')} name="statutory.lwfState" error={error}><input value={v.lwfState} maxLength={3} onChange={(e) => set({ lwfState: e.target.value.toUpperCase() })} /></Field>
           {v.salaryPaymentMode === 'BANK_TRANSFER' && <>
             <Field label={tt('newEmployee.bankAccountNumber')} name="bank.accountNo" error={error}><input inputMode="numeric" value={v.accountNo} autoComplete="off" onChange={(e) => set({ accountNo: e.target.value })} id="ne-f-acct" data-testid="ne-acct" /></Field>
-            <Field label={tt('newEmployee.ifsc')} name="bank.ifsc" error={error} hint="Four letters, a zero and six letters or digits"><input value={v.ifsc} maxLength={11} onChange={(e) => set({ ifsc: e.target.value.toUpperCase() })} id="ne-f-ifsc" data-testid="ne-ifsc" /></Field>
+            <Field label={tt('newEmployee.ifsc')} name="bank.ifsc" error={error} hint={translate('hr', 'people.fourLettersAZeroAndSix')}><input value={v.ifsc} maxLength={11} onChange={(e) => set({ ifsc: e.target.value.toUpperCase() })} id="ne-f-ifsc" data-testid="ne-ifsc" /></Field>
             <Field label={tt('newEmployee.nameOnTheAccount')} name="bank.accountName" error={error}><input value={v.accountName} onChange={(e) => set({ accountName: e.target.value })} id="ne-f-acct-name" data-testid="ne-acct-name" /></Field></>}
         </fieldset>
       )}
@@ -173,26 +176,26 @@ export default function NewEmployeePage() {
             {v.education.map((x, i) => <div key={i} className="mdm-fields mdm-card"><Field label={tt('newEmployee.qualification')} name={`education.${i}.qualification`} error={error}><input value={x.qualification} onChange={(e) => set({ education: v.education.map((y, j) => (j === i ? { ...y, qualification: e.target.value } : y)) })} /></Field>
               <Field label={tt('newEmployee.institute')} name={`education.${i}.institute`} error={error}><input value={x.institute} onChange={(e) => set({ education: v.education.map((y, j) => (j === i ? { ...y, institute: e.target.value } : y)) })} /></Field>
               <Field label={tt('newEmployee.year')} name={`education.${i}.year`} error={error}><input inputMode="numeric" value={x.year} maxLength={4} onChange={(e) => set({ education: v.education.map((y, j) => (j === i ? { ...y, year: e.target.value } : y)) })} /></Field>
-              <button type="button" className="btn btn-small" onClick={() => set({ education: v.education.filter((_, j) => j !== i) })}>{tt('newEmployee.remove')}</button></div>)}
-            <button type="button" className="btn btn-small" onClick={() => set({ education: [...v.education, { qualification: '', institute: '', year: '', grade: '' }] })} data-testid="add-education">{tt('newEmployee.addAQualification')}</button>
+              <button type="button" className="btn btn-small" onClick={() => set({ education: v.education.filter((_, j) => j !== i) })}><Truncate text={tt('newEmployee.remove')} /></button></div>)}
+            <button type="button" className="btn btn-small" onClick={() => set({ education: [...v.education, { qualification: '', institute: '', year: '', grade: '' }] })} data-testid="add-education"><Truncate text={tt('newEmployee.addAQualification')} /></button>
           </fieldset>
           <fieldset><legend>{tt('newEmployee.previousExperience')}</legend>
             {v.experience.map((x, i) => <div key={i} className="mdm-fields mdm-card"><Field label={tt('newEmployee.employer')} name={`experience.${i}.employer`} error={error}><input value={x.employer} onChange={(e) => set({ experience: v.experience.map((y, j) => (j === i ? { ...y, employer: e.target.value } : y)) })} /></Field>
               <Field label={tt('newEmployee.jobTitle')} name={`experience.${i}.jobTitle`} error={error}><input value={x.jobTitle} onChange={(e) => set({ experience: v.experience.map((y, j) => (j === i ? { ...y, jobTitle: e.target.value } : y)) })} /></Field>
               <Field label={tt('newEmployee.from')} name={`experience.${i}.fromDate`} error={error}><input type="date" value={x.fromDate} onChange={(e) => set({ experience: v.experience.map((y, j) => (j === i ? { ...y, fromDate: e.target.value } : y)) })} /></Field>
               <Field label={tt('newEmployee.to')} name={`experience.${i}.toDate`} error={error}><input type="date" value={x.toDate} onChange={(e) => set({ experience: v.experience.map((y, j) => (j === i ? { ...y, toDate: e.target.value } : y)) })} /></Field>
-              <button type="button" className="btn btn-small" onClick={() => set({ experience: v.experience.filter((_, j) => j !== i) })}>{tt('newEmployee.remove')}</button></div>)}
-            <button type="button" className="btn btn-small" onClick={() => set({ experience: [...v.experience, { employer: '', jobTitle: '', fromDate: '', toDate: '', leavingReason: '' }] })} data-testid="add-experience">{tt('newEmployee.addAJob')}</button>
+              <button type="button" className="btn btn-small" onClick={() => set({ experience: v.experience.filter((_, j) => j !== i) })}><Truncate text={tt('newEmployee.remove')} /></button></div>)}
+            <button type="button" className="btn btn-small" onClick={() => set({ experience: [...v.experience, { employer: '', jobTitle: '', fromDate: '', toDate: '', leavingReason: '' }] })} data-testid="add-experience"><Truncate text={tt('newEmployee.addAJob')} /></button>
           </fieldset>
           <div className="mdm-fields">
             <Field label={tt('newEmployee.languagesCommaSeparated')} name="languages" error={error}><input value={v.languages} onChange={(e) => set({ languages: e.target.value })} /></Field>
-            <Field label={tt('newEmployee.skillsCommaSeparated')} name="skills" error={error} hint="Detailed skills and certificates are kept with training"><input value={v.skills} onChange={(e) => set({ skills: e.target.value })} /></Field>
+            <Field label={tt('newEmployee.skillsCommaSeparated')} name="skills" error={error} hint={translate('hr', 'people.detailedSkillsAndCertificatesAreKept')}><input value={v.skills} onChange={(e) => set({ skills: e.target.value })} /></Field>
           </div>
         </div>
       )}
       {step === 4 && (
         <div data-testid="ne-review">
-          <dl className="kv-list">{[['Name', `${v.firstName} ${v.lastName}`.trim()], ['Gender', GENDERS.find(([k]) => k === v.gender)?.[1]], ['Date of birth', v.dob], ['Mobile', v.mobile], ['E-mail', v.email], ['Type', EMPLOYMENT_TYPES.find(([k]) => k === v.employmentType)?.[1]], ['Date of joining', v.doj], ['Work location', v.locationType === 'SITE' ? 'Site' : 'Head office'], ['Grade', v.grade], ['PAN', v.pan ? `••••••${v.pan.slice(-4)}` : ''], ['Bank account', v.accountNo ? `••••••${v.accountNo.slice(-4)} · ${v.ifsc}` : 'none'], ['Emergency contacts', String(v.contacts.filter((c) => c.type === 'EMERGENCY' && c.name).length)], ['Nominees', String(v.contacts.filter((c) => c.type === 'NOMINEE' && c.name).length)]].map(([k, x]) => <div key={k}><dt>{k}</dt><dd>{x || '—'}</dd></div>)}</dl>
+          <dl className="kv-list">{[[translate('hr', 'people.name'), `${v.firstName} ${v.lastName}`.trim()], [translate('hr', 'people.gender'), optionLabel(GENDERS.find(([k]) => k === v.gender)?.[1])], [translate('hr', 'people.birthDate'), v.dob], [translate('hr', 'people.mobile'), v.mobile], [translate('hr', 'candidatePipeline.eMail'), v.email], [translate('hr', 'people.type'), optionLabel(EMPLOYMENT_TYPES.find(([k]) => k === v.employmentType)?.[1])], [translate('hr', 'offerBuilder.dateOfJoining'), v.doj], [translate('hr', 'hrOverview.workLocation'), v.locationType === 'SITE' ? translate('hr', 'newDeployment.site') : translate('hr', 'hrOverview.headOffice')], [translate('hr', 'offerBuilder.grade'), v.grade], ['PAN', v.pan ? `••••••${v.pan.slice(-4)}` : ''], [translate('hr', 'people.bankAccount'), v.accountNo ? `••••••${v.accountNo.slice(-4)} · ${v.ifsc}` : 'none'], [translate('hr', 'people.emergencyContacts'), String(v.contacts.filter((c) => c.type === 'EMERGENCY' && c.name).length)], [translate('hr', 'people.nominees'), String(v.contacts.filter((c) => c.type === 'NOMINEE' && c.name).length)]].map(([k, x]) => <div key={k}><dt>{k}</dt><dd>{x || '—'}</dd></div>)}</dl>
           {!blocked && dups.length > 0 && <label className="check"><input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} data-testid="ne-ack" />{' '}{tt('newEmployee.iCheckedThisIs')}</label>}
           <p className="muted small">{tt('newEmployee.savingKeepsADraft')}</p>
         </div>
@@ -204,22 +207,22 @@ export default function NewEmployeePage() {
           <AttachmentList entity="hr_employee" entityId={saved.id} canEdit />
           <FileUploader entity="hr_employee" entityId={saved.id} />
           <form className="mdm-panel mdm-fields" onSubmit={(e) => { e.preventDefault(); addDoc(); }}>
-            <Field label={tt('newEmployee.document')} name="docType" error={error}><select value={doc.docType} onChange={(e) => setDoc({ ...doc, docType: e.target.value })} data-testid="ne-doc-type">{DOC_TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+            <Field label={tt('newEmployee.document')} name="docType" error={error}><select value={doc.docType} onChange={(e) => setDoc({ ...doc, docType: e.target.value })} data-testid="ne-doc-type">{DOC_TYPES.map(([k, l]) => <option key={k} value={k}>{optionLabel(l)}</option>)}</select></Field>
             <Field label={tt('newEmployee.number')} name="docNo" error={error}><input value={doc.docNo} onChange={(e) => setDoc({ ...doc, docNo: e.target.value })} /></Field>
             <Field label={tt('newEmployee.validFrom')} name="validFrom" error={error}><input type="date" value={doc.validFrom} onChange={(e) => setDoc({ ...doc, validFrom: e.target.value })} /></Field>
             <Field label={tt('newEmployee.validUntil')} name="validUntil" error={error}><input type="date" value={doc.validUntil} onChange={(e) => setDoc({ ...doc, validUntil: e.target.value })} data-testid="ne-doc-until" /></Field>
-            <button type="submit" className="btn" data-testid="ne-doc-add">{tt('newEmployee.recordTheDocument')}</button>
+            <button type="submit" className="btn" data-testid="ne-doc-add"><Truncate text={tt('newEmployee.recordTheDocument')} /></button>
           </form>
-          {docs.length > 0 && <ul className="mdm-list" data-testid="ne-doc-list">{docs.map((d) => <li key={d.id}>{d.typeLabel}{d.number ? ` ${d.number}` : ''}{d.validUntil ? ` · valid until ${d.validUntil}` : ''}</li>)}</ul>}
+          {docs.length > 0 && <ul className="mdm-list" data-testid="ne-doc-list">{docs.map((d) => <li key={d.id}>{d.typeLabel}{d.number ? ` ${d.number}` : ''}{d.validUntil ? tt('newEmployee.validThrough', { date: d.validUntil }) : ''}</li>)}</ul>}
         </div>
       )}
-      <div className="actions">
-        <button type="button" className="btn" onClick={() => { if (!typed || window.confirm(tt('newEmployee.leaveTyped'))) navigateTo(editId ? `/hr/employees/employee?id=${editId}` : '/hr/employees'); }} data-testid="ne-cancel">{tt('newEmployee.cancel')}</button>
-        {step > 0 && <button type="button" className="btn" onClick={() => setStep(step - 1)}>{tt('newEmployee.back')}</button>}
-        {step < 4 && <button type="button" className="btn btn-primary" onClick={next} data-testid="ne-next">{tt('newEmployee.next')}</button>}
-        {step === 4 && <><button type="button" className="btn" disabled={busy || blocked} aria-busy={busy} onClick={() => save(false)} data-testid="ne-save">{tt('newEmployee.saveDraft')}</button><button type="button" className="btn btn-primary" disabled={busy || blocked} aria-busy={busy} onClick={() => save(true)} data-testid="ne-save-docs">{busy ? tt('newEmployee.saving') : tt('newEmployee.saveAndAddDocuments')}</button></>}
-        {step === 5 && <><button type="button" className="btn" onClick={() => navigateTo(`/hr/employees/employee?id=${saved.id}`)} data-testid="ne-later">{tt('newEmployee.finishLater')}</button><button type="button" className="btn btn-primary" disabled={busy} aria-busy={busy} onClick={send} data-testid="ne-send">{busy ? tt('newEmployee.sending') : tt('newEmployee.sendForApproval')}</button></>}
-      </div>
+      <ActionBar>
+        <button type="button" className="btn" onClick={() => { if (!typed || window.confirm(tt('newEmployee.leaveTyped'))) navigateTo(editId ? `/hr/employees/employee?id=${editId}` : '/hr/employees'); }} data-testid="ne-cancel"><Truncate text={tt('newEmployee.cancel')} /></button>
+        {step > 0 && <button type="button" className="btn" onClick={() => setStep(step - 1)}><Truncate text={tt('newEmployee.back')} /></button>}
+        {step < 4 && <button type="button" className="btn btn-primary" onClick={next} data-testid="ne-next"><Truncate text={tt('newEmployee.next')} /></button>}
+        {step === 4 && <><button type="button" className="btn" disabled={busy || blocked} aria-busy={busy} onClick={() => save(false)} data-testid="ne-save"><Truncate text={tt('newEmployee.saveDraft')} /></button><button type="button" className="btn btn-primary" disabled={busy || blocked} aria-busy={busy} onClick={() => save(true)} data-testid="ne-save-docs"><Truncate text={busy ? tt('newEmployee.saving') : tt('newEmployee.saveAndAddDocuments')} /></button></>}
+        {step === 5 && <><button type="button" className="btn" onClick={() => navigateTo(`/hr/employees/employee?id=${saved.id}`)} data-testid="ne-later"><Truncate text={tt('newEmployee.finishLater')} /></button><button type="button" className="btn btn-primary" disabled={busy} aria-busy={busy} onClick={send} data-testid="ne-send"><Truncate text={busy ? tt('newEmployee.sending') : tt('newEmployee.sendForApproval')} /></button></>}
+      </ActionBar>
     </section>
   );
 }

@@ -1,3 +1,4 @@
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useSession } from '../core/api/index.js';
 import ListReport from '../../platform/list/ListReport.jsx';
 import { Link, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
@@ -15,14 +16,14 @@ export default function DeploymentsPage() {
   const perms = session.data?.permissions ?? [];
   const canNew = perms.includes('hr.deployment.create');
   return (
-    <section aria-labelledby="dl-title" data-testid="deployments" className="hr-cls">
+    <section aria-labelledby="dl-title" data-testid="deployments" className="hr-cls hr-workspace">
       <PageHeader id="dl-title" srOnly title={t('deployments.deployments')} />
       <ListReport listCode="hr.deployments" endpoint="/hr/deployments" title={t('deployments.deployments')} session={session.data} address
         rowHref={(r) => `/hr/deployments/deployment?id=${r.id}`} onOpen={(r) => navigateTo(`/hr/deployments/deployment?id=${r.id}`)}
-        cardFields={['docNo', 'person', 'site', 'fromDate', 'status']} statusKey="status" dateKey="updatedAt"
+        cardFields={['person', 'fromDate', 'status', 'docNo', 'site']} statusKey="status" dateKey="fromDate"
         newAction={canNew ? { label: t('deployments.newDeployment'), onClick: () => navigateTo('/hr/deployments/new') } : undefined}
         empty={{ title: t('deployments.noDeploymentHere'), text: canNew ? t('deployments.emptyMaker') : t('deployments.emptyReader') }} />
-      <p className="small hr-links"><Link to="/hr/deployment-board">{t('deployments.deploymentBoard')}</Link>{perms.includes('hr.crew.view') && <> · <Link to="/hr/crews">{t('deployments.crewsGangs')}</Link></>}{perms.includes('hr.transfer.view') && <> · <Link to="/hr/transfers">{t('deployments.transfers')}</Link></>}</p>
+      <p className="small hr-links"><Link to="/hr/deployment-board"><Truncate text={t('deployments.deploymentBoard')} /></Link>{perms.includes('hr.crew.view') && <> · <Link to="/hr/crews"><Truncate text={t('deployments.crewsGangs')} /></Link></>}{perms.includes('hr.transfer.view') && <> · <Link to="/hr/transfers"><Truncate text={t('deployments.transfers')} /></Link></>}</p>
     </section>
   );
 }

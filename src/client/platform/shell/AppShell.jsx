@@ -128,7 +128,7 @@ export default function AppShell({ path, go, route, session, onboarding, display
   const phoneSettings = settings && phone;
   const previous = useRef(null);
   useEffect(() => { if (!settings) previous.current = path; }, [settings, path]);
-  useLayoutEffect(() => { if (nav) document.title = settings ? t('phone.settings') + ' - ERP' : titleFor(nav, path); }, [nav, path, settings, t]);
+  useLayoutEffect(() => { if (nav) document.title = settings ? t('phone.settings') + ' - ERP' : titleFor(nav, path, route?.label ? `${route.label} - ERP` : 'ERP'); }, [nav, path, route?.label, settings, t]);
   useEffect(() => { setMenuOpen(false); }, [path, phone]);
 
   // keyboard: Ctrl/Cmd+K, ? for help, "g" then a letter to go to a page

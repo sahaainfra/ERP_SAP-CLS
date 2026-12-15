@@ -21,6 +21,7 @@ test('FR-05 breadcrumbs name Home, the group and the page; titles follow one pat
   assert.deepEqual(breadcrumbs(nav, '/nowhere'), []);
   assert.equal(titleFor(nav, '/admin/sample-requests'), 'Sample Material Requests - Procurement - ERP');
   assert.equal(titleFor(nav, '/home'), 'Home - ERP');
+  assert.equal(titleFor(nav, '/admin/users?id=1'), 'Users - ERP');
   assert.equal(titleFor(nav, '/nowhere'), 'ERP');
 });
 

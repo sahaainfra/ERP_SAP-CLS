@@ -1,3 +1,4 @@
+import { DashboardFilters, RangePresets } from '../../platform/dashboard/DashboardTools.jsx';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
 import Chart from '../../platform/charts/Chart.jsx';
@@ -31,9 +32,12 @@ export default function ProgressDashboardPage() {
   const unit = fin ? '₹' : '%'; const val = (v) => (v == null ? '—' : fin ? fmtRs(v) : fmtPct(v));
   const project = (pq.data ?? []).find((x) => x.id === projectId);
   return (
-    <section className="hr-cls bd-pages" aria-labelledby="prg-h" data-testid="site-progress">
+    <section className="hr-cls bd-pages db-detail" aria-labelledby="prg-h" data-testid="site-progress">
       <PageHeader id="prg-h" title={t('cnd.prg.title')} />
-      <ProjectDay projectId={projectId} asOf={asOf} onProject={(v) => setP({ projectId: v ?? '' })} onAsOf={(v) => setP({ asOf: v })} max={today()} />
+      <DashboardFilters>
+        <RangePresets precision="day" from={asOf} to={asOf} onChange={({ from }) => setP({ asOf: from })} />
+        <ProjectDay projectId={projectId} asOf={asOf} onProject={(v) => setP({ projectId: v ?? '' })} onAsOf={(v) => setP({ asOf: v })} max={today()} />
+      </DashboardFilters>
       {pq.isSuccess && (pq.data ?? []).length === 0 && <p className="muted" data-testid="prg-no-projects">{t('cnd.prg.noProjects')}</p>}
       {q.isPending && projectId && <Skeleton label={t('cnd.prg.title')} rows={6} />}
       {q.isError && q.error?.status !== 403 && <ErrorState error={q.error} onRetry={q.refetch} />}

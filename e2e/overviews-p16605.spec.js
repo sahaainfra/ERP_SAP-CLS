@@ -101,6 +101,20 @@ test('FR-03 Home shows the insight cards of the person\'s role: approvals waitin
   await expect(insights.getByTestId('widget-ov.hse.safe_hours')).toBeVisible();
   await expect(insights.getByTestId('widget-ov.stores.below_reorder')).toHaveCount(0);
   if (info.project.name === 'mobile') expect(await noSidewaysScroll(page)).toBe(true);
+  const tiles = insights.locator('.db-summary > *');
+  await expect(tiles).toHaveCount(6);
+  const columns = await tiles.evaluateAll(nodes => new Set(nodes.map(n => n.getBoundingClientRect().left)).size);
+  expect(columns).toBe(info.project.name === 'desktop' ? 6 : 2);
+  await expect(insights.locator('.db-report').getByTestId('widget-ov.todo.mine')).toHaveCount(1);
+  if (info.project.name === 'mobile') {
+    const button = insights.getByTestId('dashboard-filters-button');
+    await button.click();
+    const sheet = page.getByRole('dialog', { name: 'Dashboard filters' });
+    await expect(sheet.getByLabel('Period')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(sheet).not.toBeVisible();
+    await expect(button).toBeFocused();
+  }
   await shot(page, info, 'home-insights-pm');
   // FR-01: in Customise a card takes a size S, M, L or XL (desktop)
   if (info.project.name === 'desktop') {

@@ -1,10 +1,12 @@
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { Field, Link, errorInfo, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { att, hoursText } from './api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
-import { useT } from '../../platform/i18n/index.js';
+import { useT, translate } from '../../platform/i18n/index.js';
 import FormSummary from './FormSummary.jsx';
 import { readAt } from './hrAddress.js';
 import './hr-pages.css';
@@ -70,8 +72,8 @@ export default function ShiftEditorPage() {
   const changed = Object.keys(saved).some((k) => String(saved[k]) !== String(v[k]));
   const close = () => { if (!canEdit || !changed || window.confirm(t('newRequisition.leaveTyped'))) navigateTo('/hr/attendance/shifts'); };
   return (
-    <section aria-labelledby="se-title" data-testid="shift-editor" className="hr-cls">
-      <p className="hr-back"><Link to="/hr/attendance/shifts">{t('shiftEditor.shifts')}</Link></p>
+    <section aria-labelledby="se-title" data-testid="shift-editor" className="hr-cls hr-workspace">
+      <p className="hr-back"><Link to="/hr/attendance/shifts"><Truncate text={t('shiftEditor.shifts')} /></Link></p>
       <PageHeader id="se-title" title={id ? `${s.code} · ${s.name}` : t('shiftEditor.newShift')} />
       {locked && <p className="mdm-banner" role="status" data-testid="se-locked">{t('shiftEditor.thisShiftIsIn')}</p>}
       {id && <p className="muted small hr-asof" data-testid="se-asof">{t('requisition.readAt', readAt(q.dataUpdatedAt))}</p>}
@@ -80,18 +82,18 @@ export default function ShiftEditorPage() {
         <Field label={t('shiftEditor.codeRequired')} name="code" error={error}><input id="se-f-code" value={v.code} maxLength={20} onChange={(e) => set({ code: e.target.value })} disabled={Boolean(id) || !canEdit} data-testid="se-code" /></Field>
         <Field label={t('shiftEditor.nameRequired')} name="name" error={error}><input id="se-f-name" value={v.name} maxLength={80} onChange={(e) => set({ name: e.target.value })} disabled={!canEdit} data-testid="se-name" /></Field>
         <Field label={t('shiftEditor.starts')} name="startTime" error={error}><input id="se-f-start" type="time" value={v.startTime} onChange={(e) => set({ startTime: e.target.value })} disabled={!canEdit || locked} data-testid="se-start" /></Field>
-        <Field label={t('shiftEditor.ends')} name="endTime" error={error} hint="An end at or before the start is the next day (a night shift)."><input id="se-f-end" type="time" value={v.endTime} onChange={(e) => set({ endTime: e.target.value })} disabled={!canEdit || locked} data-testid="se-end" /></Field>
+        <Field label={t('shiftEditor.ends')} name="endTime" error={error} hint={translate('hr', 'people.anEndAtOrBeforeThe')}><input id="se-f-end" type="time" value={v.endTime} onChange={(e) => set({ endTime: e.target.value })} disabled={!canEdit || locked} data-testid="se-end" /></Field>
         <Field label={t('shiftEditor.breakMinutes')} name="breakMinutes" error={error}><input id="se-f-break" type="number" min="0" max="480" value={v.breakMinutes} onChange={(e) => set({ breakMinutes: e.target.value })} disabled={!canEdit || locked} /></Field>
         <Field label={t('shiftEditor.graceForComingLate')} name="graceMinutes" error={error}><input id="se-f-grace" type="number" min="0" max="120" value={v.graceMinutes} onChange={(e) => set({ graceMinutes: e.target.value })} disabled={!canEdit || locked} data-testid="se-grace" /></Field>
         <Field label={t('shiftEditor.hoursForAHalf')} name="halfDayHours" error={error}><input type="number" step="0.25" min="0.5" max="24" id="se-f-half" value={v.halfDayHours} onChange={(e) => set({ halfDayHours: e.target.value })} disabled={!canEdit || locked} /></Field>
         <Field label={t('shiftEditor.hoursForAFull')} name="fullDayHours" error={error}><input type="number" step="0.25" min="0.5" max="24" id="se-f-full" value={v.fullDayHours} onChange={(e) => set({ fullDayHours: e.target.value })} disabled={!canEdit || locked} data-testid="se-full" /></Field>
-        <Field label={t('shiftEditor.overtimeStartsAfterHours')} name="otAfterHours" error={error} hint="Empty: no overtime on this shift."><input type="number" step="0.25" min="0.5" max="24" id="se-f-ot" value={v.otAfterHours} onChange={(e) => set({ otAfterHours: e.target.value })} disabled={!canEdit || locked} data-testid="se-ot" /></Field>
+        <Field label={t('shiftEditor.overtimeStartsAfterHours')} name="otAfterHours" error={error} hint={translate('hr', 'people.emptyNoOvertimeOnThisShift')}><input type="number" step="0.25" min="0.5" max="24" id="se-f-ot" value={v.otAfterHours} onChange={(e) => set({ otAfterHours: e.target.value })} disabled={!canEdit || locked} data-testid="se-ot" /></Field>
         <Field label={t('shiftEditor.roundWorkedTimeTo')} name="roundingMinutes" error={error}><select id="se-f-round" value={v.roundingMinutes} onChange={(e) => set({ roundingMinutes: e.target.value })} disabled={!canEdit || locked}>{[0, 5, 10, 15, 30].map((n) => <option key={n} value={n}>{n === 0 ? t('shiftEditor.noRounding') : t('shiftEditor.nMinutes', { n })}</option>)}</select></Field>
         <Field label={t('shiftEditor.rounding')} name="roundingMode" error={error}><select id="se-f-mode" value={v.roundingMode} onChange={(e) => set({ roundingMode: e.target.value })} disabled={!canEdit || locked}><option value="NEAREST">{t('shiftEditor.toTheNearest')}</option><option value="UP">{t('shiftEditor.up')}</option><option value="DOWN">{t('shiftEditor.down')}</option></select></Field>
         <label className="check"><input type="checkbox" checked={crosses || v.nightShift} disabled={crosses || !canEdit || locked} onChange={(e) => set({ nightShift: e.target.checked })} />{' '}{t('shiftEditor.nightShift')}</label>
         {id && <Field label={t('shiftEditor.status')} name="status" error={error}><select id="se-f-status" value={v.status} onChange={(e) => set({ status: e.target.value })} disabled={!canEdit}><option value="ACTIVE">{t('shiftEditor.active')}</option><option value="INACTIVE">{t('shiftEditor.inactiveCannotBeNewly')}</option></select></Field>}
         <p className="muted" data-testid="se-summary">{t('shiftEditor.to', { startTime: v.startTime ?? '', endTime: v.endTime ?? '' })}{crosses ? " " + t('shiftEditor.theNextDay') : ''}: {hoursText(length)}{' '}{t('shiftEditor.onSite')}{' '}{hoursText(Math.max(0, length - Number(v.breakMinutes || 0)))}{' '}{t('shiftEditor.paid')}</p>
-        <div className="actions"><button type="button" className="btn" onClick={close} data-testid="se-close">{t('shiftEditor.close')}</button>{canEdit && <button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy} data-testid="se-save">{busy ? t('shiftEditor.saving') : t('shiftEditor.save')}</button>}</div>
+        <ActionBar><button type="button" className="btn" onClick={close} data-testid="se-close"><Truncate text={t('shiftEditor.close')} /></button>{canEdit && <button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy} data-testid="se-save"><Truncate text={busy ? t('shiftEditor.saving') : t('shiftEditor.save')} /></button>}</ActionBar>
       </form>
       {note && <p role="status" className="mdm-banner" data-testid="se-note">{note}</p>}
     </section>

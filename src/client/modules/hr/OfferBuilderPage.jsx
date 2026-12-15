@@ -1,3 +1,7 @@
+import { optionLabel } from './optionLabel.js';
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
+import PlainTable from '../../platform/list/TableTools.jsx';
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../platform/api/index.js';
@@ -40,17 +44,17 @@ export default function OfferBuilderPage() {
   const id = Number(sp.get('id')) || null;
   const candidateId = Number(sp.get('candidateId')) || null;
   const q = useQuery({ queryKey: ['hr', 'offer', id], queryFn: () => recruit.offer(id), enabled: Boolean(id), retry: false });
-  usePageTitle(q.data ? `Offer ${q.data.docNo}` : t('offerBuilder.offerBuilder'));
+  usePageTitle(q.data ? t('offerBuilder.existing', { no: q.data.docNo }) : t('offerBuilder.offerBuilder'));
   if (id && q.error?.status === 403) return <NoPermission what="offers" permission="hr.offer.view" />;
   if (id && q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
   if (id && q.isPending) return <Skeleton label={t('offerBuilder.loadingTheOffer')} rows={5} />;
   const o = q.data ?? null;
   const editable = !o || o.canEdit;
   return (
-    <section aria-labelledby="ob-title" data-testid="offer-builder" className="hr-cls">
-      <p className="hr-back hr-links"><Link to="/hr/offers">{t('offerBuilder.offers')}</Link>{(o?.candidateId ?? candidateId) ? <> · <Link to={`/hr/recruitment/candidate?id=${o?.candidateId ?? candidateId}`}>{t('offerBuilder.candidate')}</Link></> : null}</p>
-      <PageHeader id="ob-title" title={o ? `Offer ${o.docNo}${o.revision > 1 ? ` (revision ${o.revision})` : ''}: ${o.candidate}` : t('offerBuilder.offerBuilder')} />
-      {o && <p><StatusBadge status={REQ_STATUS[o.status][0]} label={REQ_STATUS[o.status][1]} />{o.response !== 'NONE' && <>{' '}{t('offerBuilder.theCandidate')}{' '}{o.response.toLowerCase()}</>}{o.band === 'DIR' && <> · <span data-testid="ob-band">{t('offerBuilder.needsTheDirector', { bandReason: o.bandReason ?? '' })}</span></>}</p>}
+    <section aria-labelledby="ob-title" data-testid="offer-builder" className="hr-cls hr-workspace">
+      <p className="hr-back hr-links"><Link to="/hr/offers"><Truncate text={t('offerBuilder.offers')} /></Link>{(o?.candidateId ?? candidateId) ? <> · <Link to={`/hr/recruitment/candidate?id=${o?.candidateId ?? candidateId}`}><Truncate text={t('offerBuilder.candidate')} /></Link></> : null}</p>
+      <PageHeader id="ob-title" title={o ? `${t('offerBuilder.existing', { no: o.docNo })}${o.revision > 1 ? t('offerBuilder.revisionNo', { n: o.revision }) : ''}: ${o.candidate}` : t('offerBuilder.offerBuilder')} />
+      {o && <p><StatusBadge status={REQ_STATUS[o.status][0]} label={optionLabel(REQ_STATUS[o.status][1])} />{o.response !== 'NONE' && <>{' '}{t('offerBuilder.theCandidate')}{' '}{o.response.toLowerCase()}</>}{o.band === 'DIR' && <> · <span data-testid="ob-band">{t('offerBuilder.needsTheDirector', { bandReason: o.bandReason ?? '' })}</span></>}</p>}
       {o && <p className="muted small hr-asof" data-testid="ob-asof">{t('requisition.readAt', readAt(q.dataUpdatedAt))}</p>}
       {editable ? <Form o={o} candidateId={candidateId} /> : <Facts o={o} />}
       {o && <Actions o={o} />}
@@ -63,8 +67,14 @@ function Breakup({ b }) {
   const t = useT('hr');
   if (!b?.lines) return null;
   return (
-    <div className="table-wrap" tabIndex={0} role="region" aria-label={t('offerBuilder.ctcBreakup')}><table className="grid" data-testid="ob-breakup"><thead><tr><th>{t('offerBuilder.component')}</th><th className="num">{t('offerBuilder.monthly')}</th><th className="num">{t('offerBuilder.yearly')}</th></tr></thead>
-      <tbody>{b.lines.map((l) => <tr key={l.code}><th scope="row" data-label="Component">{l.label}{l.kind === 'EMPLOYER' ? " " + t('offerBuilder.employer') : ''}</th><td className="num" data-label="Monthly">{rupees(l.monthly)}</td><td className="num" data-label="Yearly">{rupees(l.annual)}</td></tr>)}<tr><th scope="row">{t('offerBuilder.costToCompany')}</th><td className="num">{rupees(b.ctcMonthly)}</td><td className="num"><strong>{rupees(b.ctcAnnual)}</strong></td></tr></tbody></table></div>
+    <PlainTable title={t('offerBuilder.ctcBreakup')} rows={b.lines} testId="ob-breakup"
+      footer={() => <tfoot><tr><th scope="row">{t('offerBuilder.costToCompany')}</th><td className="num" data-label={t('offerBuilder.monthly')}>{rupees(b.ctcMonthly)}</td><td className="num" data-label={t('offerBuilder.yearly')}><strong>{rupees(b.ctcAnnual)}</strong></td></tr></tfoot>} columns={[
+      { key: 'label', label: t('offerBuilder.component') },
+      { key: 'monthly', label: t('offerBuilder.monthly'), type: 'money' },
+      { key: 'annual', label: t('offerBuilder.yearly'), type: 'money' },
+    ]}>
+      {(l) => <tr key={l.code}><th scope="row" data-label={t('offerBuilder.component')}>{l.label}{l.kind === 'EMPLOYER' ? " " + t('offerBuilder.employer') : ''}</th><td className="num" data-label={t('offerBuilder.monthly')}>{rupees(l.monthly)}</td><td className="num" data-label={t('offerBuilder.yearly')}>{rupees(l.annual)}</td></tr>}
+    </PlainTable>
   );
 }
 
@@ -113,14 +123,14 @@ function Form({ o, candidateId }) {
       <div className="mdm-fields">
         <LookupField id="ob-designation" label={tt('offerBuilder.designation')} lookup="hr/designations" value={v.designationId} onChange={(x) => setV((s) => ({ ...s, designationId: x }))} onPick={(r) => r?.extra?.grade && setV((s) => ({ ...s, designationId: r.id, grade: r.extra.grade }))} error={error?.fields?.designationId} required />
         <Field label={tt('offerBuilder.grade')} name="grade" error={error} hint={tt('offerBuilder.gradeHint')}><input id="ob-f-grade" value={v.grade} maxLength={20} onChange={(e) => setV({ ...v, grade: e.target.value })} data-testid="ob-grade" /></Field>
-        <Field label={tt('offerBuilder.employmentType')} name="employmentType" error={error}><select id="ob-f-type" value={v.employmentType} onChange={(e) => setV({ ...v, employmentType: e.target.value })}>{EMPLOYMENT_TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+        <Field label={tt('offerBuilder.employmentType')} name="employmentType" error={error}><select id="ob-f-type" value={v.employmentType} onChange={(e) => setV({ ...v, employmentType: e.target.value })}>{EMPLOYMENT_TYPES.map(([k, l]) => <option key={k} value={k}>{optionLabel(l)}</option>)}</select></Field>
         <Field label={tt('offerBuilder.ctcAYearRequired')} name="ctcAnnual" error={error}><input id="ob-f-ctc" inputMode="decimal" value={v.ctcAnnual} onChange={(e) => setV({ ...v, ctcAnnual: e.target.value })} data-testid="ob-ctc" /></Field>
         <Field label={tt('offerBuilder.dateOfJoining')} name="dojProposed" error={error}><input id="ob-f-doj" type="date" value={v.dojProposed} onChange={(e) => setV({ ...v, dojProposed: e.target.value })} data-testid="ob-doj" /></Field>
         <Field label={tt('offerBuilder.openForDays')} name="validDays" error={error}><input id="ob-f-days" type="number" min="1" max="60" value={v.validDays} onChange={(e) => setV({ ...v, validDays: e.target.value })} /></Field>
       </div>
       {pv && <div data-testid="ob-preview"><p className={`mdm-banner${pv.band === 'DIR' ? ' is-warning' : ''}`} role="status" data-testid="ob-route">{pv.range ? `${tt('offerBuilder.previewRange', { min: rupees(pv.range.min), max: rupees(pv.range.max) })} ` : ''}{pv.band === 'DIR' ? tt('offerBuilder.directorAlso', { reason: pv.bandReason ?? '' }) : pv.band ? tt('offerBuilder.theHrManagerApproves') : ''}</p><Breakup b={pv} /></div>}
       {pvError?.form && <p className="field-error" role="alert" data-testid="ob-preview-error">{tt('offerBuilder.previewFailed')} {pvError.form}</p>}
-      <div className="actions"><button type="button" className="btn" onClick={cancel} data-testid="ob-cancel-form">{tt('offerBuilder.cancel')}</button><button type="button" className="btn" disabled={busy} aria-busy={busy} onClick={() => save(false)} data-testid="ob-save">{tt('offerBuilder.saveDraft')}</button><button type="button" className="btn btn-primary" disabled={busy} aria-busy={busy} onClick={() => save(true)} data-testid="ob-submit">{busy ? tt('offerBuilder.saving') : tt('offerBuilder.sendForApproval')}</button></div>
+      <ActionBar><button type="button" className="btn" onClick={cancel} data-testid="ob-cancel-form"><Truncate text={tt('offerBuilder.cancel')} /></button><button type="button" className="btn" disabled={busy} aria-busy={busy} onClick={() => save(false)} data-testid="ob-save"><Truncate text={tt('offerBuilder.saveDraft')} /></button><button type="button" className="btn btn-primary" disabled={busy} aria-busy={busy} onClick={() => save(true)} data-testid="ob-submit"><Truncate text={busy ? tt('offerBuilder.saving') : tt('offerBuilder.sendForApproval')} /></button></ActionBar>
     </div>
   );
 }
@@ -143,20 +153,20 @@ function Actions({ o }) {
   return (
     <div data-testid="ob-actions">
       <div className="actions-row">
-        {o.canSubmit && <button type="button" className="btn btn-primary" onClick={() => run(() => recruit.offerSubmit(o.id), t('requisition.noteSent'))} disabled={busy} aria-busy={busy} data-testid="ob-send-approval">{t('offerBuilder.sendForApproval')}</button>}
-        {o.canWithdraw && <button type="button" className="btn" onClick={() => open('withdraw')} data-testid="ob-withdraw">{t('offerBuilder.withdraw')}</button>}
-        {o.canCancel && <button type="button" className="btn" onClick={() => open('cancel')} data-testid="ob-cancel">{t('offerBuilder.cancel')}</button>}
-        {o.canDelete && <button type="button" className="btn" onClick={() => { if (window.confirm(t('deployment.deleteConfirm'))) run(() => recruit.offerRemove(o.id), t('requisition.noteDeleted')).then((x) => x !== null && navigateTo('/hr/offers')); }} disabled={busy} data-testid="ob-delete">{t('offerBuilder.deleteDraft')}</button>}
-        {o.canAmend && <button type="button" className="btn" onClick={() => open('amend')} data-testid="ob-amend">{t('offerBuilder.amend')}</button>}
+        {o.canSubmit && <button type="button" className="btn btn-primary" onClick={() => run(() => recruit.offerSubmit(o.id), t('requisition.noteSent'))} disabled={busy} aria-busy={busy} data-testid="ob-send-approval"><Truncate text={t('offerBuilder.sendForApproval')} /></button>}
+        {o.canWithdraw && <button type="button" className="btn" onClick={() => open('withdraw')} data-testid="ob-withdraw"><Truncate text={t('offerBuilder.withdraw')} /></button>}
+        {o.canCancel && <button type="button" className="btn" onClick={() => open('cancel')} data-testid="ob-cancel"><Truncate text={t('offerBuilder.cancel')} /></button>}
+        {o.canDelete && <button type="button" className="btn" onClick={() => { if (window.confirm(t('deployment.deleteConfirm'))) run(() => recruit.offerRemove(o.id), t('requisition.noteDeleted')).then((x) => x !== null && navigateTo('/hr/offers')); }} disabled={busy} data-testid="ob-delete"><Truncate text={t('offerBuilder.deleteDraft')} /></button>}
+        {o.canAmend && <button type="button" className="btn" onClick={() => open('amend')} data-testid="ob-amend"><Truncate text={t('offerBuilder.amend')} /></button>}
         {o.canSend && <button type="button" className="btn btn-primary" onClick={async () => { const out = await run(() => recruit.offerSend(o.id), t('offerBuilder.noteLink')); if (out) setLink(out.link); }} disabled={busy} aria-busy={busy} data-testid="ob-send-link">{o.sentAt ? t('offerBuilder.makeANewLink') : t('offerBuilder.sendTheOffer')}</button>}
-        {o.canRecordAcceptance && <button type="button" className="btn" onClick={() => open('accept')} data-testid="ob-accept">{t('offerBuilder.recordAnAcceptance')}</button>}
-        {o.canPrint && <a className="btn" href={`/api/v1/hr/offers/${o.id}/print`} target="_blank" rel="noreferrer" data-testid="ob-print">{t('offerBuilder.printTheLetter')}</a>}
+        {o.canRecordAcceptance && <button type="button" className="btn" onClick={() => open('accept')} data-testid="ob-accept"><Truncate text={t('offerBuilder.recordAnAcceptance')} /></button>}
+        {o.canPrint && <a className="btn" href={`/api/v1/hr/offers/${o.id}/print`} target="_blank" rel="noreferrer" data-testid="ob-print"><Truncate text={t('offerBuilder.printTheLetter')} /></a>}
       </div>
       {link && <p className="mdm-banner" role="status" data-testid="ob-link">{t('offerBuilder.linkForTheCandidate')}{' '}<code>{link}</code></p>}
       {mode && <form className="mdm-panel hr-reason" noValidate data-testid="ob-reason-form" onSubmit={(e) => { e.preventDefault(); if (reason.trim().length < 5) { setError({ fields: { reason: t('requisition.reasonTooShort') } }); return; } const fn = { withdraw: () => recruit.offerWithdraw(o.id, reason), cancel: () => recruit.offerCancel(o.id, reason), amend: () => recruit.offerAmend(o.id, reason), accept: () => recruit.offerAccept(o.id, reason) }[mode]; run(fn, mode === 'withdraw' ? t('requisition.noteWithdrawn') : mode === 'accept' ? t('offerBuilder.noteAccepted') : t('requisition.noteDone')).then((out) => { if (out && mode === 'amend') navigateTo(`/hr/offers/offer?id=${out.id}`, { force: true }); }); }}>
         <Field label={mode === 'accept' ? t('offerBuilder.howTheAcceptanceCame') : t('offerBuilder.reasonRequired')} name="reason" error={error}><textarea rows="2" required minLength={5} value={reason} onChange={(e) => setReason(e.target.value)} data-testid="ob-reason" /></Field>
         {error?.form && <p className="field-error" role="alert" data-testid="ob-reason-error">{error.form}</p>}
-        <div className="actions"><button type="button" className="btn" onClick={() => setMode(null)}>{t('offerBuilder.close')}</button><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy} data-testid="ob-reason-go">{busy ? t('requisition.working') : t('offerBuilder.confirm')}</button></div></form>}
+        <ActionBar><button type="button" className="btn" onClick={() => setMode(null)}><Truncate text={t('offerBuilder.close')} /></button><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy} data-testid="ob-reason-go"><Truncate text={busy ? t('requisition.working') : t('offerBuilder.confirm')} /></button></ActionBar></form>}
       {note && <p role="status" className="mdm-banner" data-testid="ob-note">{note}</p>}{error?.form && !mode && <p className="field-error" role="alert" data-testid="ob-action-error">{error.form}</p>}
     </div>
   );

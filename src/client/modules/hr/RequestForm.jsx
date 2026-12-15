@@ -1,6 +1,9 @@
+import { optionLabel } from './optionLabel.js';
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ErrorState, Skeleton } from '../../platform/feedback/states.jsx';
+import { EmptyState, ErrorState, Skeleton } from '../../platform/feedback/states.jsx';
 import { LookupField } from '../../platform/forms/LookupField.jsx';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
 import { Field, errorInfo } from '../core/pages/ui.jsx';
@@ -24,7 +27,7 @@ export function otReportOf(search) {
 }
 /** The first and last day of a month (yyyy-mm), for the list's between filter. */
 export const monthSpan = (m) => { const [y, mo] = m.split('-').map(Number); return `${m}-01,${new Date(Date.UTC(y, mo, 0)).toISOString().slice(0, 10)}`; };
-const LABELS = { regularisation: 'Regularisation', overtime: 'Overtime request', manual: 'Manual attendance entry' };
+const LABELS = { regularisation: 'attendanceApprovals.k.regularisation', overtime: 'people.overtimeRequest', manual: 'attendanceApprovals.manualAttendanceEntry' };
 const IDS = { employeeId: 'rq-employee', workDate: 'rq-f-date', requestedIn: 'rq-f-in', requestedOut: 'rq-f-out', inTime: 'rq-f-in', outTime: 'rq-f-out', otType: 'rq-f-ottype', minutes: 'rq-f-hours', entryStatus: 'rq-f-entry', reason: 'rq-f-reason' };
 /** What is wrong with a request before it is sent: the employee (when one is named), the day (not later than today for a correction or a manual entry), the reason (at least 5 characters), for a regularisation
  * an in or an out time with the out after the in, for overtime between a quarter of an hour and 12 hours. */
@@ -74,7 +77,7 @@ export default function RequestForm({ kind, testid }) {
     setBusy(true); setError(null); setNote(null);
     try {
       const out = await regs[kind].create({ ...body(), submit });
-      setNote(`${t(submit ? 'requestForm.noteSent' : 'requestForm.noteSaved', { docNo: out.docNo })}${out.band && out.band !== 'STANDARD' ? `: ${BAND_TEXT[out.band]}` : ''}.`);
+      setNote(`${t(submit ? 'requestForm.noteSent' : 'requestForm.noteSaved', { docNo: out.docNo })}${out.band && out.band !== 'STANDARD' ? `: ${optionLabel(BAND_TEXT[out.band])}` : ''}.`);
       setV(null); qc.invalidateQueries({ queryKey: ['hr', 'regs'] });
     } catch (e) {
       const info = errorInfo(e);
@@ -90,7 +93,7 @@ export default function RequestForm({ kind, testid }) {
       {!withdrawing && <div data-testid="rq-error"><FormSummary title={error?.form ?? ''} items={Object.entries(error?.fields ?? {}).map(([k, m]) => [IDS[k] ?? 'rq-f-date', labels[k] ?? k, m])} correlationId={error?.correlationId} correlationLabel={t('newRequisition.correlationId')} testid="rq-summary" /></div>}
       {note && <p className="mdm-banner" role="status" data-testid="rq-note">{note}</p>}
       {!others && me.isError && <p className="field-error" role="alert" data-testid="rq-no-employee">{errorInfo(me.error).form ?? t('requestForm.yourUserAccountIs')}</p>}
-      <form className="mdm-fields" noValidate aria-label={LABELS[kind]} onSubmit={(e) => { e.preventDefault(); save(false); }}>
+      <form className="mdm-fields" noValidate aria-label={t(LABELS[kind])} onSubmit={(e) => { e.preventDefault(); save(false); }}>
         {others
           ? <LookupField id="rq-employee" label={t('requestForm.employee')} lookup="hr/employees" value={form.employeeId} onChange={(x) => set({ employeeId: x })} error={fe('employeeId')} required />
           : <Field label={t('requestForm.employee')} name="employeeId" error={error}><input value={me.data ? `${me.data.fullName ?? me.data.name ?? ''} (${me.data.code ?? me.data.empCode ?? ''})` : '…'} readOnly data-testid="rq-me" /></Field>}
@@ -104,18 +107,18 @@ export default function RequestForm({ kind, testid }) {
           <Field label={t('requestForm.hours')} name="minutes" error={error}><input id="rq-f-hours" type="number" min="0.25" max="12" step="0.25" value={form.hours} onChange={(e) => set({ hours: e.target.value })} data-testid="rq-hours" /></Field>
         </>}
         {kind === 'manual' && <>
-          <Field label={t('requestForm.entry')} name="entryStatus" error={error}><select id="rq-f-entry" value={form.entryStatus} onChange={(e) => set({ entryStatus: e.target.value })} data-testid="rq-entry">{MANUAL_ENTRIES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+          <Field label={t('requestForm.entry')} name="entryStatus" error={error}><select id="rq-f-entry" value={form.entryStatus} onChange={(e) => set({ entryStatus: e.target.value })} data-testid="rq-entry">{MANUAL_ENTRIES.map(([k, l]) => <option key={k} value={k}>{optionLabel(l)}</option>)}</select></Field>
           <Field label={t('requestForm.inTimeOptional')} name="inTime" error={error}><input id="rq-f-in" type="datetime-local" value={form.inTime} onChange={(e) => set({ inTime: e.target.value })} data-testid="rq-in" /></Field>
           <Field label={t('requestForm.outTimeOptional')} name="outTime" error={error}><input id="rq-f-out" type="datetime-local" value={form.outTime} onChange={(e) => set({ outTime: e.target.value })} data-testid="rq-out" /></Field>
         </>}
         <Field label={t('requestForm.reason')} name="reason" error={error}><textarea id="rq-f-reason" rows="3" maxLength={500} value={form.reason} onChange={(e) => set({ reason: e.target.value })} data-testid="rq-reason" /></Field>
         <label className="check"><input type="checkbox" checked={form.arrears} onChange={(e) => set({ arrears: e.target.checked })} data-testid="rq-arrears" />{' '}{t('requestForm.theDayIsIn')}</label>
       </form>
-      <div className="actions">
-        <button type="button" className="btn" disabled={busy || (!others && !me.data)} aria-busy={busy} onClick={() => save(false)} data-testid="rq-save">{t('requestForm.saveDraft')}</button>
-        <button type="button" className="btn btn-primary" disabled={busy || (!others && !me.data)} aria-busy={busy} onClick={() => save(true)} data-testid="rq-send">{busy ? t('requestForm.saving') : t('requestForm.sendForApproval')}</button>
-      </div>
-      <h2>{t('requestForm.sMade', { v: LABELS[kind] ?? '' })}</h2>
+      <ActionBar>
+        <button type="button" className="btn" disabled={busy || (!others && !me.data)} aria-busy={busy} onClick={() => save(false)} data-testid="rq-save"><Truncate text={t('requestForm.saveDraft')} /></button>
+        <button type="button" className="btn btn-primary" disabled={busy || (!others && !me.data)} aria-busy={busy} onClick={() => save(true)} data-testid="rq-send"><Truncate text={busy ? t('requestForm.saving') : t('requestForm.sendForApproval')} /></button>
+      </ActionBar>
+      <h2>{t('requestForm.sMade', { v: t(LABELS[kind]) ?? '' })}</h2>
       {report && (
         <form className="srch-form" aria-label={t('requestForm.reportFilters')} onSubmit={(e) => e.preventDefault()} data-testid="rq-filters">
           <Field label={t('requestForm.month')} name="month" error={null}><input type="month" value={rf.month} onChange={(e) => setReport({ month: e.target.value })} data-testid="rq-month" /></Field>
@@ -125,18 +128,18 @@ export default function RequestForm({ kind, testid }) {
       {report && mine.data && <p className="small" role="status" data-testid="rq-totals">{t('requestForm.otTotals', { n: mine.data.meta?.total ?? rows.length, hours: Math.round(((mine.data.meta?.totals?.minutes ?? 0) / 60) * 100) / 100, scope: rf.month ? t('requestForm.inMonth', { month: rf.month }) : t('requestForm.allMonths'), status: t(`requestForm.st.${rf.status || 'ALL'}`) })}</p>}
       {mine.data && <p className="muted small hr-asof" data-testid="rq-asof">{t('requisition.readAt', readAt(mine.dataUpdatedAt))}</p>}
       {withdrawing && <Withdraw key={withdrawing.id} row={withdrawing} busy={busy} failed={error?.form} close={() => { setWithdrawing(null); setError(null); }} go={async (why) => { if (await act(() => regs[kind].withdraw(withdrawing.id, why), t('requestForm.noteWithdrawn', { docNo: withdrawing.docNo }))) setWithdrawing(null); }} />}
-      {mine.isError ? <ErrorState error={mine.error} onRetry={mine.refetch} /> : mine.isPending ? <Skeleton label={t('requestForm.loading')} rows={3} /> : rows.length === 0 ? <p className="muted" data-testid="rq-empty">{report && (rf.month || rf.status) ? t('requestForm.nothingMatches') : t('requestForm.nothingYet')}</p> : (
+      {mine.isError ? <ErrorState error={mine.error} onRetry={mine.refetch} /> : mine.isPending ? <Skeleton label={t('requestForm.loading')} rows={3} /> : rows.length === 0 ? <div data-testid="rq-empty"><EmptyState compact title={report && (rf.month || rf.status) ? t('requestForm.nothingMatches') : t('requestForm.nothingYet')} /></div> : (
         <div className="table-wrap" tabIndex={0} role="region" aria-label={t('requestForm.requestsMade')}>
           <table className="grid" data-testid="rq-table"><thead><tr><th>{t('requestForm.request')}</th><th>{t('requestForm.employee')}</th><th>{t('requestForm.day')}</th>{report && <th className="num">{t('requestForm.hoursCol')}</th>}<th>{t('requestForm.status')}</th><th><span className="sr-only">{t('requestForm.actions')}</span></th></tr></thead>
             <tbody>{rows.map((r) => (
               <tr key={r.id} data-testid="rq-row">
-                <td data-label="Request">{r.docNo}{r.arrears ? " " + t('requestForm.arrears') : ''}</td><td data-label="Employee">{r.employee}</td><td data-label="Day">{r.workDate}</td>{report && <td className="num" data-label={t('requestForm.hoursCol')}>{Math.round(((r.minutes ?? 0) / 60) * 100) / 100}</td>}
-                <td data-label="Status"><StatusBadge status={(REQ_STATUS[r.status] ?? [r.status])[0]} label={r.statusLabel} /></td>
-                <td data-label="Actions">
-                  {['DRAFT', 'RETURNED'].includes(r.status) && <button type="button" className="btn btn-small" disabled={busy} onClick={() => act(() => regs[kind].submit(r.id), `${t('requestForm.noteSent', { docNo: r.docNo })}.`)} aria-label={t('requestForm.sendRow', { docNo: r.docNo })} data-testid="rq-submit">{t('requestForm.send')}</button>}{' '}
-                  {r.status === 'SUBMITTED' && <button type="button" className="btn btn-small" disabled={busy} onClick={() => { setError(null); setNote(null); setWithdrawing(r); }} aria-label={t('requestForm.withdrawRow', { docNo: r.docNo })} data-testid="rq-withdraw">{t('requestForm.withdraw')}</button>}{' '}
-                  {r.status === 'DRAFT' && <button type="button" className="btn btn-small" disabled={busy} onClick={() => { if (window.confirm(t('requestForm.deleteConfirm', { docNo: r.docNo }))) act(() => regs[kind].remove(r.id), t('requestForm.noteDeleted', { docNo: r.docNo })); }} aria-label={t('requestForm.deleteRow', { docNo: r.docNo })} data-testid="rq-delete">{t('requestForm.delete')}</button>}{' '}
-                  <a className="btn btn-small" href={`/api/v1/hr/${kind === 'overtime' ? 'overtime-requests' : kind === 'manual' ? 'manual-entries' : 'regularisations'}/${r.id}/print`} target="_blank" rel="noreferrer" aria-label={t('requestForm.printRow', { docNo: r.docNo })}>{t('requestForm.print')}</a>
+                <td data-label={t('requestForm.request')}>{r.docNo}{r.arrears ? " " + t('requestForm.arrears') : ''}</td><td data-label={t('requestForm.employee')}>{r.employee}</td><td data-label={t('requestForm.day')}>{r.workDate}</td>{report && <td className="num" data-label={t('requestForm.hoursCol')}>{Math.round(((r.minutes ?? 0) / 60) * 100) / 100}</td>}
+                <td data-label={t('requestForm.status')}><StatusBadge status={(REQ_STATUS[r.status] ?? [r.status])[0]} label={r.statusLabel} /></td>
+                <td data-label={t('requestForm.actions')}>
+                  {['DRAFT', 'RETURNED'].includes(r.status) && <button type="button" className="btn btn-small" disabled={busy} onClick={() => act(() => regs[kind].submit(r.id), `${t('requestForm.noteSent', { docNo: r.docNo })}.`)} aria-label={t('requestForm.sendRow', { docNo: r.docNo })} data-testid="rq-submit"><Truncate text={t('requestForm.send')} /></button>}{' '}
+                  {r.status === 'SUBMITTED' && <button type="button" className="btn btn-small" disabled={busy} onClick={() => { setError(null); setNote(null); setWithdrawing(r); }} aria-label={t('requestForm.withdrawRow', { docNo: r.docNo })} data-testid="rq-withdraw"><Truncate text={t('requestForm.withdraw')} /></button>}{' '}
+                  {r.status === 'DRAFT' && <button type="button" className="btn btn-small" disabled={busy} onClick={() => { if (window.confirm(t('requestForm.deleteConfirm', { docNo: r.docNo }))) act(() => regs[kind].remove(r.id), t('requestForm.noteDeleted', { docNo: r.docNo })); }} aria-label={t('requestForm.deleteRow', { docNo: r.docNo })} data-testid="rq-delete"><Truncate text={t('requestForm.delete')} /></button>}{' '}
+                  <a className="btn btn-small" href={`/api/v1/hr/${kind === 'overtime' ? 'overtime-requests' : kind === 'manual' ? 'manual-entries' : 'regularisations'}/${r.id}/print`} target="_blank" rel="noreferrer" aria-label={t('requestForm.printRow', { docNo: r.docNo })}><Truncate text={t('requestForm.print')} /></a>
                 </td>
               </tr>))}</tbody></table>
         </div>
@@ -161,7 +164,7 @@ function Withdraw({ row, busy, failed, close, go }) {
       <h2 className="h3">{t('requestForm.withdrawTitle', { docNo: row.docNo })}</h2>
       <Field label={t('requestForm.whyWithdraw')} name="reason" error={short}><textarea rows="2" maxLength={500} value={why} onChange={(e) => setWhy(e.target.value)} required autoFocus data-testid="rq-withdraw-reason" /></Field>
       {failed && <p className="field-error" role="alert" data-testid="rq-withdraw-error">{failed}</p>}
-      <div className="actions"><button type="button" className="btn" onClick={close} data-testid="rq-withdraw-close">{t('offerBuilder.close')}</button><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy} data-testid="rq-withdraw-go">{busy ? t('requisition.working') : t('requestForm.withdraw')}</button></div>
+      <ActionBar><button type="button" className="btn" onClick={close} data-testid="rq-withdraw-close"><Truncate text={t('offerBuilder.close')} /></button><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy} data-testid="rq-withdraw-go"><Truncate text={busy ? t('requisition.working') : t('requestForm.withdraw')} /></button></ActionBar>
     </form>
   );
 }

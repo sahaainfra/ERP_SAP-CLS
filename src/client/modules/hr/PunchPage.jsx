@@ -1,9 +1,11 @@
+import { optionLabel } from './optionLabel.js';
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { testPoint } from '../../../shared/geo.js';
 import { useOffline, enqueue, isWaiting } from '../../platform/offline/engine.js';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
-import { ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
+import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { LookupField } from '../../platform/forms/LookupField.jsx';
 import { formatDateTime } from '../../platform/format.js';
 import { Field, Link, errorInfo, usePageTitle } from '../core/pages/ui.jsx';
@@ -131,7 +133,7 @@ export default function PunchPage() {
     } finally { setBusy(false); }
   };
   return (
-    <section aria-labelledby="pu-title" data-testid="punch-page" className="att-punch hr-cls">
+    <section aria-labelledby="pu-title" data-testid="punch-page" className="att-punch hr-cls hr-workspace">
       <PageHeader id="pu-title" title={tt('punch.punchInOut')} />
       <p className="mdm-banner" role="note" data-testid="pu-notice">{c.notice}</p>
       <p className={`att-net${offline.online === false || !navigator.onLine ? ' is-off' : ''}`} role="status" data-testid="pu-net">{navigator.onLine ? tt('punch.online') : tt('punch.offline')}{offline.queue?.filter(isWaiting).length ? ` · ${tt('punch.waitingToSend', { n: offline.queue.filter(isWaiting).length })}` : ''}</p>
@@ -148,7 +150,7 @@ export default function PunchPage() {
       </p>
       {posError && <p className="field-error" role="alert" data-testid="pu-pos-error">{posError}</p>}
       <div className="actions-row">
-        <button type="button" className="btn" onClick={read} data-testid="pu-locate">{tt('punch.checkMyLocation')}</button>
+        <button type="button" className="btn" onClick={read} data-testid="pu-locate"><Truncate text={tt('punch.checkMyLocation')} /></button>
         <label className="btn">{selfie ? tt('punch.retakeSelfie') : needsSelfie ? tt('punch.takeASelfieRequired') : tt('punch.takeASelfie')}<input type="file" disabled={Boolean(c.selfieNotice) && !consented} accept="image/*" capture="user" onChange={take} className="sr-only" data-testid="pu-selfie" /></label>
       </div>
       {c.selfieNotice && <div>
@@ -161,13 +163,13 @@ export default function PunchPage() {
       {selfie && <img src={selfie} alt={tt('punch.yourSelfieForThis')} className="att-thumb" data-testid="pu-thumb" />}
       {error?.form && <p className="field-error" role="alert" data-testid="pu-error">{error.form}{error.fields ? ` ${Object.values(error.fields).join('; ')}` : ''}</p>}
       {note && <p className={`mdm-banner${note.result === 'REJECTED' ? ' is-warning' : ''}`} role="status" data-testid="pu-note" data-result={note.result}>{note.text}</p>}
-      <button type="button" className="btn btn-primary att-big" disabled={busy || !target || (visit && reason.trim().length < 5)} aria-busy={busy} onClick={punch} data-testid="pu-punch">{busy ? tt('punch.punching') : c.nextType === 'IN' ? tt('punch.punchIn') : tt('punch.punchOut')}</button>
+      <button type="button" className="btn btn-primary att-big" disabled={busy || !target || (visit && reason.trim().length < 5)} aria-busy={busy} onClick={punch} data-testid="pu-punch"><Truncate text={busy ? tt('punch.punching') : c.nextType === 'IN' ? tt('punch.punchIn') : tt('punch.punchOut')} /></button>
       <h2>{tt('punch.yourLastPunches')}</h2>
-      {c.last.length === 0 ? <p className="muted">{tt('punch.noPunchYet')}</p> : (
-        <ul className="mdm-list" data-testid="pu-last">{c.last.map((p) => <li key={p.id}>{formatDateTime(p.effectiveTime)} · {p.type === 'IN' ? tt('punch.in') : tt('punch.out')} · {RESULT[p.result] ? <StatusBadge status={RESULT[p.result][0]} label={RESULT[p.result][1]} /> : p.result}{p.reasonText ? ` · ${p.reasonText}` : ''}{p.offline ? " " + tt('punch.offline2') : ''}</li>)}</ul>
+      {c.last.length === 0 ? <EmptyState compact title={tt('punch.noPunchYet')} /> : (
+        <ul className="mdm-list" data-testid="pu-last">{c.last.map((p) => <li key={p.id}>{formatDateTime(p.effectiveTime)} · {p.type === 'IN' ? tt('punch.in') : tt('punch.out')} · {RESULT[p.result] ? <StatusBadge status={RESULT[p.result][0]} label={optionLabel(RESULT[p.result][1])} /> : p.result}{p.reasonText ? ` · ${p.reasonText}` : ''}{p.offline ? " " + tt('punch.offline2') : ''}</li>)}</ul>
       )}
       <p className="muted small hr-asof" data-testid="pu-asof">{tt('requisition.readAt', readAt(ctx.dataUpdatedAt))}</p>
-      <p className="small hr-links"><Link to="/att/today">{tt('punch.todaySAttendance')}</Link></p>
+      <p className="small hr-links"><Link to="/att/today"><Truncate text={tt('punch.todaySAttendance')} /></Link></p>
     </section>
   );
 }

@@ -1,9 +1,14 @@
+import { optionLabel } from './optionLabel.js';
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
+import { RegisterTable } from './HrTables.jsx';
+import PlainTable from '../../platform/list/TableTools.jsx';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../platform/api/index.js';
 import { DiscussionTab, TimelineTab } from '../../platform/collab/CollabTabs.jsx';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
-import { ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
+import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { formatDate, formatDateTime } from '../../platform/format.js';
 import { LookupField } from '../../platform/forms/LookupField.jsx';
 import { AttachmentList, FileUploader } from '../core/components/Attachments.jsx';
@@ -23,9 +28,9 @@ import './hr-pages.css';
 // Changes (requests and their dates) · Approvals · Timeline · Discussion · and a tab for each part that holds data for the person (attendance, leave, assets, training) once it is in use.
 // `?me=1` (or no `id`) opens the signed-in person's own record, where they ask for a change of their contact details; any signed-in person may open the page, the service decides what they see.
 // P178: the tab is in the address (`tab=`, kept on reload, a link and Back; a tab the person may not see opens the first); the time the record was read is said under the header; 44 px targets.
-const BASE_TABS = [['personal', 'Personal'], ['employment', 'Employment'], ['statutory', 'Statutory'], ['bank', 'Bank'], ['documents', 'Documents'], ['history', 'History'], ['changes', 'Changes'], ['approvals', 'Approvals'], ['timeline', 'Timeline'], ['discussion', 'Discussion']];
-const DOC_STATE = { EXPIRED: ['OVERDUE', 'Expired'], DUE: ['AT_RISK', 'Expires soon'], VALID: ['ACTIVE', 'Valid'], NO_EXPIRY: ['ACTIVE', 'No expiry'] };
-const yn = (b) => (b ? 'Yes' : 'No');
+const BASE_TABS = [['personal', 'people.personal'], ['employment', 'newEmployee.employment'], ['statutory', 'people.statutory'], ['bank', 'people.bank'], ['documents', 'newEmployee.documents'], ['history', 'people.history'], ['changes', 'employee360.changes'], ['approvals', 'offerBuilder.approvals'], ['timeline', 'policyEditor.tab.timeline'], ['discussion', 'policyEditor.tab.discussion']];
+const DOC_STATE = { EXPIRED: ['OVERDUE', 'people.expired'], DUE: ['AT_RISK', 'people.expiresSoon'], VALID: ['ACTIVE', 'employee360.valid'], NO_EXPIRY: ['ACTIVE', 'people.noExpiry'] };
+const yn = (b) => (b ? translate('hr', 'policyAssignment.yes') : translate('hr', 'people.no'));
 const addrText = (a) => (a ? [a.line, a.city, a.stateCode, a.pin].filter(Boolean).join(', ') : null);
 export default function Employee360Page() {
   const t = useT('hr');
@@ -41,21 +46,21 @@ export default function Employee360Page() {
   if (q.isPending) return <Skeleton label={t('employee360.loadingTheEmployee')} rows={6} />;
   const e = q.data;
   const restricted = e.accessLevel === 'team';
-  const tabs = [...BASE_TABS.filter(([k]) => !(restricted && ['documents', 'changes'].includes(k))), ...(v8 && !mine && !restricted && !e.masked ? [['salary', 'Salary']] : []), ...(e.relatedTabs ?? []).map((r) => [`rel-${r.code}`, r.label])];
+  const tabs = [...BASE_TABS.map(([key, label]) => [key, t(label)]).filter(([k]) => !(restricted && ['documents', 'changes'].includes(k))), ...(v8 && !mine && !restricted && !e.masked ? [['salary', translate('hr', 'people.salary')]] : []), ...(e.relatedTabs ?? []).map((r) => [`rel-${r.code}`, r.label])];
   const tab = shownTab(tab0, tabs);
   const onKey = (ev) => { const i = tabs.findIndex(([k]) => k === tab); const n = ev.key === 'ArrowRight' ? tabs[(i + 1) % tabs.length] : ev.key === 'ArrowLeft' ? tabs[(i - 1 + tabs.length) % tabs.length] : null; if (n) { ev.preventDefault(); setTab(n[0]); document.getElementById(`e3-tab-${n[0]}`)?.focus(); } };
   const [recStatus, recLabel] = RECORD_STATUS[e.status];
   const [empStatus, empLabel] = EMPLOYMENT_STATUS[e.employmentStatus];
   return (
-    <section aria-labelledby="e3-title" data-testid="employee-page" className="hr-cls">
-      <p className="hr-back"><Link to="/hr/employees">{t('employee360.employeeDirectory')}</Link></p>
+    <section aria-labelledby="e3-title" data-testid="employee-page" className="hr-cls hr-workspace">
+      <p className="hr-back"><Link to="/hr/employees"><Truncate text={t('employee360.employeeDirectory')} /></Link></p>
       {sp.get('sent') === '1' && <p className="mdm-banner" role="status" data-testid="e3-sent">{t('employee360.sentForApprovalTo')}</p>}
       <header className="op-header">
-        <PageHeader id="e3-title" title={<>{e.code} · {e.name}</>} status={<StatusBadge status={recStatus} label={recLabel} />} actions={<>{e.status === 'APPROVED' && <StatusBadge status={empStatus} label={empLabel} />}</>} />
+        <PageHeader id="e3-title" title={<>{e.code} · {e.name}</>} status={<StatusBadge status={recStatus} label={optionLabel(recLabel)} />} actions={<>{e.status === 'APPROVED' && <StatusBadge status={empStatus} label={optionLabel(empLabel)} />}</>} />
         <dl className="op-figures">
           <div><dt>{t('employee360.department')}</dt><dd data-testid="e3-department">{e.department ?? '—'}</dd></div><div><dt>{t('employee360.designation')}</dt><dd data-testid="e3-designation">{e.designation ?? '—'}{e.grade ? ` (${e.grade})` : ''}</dd></div><div><dt>{t('employee360.type')}</dt><dd>{e.employmentTypeLabel}</dd></div>
           <div><dt>{t('employee360.joined')}</dt><dd>{formatDate(e.doj)}</dd></div><div><dt>{t('employee360.reportsTo')}</dt><dd>{e.manager ? <Link to={`/hr/employees/employee?id=${e.managerId}`}>{e.manager.emp_code} {e.manager.full_name}</Link> : '—'}</dd></div>
-          <div><dt>{t('employee360.worksAt')}</dt><dd>{e.locationType === 'SITE' ? `Site ${e.site ?? e.project ?? ''}` : t('employee360.headOffice')}</dd></div>
+          <div><dt>{t('employee360.worksAt')}</dt><dd>{e.locationType === 'SITE' ? translate('hr', 'employee360.siteName', { site: e.site ?? e.project ?? '' }) : t('employee360.headOffice')}</dd></div>
           {e.user !== undefined && <div><dt>{t('employee360.userAccount')}</dt><dd data-testid="e3-user">{e.user ? `${e.user.username} (${String(e.user.lifecycle).toLowerCase()})` : t('employee360.none')}</dd></div>}
           {e.lastWorkingDate && <div><dt>{t('employee360.lastWorkingDay')}</dt><dd>{formatDate(e.lastWorkingDate)}</dd></div>}
           {e.masked && !restricted && <div><dt>{t('employee360.statutoryAndBank')}</dt><dd>{t('employee360.maskedForYourRole')}</dd></div>}
@@ -63,7 +68,7 @@ export default function Employee360Page() {
         <p className="muted small hr-asof" data-testid="e3-asof">{t('employee360.readAt', readAt(q.dataUpdatedAt))}</p>
         <Actions e={e} mine={mine} />
       </header>
-      <div role="tablist" aria-label={t('employee360.employeeSections')} className="op-tabs" onKeyDown={onKey}>{tabs.map(([k, l]) => <button key={k} type="button" role="tab" id={`e3-tab-${k}`} aria-selected={tab === k} aria-controls={`e3-panel-${k}`} tabIndex={tab === k ? 0 : -1} className={`op-tab${tab === k ? ' is-active' : ''}`} onClick={() => setTab(k)} data-testid={`e3-tab-${k}`}>{l}</button>)}</div>
+      <div role="tablist" aria-label={t('employee360.employeeSections')} className="op-tabs" onKeyDown={onKey}>{tabs.map(([k, l]) => <button key={k} type="button" role="tab" id={`e3-tab-${k}`} aria-selected={tab === k} aria-controls={`e3-panel-${k}`} tabIndex={tab === k ? 0 : -1} className={`op-tab${tab === k ? ' is-active' : ''}`} onClick={() => setTab(k)} data-testid={`e3-tab-${k}`}><Truncate text={l} /></button>)}</div>
       <div role="tabpanel" id={`e3-panel-${tab}`} aria-labelledby={`e3-tab-${tab}`} className="op-panel" tabIndex={0}>
         {tab === 'personal' && <Personal e={e} />}
         {tab === 'employment' && <Employment e={e} />}
@@ -100,18 +105,18 @@ function Actions({ e, mine }) {
   return (
     <div data-testid="e3-actions">
       <div className="actions-row">
-        {e.canSubmit && <button type="button" className="btn btn-primary" onClick={() => run(() => employees.submit(e.id), 'Sent for approval.')} data-testid="e3-submit">{t('employee360.sendForApproval')}</button>}
+        {e.canSubmit && <button type="button" className="btn btn-primary" onClick={() => run(() => employees.submit(e.id), translate('hr', 'policyEditor.sentForApproval'))} data-testid="e3-submit"><Truncate text={t('employee360.sendForApproval')} /></button>}
         {e.canEdit && <button type="button" className="btn" onClick={() => navigateTo(`/hr/employees/new?id=${e.id}`)} data-testid="e3-edit">{e.status === 'RETURNED' ? t('employee360.correct') : t('employee360.edit')}</button>}
-        {e.status === 'SUBMITTED' && <button type="button" className="btn" onClick={() => setMode('withdraw')} data-testid="e3-withdraw">{t('employee360.withdraw')}</button>}
-        {['SUBMITTED', 'RETURNED'].includes(e.status) && e.canCancel && <button type="button" className="btn" onClick={() => setMode('cancel')} data-testid="e3-cancel">{t('employee360.cancel')}</button>}
-        {e.canDelete && <button type="button" className="btn" onClick={() => { if (window.confirm('Delete this draft?')) run(() => employees.remove(e.id)).then(() => navigateTo('/hr/employees')); }} data-testid="e3-delete">{t('employee360.deleteDraft')}</button>}
+        {e.status === 'SUBMITTED' && <button type="button" className="btn" onClick={() => setMode('withdraw')} data-testid="e3-withdraw"><Truncate text={t('employee360.withdraw')} /></button>}
+        {['SUBMITTED', 'RETURNED'].includes(e.status) && e.canCancel && <button type="button" className="btn" onClick={() => setMode('cancel')} data-testid="e3-cancel"><Truncate text={t('employee360.cancel')} /></button>}
+        {e.canDelete && <button type="button" className="btn" onClick={() => { if (window.confirm(translate('hr', 'deployment.deleteConfirm'))) run(() => employees.remove(e.id)).then(() => navigateTo('/hr/employees')); }} data-testid="e3-delete"><Truncate text={t('employee360.deleteDraft')} /></button>}
         {e.status === 'APPROVED' && can && <button type="button" className="btn" onClick={() => setMode('amend')} data-testid="e3-amend">{mine ? t('employee360.askForAChange') : t('employee360.amend')}</button>}
-        {e.status === 'APPROVED' && e.canLinkUser && !e.user && <button type="button" className="btn" onClick={() => setMode('user')} data-testid="e3-user-btn">{t('employee360.createOrLinkA')}</button>}
-        {e.canPrint && !mine && <a className="btn" href={`/api/v1/hr/employees/${e.id}/print`} target="_blank" rel="noreferrer" data-testid="e3-print">{t('employee360.print')}</a>}
+        {e.status === 'APPROVED' && e.canLinkUser && !e.user && <button type="button" className="btn" onClick={() => setMode('user')} data-testid="e3-user-btn"><Truncate text={t('employee360.createOrLinkA')} /></button>}
+        {e.canPrint && !mine && <a className="btn" href={`/api/v1/hr/employees/${e.id}/print`} target="_blank" rel="noreferrer" data-testid="e3-print"><Truncate text={t('employee360.print')} /></a>}
       </div>
-      {(mode === 'withdraw' || mode === 'cancel') && <form className="mdm-panel" onSubmit={(ev) => { ev.preventDefault(); confirm(() => (mode === 'withdraw' ? employees.withdraw(e.id, reason) : employees.cancel(e.id, reason)), mode === 'withdraw' ? 'Withdrawn: it is a draft again.' : 'Cancelled.'); }}>
+      {(mode === 'withdraw' || mode === 'cancel') && <form className="mdm-panel" onSubmit={(ev) => { ev.preventDefault(); confirm(() => (mode === 'withdraw' ? employees.withdraw(e.id, reason) : employees.cancel(e.id, reason)), mode === 'withdraw' ? translate('hr', 'requisition.noteWithdrawn') : translate('hr', 'policyEditor.noteCancelled')); }}>
         <Field label={t('employee360.reasonRequired')} name="reason" error={error}><textarea rows="2" required minLength={5} value={reason} onChange={(ev) => setReason(ev.target.value)} data-testid="e3-reason" /></Field>
-        <div className="actions"><button type="button" className="btn" onClick={() => setMode(null)}>{t('employee360.close')}</button><button type="submit" className="btn btn-primary" data-testid="e3-reason-go">{t('employee360.confirm')}</button></div></form>}
+        <ActionBar><button type="button" className="btn" onClick={() => setMode(null)}><Truncate text={t('employee360.close')} /></button><button type="submit" className="btn btn-primary" data-testid="e3-reason-go"><Truncate text={t('employee360.confirm')} /></button></ActionBar></form>}
       {mode === 'amend' && <Amend e={e} mine={mine} onDone={(msg) => { setMode(null); return msg; }} close={() => setMode(null)} />}
       {mode === 'user' && <UserLink e={e} close={() => setMode(null)} />}
       {note && <p role="status" className="mdm-banner" data-testid="e3-note">{note}</p>}
@@ -130,20 +135,20 @@ function UserLink({ e, close }) {
       <h3>{t('employee360.userAccount')}</h3>
       <p className="muted small">{t('employee360.theAccountGetsThe')}</p>
       <div className="actions-row"><label className="check"><input type="checkbox" checked={invite} onChange={(ev) => setInvite(ev.target.checked)} />{' '}{t('employee360.sendAnInvitation')}</label>
-        <button type="button" className="btn btn-primary" onClick={() => run(() => employees.createUser(e.id, { invite }), 'The account was created and linked.')} data-testid="e3-user-create">{t('employee360.createFromThisEmployee')}</button></div>
+        <button type="button" className="btn btn-primary" onClick={() => run(() => employees.createUser(e.id, { invite }), translate('hr', 'people.theAccountWasCreatedAndLinked'))} data-testid="e3-user-create"><Truncate text={t('employee360.createFromThisEmployee')} /></button></div>
       <LookupField id="e3-link-user" label={t('employee360.orLinkAnExisting')} lookup="iam/users" value={pick} onChange={setPick} error={error?.fields?.userId} />
-      <div className="actions"><button type="button" className="btn" onClick={close}>{t('employee360.close')}</button><button type="button" className="btn" disabled={!pick} onClick={() => run(() => employees.linkUser(e.id, Number(pick)), 'The account was linked.')} data-testid="e3-user-link">{t('employee360.linkTheAccount')}</button></div>
+      <ActionBar><button type="button" className="btn" onClick={close}><Truncate text={t('employee360.close')} /></button><button type="button" className="btn" disabled={!pick} onClick={() => run(() => employees.linkUser(e.id, Number(pick)), translate('hr', 'people.theAccountWasLinked'))} data-testid="e3-user-link"><Truncate text={t('employee360.linkTheAccount')} /></button></ActionBar>
       {note && <p role="status" className="mdm-banner">{note}</p>}{error?.form && <p className="field-error" role="alert">{error.form}</p>}
     </div>
   );
 }
 
-const SEP = [['NOTICE', 'On notice'], ['SEPARATED', 'Separated'], ['ABSCONDING', 'Absconding'], ['ACTIVE', 'Back to active']];
+const SEP = [['NOTICE', 'people.onNotice'], ['SEPARATED', 'people.separated'], ['ABSCONDING', 'people.absconding'], ['ACTIVE', 'people.backToActive']];
 function Amend({ e, mine, close }) {
   const t = useT('hr');
   const { run, error, note } = useRun(e);
   const self = mine || (e.isSelf && !e.canAmend);
-  const kinds = [['PROFILE', 'Personal details'], ...(self ? [['STATUTORY', 'Statutory details'], ['BANK', 'Bank account']] : [['EMPLOYMENT', 'Employment details'], ['STATUTORY', 'Statutory details'], ['BANK', 'Bank account'], ...(e.canSeparate ? [['SEPARATION', 'Employment status']] : [])])];
+  const kinds = [['PROFILE', translate('hr', 'newEmployee.personalDetails')], ...(self ? [['STATUTORY', translate('hr', 'people.statutoryDetails')], ['BANK', translate('hr', 'people.bankAccount')]] : [['EMPLOYMENT', translate('hr', 'people.employmentDetails')], ['STATUTORY', translate('hr', 'people.statutoryDetails')], ['BANK', translate('hr', 'people.bankAccount')], ...(e.canSeparate ? [['SEPARATION', translate('hr', 'people.employmentStatus')]] : [])])];
   const [type, setType] = useState('PROFILE');
   const [reason, setReason] = useState('');
   const [when, setWhen] = useState(todayIST());
@@ -187,7 +192,7 @@ function Amend({ e, mine, close }) {
   const submit = (ev) => {
     ev.preventDefault();
     const body = { type, changes: changes(), reason, ...(type === 'EMPLOYMENT' ? { effectiveDate: when, eventType: f.eventType || undefined, referenceDoc: f.referenceDoc || null } : type === 'SEPARATION' ? { effectiveDate: when } : { effectiveDate: when }) };
-    run(() => (self ? employees.amendMine(body) : employees.amend(e.id, body)), (out) => (out.change.status === 'PENDING' ? 'Sent for approval. It applies on its effective date once approved.' : 'Saved.'));
+    run(() => (self ? employees.amendMine(body) : employees.amend(e.id, body)), (out) => (out.change.status === 'PENDING' ? translate('hr', 'people.sentForApprovalItAppliesOn') : translate('hr', 'candidate.noteSaved')));
   };
   const fe = (k) => error?.fields?.[k];
   return (
@@ -199,21 +204,21 @@ function Amend({ e, mine, close }) {
         {!self && <><Field label={t('employee360.firstName')} name="changes.firstName" error={error}><input value={f.firstName} onChange={(ev) => set({ firstName: ev.target.value })} /></Field><Field label={t('employee360.lastName')} name="changes.lastName" error={error}><input value={f.lastName} onChange={(ev) => set({ lastName: ev.target.value })} /></Field></>}
         <Field label={t('employee360.mobile')} name="changes.mobile" error={error}><input inputMode="tel" value={f.mobile} onChange={(ev) => set({ mobile: ev.target.value })} data-testid="e3-amend-mobile" /></Field>
         <Field label={t('employee360.eMail')} name="changes.email" error={error}><input type="email" value={f.email} onChange={(ev) => set({ email: ev.target.value })} /></Field>
-        <AddressFields legend="Current address" prefix="changes.currentAddress" value={f.currentAddress} onChange={(a) => set({ currentAddress: a })} error={error} />
-        <AddressFields legend="Permanent address" prefix="changes.permanentAddress" value={f.permanentAddress} onChange={(a) => set({ permanentAddress: a })} error={error} />
+        <AddressFields legend={translate('hr', 'people.currentAddress')} prefix="changes.currentAddress" value={f.currentAddress} onChange={(a) => set({ currentAddress: a })} error={error} />
+        <AddressFields legend={translate('hr', 'people.permanentAddress')} prefix="changes.permanentAddress" value={f.permanentAddress} onChange={(a) => set({ permanentAddress: a })} error={error} />
         <label className="check"><input type="checkbox" checked={f.editContacts} onChange={(ev) => set({ editContacts: ev.target.checked })} />{' '}{t('employee360.changeTheEmergencyContacts')}</label>
         {f.editContacts && <ContactsEditor value={f.contacts} onChange={(c) => set({ contacts: c })} error={error} />}
       </div>}
       {type === 'EMPLOYMENT' && <div><EmploymentFields v={f} set={set} error={error} />
         <div className="mdm-fields">
           <Field label={t('employee360.confirmationDate')} name="changes.confirmationDate" error={error}><input type="date" value={f.confirmationDate} onChange={(ev) => set({ confirmationDate: ev.target.value })} /></Field>
-          <Field label={t('employee360.kindOfChange')} name="eventType" error={error}><select value={f.eventType} onChange={(ev) => set({ eventType: ev.target.value })} data-testid="e3-amend-event"><option value="">{t('employee360.decideFromWhatChanges')}</option>{EVENT_TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+          <Field label={t('employee360.kindOfChange')} name="eventType" error={error}><select value={f.eventType} onChange={(ev) => set({ eventType: ev.target.value })} data-testid="e3-amend-event"><option value="">{t('employee360.decideFromWhatChanges')}</option>{EVENT_TYPES.map(([k, l]) => <option key={k} value={k}>{optionLabel(l)}</option>)}</select></Field>
           <Field label={t('employee360.letterOrReference')} name="referenceDoc" error={error}><input value={f.referenceDoc} maxLength={80} onChange={(ev) => set({ referenceDoc: ev.target.value })} /></Field>
         </div></div>}
       {type === 'STATUTORY' && <div className="mdm-fields">
         <p className="muted small">{t('employee360.fillOnlyWhatChanges')}</p>
         <Field label={t('employee360.pan')} name="changes.pan" error={error}><input value={f.pan} maxLength={10} onChange={(ev) => set({ pan: ev.target.value.toUpperCase() })} autoComplete="off" data-testid="e3-amend-pan" /></Field>
-        <Field label={t('employee360.aadhaar')} name="changes.aadhaar" error={error} hint="Only the last four digits are kept"><input inputMode="numeric" value={f.aadhaar} maxLength={12} onChange={(ev) => set({ aadhaar: ev.target.value })} autoComplete="off" /></Field>
+        <Field label={t('employee360.aadhaar')} name="changes.aadhaar" error={error} hint={translate('hr', 'people.onlyTheLastFourDigitsAre')}><input inputMode="numeric" value={f.aadhaar} maxLength={12} onChange={(ev) => set({ aadhaar: ev.target.value })} autoComplete="off" /></Field>
         <Field label={t('employee360.uan')} name="changes.uan" error={error}><input inputMode="numeric" value={f.uan} maxLength={12} onChange={(ev) => set({ uan: ev.target.value })} /></Field>
         <Field label={t('employee360.esicInsuranceNumber')} name="changes.esicIp" error={error}><input inputMode="numeric" value={f.esicIp} maxLength={17} onChange={(ev) => set({ esicIp: ev.target.value })} /></Field>
         <Field label={t('employee360.pfApplicable')} name="pf" error={error}><select value={f.pf} onChange={(ev) => set({ pf: ev.target.value })}><option value="">{t('employee360.noChange')}</option><option value="yes">{t('employee360.yes')}</option><option value="no">{t('employee360.no')}</option></select></Field>
@@ -229,7 +234,7 @@ function Amend({ e, mine, close }) {
       </div>}
       {type === 'SEPARATION' && <div className="mdm-fields">
         <p className="muted small">{t('employee360.onTheEffectiveDate')}</p>
-        <Field label={t('employee360.status')} name="changes.status" error={error}><select value={f.status} onChange={(ev) => set({ status: ev.target.value })} data-testid="e3-sep-status">{SEP.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+        <Field label={t('employee360.status')} name="changes.status" error={error}><select value={f.status} onChange={(ev) => set({ status: ev.target.value })} data-testid="e3-sep-status">{SEP.map(([k, l]) => <option key={k} value={k}>{t(l)}</option>)}</select></Field>
         <Field label={t('employee360.lastWorkingDay')} name="changes.lastWorkingDate" error={error}><input type="date" value={f.lastWorkingDate} onChange={(ev) => set({ lastWorkingDate: ev.target.value })} data-testid="e3-sep-lwd" /></Field>
         <Field label={t('employee360.why')} name="changes.separationReason" error={error}><textarea rows="2" minLength={5} value={f.separationReason} onChange={(ev) => set({ separationReason: ev.target.value })} data-testid="e3-sep-reason" /></Field>
       </div>}
@@ -238,15 +243,15 @@ function Amend({ e, mine, close }) {
       {fe('changes') && <p className="field-error" role="alert">{fe('changes')}</p>}
       {error?.form && <p className="field-error" role="alert" data-testid="e3-amend-error">{error.form}</p>}
       {note && <p role="status" className="mdm-banner" data-testid="e3-amend-note">{note}</p>}
-      <div className="actions"><button type="button" className="btn" onClick={close}>{t('employee360.close')}</button><button type="submit" className="btn btn-primary" data-testid="e3-amend-go">{t('employee360.sendForApproval')}</button></div>
+      <ActionBar><button type="button" className="btn" onClick={close}><Truncate text={t('employee360.close')} /></button><button type="submit" className="btn btn-primary" data-testid="e3-amend-go"><Truncate text={t('employee360.sendForApproval')} /></button></ActionBar>
     </form>
   );
 }
 
 function Personal({ e }) {
   const tt = useT('hr');
-  const rows = [['Name', e.name], ['Gender', e.gender], ['Date of birth', e.dob ? formatDate(e.dob) : null], ['Blood group', e.bloodGroup], ['Marital status', e.maritalStatus], ['Mobile', e.mobile], ['E-mail', e.email], ['Permanent address', addrText(e.permanentAddress)], ['Current address', addrText(e.currentAddress) ?? (e.permanentAddress ? 'Same as the permanent address' : null)], ['Languages', e.languages.join(', ')], ['Skills', e.skills.join(', ')]];
-  const groups = [['EMERGENCY', 'Emergency contacts'], ['FAMILY', 'Family'], ['NOMINEE', 'Nominees']];
+  const rows = [[translate('hr', 'people.name'), e.name], [translate('hr', 'people.gender'), e.gender], [translate('hr', 'people.birthDate'), e.dob ? formatDate(e.dob) : null], [translate('hr', 'newEmployee.bloodGroup'), e.bloodGroup], [translate('hr', 'newEmployee.maritalStatus'), e.maritalStatus], [translate('hr', 'people.mobile'), e.mobile], [translate('hr', 'candidatePipeline.eMail'), e.email], [translate('hr', 'people.permanentAddress'), addrText(e.permanentAddress)], [translate('hr', 'people.currentAddress'), addrText(e.currentAddress) ?? (e.permanentAddress ? translate('hr', 'people.sameAsThePermanentAddress') : null)], [translate('hr', 'employee360.languages'), e.languages.join(', ')], [translate('hr', 'people.skills'), e.skills.join(', ')]];
+  const groups = [['EMERGENCY', translate('hr', 'people.emergencyContacts')], ['FAMILY', translate('hr', 'people.family')], ['NOMINEE', translate('hr', 'people.nominees')]];
   return (
     <div data-testid="e3-personal">
       <dl className="kv-list">{rows.filter(([, v]) => v !== undefined).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v || '—'}</dd></div>)}</dl>
@@ -263,24 +268,24 @@ function Details({ e }) {
   const { run, error, note } = useRun(e);
   const [open, setOpen] = useState(false);
   const [v, setV] = useState({ skills: e.skills.join(', '), languages: e.languages.join(', '), qualification: '', institute: '', year: '' });
-  if (!open) return <button type="button" className="btn btn-small" onClick={() => setOpen(true)} data-testid="e3-details-open">{t('employee360.updateSkillsLanguagesAnd')}</button>;
+  if (!open) return <button type="button" className="btn btn-small" onClick={() => setOpen(true)} data-testid="e3-details-open"><Truncate text={t('employee360.updateSkillsLanguagesAnd')} /></button>;
   const split = (s) => s.split(',').map((x) => x.trim()).filter(Boolean);
   return (
-    <form className="mdm-panel mdm-fields" onSubmit={(ev) => { ev.preventDefault(); run(() => employees.details(e.id, { skills: split(v.skills), languages: split(v.languages), ...(v.qualification ? { education: [...e.education.map((x) => ({ qualification: x.qualification, institute: x.institute, year: x.year, grade: x.grade })), { qualification: v.qualification, institute: v.institute || null, year: v.year ? Number(v.year) : null, grade: null }] } : {}), version: e.rowVersion }), 'Saved.'); }} data-testid="e3-details-form">
+    <form className="mdm-panel mdm-fields" onSubmit={(ev) => { ev.preventDefault(); run(() => employees.details(e.id, { skills: split(v.skills), languages: split(v.languages), ...(v.qualification ? { education: [...e.education.map((x) => ({ qualification: x.qualification, institute: x.institute, year: x.year, grade: x.grade })), { qualification: v.qualification, institute: v.institute || null, year: v.year ? Number(v.year) : null, grade: null }] } : {}), version: e.rowVersion }), translate('hr', 'candidate.noteSaved')); }} data-testid="e3-details-form">
       <Field label={t('employee360.skillsCommaSeparated')} name="skills" error={error}><input value={v.skills} onChange={(ev) => setV({ ...v, skills: ev.target.value })} data-testid="e3-skills" /></Field>
       <Field label={t('employee360.languages')} name="languages" error={error}><input value={v.languages} onChange={(ev) => setV({ ...v, languages: ev.target.value })} /></Field>
       <Field label={t('employee360.addAQualification')} name="education" error={error}><input value={v.qualification} onChange={(ev) => setV({ ...v, qualification: ev.target.value })} /></Field>
       <Field label={t('employee360.institute')} name="institute" error={error}><input value={v.institute} onChange={(ev) => setV({ ...v, institute: ev.target.value })} /></Field>
       <Field label={t('employee360.year')} name="year" error={error}><input inputMode="numeric" maxLength={4} value={v.year} onChange={(ev) => setV({ ...v, year: ev.target.value })} /></Field>
-      <div className="actions"><button type="button" className="btn" onClick={() => setOpen(false)}>{t('employee360.close')}</button><button type="submit" className="btn btn-primary" data-testid="e3-details-save">{t('employee360.save')}</button></div>
+      <ActionBar><button type="button" className="btn" onClick={() => setOpen(false)}><Truncate text={t('employee360.close')} /></button><button type="submit" className="btn btn-primary" data-testid="e3-details-save"><Truncate text={t('employee360.save')} /></button></ActionBar>
       {note && <p role="status" className="mdm-banner">{note}</p>}{error?.form && <p className="field-error" role="alert">{error.form}</p>}
     </form>
   );
 }
 
 function Employment({ e }) {
-  const rows = [['Department', e.department], ['Designation', e.designation], ['Grade', e.grade], ['Branch', e.branch], ['Employment type', e.employmentTypeLabel], ['Date of joining', formatDate(e.doj)], ['Confirmation', e.confirmationDate ? formatDate(e.confirmationDate) : null], ['Reports to', e.manager ? `${e.manager.emp_code} ${e.manager.full_name}` : null], ['Cost centre', e.costCentre],
-    ['Work location', e.locationType === 'SITE' ? `Site: ${e.site ?? e.project ?? ''}` : 'Head office'], ['Salary payment', e.salaryPaymentMode?.replace(/_/g, ' ').toLowerCase()], ['Employment status', e.employmentStatusLabel], ['Status from', e.statusEffectiveDate ? formatDate(e.statusEffectiveDate) : null], ['Last working day', e.lastWorkingDate ? formatDate(e.lastWorkingDate) : null], ['Reason', e.separationReason], ['Access', e.accessNote]];
+  const rows = [[translate('hr', 'requisition.department'), e.department], [translate('hr', 'offerBuilder.designation'), e.designation], [translate('hr', 'offerBuilder.grade'), e.grade], [translate('hr', 'hrForms.branch'), e.branch], [translate('hr', 'offerBuilder.employmentType'), e.employmentTypeLabel], [translate('hr', 'offerBuilder.dateOfJoining'), formatDate(e.doj)], [translate('hr', 'people.confirmation'), e.confirmationDate ? formatDate(e.confirmationDate) : null], [translate('hr', 'hrForms.reportsTo'), e.manager ? `${e.manager.emp_code} ${e.manager.full_name}` : null], [translate('hr', 'hrForms.costCentre'), e.costCentre],
+    [translate('hr', 'hrOverview.workLocation'), e.locationType === 'SITE' ? translate('hr', 'employee360.siteAt', { site: e.site ?? e.project ?? '' }) : translate('hr', 'hrOverview.headOffice')], [translate('hr', 'newEmployee.salaryPayment'), e.salaryPaymentMode?.replace(/_/g, ' ').toLowerCase()], [translate('hr', 'people.employmentStatus'), e.employmentStatusLabel], [translate('hr', 'people.statusFrom'), e.statusEffectiveDate ? formatDate(e.statusEffectiveDate) : null], [translate('hr', 'employee360.lastWorkingDay'), e.lastWorkingDate ? formatDate(e.lastWorkingDate) : null], [translate('hr', 'newTransfer.reason'), e.separationReason], [translate('hr', 'people.access'), e.accessNote]];
   return <dl className="kv-list" data-testid="e3-employment">{rows.filter(([, v]) => v !== undefined && v !== null && v !== '').map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>;
 }
 
@@ -290,7 +295,7 @@ function Statutory({ e }) {
   return (
     <div data-testid="e3-statutory">
       {e.masked && <p className="mdm-banner" role="status">{translate('hr', 'employee360.maskedForYourRole2')}</p>}
-      <dl className="kv-list">{[['PAN', s.pan], ['Aadhaar', s.aadhaar], ['UAN', s.uan], ['ESIC insurance number', s.esicIp], ['PF applicable', yn(s.pfApplicable)], ['ESI applicable', yn(s.esiApplicable)], ['Professional tax state', s.ptState], ['Labour welfare fund state', s.lwfState]].map(([k, v]) => <div key={k}><dt>{k}</dt><dd data-testid={k === 'PAN' ? 'e3-pan' : undefined}>{v || '—'}</dd></div>)}</dl>
+      <dl className="kv-list">{[['PAN', s.pan], [translate('hr', 'prejoiningForm.aadhaar'), s.aadhaar], ['UAN', s.uan], ['ESIC insurance number', s.esicIp], ['PF applicable', yn(s.pfApplicable)], ['ESI applicable', yn(s.esiApplicable)], [translate('hr', 'newEmployee.professionalTaxState'), s.ptState], [translate('hr', 'newEmployee.labourWelfareFundState'), s.lwfState]].map(([k, v]) => <div key={k}><dt>{k}</dt><dd data-testid={k === 'PAN' ? 'e3-pan' : undefined}>{v || '—'}</dd></div>)}</dl>
     </div>
   );
 }
@@ -303,16 +308,23 @@ function Banks({ e }) {
   return (
     <div data-testid="e3-banks">
       {e.masked && <p className="mdm-banner" role="status">{t('employee360.maskedForYourRole3')}</p>}
-      <div className="table-wrap" tabIndex={0} role="region" aria-label={t('employee360.bankAccounts')}><table className="grid"><thead><tr><th>{t('employee360.account')}</th><th>{t('employee360.ifscBank')}</th><th>{t('employee360.name')}</th><th>{t('employee360.status')}</th><th>{t('employee360.verified')}</th><th><span className="sr-only">{t('employee360.actions')}</span></th></tr></thead>
-        <tbody>{e.banks.map((b) => <tr key={b.id} data-testid="e3-bank"><th scope="row" data-label="Account" className="num">{shown[b.id] ?? b.account}</th><td data-label="IFSC">{b.ifsc}{b.bankName ? <div className="muted small">{b.bankName}{b.branch ? `, ${b.branch}` : ''}</div> : null}</td><td data-label="Name">{b.accountName}</td>
-          <td data-label="Status">{b.status.toLowerCase().replace(/_/g, ' ')}</td><td data-label="Verified">{b.verified.toLowerCase()}{b.verifiedBy ? ` by ${b.verifiedBy}` : ''}{b.verifyNote ? <div className="muted small">{b.verifyNote}</div> : null}</td>
-          <td>{e.canSeeSensitive && !shown[b.id] && <button type="button" className="btn btn-small" onClick={async () => { const o = await run(() => employees.revealBank(e.id, b.id)); if (o) setShown({ ...shown, [b.id]: o.accountNo }); }} data-testid="e3-bank-show">{t('employee360.showLogged')}</button>}
-            {e.canVerifyBank && b.status === 'ACTIVE' && b.verified !== 'VERIFIED' && <button type="button" className="btn btn-small" onClick={() => setVerify({ id: b.id, result: 'VERIFIED', note: '' })} data-testid="e3-bank-verify">{t('employee360.verify')}</button>}</td></tr>)}</tbody></table></div>
-      {e.banks.length === 0 && <p className="muted">{t('employee360.noBankAccount')}</p>}
-      {verify && <form className="mdm-panel" onSubmit={(ev) => { ev.preventDefault(); run(() => employees.verifyBank(e.id, verify.id, { result: verify.result, note: verify.note }), 'Recorded.').then(() => setVerify(null)); }}>
+      <PlainTable title={t('employee360.bankAccounts')} rows={e.banks} actions={t('employee360.actions')} columns={[
+        { key: 'account', label: t('employee360.account') },
+        { key: 'ifsc', label: t('employee360.ifscBank') },
+        { key: 'accountName', label: t('employee360.name') },
+        { key: 'status', label: t('employee360.status'), type: 'status' },
+        { key: 'verified', label: t('employee360.verified'), type: 'status' },
+      ]}>
+        {(b) => <tr key={b.id} data-testid="e3-bank"><th scope="row" data-label={t('employee360.account')} className="num">{shown[b.id] ?? b.account}</th><td data-label={t('employee360.ifscBank')}>{b.ifsc}{b.bankName ? <div className="muted small">{b.bankName}{b.branch ? `, ${b.branch}` : ''}</div> : null}</td><td data-label={t('employee360.name')}>{b.accountName}</td>
+          <td data-label={t('employee360.status')}>{b.status.toLowerCase().replace(/_/g, ' ')}</td><td data-label={t('employee360.verified')}>{b.verified.toLowerCase()}{b.verifiedBy ? t('employee360.verifiedByName', { name: b.verifiedBy }) : ''}{b.verifyNote ? <div className="muted small">{b.verifyNote}</div> : null}</td>
+          <td>{e.canSeeSensitive && !shown[b.id] && <button type="button" className="btn btn-small" onClick={async () => { const o = await run(() => employees.revealBank(e.id, b.id)); if (o) setShown({ ...shown, [b.id]: o.accountNo }); }} data-testid="e3-bank-show"><Truncate text={t('employee360.showLogged')} /></button>}
+            {e.canVerifyBank && b.status === 'ACTIVE' && b.verified !== 'VERIFIED' && <button type="button" className="btn btn-small" onClick={() => setVerify({ id: b.id, result: 'VERIFIED', note: '' })} data-testid="e3-bank-verify"><Truncate text={t('employee360.verify')} /></button>}</td></tr>}
+      </PlainTable>
+      {e.banks.length === 0 && <EmptyState compact title={t('employee360.noBankAccount')} />}
+      {verify && <form className="mdm-panel" onSubmit={(ev) => { ev.preventDefault(); run(() => employees.verifyBank(e.id, verify.id, { result: verify.result, note: verify.note }), translate('hr', 'people.recorded')).then(() => setVerify(null)); }}>
         <Field label={t('employee360.result')} name="result" error={error}><select value={verify.result} onChange={(ev) => setVerify({ ...verify, result: ev.target.value })}><option value="VERIFIED">{t('employee360.verified')}</option><option value="FAILED">{t('employee360.failed')}</option></select></Field>
         <Field label={t('employee360.howItWasVerified')} name="note" error={error}><input value={verify.note} minLength={5} onChange={(ev) => setVerify({ ...verify, note: ev.target.value })} data-testid="e3-bank-note" /></Field>
-        <div className="actions"><button type="button" className="btn" onClick={() => setVerify(null)}>{t('employee360.close')}</button><button type="submit" className="btn btn-primary" data-testid="e3-bank-verify-go">{t('employee360.record')}</button></div></form>}
+        <ActionBar><button type="button" className="btn" onClick={() => setVerify(null)}><Truncate text={t('employee360.close')} /></button><button type="submit" className="btn btn-primary" data-testid="e3-bank-verify-go"><Truncate text={t('employee360.record')} /></button></ActionBar></form>}
       {note && <p role="status" className="mdm-banner">{note}</p>}{error?.form && <p className="field-error" role="alert">{error.form}</p>}
     </div>
   );
@@ -323,18 +335,25 @@ function Documents({ e }) {
   const [d, setD] = useState(null);
   return (
     <div data-testid="e3-documents">
-      <div className="table-wrap" tabIndex={0} role="region" aria-label={translate('hr', 'employee360.documents')}><table className="grid"><thead><tr><th>{translate('hr', 'employee360.document')}</th><th>{translate('hr', 'employee360.number')}</th><th>{translate('hr', 'employee360.valid')}</th><th>{translate('hr', 'employee360.state')}</th><th>{translate('hr', 'employee360.verified')}</th><th><span className="sr-only">{translate('hr', 'employee360.actions')}</span></th></tr></thead>
-        <tbody>{e.documents.map((x) => <tr key={x.id} className={x.state === 'EXPIRED' ? 'is-overdue' : x.state === 'DUE' ? 'is-soon' : ''} data-testid="e3-doc"><th scope="row" data-label="Document">{x.typeLabel}</th><td data-label="Number">{x.number ?? '—'}</td><td data-label="Valid">{x.validFrom ? formatDate(x.validFrom) : '—'}{' '}{translate('hr', 'employee360.to')}{' '}{x.validUntil ? formatDate(x.validUntil) : translate('hr', 'employee360.noExpiry')}</td>
-          <td data-label="State"><StatusBadge status={DOC_STATE[x.state][0]} label={DOC_STATE[x.state][1]} /></td><td data-label="Verified">{x.verifiedBy ? `${x.verifiedBy}, ${formatDate(x.verifiedAt)}` : '—'}</td>
-          <td>{e.canEditDetails && !x.verifiedBy && <button type="button" className="btn btn-small" onClick={() => run(() => employees.verifyDocument(e.id, x.id))} data-testid="e3-doc-verify">{translate('hr', 'employee360.verify')}</button>}</td></tr>)}</tbody></table></div>
-      {e.documents.length === 0 && <p className="muted">{translate('hr', 'employee360.noDocumentYet')}</p>}
+      <PlainTable title={translate('hr', 'employee360.documents')} rows={e.documents} actions={translate('hr', 'employee360.actions')} columns={[
+        { key: 'typeLabel', label: translate('hr', 'employee360.document') },
+        { key: 'number', label: translate('hr', 'employee360.number') },
+        { key: 'validFrom', label: translate('hr', 'employee360.valid'), type: 'date' },
+        { key: 'state', label: translate('hr', 'employee360.state'), type: 'status', order: Object.keys(DOC_STATE), labels: Object.fromEntries(Object.entries(DOC_STATE).map(([key, pair]) => [key, translate('hr', pair[1])])) },
+        { key: 'verifiedBy', label: translate('hr', 'employee360.verified') },
+      ]}>
+        {(x) => <tr key={x.id} className={x.state === 'EXPIRED' ? 'is-overdue' : x.state === 'DUE' ? 'is-soon' : ''} data-testid="e3-doc"><th scope="row" data-label={translate('hr', 'employee360.document')}>{x.typeLabel}</th><td data-label={translate('hr', 'employee360.number')}>{x.number ?? '—'}</td><td data-label={translate('hr', 'employee360.valid')}>{x.validFrom ? formatDate(x.validFrom) : '—'}{' '}{translate('hr', 'employee360.to')}{' '}{x.validUntil ? formatDate(x.validUntil) : translate('hr', 'employee360.noExpiry')}</td>
+          <td data-label={translate('hr', 'employee360.state')}><StatusBadge status={DOC_STATE[x.state][0]} label={translate('hr', DOC_STATE[x.state][1])} /></td><td data-label={translate('hr', 'employee360.verified')}>{x.verifiedBy ? `${x.verifiedBy}, ${formatDate(x.verifiedAt)}` : '—'}</td>
+          <td>{e.canEditDetails && !x.verifiedBy && <button type="button" className="btn btn-small" onClick={() => run(() => employees.verifyDocument(e.id, x.id))} data-testid="e3-doc-verify"><Truncate text={translate('hr', 'employee360.verify')} /></button>}</td></tr>}
+      </PlainTable>
+      {e.documents.length === 0 && <EmptyState compact title={translate('hr', 'employee360.noDocumentYet')} />}
       {(e.canEditDetails || e.isSelf) && (d ? <form className="mdm-panel mdm-fields" onSubmit={(ev) => { ev.preventDefault(); run(() => employees.addDocument(e.id, { docType: d.docType, docNo: d.docNo || null, validFrom: d.validFrom || null, validUntil: d.validUntil || null })).then((o) => o && setD(null)); }} data-testid="e3-doc-form">
-        <Field label={translate('hr', 'employee360.document')} name="docType" error={error}><select value={d.docType} onChange={(ev) => setD({ ...d, docType: ev.target.value })} data-testid="e3-doc-type">{DOC_TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+        <Field label={translate('hr', 'employee360.document')} name="docType" error={error}><select value={d.docType} onChange={(ev) => setD({ ...d, docType: ev.target.value })} data-testid="e3-doc-type">{DOC_TYPES.map(([k, l]) => <option key={k} value={k}>{optionLabel(l)}</option>)}</select></Field>
         <Field label={translate('hr', 'employee360.number')} name="docNo" error={error}><input value={d.docNo} onChange={(ev) => setD({ ...d, docNo: ev.target.value })} /></Field>
         <Field label={translate('hr', 'employee360.validFrom')} name="validFrom" error={error}><input type="date" value={d.validFrom} onChange={(ev) => setD({ ...d, validFrom: ev.target.value })} /></Field>
         <Field label={translate('hr', 'employee360.validUntil')} name="validUntil" error={error}><input type="date" value={d.validUntil} onChange={(ev) => setD({ ...d, validUntil: ev.target.value })} data-testid="e3-doc-until" /></Field>
-        <div className="actions"><button type="button" className="btn" onClick={() => setD(null)}>{translate('hr', 'employee360.close')}</button><button type="submit" className="btn btn-primary" data-testid="e3-doc-save">{translate('hr', 'employee360.add')}</button></div></form>
-        : <button type="button" className="btn" onClick={() => setD({ docType: 'ID_PROOF', docNo: '', validFrom: '', validUntil: '' })} data-testid="e3-doc-add">{translate('hr', 'employee360.recordADocument')}</button>)}
+        <ActionBar><button type="button" className="btn" onClick={() => setD(null)}><Truncate text={translate('hr', 'employee360.close')} /></button><button type="submit" className="btn btn-primary" data-testid="e3-doc-save"><Truncate text={translate('hr', 'employee360.add')} /></button></ActionBar></form>
+        : <button type="button" className="btn" onClick={() => setD({ docType: 'ID_PROOF', docNo: '', validFrom: '', validUntil: '' })} data-testid="e3-doc-add"><Truncate text={translate('hr', 'employee360.recordADocument')} /></button>)}
       {error?.form && <p className="field-error" role="alert">{error.form}</p>}
       <h3>{translate('hr', 'employee360.files')}</h3>
       <AttachmentList entity="hr_employee" entityId={e.id} canEdit={e.canEditDetails || e.isSelf} />{(e.canEditDetails || e.isSelf) && <FileUploader entity="hr_employee" entityId={e.id} />}
@@ -345,8 +364,8 @@ function Documents({ e }) {
 function History({ e }) {
   return (
     <div data-testid="e3-history">
-      {e.history.length === 0 ? <p className="muted">{translate('hr', 'employee360.theHistoryStartsWhen')}</p> : (
-        <ol className="mdm-list">{e.history.map((h) => <li key={h.id} data-testid="e3-history-row"><strong>{EVENT_LABELS[h.event] ?? h.event}</strong>{' '}{translate('hr', 'employee360.effective', { effectiveDate: formatDate(h.effectiveDate) })}{h.referenceDoc ? ` · ${h.referenceDoc}` : ''}
+      {e.history.length === 0 ? <EmptyState compact title={translate('hr', 'employee360.theHistoryStartsWhen')} /> : (
+        <ol className="mdm-list">{e.history.map((h) => <li key={h.id} data-testid="e3-history-row"><strong>{optionLabel(EVENT_LABELS[h.event]) ?? h.event}</strong>{' '}{translate('hr', 'employee360.effective', { effectiveDate: formatDate(h.effectiveDate) })}{h.referenceDoc ? ` · ${h.referenceDoc}` : ''}
           {Object.keys(h.to).length > 0 && <div className="muted small">{Object.entries(h.to).map(([k, v]) => `${k}: ${h.from[k] !== undefined ? `${h.from[k]} → ` : ''}${v}`).join(' · ')}</div>}{h.reason && <div className="muted small">{h.reason}</div>}</li>)}</ol>
       )}
     </div>
@@ -357,12 +376,12 @@ function Changes({ e }) {
   const { run, error } = useRun(e);
   return (
     <div data-testid="e3-changes">
-      {e.changes.length === 0 ? <p className="muted">{translate('hr', 'employee360.noChangeHasBeen')}</p> : (
+      {e.changes.length === 0 ? <EmptyState compact title={translate('hr', 'employee360.noChangeHasBeen')} /> : (
         <div className="table-wrap" tabIndex={0} role="region" aria-label={translate('hr', 'employee360.changes')}><table className="grid"><thead><tr><th>{translate('hr', 'employee360.change')}</th><th>{translate('hr', 'employee360.from')}</th><th>{translate('hr', 'employee360.what')}</th><th>{translate('hr', 'employee360.status')}</th><th>{translate('hr', 'employee360.askedBy')}</th><th><span className="sr-only">{translate('hr', 'employee360.actions')}</span></th></tr></thead>
-          <tbody>{e.changes.map((c) => <tr key={c.id} data-testid="e3-change"><th scope="row" data-label="Change">{c.typeLabel}{c.senior ? " " + translate('hr', 'employee360.seniorGrade') : ''}</th><td data-label="From">{formatDate(c.effectiveDate)}</td>
-            <td data-label="What">{Object.entries(c.summary).map(([k, v]) => <div key={k}>{k}: {c.before[k] !== undefined ? `${c.before[k]} → ` : ''}{String(v)}</div>)}<div className="muted small">{c.reason}</div></td>
-            <td data-label="Status"><StatusBadge status={CHANGE_STATUS[c.status][0]} label={CHANGE_STATUS[c.status][1]} />{c.appliedAt ? <div className="muted small">{translate('hr', 'employee360.applied', { appliedAt: formatDateTime(c.appliedAt) })}</div> : null}</td><td data-label="Asked by">{c.requestedBy}{c.selfService ? " " + translate('hr', 'employee360.employee') : ''}</td>
-            <td>{['PENDING', 'RETURNED', 'SCHEDULED'].includes(c.status) && <button type="button" className="btn btn-small" onClick={() => { const r = window.prompt('Why is this change cancelled?'); if (r && r.length >= 5) run(() => employees.cancelChange(c.id, r)); }} data-testid="e3-change-cancel">{translate('hr', 'employee360.cancel')}</button>}</td></tr>)}</tbody></table></div>
+          <tbody>{e.changes.map((c) => <tr key={c.id} data-testid="e3-change"><th scope="row" data-label={translate('hr', 'employee360.change')}>{c.typeLabel}{c.senior ? " " + translate('hr', 'employee360.seniorGrade') : ''}</th><td data-label={translate('hr', 'employee360.from')}>{formatDate(c.effectiveDate)}</td>
+            <td data-label={translate('hr', 'employee360.what')}>{Object.entries(c.summary).map(([k, v]) => <div key={k}>{k}: {c.before[k] !== undefined ? `${c.before[k]} → ` : ''}{String(v)}</div>)}<div className="muted small">{c.reason}</div></td>
+            <td data-label={translate('hr', 'employee360.status')}><StatusBadge status={CHANGE_STATUS[c.status][0]} label={optionLabel(CHANGE_STATUS[c.status][1])} />{c.appliedAt ? <div className="muted small">{translate('hr', 'employee360.applied', { appliedAt: formatDateTime(c.appliedAt) })}</div> : null}</td><td data-label={translate('hr', 'employee360.askedBy')}>{c.requestedBy}{c.selfService ? " " + translate('hr', 'employee360.employee') : ''}</td>
+            <td>{['PENDING', 'RETURNED', 'SCHEDULED'].includes(c.status) && <button type="button" className="btn btn-small" onClick={() => { const r = window.prompt(translate('hr', 'people.whyIsThisChangeCancelled')); if (r && r.length >= 5) run(() => employees.cancelChange(c.id, r)); }} data-testid="e3-change-cancel"><Truncate text={translate('hr', 'employee360.cancel')} /></button>}</td></tr>)}</tbody></table></div>
       )}
       {error?.form && <p className="field-error" role="alert">{error.form}</p>}
     </div>
@@ -373,13 +392,13 @@ function Approvals({ e }) {
   const t = useT('hr');
   const ids = [e.instanceId, ...(e.changes ?? []).map((c) => c.instanceId)].filter(Boolean);
   const q = useQuery({ queryKey: ['workflow', 'instances', ids], queryFn: async () => Promise.all(ids.map(async (i) => (await api.get(`/workflow/instances/${i}`)).data)), enabled: ids.length > 0, retry: false });
-  if (!ids.length) return <p className="muted">{t('employee360.nothingSentForApproval')}</p>;
+  if (!ids.length) return <EmptyState compact title={t('employee360.nothingSentForApproval')} />;
   if (q.isPending) return <Skeleton label={t('employee360.loadingTheApprovals')} rows={2} />;
   if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
-  return <ul className="mdm-list" data-testid="e3-approvals">{q.data.map((i) => <li key={i.id}><strong>{i.docTypeLabel ?? i.docType}</strong> · {String(i.status).toLowerCase()}{' '}{t('employee360.sentBy', { submittedBy: i.submittedBy ?? '' })}{i.submittedAt ? ` on ${formatDateTime(i.submittedAt)}` : ''}{(i.history ?? []).length ? <ol>{i.history.map((h, k) => <li key={k}>{h.event} · {h.actor}{h.comment ? `: ${h.comment}` : ''}</li>)}</ol> : null}</li>)}</ul>;
+  return <ul className="mdm-list" data-testid="e3-approvals">{q.data.map((i) => <li key={i.id}><strong>{i.docTypeLabel ?? i.docType}</strong> · {String(i.status).toLowerCase()}{' '}{t('employee360.sentBy', { submittedBy: i.submittedBy ?? '' })}{i.submittedAt ? translate('hr', 'employee360.submittedOn', { date: formatDateTime(i.submittedAt) }) : ''}{(i.history ?? []).length ? <ol>{i.history.map((h, k) => <li key={k}>{h.event} · {h.actor}{h.comment ? `: ${h.comment}` : ''}</li>)}</ol> : null}</li>)}</ul>;
 }
 
-const CLASS = { WAGES: 'Wages', EXCLUDED: 'Excluded (50 % rule)', NOT_REMUNERATION: 'Not remuneration' };
+const CLASS = { WAGES: 'people.wages', EXCLUDED: 'people.excluded50Rule', NOT_REMUNERATION: 'people.notRemuneration' };
 const inr = (n) => `₹${Number(n ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 /** Part 166.8 (S-04): the monthly pay by component and the wages under the Code on Wages, s.2(y), for a month; HR sets the pay from a date. */
 function Salary({ e }) {
@@ -388,7 +407,7 @@ function Salary({ e }) {
   const [month, setMonth] = useState(() => todayIST().slice(0, 7));
   const q = useQuery({ queryKey: ['hr', 'wages', e.id, month], queryFn: () => mdm.wages(e.id, month), retry: false });
   const [edit, setEdit] = useState(null); const [error, setError] = useState(null); const [busy, setBusy] = useState(false);
-  if (q.error?.status === 403) return <NoPermission what="the pay of an employee" permission="hr.employee.sensitive.view" />;
+  if (q.error?.status === 403) return <NoPermission what={translate('hr', 'people.thePayOfAnEmployee')} permission="hr.employee.sensitive.view" />;
   if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
   if (q.isPending) return <Skeleton label={t('employee360.loadingThePay')} rows={3} />;
   const w = q.data;
@@ -404,15 +423,16 @@ function Salary({ e }) {
   return (
     <div data-testid="e3-salary">
       <Field label={t('employee360.month')} name="month"><input type="month" value={month} onChange={(ev) => ev.target.value && setMonth(ev.target.value)} data-testid="e3-salary-month" /></Field>
-      {w.lines.length === 0 ? <p className="muted">{w.note}</p> : (
+      {w.lines.length === 0 ? <EmptyState compact title={w.note} /> : (
         <>
-          <div className="table-scroll">
-            <table className="data-table">
-              <caption className="sr-only">{t('employee360.payByComponentFor', { month: month ?? '' })}</caption>
-              <thead><tr><th scope="col">{t('employee360.component')}</th><th scope="col">{t('employee360.underTheCode')}</th><th scope="col" className="num">{t('employee360.monthly')}</th><th scope="col">{t('employee360.from')}</th></tr></thead>
-              <tbody>{w.lines.map((l) => <tr key={l.code}><td data-label="Component">{l.name}</td><td data-label="Under the Code">{CLASS[l.wageClass]}</td><td data-label="Monthly" className="num">{inr(l.amount)}</td><td data-label="From">{formatDate(l.from)}</td></tr>)}</tbody>
-            </table>
-          </div>
+          <RegisterTable title={t('employee360.payByComponentFor', { month: month ?? '' })} rows={w.lines} caption={t('employee360.payByComponentFor', { month: month ?? '' })} columns={[
+            { key: 'name', label: t('employee360.component') },
+            { key: 'wageClass', label: t('employee360.underTheCode'), value: row => t(CLASS[row.wageClass]) },
+            { key: 'amount', label: t('employee360.monthly'), type: 'money' },
+            { key: 'from', label: t('employee360.from'), type: 'date' },
+          ]}>
+            {(l) => <tr key={l.code}><td data-label={t('employee360.component')}>{l.name}</td><td data-label={t('employee360.underTheCode')}>{t(CLASS[l.wageClass])}</td><td data-label={t('employee360.monthly')} className="num">{inr(l.amount)}</td><td data-label={t('employee360.from')}>{formatDate(l.from)}</td></tr>}
+          </RegisterTable>
           <dl className="kv-list" data-testid="e3-wages">
             <div><dt>{t('employee360.remuneration')}</dt><dd>{inr(w.remuneration)}</dd></div>
             <div><dt>{t('employee360.exclusions')}</dt><dd>{inr(w.excluded)}</dd></div>
@@ -422,13 +442,13 @@ function Salary({ e }) {
           <p className="small muted" role="note">{w.note}{w.rule ? ` ${w.rule.ref}.` : ''}{' '}{t('employee360.shownForInformationGratuity')}</p>
         </>
       )}
-      {w.canEdit && !edit && <button type="button" className="btn" onClick={start} data-testid="e3-salary-edit">{t('employee360.setPayFromA')}</button>}
+      {w.canEdit && !edit && <button type="button" className="btn" onClick={start} data-testid="e3-salary-edit"><Truncate text={t('employee360.setPayFromA')} /></button>}
       {edit && (
         <form onSubmit={save} className="form-grid" data-testid="e3-salary-form">
           <Field label={t('employee360.from')} name="effectiveFrom" error={error}><input type="date" value={edit.effectiveFrom} onChange={(ev) => setEdit({ ...edit, effectiveFrom: ev.target.value })} required /></Field>
-          {w.components.map((c) => <Field key={c.code} label={`${c.name} (${CLASS[c.wageClass]})`} name={`lines.${c.code}`} error={error}><input inputMode="decimal" value={edit.amounts[c.code] ?? ''} onChange={(ev) => setEdit({ ...edit, amounts: { ...edit.amounts, [c.code]: ev.target.value.replace(/[^0-9.]/g, '') } })} /></Field>)}
+          {w.components.map((c) => <Field key={c.code} label={`${c.name} (${t(CLASS[c.wageClass])})`} name={`lines.${c.code}`} error={error}><input inputMode="decimal" value={edit.amounts[c.code] ?? ''} onChange={(ev) => setEdit({ ...edit, amounts: { ...edit.amounts, [c.code]: ev.target.value.replace(/[^0-9.]/g, '') } })} /></Field>)}
           <Field label={t('employee360.reason')} name="reason" error={error}><input value={edit.reason} maxLength={300} onChange={(ev) => setEdit({ ...edit, reason: ev.target.value })} required minLength={3} /></Field>
-          <div className="actions"><button type="button" className="btn" onClick={() => setEdit(null)}>{t('employee360.cancel')}</button><button type="submit" className="btn btn-primary" disabled={busy} data-testid="e3-salary-save">{t('employee360.save')}</button></div>
+          <ActionBar><button type="button" className="btn" onClick={() => setEdit(null)}><Truncate text={t('employee360.cancel')} /></button><button type="submit" className="btn btn-primary" disabled={busy} data-testid="e3-salary-save"><Truncate text={t('employee360.save')} /></button></ActionBar>
           {error?.form && <p className="field-error" role="alert">{error.form}</p>}
         </form>
       )}

@@ -1,3 +1,4 @@
+import { withDashboardFilters } from './dashboard-filters.js';
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { evidence } from './output.js';
@@ -65,7 +66,7 @@ test('AC-01 the month closed through its checklist and locks, the statements and
   await cfo.page.getByTestId('st-tab-PL').click(); await expect(cfo.page.getByTestId('st-PL')).toContainText('Revenue from operations');
   if (phone) await noOverflow(cfo.page);
   await shot(cfo.page, info, 'financial-statements');
-  await cfo.page.goto('/finance/dashboard'); await cfo.page.getByTestId('db-period').fill('2026-10'); await expect(cfo.page.getByTestId('db-revenue')).toContainText('5'); await expect(cfo.page.getByTestId('db-reconciled')).toContainText('Reconciled');
+  await cfo.page.goto('/finance/dashboard'); await withDashboardFilters(cfo.page, () => cfo.page.getByTestId('db-period').fill('2026-10')); await expect(cfo.page.getByTestId('db-revenue')).toContainText('5'); await expect(cfo.page.getByTestId('db-reconciled')).toContainText('Reconciled');
   if (phone) await noOverflow(cfo.page);
   await shot(cfo.page, info, 'finance-dashboard');
   await cfo.page.goto('/finance/year-end'); await expect(cfo.page.getByTestId('ye-steps')).toContainText('Every month closed');

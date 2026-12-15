@@ -30,7 +30,10 @@ export function breadcrumbs(nav, path) {
 /** The page title, the same way for every page: "Page - Group - ERP". */
 export function titleFor(nav, path, fallback = 'ERP') {
   const entry = entryFor(nav, path);
-  if (!entry) return fallback;
+  if (!entry) {
+    const label = deniedFor(nav, path)?.label;
+    return label ? `${label} - ERP` : fallback;
+  }
   return entry.code === 'home' ? `${entry.label} - ERP` : `${entry.label} - ${entry.groupLabel} - ERP`;
 }
 

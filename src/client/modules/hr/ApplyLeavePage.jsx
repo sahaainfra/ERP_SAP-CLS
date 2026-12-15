@@ -1,3 +1,5 @@
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ErrorState, Skeleton } from '../../platform/feedback/states.jsx';
@@ -70,7 +72,7 @@ export default function ApplyLeavePage() {
   if (me.isError && !others) return <ErrorState error={me.error} onRetry={me.refetch} />;
   const labels = { employeeId: tt('applyLeave.employeeLeaveEmptyFor'), leaveTypeId: tt('applyLeave.leaveType'), fromDate: tt('applyLeave.from'), toDate: tt('applyLeave.to'), halfDay: tt('applyLeave.halfDay'), reason: tt('applyLeave.reason'), attachmentFileId: tt('applyLeave.certificateNumberOfThe'), delegateUser: tt('applyLeave.whoCoversYourApprovals'), problems: tt('applyLeave.whatThisLeaveTakes') };
   return (
-    <section aria-labelledby="al-title" data-testid="apply-leave" className="hr-cls">
+    <section aria-labelledby="al-title" data-testid="apply-leave" className="hr-cls hr-workspace">
       <PageHeader id="al-title" title={tt('applyLeave.applyLeave')} />
       <div data-testid="al-error"><FormSummary title={error?.form ?? ''} items={Object.entries(error?.fields ?? {}).map(([k, m]) => [IDS[k] ?? 'al-f-from', labels[k] ?? k, m])} correlationId={error?.correlationId} correlationLabel={tt('newRequisition.correlationId')} testid="al-summary" /></div>
       <form className="mdm-fields" noValidate aria-label={tt('applyLeave.applyLeave')} onSubmit={(e) => { e.preventDefault(); save(false); }}>
@@ -96,12 +98,12 @@ export default function ApplyLeavePage() {
         )}
       </div>
       {bal.data && <p className="muted small" data-testid="al-balances">{tt('applyLeave.balancesDays')}{' '}{bal.data.map((b) => `${b.code} ${b.remaining}`).join(' · ')}</p>}
-      <div className="actions">
-        <button type="button" className="btn" onClick={() => navigateTo('/leave/my')} data-testid="al-cancel">{tt('applyLeave.cancel')}</button>
-        <button type="button" className="btn" disabled={busy || !employeeId} aria-busy={busy} onClick={() => save(false)} data-testid="al-save">{tt('applyLeave.saveDraft')}</button>
-        <button type="button" className="btn btn-primary" disabled={busy || !employeeId} aria-busy={busy} onClick={() => save(true)} data-testid="al-send">{busy ? tt('applyLeave.saving') : tt('applyLeave.sendForApproval')}</button>
-      </div>
-      <p className="small hr-links"><Link to="/leave/my">{tt('applyLeave.myLeave')}</Link></p>
+      <ActionBar>
+        <button type="button" className="btn" onClick={() => navigateTo('/leave/my')} data-testid="al-cancel"><Truncate text={tt('applyLeave.cancel')} /></button>
+        <button type="button" className="btn" disabled={busy || !employeeId} aria-busy={busy} onClick={() => save(false)} data-testid="al-save"><Truncate text={tt('applyLeave.saveDraft')} /></button>
+        <button type="button" className="btn btn-primary" disabled={busy || !employeeId} aria-busy={busy} onClick={() => save(true)} data-testid="al-send"><Truncate text={busy ? tt('applyLeave.saving') : tt('applyLeave.sendForApproval')} /></button>
+      </ActionBar>
+      <p className="small hr-links"><Link to="/leave/my"><Truncate text={tt('applyLeave.myLeave')} /></Link></p>
     </section>
   );
 }

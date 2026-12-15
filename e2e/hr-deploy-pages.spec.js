@@ -44,7 +44,7 @@ async function listReport({ browser, request, info, h, roles, user, path, root, 
     expect(exp.status()).toBe(200);
     expect(Number(exp.headers()['x-export-rows'])).toBe(all);
   } else await expect(page.getByTestId(root).getByRole('button', { name: 'Export' })).toHaveCount(0); // a list the server does not export offers no Export
-  if (newLabel) await expect(page.getByRole('search').getByRole('button', { name: newLabel })).toBeVisible();
+  if (newLabel) await expect(page.locator('.lr-heading').getByRole('button', { name: newLabel })).toBeVisible();
   await everySize(page, page.getByTestId(root), `${name}-after`);
   // the search: in the address, kept on reload and on Back from the record
   await page.getByRole('searchbox', { name: new RegExp(`Search ${title}`) }).fill(q);
@@ -63,12 +63,12 @@ async function listReport({ browser, request, info, h, roles, user, path, root, 
   // a search nothing matches: no rows, said
   await page.getByRole('searchbox', { name: new RegExp(`Search ${title}`) }).fill('zzqx-none');
   await expect(rows(page, root)).toHaveCount(0);
-  await expect(page.getByTestId(root)).toContainText(/match/i);
+  await expect(page.getByTestId(root)).toContainText('No results for these filters');
   // a reader: their own count and no New; a role without access
   if (reader) {
     const r = await open(browser, info, h.c, reader.roles, reader.user, path);
     await expect(r.page.getByTestId('list-count')).toHaveText(` (${await total(request, h, reader.roles, reader.user, `${endpoint}?page=1&pageSize=25`)})`);
-    if (newLabel) await expect(r.page.getByRole('search').getByRole('button', { name: newLabel })).toHaveCount(0);
+    if (newLabel) await expect(r.page.getByRole('button', { name: newLabel })).toHaveCount(0);
   }
   await denied(browser, info, h, deny.roles, deny.user, path, deny.permission);
   // a company with nothing yet: the page's own words
@@ -293,7 +293,7 @@ test('FR-31 P191 New Deployment: opened from Deployments, the problems said in a
   const { page } = await open(browser, info, h.c, 'HRMGR', h.u.hr, '/hr/deployments');
   const errors = watch(page);
   const before = await total(request, h, 'HRMGR', h.u.hr, '/hr/deployments?page=1&pageSize=25');
-  await page.getByRole('search').getByRole('button', { name: 'New deployment' }).click();
+  await page.locator('.lr-heading').getByRole('button', { name: 'New deployment' }).click();
   await expect(page).toHaveURL(/\/hr\/deployments\/new/);
   await everySize(page, page.getByTestId('new-deployment'), 'p191-after');
   // nothing chosen: said in a summary, nothing sent
@@ -345,7 +345,7 @@ test('FR-32 P192 Crews & Gangs: the count the server\'s, the export the same row
   // the New crew form: in the address, kept on reload; the problems said before anything is sent
   const { page } = await open(browser, info, h.c, 'HRMGR', h.u.hr, '/hr/crews');
   const before = await total(request, h, 'HRMGR', h.u.hr, '/hr/crews?page=1&pageSize=25');
-  await page.getByRole('search').getByRole('button', { name: 'New crew' }).click();
+  await page.locator('.lr-heading').getByRole('button', { name: 'New crew' }).click();
   await expect(page).toHaveURL(/new=1/);
   await page.reload();
   await expect(page.getByTestId('cw-new-form')).toBeVisible();
@@ -474,7 +474,7 @@ test('FR-36 P196 Transfer Request: opened from Transfers, the server\'s rules sa
   const { page } = await open(browser, info, h.c, 'HRMGR', h.u.hr, '/hr/transfers');
   const errors = watch(page);
   const before = await total(request, h, 'HRMGR', h.u.hr, '/hr/transfers?page=1&pageSize=25');
-  await page.getByRole('search').getByRole('button', { name: 'Transfer request' }).click();
+  await page.locator('.lr-heading').getByRole('button', { name: 'Transfer request' }).click();
   await expect(page).toHaveURL(/\/hr\/transfers\/new/);
   await everySize(page, page.getByTestId('new-transfer'), 'p196-after');
   // nothing chosen, a relieving date in the past, a joining before it, a secondment with no return: said, nothing sent

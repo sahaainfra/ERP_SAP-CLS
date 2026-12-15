@@ -162,6 +162,24 @@ test('T-03 FR-07 the field pages in Telugu: Telugu text, no missing key, the Tel
   expect(errors).toEqual([]);
 });
 
+test('Photo opens the photo step after choosing a report site and day', async ({ browser, request }, info) => {
+  const w = await world(request, 'F12');
+  const { page } = await open(browser, info, w.c, 'SE', 'e2e-se-f12', '/field');
+  await expect(page.getByTestId('field-tile-mr-new')).toHaveAttribute('href', '/proc/material-requests/new');
+  await expect(page.getByTestId('field-tile-my-punch')).toHaveAttribute('href', '/att/punch');
+  const photo = page.getByTestId('field-tile-photo');
+  await expect(photo).toBeVisible();
+  const bounds = await photo.boundingBox();
+  expect([bounds.width, bounds.height]).toEqual([88, 88]);
+  const box = await photo.locator('.icon-box').boundingBox();
+  expect([box.width, box.height]).toEqual([40, 40]);
+  await photo.click();
+  await expect(page).toHaveURL(/\/site\/dpr-entry\?step=photos/);
+  await page.locator('#dpr-site').selectOption(String(w.site.id));
+  await page.getByTestId('dpr-start').click();
+  await expect(page.getByTestId('dpr-photos')).toBeVisible();
+});
+
 test('T-04 FR-03 a 4 MB camera photo is stored at 300 KB or less, with the time and position burnt in', async ({ browser, request }, info) => {
   test.skip(info.project.name !== 'mobile', 'the phone');
   test.setTimeout(180_000);

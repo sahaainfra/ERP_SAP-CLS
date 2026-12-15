@@ -1,3 +1,5 @@
+import { optionLabel } from './optionLabel.js';
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useEffect, useState } from 'react';
 import ListReport from '../../platform/list/ListReport.jsx';
 import { useSession } from '../core/api/index.js';
@@ -38,24 +40,24 @@ export default function EmployeeDirectoryPage() {
     setQuick(next);
   };
   const ctx = [...(status ? [{ key: 'status', op: 'eq', value: status }] : []), ...(type ? [{ key: 'employmentType', op: 'eq', value: type }] : []), ...(location ? [{ key: 'locationType', op: 'eq', value: location }] : [])];
-  const said = [status && EMPLOYMENT_STATUS[status][1], type && EMPLOYMENT_TYPES.find(([k]) => k === type)?.[1], location && (location === 'SITE' ? t('employeeDirectory.site') : t('employeeDirectory.headOffice'))].filter(Boolean);
+  const said = [status && optionLabel(EMPLOYMENT_STATUS[status][1]), type && optionLabel(EMPLOYMENT_TYPES.find(([k]) => k === type)?.[1]), location && (location === 'SITE' ? t('employeeDirectory.site') : t('employeeDirectory.headOffice'))].filter(Boolean);
   const perms = session.data?.permissions ?? [];
   const canNew = perms.includes('hr.employee.create');
   return (
-    <section aria-labelledby="ed-title" data-testid="employee-directory" className="hr-cls">
+    <section aria-labelledby="ed-title" data-testid="employee-directory" className="hr-cls hr-workspace">
       <PageHeader id="ed-title" srOnly title={t('employeeDirectory.employeeDirectory')} />
       <form className="srch-form" aria-label={t('employeeDirectory.quickFilters')} onSubmit={(e) => e.preventDefault()}>
-        <Field label={t('employeeDirectory.status')} name="status" error={null}><select value={status} onChange={(e) => change({ ...quick, status: e.target.value })} data-testid="ed-status"><option value="">{t('employeeDirectory.all')}</option>{Object.entries(EMPLOYMENT_STATUS).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></Field>
-        <Field label={t('employeeDirectory.type')} name="type" error={null}><select value={type} onChange={(e) => change({ ...quick, type: e.target.value })} data-testid="ed-type"><option value="">{t('employeeDirectory.all')}</option>{EMPLOYMENT_TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+        <Field label={t('employeeDirectory.status')} name="status" error={null}><select value={status} onChange={(e) => change({ ...quick, status: e.target.value })} data-testid="ed-status"><option value="">{t('employeeDirectory.all')}</option>{Object.entries(EMPLOYMENT_STATUS).map(([k, [, l]]) => <option key={k} value={k}>{optionLabel(l)}</option>)}</select></Field>
+        <Field label={t('employeeDirectory.type')} name="type" error={null}><select value={type} onChange={(e) => change({ ...quick, type: e.target.value })} data-testid="ed-type"><option value="">{t('employeeDirectory.all')}</option>{EMPLOYMENT_TYPES.map(([k, l]) => <option key={k} value={k}>{optionLabel(l)}</option>)}</select></Field>
         <Field label={t('employeeDirectory.workLocation')} name="location" error={null}><select value={location} onChange={(e) => change({ ...quick, location: e.target.value })} data-testid="ed-location"><option value="">{t('employeeDirectory.all')}</option><option value="HO">{t('employeeDirectory.headOffice')}</option><option value="SITE">{t('employeeDirectory.site')}</option></select></Field>
       </form>
-      {said.length > 0 && <p className="hr-said" data-testid="ed-said"><span>{t('employeeDirectory.narrowedTo', { v: said.join(' · ') })}</span> <button type="button" className="btn btn-small" onClick={() => change({ status: '', type: '', location: '' })} data-testid="ed-clear">{t('employeeDirectory.clear')}</button></p>}
+      {said.length > 0 && <p className="hr-said" data-testid="ed-said"><span>{t('employeeDirectory.narrowedTo', { v: said.join(' · ') })}</span> <button type="button" className="btn btn-small" onClick={() => change({ status: '', type: '', location: '' })} data-testid="ed-clear"><Truncate text={t('employeeDirectory.clear')} /></button></p>}
       <ListReport key={`${status}|${type}|${location}`} listCode="hr.employees" endpoint="/hr/employees" title={t('employeeDirectory.employeeDirectory')} session={session.data} address
         rowHref={(r) => `/hr/employees/employee?id=${r.id}`} onOpen={(r) => navigateTo(`/hr/employees/employee?id=${r.id}`)}
-        cardFields={['code', 'name', 'designation', 'department', 'status']} statusKey="status" dateKey="updatedAt" contextFilters={ctx}
+        cardFields={['name', 'doj', 'status', 'code', 'designation', 'department']} statusKey="status" dateKey="doj" contextFilters={ctx}
         newAction={canNew ? { label: t('employeeDirectory.newEmployee'), onClick: () => navigateTo('/hr/employees/new') } : undefined}
         empty={{ title: said.length ? t('employeeDirectory.noneMatch') : t('employeeDirectory.noEmployeeHere'), text: said.length ? t('employeeDirectory.noneMatchText') : canNew ? t('employeeDirectory.emptyMaker') : t('employeeDirectory.emptyReader') }} />
-      <p className="small hr-links"><Link to="/hr">{t('employeeDirectory.hrOverview')}</Link>{perms.includes('hr.employee.import') && <> · <Link to="/import">{t('employeeDirectory.importOrExport')}</Link></>}</p>
+      <p className="small hr-links"><Link to="/hr"><Truncate text={t('employeeDirectory.hrOverview')} /></Link>{perms.includes('hr.employee.import') && <> · <Link to="/import"><Truncate text={t('employeeDirectory.importOrExport')} /></Link></>}</p>
     </section>
   );
 }

@@ -1,3 +1,4 @@
+import { DashboardFilters } from '../../platform/dashboard/DashboardTools.jsx';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../platform/api/index.js';
@@ -78,19 +79,21 @@ export function DashboardInventory() {
     if (r) setScanned(r.available === false ? t('inv.scanNone') : t('inv.scanned', { files: n(r.files ?? 0), n: n(r.findings?.length ?? 0) }));
   };
   const sum = (rows, k) => rows.reduce((a, r) => a + (r[k] ?? 0), 0);
-  return <section aria-labelledby="inv-h" data-testid="bi-dashboard-inventory" className="fin-page fin-masters bi-inv" data-view={view}>
+  return <section aria-labelledby="inv-h" data-testid="bi-dashboard-inventory" className="fin-page fin-masters bi-inv db-detail" data-view={view}>
     <PageHeader id="inv-h" title={t('inv.title')} subtitle={t('inv.subtitle', { at: dateTime(d.asOf) })}
       actions={<span className="actions-row"><label className="sr-only" htmlFor="inv-format">{t('format')}</label><select id="inv-format" value={format} onChange={(e) => setFormat(e.target.value)} data-testid="inv-format">{['xlsx', 'csv', 'pdf'].map((f) => <option key={f} value={f}>{f.toUpperCase()}</option>)}</select>
         <button type="button" className="btn" onClick={download} disabled={exp.busy} aria-busy={exp.busy || undefined} data-testid="inv-export">{exp.busy ? t('inv.exporting') : t('export')}</button></span>} />
     <FormErrors error={exp.error} testid="inv-errors" />
     {exported && <p role="status" data-testid="inv-exported">{exported}</p>}
     <p className="muted" data-testid="inv-scope">{t('inv.scope', { n: n(T.widgets), all: n(all.data?.totals?.widgets ?? T.widgets) })} {scope.length ? scope.join(' · ') : t('inv.scopeAll')} {t('inv.scopeExport', { n: n(T.widgets) })}</p>
+    <DashboardFilters>
     <div className="actions-row" data-testid="inv-params">
       <Field name="inv-module" label={t('inv.module')}><select id="inv-module" value={filters.module} onChange={(e) => go({ module: e.target.value })} data-testid="inv-f-module"><option value="">{t('all')}</option>{[...new Set([...modules, ...(filters.module ? [filters.module] : [])])].map((m) => <option key={m} value={m}>{m}</option>)}</select></Field>
       <Field name="inv-status" label={t('inv.status')}><select id="inv-status" value={filters.status} onChange={(e) => go({ status: e.target.value })} data-testid="inv-f-status"><option value="">{t('all')}</option>{['OK', 'REVIEW', 'RETIRED', 'NO_PROVIDER'].map((s) => <option key={s} value={s}>{t(`st.${s}`)}</option>)}</select></Field>
       <Field name="inv-source" label={t('inv.source')}><select id="inv-source" value={filters.source} onChange={(e) => go({ source: e.target.value })} data-testid="inv-f-source"><option value="">{t('all')}</option>{['CERTIFIED_METRIC', 'OVERVIEW_SERVICE', 'OWNER_SERVICE', 'FRAMEWORK'].map((s) => <option key={s} value={s}>{t(`src.${s}`)}</option>)}</select></Field>
       {filtered && clear}
     </div>
+    </DashboardFilters>
     <KpiRow testid="inv-tiles" label={t('inv.title')}>
       <KpiTile testid="inv-total" label={t('inv.widgets')} kind="count" value={n(T.widgets)} to="/bi/dashboard-inventory">{t('inv.statusSum')}</KpiTile>
       <KpiTile testid="inv-ok" label={t('st.OK')} kind="count" value={n(T.ok)} tone="success" to="/bi/dashboard-inventory?status=OK" />

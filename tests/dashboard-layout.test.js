@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { COLUMNS, MAX_ITEMS, addWidget, fit, moveBy, moveTo, nextId, periodOf, refreshMs, removeItem, requestRegisterHref, resizeItem, sameLayout, setParams, spanAt, updatedText, widgetQuery } from '../src/client/platform/dashboard/layout.js';
+import { COLUMNS, MAX_ITEMS, addWidget, fit, moveBy, moveTo, nextId, periodOf, refreshMs, removeItem, requestRegisterHref, resizeItem, sameLayout, setParams, spanAt, withDashFilters, updatedText, widgetQuery } from '../src/client/platform/dashboard/layout.js';
 import { datePresets } from '../src/client/platform/list/state.js';
+import { orderedRows, sortFields } from '../src/client/platform/dashboard/rowOrder.js';
 
 // Part 03.07, FR-03: the layout of a dashboard is an ordered list the browser flows on a twelve-column grid.
 const base = [{ id: 'w1', widget: 'a.one', w: 3, h: 1 }, { id: 'w2', widget: 'a.two', w: 6, h: 2 }, { id: 'w3', widget: 'a.three', w: 4, h: 2 }];
@@ -80,4 +81,25 @@ test('register links preserve the effective widget scope and wait for unresolved
   assert.equal(requestRegisterHref(undefined, options), null);
   assert.equal(requestRegisterHref(filters, null), null);
   assert.equal(requestRegisterHref({ ...filters, siteId: 4 }, options), null);
+});
+
+test('widget sort is local, numeric, stable and keeps missing values last', () => {
+  const rows = Object.freeze([
+    { title: 'Job 10', amount: '45', due: '2026-02-11' },
+    { title: 'Job 2', amount: '200', due: '2026-01-06' },
+    { title: 'Job 3', amount: 45, due: 'invalid' },
+    { title: 'Job 4' },
+  ]);
+  assert.deepEqual(sortFields(rows), ['label', 'due', 'value']);
+  assert.deepEqual(orderedRows(rows, 'value.desc', 'en'), [rows[1], rows[0], rows[2], rows[3]]);
+  assert.deepEqual(orderedRows(rows, 'due.asc', 'en'), [rows[1], rows[0], rows[2], rows[3]]);
+  assert.deepEqual(orderedRows(rows, 'label.asc', 'en'), [rows[1], rows[2], rows[3], rows[0]]);
+  assert.equal(orderedRows(rows, '', 'en'), rows);
+  assert.deepEqual(sortFields([{ label: 'Only one' }]), []);
+});
+
+test('view all retains the date and scope without overwriting a narrower drill', () => {
+  const filters = { projectId: 2, siteId: 6, from: '2026-01-01', to: '2026-01-31' };
+  assert.equal(withDashFilters('/list?status=open', filters), '/list?status=open&projectId=2&siteId=6&from=2026-01-01&to=2026-01-31');
+  assert.equal(withDashFilters('/list?siteId=9&period=2026-03', filters), '/list?siteId=9&period=2026-03&projectId=2');
 });

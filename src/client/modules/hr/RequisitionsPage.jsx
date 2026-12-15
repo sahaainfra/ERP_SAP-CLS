@@ -1,3 +1,4 @@
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useSession } from '../core/api/index.js';
 import ListReport from '../../platform/list/ListReport.jsx';
 import { Link, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
@@ -15,14 +16,14 @@ export default function RequisitionsPage() {
   const perms = session.data?.permissions ?? [];
   const canNew = perms.includes('hr.requisition.create');
   return (
-    <section aria-labelledby="rq-title" data-testid="requisitions" className="hr-cls">
+    <section aria-labelledby="rq-title" data-testid="requisitions" className="hr-cls hr-workspace">
       <PageHeader id="rq-title" srOnly title={t('requisitions.manpowerRequisitions')} />
       <ListReport listCode="hr.requisitions" endpoint="/hr/requisitions" title={t('requisitions.manpowerRequisitions')} session={session.data} address
         rowHref={(r) => `/hr/requisitions/requisition?id=${r.id}`} onOpen={(r) => navigateTo(`/hr/requisitions/requisition?id=${r.id}`)}
-        cardFields={['docNo', 'designation', 'department', 'positions', 'status']} statusKey="status" dateKey="updatedAt"
+        cardFields={['docNo', 'requiredBy', 'status', 'designation', 'department', 'positions']} statusKey="status" dateKey="requiredBy" mineFilter={{ key: 'requestedBy' }}
         newAction={canNew ? { label: t('requisitions.newRequisition'), onClick: () => navigateTo('/hr/requisitions/new') } : undefined}
         empty={{ title: t('requisitions.noRequisitionHere'), text: canNew ? t('requisitions.emptyMaker') : t('requisitions.emptyReader') }} />
-      <p className="small hr-links">{perms.includes('hr.candidate.view') && <><Link to="/hr/recruitment">{t('requisitions.candidatePipeline')}</Link> · </>}{perms.includes('hr.offer.view') && <><Link to="/hr/offers">{t('requisitions.offers')}</Link> · </>}<Link to="/hr/employees">{t('requisitions.employeeDirectory')}</Link></p>
+      <p className="small hr-links">{perms.includes('hr.candidate.view') && <><Link to="/hr/recruitment"><Truncate text={t('requisitions.candidatePipeline')} /></Link> · </>}{perms.includes('hr.offer.view') && <><Link to="/hr/offers"><Truncate text={t('requisitions.offers')} /></Link> · </>}<Link to="/hr/employees"><Truncate text={t('requisitions.employeeDirectory')} /></Link></p>
     </section>
   );
 }

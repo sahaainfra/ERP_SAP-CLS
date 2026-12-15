@@ -1,3 +1,4 @@
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useSession } from '../core/api/index.js';
 import ListReport from '../../platform/list/ListReport.jsx';
 import { Link, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
@@ -14,13 +15,13 @@ export default function DailyAttendancePage() {
   const session = useSession();
   const perms = session.data?.permissions ?? [];
   return (
-    <section aria-labelledby="da-title" data-testid="daily" className="hr-cls">
+    <section aria-labelledby="da-title" data-testid="daily" className="hr-cls hr-workspace">
       <PageHeader id="da-title" srOnly title={t('dailyAttendance.dailyAttendance')} />
       <ListReport listCode="att.daily" endpoint="/att/daily" title={t('dailyAttendance.dailyAttendance')} session={session.data} address
         rowHref={(r) => `/att/register?period=${r.workDate}`} onOpen={(r) => navigateTo(`/att/register?period=${r.workDate}`)}
-        cardFields={['workDate', 'employee', 'status', 'inTime', 'outTime']} statusKey="status" dateKey="workDate"
+        cardFields={['employee', 'workDate', 'status', 'inTime', 'outTime']} statusKey="status" dateKey="workDate"
         empty={{ title: t('dailyAttendance.emptyTitle'), text: t('dailyAttendance.emptyText') }} />
-      <p className="small hr-links"><Link to="/att/register">{t('dailyAttendance.monthlyAttendanceRegister')}</Link>{perms.includes('hr.regularisation.view') && <> · <Link to="/att/regularisation">{t('dailyAttendance.regularisationRequest')}</Link></>}</p>
+      <p className="small hr-links"><Link to="/att/register"><Truncate text={t('dailyAttendance.monthlyAttendanceRegister')} /></Link>{perms.includes('hr.regularisation.view') && <> · <Link to="/att/regularisation"><Truncate text={t('dailyAttendance.regularisationRequest')} /></Link></>}</p>
     </section>
   );
 }

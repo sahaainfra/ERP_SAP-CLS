@@ -1,3 +1,7 @@
+import { optionLabel } from './optionLabel.js';
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
+import PlainTable from '../../platform/list/TableTools.jsx';
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
@@ -6,7 +10,7 @@ import { formatDate } from '../../platform/format.js';
 import { Field, Link, errorInfo, usePageTitle } from '../core/pages/ui.jsx';
 import { DAY_TYPES, WEEKDAYS, att, dayIST } from './api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
-import { useT } from '../../platform/i18n/index.js';
+import { useT, translate } from '../../platform/i18n/index.js';
 import FormSummary from './FormSummary.jsx';
 import { readAt, writeParam } from './hrAddress.js';
 import './hr-pages.css';
@@ -28,7 +32,7 @@ export function checkAssignment(v) {
   return out;
 }
 const IDS = { scopeType: 'pa-f-scope', scopeId: 'pa-scope-id', policyCode: 'pa-f-policy', shiftId: 'pa-f-shift', holidayCalendarId: 'pa-f-cal', effectiveFrom: 'pa-f-from', effectiveTo: 'pa-f-to', reason: 'pa-f-reason', weeklyOff: 'pa-off-on' };
-const offText = (o) => (!o ? '—' : o.type === 'ROTATIONAL' ? `rotating (${o.cycle.length}-day cycle from ${o.anchor})` : `${o.days.map((d) => WEEKDAYS[d][1].slice(0, 3)).join(', ') || 'none'}${o.nthSaturdayOff?.length ? `, Saturdays ${o.nthSaturdayOff.join(' and ')}` : ''}`);
+const offText = (o) => (!o ? '—' : o.type === 'ROTATIONAL' ? translate('hr', 'policyAssignment.rotation', { n: o.cycle.length, date: o.anchor }) : `${o.days.map((d) => optionLabel(WEEKDAYS[d][1])).join(', ') || translate('hr', 'people.none')}${o.nthSaturdayOff?.length ? translate('hr', 'policyAssignment.saturdays', { days: o.nthSaturdayOff.join(translate('hr', 'people.and')) }) : ''}`);
 export default function PolicyAssignmentPage() {
   const t = useT('hr');
   usePageTitle(t('policyAssignment.policyAssignment'));
@@ -38,10 +42,10 @@ export default function PolicyAssignmentPage() {
   const setEnded = (on) => { setEnded0(on); writeParam('ended', on ? '1' : ''); };
   const q = useQuery({ queryKey: ['hr', 'att-assign', ended], queryFn: () => att.assignments.list({ includeEnded: ended }), retry: false });
   const refresh = () => qc.invalidateQueries({ queryKey: ['hr'] });
-  if (q.error?.status === 403) return <NoPermission what="attendance assignments" permission="att.assignment.view" />;
+  if (q.error?.status === 403) return <NoPermission what={translate('hr', 'people.attendanceAssignments')} permission="att.assignment.view" />;
   if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
   return (
-    <section aria-labelledby="pa-title" data-testid="policy-assignment" className="hr-cls">
+    <section aria-labelledby="pa-title" data-testid="policy-assignment" className="hr-cls hr-workspace">
       <PageHeader id="pa-title" title={t('policyAssignment.policyAssignment')} />
       {q.data && <p className="muted small hr-asof" data-testid="pa-asof">{t('policyAssignment.shownRead', { n: q.data.length, ...readAt(q.dataUpdatedAt) })}</p>}
       <label className="check"><input type="checkbox" checked={ended} onChange={(e) => setEnded(e.target.checked)} data-testid="pa-ended" />{' '}{t('policyAssignment.showAssignmentsThatHave')}</label>
@@ -51,7 +55,7 @@ export default function PolicyAssignmentPage() {
       <Add refresh={refresh} />
       <Resolve />
       <Period />
-      <p className="small hr-links"><Link to="/hr/attendance/shifts">{t('policyAssignment.shifts')}</Link> · <Link to="/hr/attendance/policies">{t('policyAssignment.attendancePolicies')}</Link> · <Link to="/hr/attendance/roster">{t('policyAssignment.rosterPlanner')}</Link></p>
+      <p className="small hr-links"><Link to="/hr/attendance/shifts"><Truncate text={t('policyAssignment.shifts')} /></Link> · <Link to="/hr/attendance/policies"><Truncate text={t('policyAssignment.attendancePolicies')} /></Link> · <Link to="/hr/attendance/roster"><Truncate text={t('policyAssignment.rosterPlanner')} /></Link></p>
     </section>
   );
 }
@@ -68,9 +72,9 @@ function Level({ label, rows, refresh }) {
   return (
     <div className="table-wrap" tabIndex={0} role="region" aria-label={label}>
       <table className="grid" data-testid={`pa-level-${rows[0].scopeType}`}><caption>{label}</caption><thead><tr><th>{t('policyAssignment.for')}</th><th>{t('policyAssignment.policy')}</th><th>{t('policyAssignment.shift')}</th><th>{t('policyAssignment.weeklyOff')}</th><th>{t('policyAssignment.holidays')}</th><th>{t('policyAssignment.from')}</th><th>{t('policyAssignment.to')}</th><th><span className="sr-only">{t('policyAssignment.actions')}</span></th></tr></thead>
-        <tbody>{rows.map((a) => <tr key={a.id} data-testid="pa-row"><td data-label="For">{a.scope}</td><td data-label="Policy">{a.policyCode ?? '—'}</td><td data-label="Shift">{a.shift ?? '—'}</td><td data-label="Weekly off">{offText(a.weeklyOff)}</td><td data-label="Holidays">{a.holidayCalendar ?? '—'}</td>
-          <td data-label="From">{formatDate(a.effectiveFrom)}{a.when === 'FUTURE' ? " " + t('policyAssignment.later') : ''}</td><td data-label="To">{a.effectiveTo ? formatDate(a.effectiveTo) : t('policyAssignment.open')}</td>
-          <td data-label="Actions">{a.when !== 'ENDED' && <button type="button" className="btn btn-small" disabled={busy} aria-busy={busy} onClick={() => end(a)} aria-label={t('policyAssignment.endFor', { scope: a.scope })} data-testid="pa-end">{t('policyAssignment.endToday')}</button>}</td></tr>)}</tbody></table>
+        <tbody>{rows.map((a) => <tr key={a.id} data-testid="pa-row"><td data-label={t('policyAssignment.for')}>{a.scope}</td><td data-label={t('policyAssignment.policy')}>{a.policyCode ?? '—'}</td><td data-label={t('policyAssignment.shift')}>{a.shift ?? '—'}</td><td data-label={t('policyAssignment.weeklyOff')}>{offText(a.weeklyOff)}</td><td data-label={t('policyAssignment.holidays')}>{a.holidayCalendar ?? '—'}</td>
+          <td data-label={t('policyAssignment.from')}>{formatDate(a.effectiveFrom)}{a.when === 'FUTURE' ? " " + t('policyAssignment.later') : ''}</td><td data-label={t('policyAssignment.to')}>{a.effectiveTo ? formatDate(a.effectiveTo) : t('policyAssignment.open')}</td>
+          <td data-label={t('policyAssignment.actions')}>{a.when !== 'ENDED' && <button type="button" className="btn btn-small" disabled={busy} aria-busy={busy} onClick={() => end(a)} aria-label={t('policyAssignment.endFor', { scope: a.scope })} data-testid="pa-end"><Truncate text={t('policyAssignment.endToday')} /></button>}</td></tr>)}</tbody></table>
       {error?.form && <p className="field-error" role="alert" data-testid="pa-end-error">{error.form}</p>}
     </div>
   );
@@ -112,13 +116,13 @@ function Add({ refresh }) {
         <Field label={t('policyAssignment.shift')} name="shiftId" error={error}><select id="pa-f-shift" value={v.shiftId} onChange={(e) => set({ shiftId: e.target.value })} data-testid="pa-shift"><option value="">{t('policyAssignment.noChange')}</option>{(shifts.data ?? []).map((s) => <option key={s.id} value={s.id}>{s.code} · {s.startTime}{' '}{t('policyAssignment.to2', { endTime: s.endTime ?? '' })}</option>)}</select></Field>
         <fieldset><legend>{t('policyAssignment.weeklyOff')}</legend>
           <label className="check"><input id="pa-off-on" type="checkbox" checked={v.offOn} onChange={(e) => set({ offOn: e.target.checked })} data-testid="pa-off-on" />{' '}{t('policyAssignment.setTheWeeklyOff')}</label>
-          {v.offOn && <div role="group" aria-label={t('policyAssignment.daysOff')}>{WEEKDAYS.map(([n, l]) => <label key={n} className="check"><input type="checkbox" checked={v.days.includes(n)} onChange={() => set({ days: toggle(v.days, n) })} data-testid={`pa-day-${n}`} /> {l}</label>)}</div>}
+          {v.offOn && <div role="group" aria-label={t('policyAssignment.daysOff')}>{WEEKDAYS.map(([n, l]) => <label key={n} className="check"><input type="checkbox" checked={v.days.includes(n)} onChange={() => set({ days: toggle(v.days, n) })} data-testid={`pa-day-${n}`} /> {optionLabel(l)}</label>)}</div>}
           {v.offOn && <div role="group" aria-label={t('policyAssignment.saturdaysOff')}>{[1, 2, 3, 4, 5].map((n) => <label key={n} className="check"><input type="checkbox" checked={v.sat.includes(n)} onChange={() => set({ sat: toggle(v.sat, n) })} />{' '}{t('policyAssignment.saturday', { n: n ?? '' })}</label>)}</div>}</fieldset>
         <Field label={t('policyAssignment.holidayCalendarEmptyThose')} name="holidayCalendarId" error={error}><select id="pa-f-cal" value={v.calendarId} onChange={(e) => set({ calendarId: e.target.value })}><option value="">{t('policyAssignment.noChange')}</option>{(cals.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
         <Field label={t('policyAssignment.from')} name="effectiveFrom" error={error}><input id="pa-f-from" type="date" value={v.effectiveFrom} onChange={(e) => set({ effectiveFrom: e.target.value })} data-testid="pa-from" /></Field>
         <Field label={t('policyAssignment.toEmptyForOpen')} name="effectiveTo" error={error}><input id="pa-f-to" type="date" value={v.effectiveTo} onChange={(e) => set({ effectiveTo: e.target.value })} /></Field>
         <Field label={t('policyAssignment.why')} name="reason" error={error}><input id="pa-f-reason" value={v.reason} maxLength={300} onChange={(e) => set({ reason: e.target.value })} /></Field>
-        <div className="actions"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy} data-testid="pa-go">{busy ? t('requisition.working') : t('policyAssignment.assign')}</button></div>
+        <ActionBar><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy} data-testid="pa-go"><Truncate text={busy ? t('requisition.working') : t('policyAssignment.assign')} /></button></ActionBar>
       </form>
       {note && <p role="status" className="mdm-banner" data-testid="pa-note">{note}</p>}
     </section>
@@ -148,14 +152,14 @@ function Resolve() {
       <form className="mdm-fields" onSubmit={go} noValidate aria-label={t('policyAssignment.resolve')}>
         <LookupField id="pa-res-emp" label={t('policyAssignment.employee')} lookup="hr/employees" value={emp} onChange={setEmp} required />
         <Field label={t('policyAssignment.on')} name="date" error={null}><input type="date" value={date} onChange={(e) => setDate(e.target.value)} data-testid="pa-res-date" /></Field>
-        <div className="actions"><button type="submit" className="btn" disabled={busy} aria-busy={busy} data-testid="pa-res-go">{busy ? t('requisition.working') : t('policyAssignment.show')}</button></div>
+        <ActionBar><button type="submit" className="btn" disabled={busy} aria-busy={busy} data-testid="pa-res-go"><Truncate text={busy ? t('requisition.working') : t('policyAssignment.show')} /></button></ActionBar>
       </form>
       {error?.form && <p className="field-error" role="alert" data-testid="pa-res-error">{error.form}</p>}
       {out && (
         <dl className="kv-list" data-testid="pa-res-out">
-          <div><dt>{t('policyAssignment.day')}</dt><dd data-testid="pa-res-day">{DAY_TYPES[out.dayType]}{out.holiday ? ` (${out.holiday.name})` : ''}</dd></div>
-          <div><dt>{t('policyAssignment.policy')}</dt><dd data-testid="pa-res-policy">{out.policy ? `${out.policy.code}, version ${out.policy.version} from ${formatDate(out.policy.effectiveFrom)}` : t('policyAssignment.none')}{' '}{t('policyAssignment.from2')}{' '}{src(out.sources.policy)}</dd></div>
-          <div><dt>{t('policyAssignment.shift')}</dt><dd data-testid="pa-res-shift">{out.shift ? `${out.shift.code} ${out.shift.startTime} to ${out.shift.endTime}${out.shift.nightShift ? ' (night)' : ''}` : t('policyAssignment.none')}{' '}{t('policyAssignment.from2')}{' '}{out.sources.shift?.level === 'ROSTER' ? t('policyAssignment.theRoster') : out.sources.shift?.level === 'ROSTER_CHANGE' ? t('policyAssignment.anApprovedRosterChange') : src(out.sources.shift)}</dd></div>
+          <div><dt>{t('policyAssignment.day')}</dt><dd data-testid="pa-res-day">{optionLabel(DAY_TYPES[out.dayType])}{out.holiday ? ` (${out.holiday.name})` : ''}</dd></div>
+          <div><dt>{t('policyAssignment.policy')}</dt><dd data-testid="pa-res-policy">{out.policy ? t('policyAssignment.policyLine', { code: out.policy.code, version: out.policy.version, date: formatDate(out.policy.effectiveFrom) }) : t('policyAssignment.none')}{' '}{t('policyAssignment.from2')}{' '}{src(out.sources.policy)}</dd></div>
+          <div><dt>{t('policyAssignment.shift')}</dt><dd data-testid="pa-res-shift">{out.shift ? t('policyAssignment.shiftLine', { code: out.shift.code, start: out.shift.startTime, end: out.shift.endTime, night: out.shift.nightShift ? t('policyAssignment.nightNote') : '' }) : t('policyAssignment.none')}{' '}{t('policyAssignment.from2')}{' '}{out.sources.shift?.level === 'ROSTER' ? t('policyAssignment.theRoster') : out.sources.shift?.level === 'ROSTER_CHANGE' ? t('policyAssignment.anApprovedRosterChange') : src(out.sources.shift)}</dd></div>
           <div><dt>{t('policyAssignment.weeklyOff')}</dt><dd>{out.weeklyOff ? t('policyAssignment.yes') : t('policyAssignment.no')}{' '}{t('policyAssignment.from2')}{' '}{src(out.sources.weeklyOff)}</dd></div>
           <div><dt>{t('policyAssignment.holidayCalendar')}</dt><dd>{src(out.sources.holidayCalendar)}</dd></div>
         </dl>
@@ -190,14 +194,20 @@ function Period() {
       <form className="mdm-fields" onSubmit={save} noValidate aria-label={t('policyAssignment.attendancePeriod')}>
         <Field label={t('policyAssignment.startDayOfThe')} name="startDay" error={error}><input type="number" min="1" max="28" value={startDay} onChange={(e) => setStartDay(e.target.value)} data-testid="pa-period-day" /></Field>
         <Field label={t('policyAssignment.from')} name="effectiveFrom" error={error}><input type="date" value={from} onChange={(e) => setFrom(e.target.value)} data-testid="pa-period-from" /></Field>
-        <div className="actions"><button type="submit" className="btn" disabled={busy} aria-busy={busy} data-testid="pa-period-save">{t('policyAssignment.set')}</button></div>
+        <ActionBar><button type="submit" className="btn" disabled={busy} aria-busy={busy} data-testid="pa-period-save"><Truncate text={t('policyAssignment.set')} /></button></ActionBar>
       </form>
       {error?.form && <p className="field-error" role="alert" data-testid="pa-period-error">{error.form}{error.fields?.startDay ? ` ${error.fields.startDay}` : ''}</p>}
       {note && <p className="mdm-banner" role="status" data-testid="pa-period-note">{note}</p>}
       {list.isSuccess && (
-        <div className="table-wrap" tabIndex={0} role="region" aria-label={t('policyAssignment.periods')}><table className="grid" data-testid="pa-periods"><thead><tr><th>{t('policyAssignment.period')}</th><th>{t('policyAssignment.from')}</th><th>{t('policyAssignment.to')}</th><th>{t('policyAssignment.status')}</th><th><span className="sr-only">{t('policyAssignment.actions')}</span></th></tr></thead>
-          <tbody>{list.data.map((p) => <tr key={p.id}><td data-label="Period">{p.label}</td><td data-label="From">{formatDate(p.start)}</td><td data-label="To">{formatDate(p.end)}</td><td data-label="Status">{p.status === 'CLOSED' ? t('policyAssignment.closed') : t('policyAssignment.open2')}</td>
-            <td data-label="Actions">{p.status === 'OPEN' && p.end < dayIST(0) && <button type="button" className="btn btn-small" disabled={busy} onClick={() => close(p)} aria-label={t('policyAssignment.closeFor', { label: p.label })} data-testid="pa-close">{t('policyAssignment.close')}</button>}</td></tr>)}</tbody></table></div>
+        <PlainTable title={t('policyAssignment.periods')} rows={list.data} testId="pa-periods" actions={t('policyAssignment.actions')} columns={[
+          { key: 'label', label: t('policyAssignment.period') },
+          { key: 'start', label: t('policyAssignment.from'), type: 'date' },
+          { key: 'end', label: t('policyAssignment.to'), type: 'date' },
+          { key: 'status', label: t('policyAssignment.status'), type: 'status', order: ['OPEN', 'CLOSED'], labels: { OPEN: t('policyAssignment.open2'), CLOSED: t('policyAssignment.closed') } },
+        ]}>
+          {(p) => <tr key={p.id}><td data-label={t('policyAssignment.period')}>{p.label}</td><td data-label={t('policyAssignment.from')}>{formatDate(p.start)}</td><td data-label={t('policyAssignment.to')}>{formatDate(p.end)}</td><td data-label={t('policyAssignment.status')}>{p.status === 'CLOSED' ? t('policyAssignment.closed') : t('policyAssignment.open2')}</td>
+            <td data-label={t('policyAssignment.actions')}>{p.status === 'OPEN' && p.end < dayIST(0) && <button type="button" className="btn btn-small" disabled={busy} onClick={() => close(p)} aria-label={t('policyAssignment.closeFor', { label: p.label })} data-testid="pa-close"><Truncate text={t('policyAssignment.close')} /></button>}</td></tr>}
+        </PlainTable>
       )}
     </section>
   );

@@ -1,3 +1,4 @@
+import Truncate from '../../platform/design/Truncate.jsx';
 import { Link, usePageTitle } from '../core/pages/ui.jsx';
 import RequestForm from './RequestForm.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
@@ -11,10 +12,10 @@ export default function OvertimeRequestPage() {
   const t = useT('hr');
   usePageTitle(t('overtimeRequest.overtimeRequest'));
   return (
-    <section aria-labelledby="ot-title" data-testid="overtime" className="hr-cls">
+    <section aria-labelledby="ot-title" data-testid="overtime" className="hr-cls hr-workspace">
       <PageHeader id="ot-title" title={t('overtimeRequest.overtimeRequest')} subtitle={t('overtimeRequest.askBeforeTheWork')} />
       <RequestForm kind="overtime" testid="ot-form" />
-      <p className="small hr-links"><Link to="/att/register">{t('overtimeRequest.monthlyAttendanceRegister')}</Link> · <Link to="/att/regularisation">{t('overtimeRequest.regularisationRequest')}</Link></p>
+      <p className="small hr-links"><Link to="/att/register"><Truncate text={t('overtimeRequest.monthlyAttendanceRegister')} /></Link> · <Link to="/att/regularisation"><Truncate text={t('overtimeRequest.regularisationRequest')} /></Link></p>
     </section>
   );
 }

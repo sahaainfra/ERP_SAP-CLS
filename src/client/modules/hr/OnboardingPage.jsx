@@ -1,3 +1,5 @@
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
@@ -6,7 +8,7 @@ import { formatDate } from '../../platform/format.js';
 import { Field, Link, errorInfo, usePageTitle } from '../core/pages/ui.jsx';
 import { employees, recruit } from './api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
-import { useT } from '../../platform/i18n/index.js';
+import { useT, translate } from '../../platform/i18n/index.js';
 import { readAt, writeParam } from './hrAddress.js';
 import './hr-pages.css';
 
@@ -34,7 +36,7 @@ export default function OnboardingPage() {
   const [busy, setBusy] = useState(false);
   const [acting, setActing] = useState(null);
   const q = useQuery({ queryKey: ['hr', 'onboarding', status], queryFn: () => recruit.tasks({ status: status || undefined }), retry: false });
-  if (q.error?.status === 403) return <NoPermission what="the joining checklist" permission="hr.onboarding.view" />;
+  if (q.error?.status === 403) return <NoPermission what={translate('hr', 'people.theJoiningChecklist')} permission="hr.onboarding.view" />;
   if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
   const run = async (fn, done) => {
     if (busy) return false;
@@ -44,7 +46,7 @@ export default function OnboardingPage() {
   const d = q.data;
   const who = (t) => (t.employeeCode ? `${t.employeeCode} ${t.candidate}` : t.candidate);
   return (
-    <section aria-labelledby="ob2-title" data-testid="onboarding" className="hr-cls">
+    <section aria-labelledby="ob2-title" data-testid="onboarding" className="hr-cls hr-workspace">
       <PageHeader id="ob2-title" title={tt('onboarding.onboardingChecklist')} />
       <form className="srch-form" aria-label={tt('onboarding.filters')} onSubmit={(e) => e.preventDefault()}>
         <Field label={tt('onboarding.tasks')} name="status" error={null}><select value={status} onChange={(e) => setStatus(e.target.value)} data-testid="on-status"><option value="OPEN">{tt('onboarding.open')}</option><option value="">{tt('onboarding.all')}</option><option value="DONE">{tt('onboarding.done')}</option><option value="WAIVED">{tt('onboarding.waived')}</option></select></Field>
@@ -58,17 +60,17 @@ export default function OnboardingPage() {
         <div className="table-wrap" tabIndex={0} role="region" aria-label={tt('onboarding.joiningTasks')}><table className="grid"><thead><tr><th>{tt('onboarding.task')}</th><th>{tt('onboarding.joiner')}</th><th>{tt('onboarding.for')}</th><th>{tt('onboarding.due')}</th><th>{tt('onboarding.status')}</th><th><span className="sr-only">{tt('onboarding.actions')}</span></th></tr></thead>
           <tbody>{d.rows.map((t) => (
             <tr key={t.id} className={t.tone === 'error' ? 'is-overdue' : t.tone === 'warning' ? 'is-soon' : ''} data-testid="on-row">
-              <th scope="row" data-label="Task">{t.title}</th>
-              <td data-label="Joiner">{t.employeeId ? <Link to={`/hr/employees/employee?id=${t.employeeId}`}>{t.employeeCode ?? t.candidate}</Link> : <Link to={`/hr/recruitment/candidate?id=${t.candidateId}`}>{t.candidate}</Link>} {t.candidate}</td>
-              <td data-label="For">{t.role}</td>
-              <td data-label="Due">{formatDate(t.dueDate)}{t.daysLate ? <div className="muted small">{tt('onboarding.daySLate', { daysLate: t.daysLate ?? '' })}</div> : null}</td>
-              <td data-label="Status"><StatusBadge status={t.status === 'OPEN' ? (t.overdue ? 'OVERDUE' : 'ACTIVE') : 'COMPLETED'} label={t.status === 'OPEN' ? (t.overdue ? tt('onboarding.late') : tt('onboarding.open')) : t.status === 'DONE' ? tt('onboarding.done') : tt('onboarding.waived')} /></td>
-              <td>{t.canComplete && <button type="button" className="btn btn-small" disabled={busy} onClick={() => { setError(null); setActing({ task: t, waive: false }); }} aria-label={tt('onboarding.completeTask', { title: t.title })} data-testid="on-complete">{tt('onboarding.complete')}</button>}
-                {t.canComplete && <button type="button" className="btn btn-small" disabled={busy} onClick={() => { setError(null); setActing({ task: t, waive: true }); }} aria-label={tt('onboarding.waiveTask', { title: t.title })} data-testid="on-waive">{tt('onboarding.waive')}</button>}
-                {t.code === 'IT_ACCESS' && t.employeeApproved && !t.hasUser && <button type="button" className="btn btn-small" disabled={busy} aria-busy={busy} onClick={() => run(() => employees.createUser(t.employeeId, { invite: true }), tt('onboarding.noteUser'))} data-testid="on-user">{tt('onboarding.createUserAccount')}</button>}</td>
+              <th scope="row" data-label={tt('onboarding.task')}>{t.title}</th>
+              <td data-label={tt('onboarding.joiner')}>{t.employeeId ? <Link to={`/hr/employees/employee?id=${t.employeeId}`}>{t.employeeCode ?? t.candidate}</Link> : <Link to={`/hr/recruitment/candidate?id=${t.candidateId}`}>{t.candidate}</Link>} {t.candidate}</td>
+              <td data-label={tt('onboarding.for')}>{t.role}</td>
+              <td data-label={tt('onboarding.due')}>{formatDate(t.dueDate)}{t.daysLate ? <div className="muted small">{tt('onboarding.daySLate', { daysLate: t.daysLate ?? '' })}</div> : null}</td>
+              <td data-label={tt('onboarding.status')}><StatusBadge status={t.status === 'OPEN' ? (t.overdue ? 'OVERDUE' : 'ACTIVE') : 'COMPLETED'} label={t.status === 'OPEN' ? (t.overdue ? tt('onboarding.late') : tt('onboarding.open')) : t.status === 'DONE' ? tt('onboarding.done') : tt('onboarding.waived')} /></td>
+              <td>{t.canComplete && <button type="button" className="btn btn-small" disabled={busy} onClick={() => { setError(null); setActing({ task: t, waive: false }); }} aria-label={tt('onboarding.completeTask', { title: t.title })} data-testid="on-complete"><Truncate text={tt('onboarding.complete')} /></button>}
+                {t.canComplete && <button type="button" className="btn btn-small" disabled={busy} onClick={() => { setError(null); setActing({ task: t, waive: true }); }} aria-label={tt('onboarding.waiveTask', { title: t.title })} data-testid="on-waive"><Truncate text={tt('onboarding.waive')} /></button>}
+                {t.code === 'IT_ACCESS' && t.employeeApproved && !t.hasUser && <button type="button" className="btn btn-small" disabled={busy} aria-busy={busy} onClick={() => run(() => employees.createUser(t.employeeId, { invite: true }), tt('onboarding.noteUser'))} data-testid="on-user"><Truncate text={tt('onboarding.createUserAccount')} /></button>}</td>
             </tr>))}</tbody></table></div>
       )}
-      <p className="small hr-links"><Link to="/hr/recruitment">{tt('onboarding.candidatePipeline')}</Link></p>
+      <p className="small hr-links"><Link to="/hr/recruitment"><Truncate text={tt('onboarding.candidatePipeline')} /></Link></p>
     </section>
   );
 }
@@ -89,7 +91,7 @@ function Finish({ task, waive, who, busy, error, setError, close, go }) {
       <h2 className="h3">{waive ? tt('onboarding.waiveTitle', { title: task.title, who }) : tt('onboarding.completeTitle', { title: task.title, who })}</h2>
       <Field label={waive ? tt('onboarding.whyWaived') : tt('onboarding.noteOptional')} name="note" error={error}><textarea ref={ref} rows="2" maxLength={300} value={text} onChange={(e) => setText(e.target.value)} required={waive} data-testid="on-act-note" /></Field>
       {error?.form && <p className="field-error" role="alert" data-testid="on-act-error">{error.form}</p>}
-      <div className="actions"><button type="button" className="btn" onClick={close} data-testid="on-act-close">{tt('offerBuilder.close')}</button><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy} data-testid="on-act-go">{busy ? tt('requisition.working') : waive ? tt('onboarding.waive') : tt('onboarding.complete')}</button></div>
+      <ActionBar><button type="button" className="btn" onClick={close} data-testid="on-act-close"><Truncate text={tt('offerBuilder.close')} /></button><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy} data-testid="on-act-go"><Truncate text={busy ? tt('requisition.working') : waive ? tt('onboarding.waive') : tt('onboarding.complete')} /></button></ActionBar>
     </form>
   );
 }

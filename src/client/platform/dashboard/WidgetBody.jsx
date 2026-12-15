@@ -1,4 +1,4 @@
-import { currentPrefs, useT } from '../i18n/index.js';
+import { currentPrefs, useLang, useT } from '../i18n/index.js';
 import { formatCompact, formatMoney, formatNumber } from '../../../shared/i18n/format.js';
 import Chart from '../charts/Chart.jsx';
 import Icon from '../design/Icon.jsx';
@@ -6,6 +6,7 @@ import { EmptyState } from '../feedback/states.jsx';
 import { formatCount } from '../charts/scale.js';
 import { useState } from 'react';
 import { useFlagOn } from '../shell/api.js';
+import { orderedRows, sortFields } from './rowOrder.js';
 import { useDecideTask } from './api.js';
 
 // What each kind of widget draws from the data its endpoint returned (part 03.07, FR-01). Nothing here holds a value of its own: a result
@@ -36,7 +37,7 @@ const deviation = (d) => {
   return ` · deviation ${diff >= 0 ? '+' : '−'}${d.kind === 'money' ? money({ value: Math.abs(diff) }) : formatCount(Math.abs(diff))}${pct}`;
 };
 
-function Kpi({ data, onDrill }) {
+function Kpi({ data, onDrill, compare }) {
   const t = useT('plat');
   if (data.empty) return <EmptyState compact title={data.emptyTitle ?? t('widgetBody.nothingToShow')} message={data.emptyText ?? ''} />;
   if (data.masked) return <p className="muted wd-masked"><Icon name="erp.action.lock" size={16} />{' '}{t('widgetBody.hiddenForYourRole')}</p>;
@@ -48,7 +49,7 @@ function Kpi({ data, onDrill }) {
       {data.subtitle && <span className="wd-kpi-sub muted small" data-testid="kpi-subtitle">{data.subtitle}</span>}
       <span className="wd-kpi-value" data-testid="kpi-value" title={data.kind === 'money' && data.value !== null && data.value !== undefined ? moneyFull(data) : undefined}>{data.value === null || data.value === undefined ? <><span aria-hidden="true">—</span><span className="sr-only">{t('widgetBody.notMeasured')}</span></> : data.kind === 'money' ? <><span aria-hidden="true">{money(data)}</span><span className="sr-only">{moneyFull(data)}</span></> : number(data.value)}</span>
       {data.kind !== 'money' && data.unit && <span className="wd-kpi-unit">{data.unit}</span>}
-      {data.trendPct !== null && data.trendPct !== undefined && (
+      {compare && data.trendPct !== null && data.trendPct !== undefined && (
         <span className={`wd-trend ${up ? 'is-up' : 'is-down'}`}>{up ? '▲' : '▼'} {Math.abs(data.trendPct)}% <span className="muted">{t('widgetBody.vsThePeriodBefore')}{data.kind === 'money' ? money({ ...data, value: data.previous }) : formatCount(data.previous)})</span></span>
       )}
       {data.target !== null && data.target !== undefined && <span className="muted small" data-testid="kpi-target">{t('widgetBody.target')}{' '}{data.kind === 'money' ? money({ value: data.target }) : formatCount(data.target)}{deviation(data)}</span>}
@@ -236,21 +237,41 @@ const isEmptyChart = (type, d) => (type === 'donut' ? d.slices.length === 0 || d
 const CHART_TYPES = new Set(['bar', 'stacked', 'line', 'area', 'donut', 'gauge', 'heatmap', 'gantt', 'scatter']);
 
 /** The body of a widget by its type. `setLocal` merges settings of the widget's own into its request (the calendar's month). */
-export default function WidgetBody({ widget, result, onDrill, setLocal }) {
+function WidgetList({ type, data, code, onDrill, viewAll }) {
+  const t = useT('plat');
+  const language = useLang();
+  const [order, setOrder] = useState('');
+  const choices = { label: ['lr.az', 'lr.za'], date: ['lr.oldest', 'lr.newest'], due: ['board.oldest', 'board.newest'], value: ['lr.low', 'lr.high'] };
+  const keys = sortFields(data.rows);
+  const Body = type === 'topn' ? TopN : type === 'todo' ? Todo : Rows;
+  return <>
+    {keys.length > 0 && <label className="db-sort">
+      <Icon name="erp.action.sort" size={16} />
+      <select aria-label={t('lr.sort')} value={order} onChange={e => setOrder(e.target.value)}>
+        <option value="">{t('lr.sort')} · {t('lr.defaultOrder')}</option>
+        {keys.map(key => <optgroup key={key} label={key === 'value' ? t('board.amount') : key === 'label' ? t('lr.sort') : t('lr.date')}>
+          <option value={key + '.asc'}>{t(choices[key][0])}</option>
+          <option value={key + '.desc'}>{t(choices[key][1])}</option>
+        </optgroup>)}
+      </select>
+    </label>}
+    <Body code={code} data={{ ...data, drill: viewAll || data.drill, rows: orderedRows(data.rows, order, language) }} onDrill={onDrill} />
+  </>;
+}
+
+export default function WidgetBody({ widget, result, onDrill, setLocal, viewAll, compare = true }) {
   const t = useT('plat');
   const v5 = useFlagOn('ff.ui.p16605'); // part 166.5: "Show as table" on every chart
   const d = result.data;
   const { type, code, title } = widget;
   if (d?.masked && type !== 'kpi') return <p className="muted wd-masked"><Icon name="erp.action.lock" size={16} />{' '}{t('widgetBody.hiddenForYourRole')}</p>;
-  if (type === 'kpi') return <Kpi data={d} onDrill={onDrill} />;
+  if (type === 'kpi') return <Kpi compare={compare} data={d} onDrill={onDrill} />;
   if (CHART_TYPES.has(type)) {
     if (isEmptyChart(type, d)) return <EmptyState compact title={type === 'gauge' ? t('widgetBody.nothingDecidedYet') : t('widgetBody.nothingInThisPeriod')} message={type === 'gauge' ? t('widgetBody.theGaugeAppearsOnce') : t('widgetBody.changeThePeriodOr')} />;
     return <Chart type={type} data={d} title={title} onDrill={onDrill} exportName={code.replace(/\./g, '-')} tableSwitch={v5} />;
   }
-  if (type === 'list' || type === 'alerts') return <Rows code={code} data={d} onDrill={onDrill} />;
+  if (['list', 'alerts', 'todo', 'topn'].includes(type)) return <WidgetList viewAll={viewAll} type={type} code={code} data={d} onDrill={onDrill} />;
   if (type === 'table') return <Table data={d} onDrill={onDrill} />;
-  if (type === 'topn') return <TopN data={d} onDrill={onDrill} />;
-  if (type === 'todo') return <Todo data={d} onDrill={onDrill} />;
   if (type === 'map') return <SiteMap data={d} onDrill={onDrill} />;
   if (type === 'calendar') return <Calendar data={d} onDrill={onDrill} setLocal={setLocal} />;
   if (type === 'actions') return <Actions data={d} onDrill={onDrill} />;

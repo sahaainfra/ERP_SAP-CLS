@@ -1,5 +1,14 @@
 // हिन्दी पाठ of the area "field" (part 03.09; one file per area since audit AUD-DEF-014, so no chunk of the Hindi text passes the bundle budget).
 export default {
+  "board.daily": "दैनिक रिपोर्ट",
+  "board.punch": "उपस्थिति",
+  "board.material": "सामग्री अनुरोध",
+  "board.check": "सुरक्षा जाँच",
+  "board.photo": "फ़ोटो",
+  "board.scan": "स्कैन",
+  "board.more": "अन्य कार्य",
+  "board.site": "साइट चुनें",
+  "board.photoHint": "फ़ोटो जोड़ने के लिए साइट चुनकर रिपोर्ट शुरू करें।",
   'scan.scope': 'कंपनी {company}',
   'scan.interrupted': '{code} की खोज पूरी नहीं हुई',
   'scan.offline': 'इस कोड को खोजने के लिए फिर से कनेक्ट करें।',

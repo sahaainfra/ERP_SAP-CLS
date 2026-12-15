@@ -1,3 +1,4 @@
+import { withDashboardFilters } from './dashboard-filters.js';
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
@@ -142,9 +143,9 @@ test('Enterprise control tower: executive dashboard, health matrix, drill-down a
   await expect(page.getByTestId('ct-matrix')).toBeVisible();
   await expect(page.getByTestId('ct-matrix-row')).toHaveCount(2);
   await expect(page.locator('[data-testid="ct-matrix-row"][data-code="RING-01"]')).toHaveAttribute('data-overall', 'RED');
-  await page.getByLabel('Sector').selectOption('BUILDINGS');
+  await withDashboardFilters(page, () => page.getByLabel('Sector').selectOption('BUILDINGS'));
   await expect(page.getByTestId('ct-matrix-row')).toHaveCount(1);
-  await page.getByRole('button', { name: 'Clear filters' }).first().click();
+  await withDashboardFilters(page, () => page.getByRole('button', { name: 'Clear filters' }).first().click());
   await expect(page.getByTestId('ct-matrix-row')).toHaveCount(2);
   if (phone) {
     const display = await page.getByTestId('ct-matrix-row').first().evaluate((row) => getComputedStyle(row).display);

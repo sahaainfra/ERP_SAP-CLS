@@ -1,6 +1,7 @@
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
-import { ErrorState, Skeleton } from '../../platform/feedback/states.jsx';
+import { EmptyState, ErrorState, Skeleton } from '../../platform/feedback/states.jsx';
 import { LookupField } from '../../platform/forms/LookupField.jsx';
 import { Field, Link, errorInfo, usePageTitle } from '../core/pages/ui.jsx';
 import { attp, deploy, deviceId, readPosition, smallPhoto } from './api.js';
@@ -58,7 +59,7 @@ export default function CrewPunchPage() {
     } catch (e) { setError(errorInfo(e)); } finally { setBusy(false); }
   };
   return (
-    <section aria-labelledby="cp-title" data-testid="crew-punch" className="att-punch hr-cls">
+    <section aria-labelledby="cp-title" data-testid="crew-punch" className="att-punch hr-cls hr-workspace">
       <PageHeader id="cp-title" title={tt('crewPunch.crewPunch')} />
       <div className="mdm-fields">
         {useOff ? <Field label={tt('crewPunch.crew')} name="crewId" error={null}><select value={crewId} onChange={(e) => { setCrewId(e.target.value); setTicked([]); }} data-testid="cp-crew-offline"><option value="">{tt('crewPunch.chooseCrew')}</option>{offCrews.map((c) => <option key={c.id} value={c.id}>{c.code} · {c.name}</option>)}</select></Field>
@@ -66,7 +67,7 @@ export default function CrewPunchPage() {
         <Field label={tt('crewPunch.inOrOut')} name="punchType" error={error}><select value={type} onChange={(e) => setType(e.target.value)} data-testid="cp-type"><option value="IN">{tt('crewPunch.in')}</option><option value="OUT">{tt('crewPunch.out')}</option></select></Field>
       </div>
       {useOff && <p className="mdm-banner" role="status" data-testid="cp-offline">{tt('crewPunch.offline')}</p>}
-      {!crewId ? <p className="muted">{tt('crewPunch.chooseYourCrewTo')}</p> : !useOff && crew.isPending ? <Skeleton label={tt('crewPunch.loadingTheCrew')} rows={3} /> : !useOff && crew.isError ? <ErrorState error={crew.error} onRetry={crew.refetch} /> : members.length === 0 ? <p className="muted">{tt('crewPunch.thisCrewHasNo')}</p> : (
+      {!crewId ? <EmptyState compact title={tt('crewPunch.chooseYourCrewTo')} /> : !useOff && crew.isPending ? <Skeleton label={tt('crewPunch.loadingTheCrew')} rows={3} /> : !useOff && crew.isError ? <ErrorState error={crew.error} onRetry={crew.refetch} /> : members.length === 0 ? <EmptyState compact title={tt('crewPunch.thisCrewHasNo')} /> : (
         <>
           <label className="check att-all"><input type="checkbox" checked={all} onChange={(e) => setTicked(e.target.checked ? members.map((m) => m.personId) : [])} data-testid="cp-all" />{' '}{tt('crewPunch.tickAll', { membersCount: members.length ?? '' })})</label>
           {!useOff && crew.data && <p className="muted small hr-asof" data-testid="cp-asof">{tt('crewPunch.shownRead', { n: members.length, ...readAt(crew.dataUpdatedAt) })}</p>}
@@ -75,12 +76,12 @@ export default function CrewPunchPage() {
           {photo && <img src={photo} alt={tt('crewPunch.groupPhotoOfThe')} className="att-thumb" data-testid="cp-thumb" />}
           {error?.form && <p className="field-error" role="alert" data-testid="cp-error">{error.form}{error.fields ? ` ${Object.values(error.fields).join('; ')}` : ''}</p>}
           {(!ticked.length || !photo) && <p className="muted small" role="status" data-testid="cp-needs">{!ticked.length && !photo ? tt('crewPunch.needsBoth') : !ticked.length ? tt('crewPunch.needsMember') : tt('crewPunch.needsPhoto')}</p>}
-          <button type="button" className="btn btn-primary att-big" disabled={busy || !ticked.length || !photo} aria-busy={busy} onClick={send} data-testid="cp-send">{busy ? tt('crewPunch.sending') : tt(type === 'IN' ? 'crewPunch.punchInFor' : 'crewPunch.punchOutFor', { n: ticked.length })}</button>
+          <button type="button" className="btn btn-primary att-big" disabled={busy || !ticked.length || !photo} aria-busy={busy} onClick={send} data-testid="cp-send"><Truncate text={busy ? tt('crewPunch.sending') : tt(type === 'IN' ? 'crewPunch.punchInFor' : 'crewPunch.punchOutFor', { n: ticked.length })} /></button>
         </>
       )}
       {out?.offline && <p className="mdm-banner" role="status" data-testid="cp-offline-saved">{tt('crewPunch.savedOffline', { count: out.count })}</p>}
       {out && !out.offline && <p className="mdm-banner" role="status" data-testid="cp-result">{tt('crewPunch.ofRecorded', { accepted: out.accepted ?? '', count: out.count ?? '' })}{out.rejected ? `, ${tt('crewPunch.nRejected', { n: out.rejected })}` : ''}{out.replayed ? ` (${tt('crewPunch.nReplayed', { n: out.replayed })})` : ''}{tt('crewPunch.eachPunchNamesYou')}</p>}
-      <p className="small hr-links"><Link to="/hr/crews">{tt('crewPunch.crewsGangs')}</Link> · <Link to="/att/today">{tt('crewPunch.todaySAttendance')}</Link></p>
+      <p className="small hr-links"><Link to="/hr/crews"><Truncate text={tt('crewPunch.crewsGangs')} /></Link> · <Link to="/att/today"><Truncate text={tt('crewPunch.todaySAttendance')} /></Link></p>
     </section>
   );
 }

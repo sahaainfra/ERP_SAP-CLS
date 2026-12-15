@@ -1,3 +1,6 @@
+import { optionLabel } from './optionLabel.js';
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ErrorState, Skeleton } from '../../platform/feedback/states.jsx';
@@ -5,7 +8,7 @@ import { LookupField } from '../../platform/forms/LookupField.jsx';
 import { Field, Link, errorInfo, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { ACCESS_ROLES, dayIST, deploy } from './api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
-import { useT } from '../../platform/i18n/index.js';
+import { useT, translate } from '../../platform/i18n/index.js';
 import FormSummary from './FormSummary.jsx';
 import { writeParam } from './hrAddress.js';
 import './hr-pages.css';
@@ -70,15 +73,15 @@ export default function NewDeploymentPage() {
   const typed = editId ? false : JSON.stringify({ ...v, fromDate: '' }) !== JSON.stringify({ ...blank(), fromDate: '' });
   const cancel = () => { if (!typed || window.confirm(tt('newRequisition.leaveTyped'))) navigateTo(editId ? `/hr/deployments/deployment?id=${editId}` : '/hr/deployments'); };
   return (
-    <section aria-labelledby="nd-title" data-testid="new-deployment" className="hr-cls">
-      <p className="hr-back"><Link to="/hr/deployments">{tt('newDeployment.deployments')}</Link></p>
-      <PageHeader id="nd-title" title={editId ? `Deployment ${existing.data?.docNo}` : tt('newDeployment.newDeployment')} />
-      {!editId && <div role="tablist" aria-label={tt('newDeployment.singleOrBulk')} className="op-tabs">{[['single', tt('newDeployment.onePerson')], ['bulk', tt('newDeployment.bulkDeploy')]].map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={mode === k} className={`op-tab${mode === k ? ' is-active' : ''}`} onClick={() => setMode(k)} data-testid={`nd-mode-${k}`}>{l}</button>)}</div>}
+    <section aria-labelledby="nd-title" data-testid="new-deployment" className="hr-cls hr-workspace">
+      <p className="hr-back"><Link to="/hr/deployments"><Truncate text={tt('newDeployment.deployments')} /></Link></p>
+      <PageHeader id="nd-title" title={editId ? tt('newDeployment.existing', { no: existing.data?.docNo }) : tt('newDeployment.newDeployment')} />
+      {!editId && <div role="tablist" aria-label={tt('newDeployment.singleOrBulk')} className="op-tabs">{[['single', tt('newDeployment.onePerson')], ['bulk', tt('newDeployment.bulkDeploy')]].map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={mode === k} className={`op-tab${mode === k ? ' is-active' : ''}`} onClick={() => setMode(k)} data-testid={`nd-mode-${k}`}><Truncate text={l} /></button>)}</div>}
       {mode === 'bulk' && !editId ? (
         <div className="mdm-panel" data-testid="nd-bulk">
           <p>{tt('newDeployment.deployManyPeopleAt')}</p>
           <ol className="mdm-list"><li>{tt('newDeployment.openTheImportCenter')}{' '}<strong>{tt('newDeployment.deploymentsBulkDeploySent')}</strong>.</li><li>{tt('newDeployment.downloadTheTemplateFill')}</li><li>{tt('newDeployment.checkTheErrorsFile')}</li></ol>
-          <p><Link to="/import" className="btn btn-primary" data-testid="nd-bulk-go">{tt('newDeployment.openTheImportCenter2')}</Link></p>
+          <p><Link to="/import" className="btn btn-primary" data-testid="nd-bulk-go"><Truncate text={tt('newDeployment.openTheImportCenter2')} /></Link></p>
         </div>
       ) : (
         <>
@@ -89,18 +92,18 @@ export default function NewDeploymentPage() {
             <LookupField id="nd-site" label={tt('newDeployment.site')} lookup="iam/sites" parent={v.projectId || undefined} parentLabel="project" value={v.siteId} onChange={(x) => set({ siteId: x, crewId: '' })} error={fe('siteId')} />
             <LookupField id="nd-crew" label={tt('newDeployment.crewOrGang')} lookup="hr/crews" parent={v.siteId || undefined} parentLabel="site" value={v.crewId} onChange={(x) => set({ crewId: x })} error={fe('crewId')} />
             <Field label={tt('newDeployment.roleOnSite')} name="siteRole" error={error}><input id="nd-f-role" value={v.siteRole} maxLength={80} onChange={(e) => set({ siteRole: e.target.value })} data-testid="nd-role" /></Field>
-            <Field label={tt('newDeployment.siteAccessRole')} name="accessRole" error={error} hint="The role the person holds at the site while deployed; it ends with the deployment."><select id="nd-f-access" value={v.accessRole} onChange={(e) => set({ accessRole: e.target.value })} data-testid="nd-access">{ACCESS_ROLES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+            <Field label={tt('newDeployment.siteAccessRole')} name="accessRole" error={error} hint={translate('hr', 'people.theRoleThePersonHoldsAt')}><select id="nd-f-access" value={v.accessRole} onChange={(e) => set({ accessRole: e.target.value })} data-testid="nd-access">{ACCESS_ROLES.map(([k, l]) => <option key={k} value={k}>{optionLabel(l)}</option>)}</select></Field>
             <Field label={tt('newDeployment.from')} name="fromDate" error={error}><input id="nd-f-from" type="date" value={v.fromDate} onChange={(e) => set({ fromDate: e.target.value })} data-testid="nd-from" /></Field>
             <Field label={tt('newDeployment.toEmptyForOpen')} name="toDate" error={error}><input id="nd-f-to" type="date" value={v.toDate} onChange={(e) => set({ toDate: e.target.value })} data-testid="nd-to" /></Field>
             <label className="check"><input id="nd-f-primary" type="checkbox" checked={v.isPrimary} onChange={(e) => set({ isPrimary: e.target.checked })} data-testid="nd-primary" />{' '}{tt('newDeployment.primaryPostingAPerson')}</label>
             <LookupField id="nd-cost" label={tt('newDeployment.defaultCostCode')} lookup="fin/cost-codes" value={v.defaultCostCodeId} onChange={(x) => set({ defaultCostCodeId: x })} error={fe('defaultCostCodeId')} />
           </form>
           {plan && <div className={`mdm-banner${plan.beyond ? ' is-warning' : ''}`} role="status" data-testid="nd-plan"><strong>{plan.beyond ? (plan.hasPlan ? tt('newDeployment.outsideThePlanThe') : tt('newDeployment.noPlannedPostFor')) : tt('newDeployment.withinThePlan')}</strong>{' '}{tt('newDeployment.plannedDeployed', { planned: plan.planned ?? '', deployed: plan.deployed ?? '' })}.</div>}
-          <div className="actions">
-            <button type="button" className="btn" onClick={cancel} data-testid="nd-cancel">{tt('newDeployment.cancel')}</button>
-            <button type="button" className="btn" disabled={busy} aria-busy={busy} onClick={() => save(false)} data-testid="nd-save">{tt('newDeployment.saveDraft')}</button>
-            <button type="button" className="btn btn-primary" disabled={busy} aria-busy={busy} onClick={() => save(true)} data-testid="nd-send">{busy ? tt('newDeployment.saving') : tt('newDeployment.sendForApproval')}</button>
-          </div>
+          <ActionBar>
+            <button type="button" className="btn" onClick={cancel} data-testid="nd-cancel"><Truncate text={tt('newDeployment.cancel')} /></button>
+            <button type="button" className="btn" disabled={busy} aria-busy={busy} onClick={() => save(false)} data-testid="nd-save"><Truncate text={tt('newDeployment.saveDraft')} /></button>
+            <button type="button" className="btn btn-primary" disabled={busy} aria-busy={busy} onClick={() => save(true)} data-testid="nd-send"><Truncate text={busy ? tt('newDeployment.saving') : tt('newDeployment.sendForApproval')} /></button>
+          </ActionBar>
         </>
       )}
     </section>

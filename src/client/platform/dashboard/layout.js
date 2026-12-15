@@ -94,6 +94,11 @@ export function withDashFilters(route, filters) {
   const sp = new URLSearchParams(search);
   if (filters?.projectId && !sp.has('projectId')) sp.set('projectId', String(filters.projectId));
   if (filters?.siteId && !sp.has('siteId')) sp.set('siteId', String(filters.siteId));
+  // Preserve narrower drill-downs supplied by the widget.
+  if (filters?.from && filters.to && !sp.has('from') && !sp.has('to') && !sp.has('period')) {
+    sp.set('from', filters.from);
+    sp.set('to', filters.to);
+  }
   const qs = sp.toString();
   return qs ? `${path}?${qs}` : path;
 }

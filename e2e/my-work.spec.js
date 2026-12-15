@@ -1,3 +1,4 @@
+import { withDashboardFilters } from './dashboard-filters.js';
 import { test, expect } from '@playwright/test';
 import { isolatedCompany } from './fixtures.js';
 import { menu } from './shell-helpers.js';
@@ -22,11 +23,13 @@ for (const [device, width, height, role] of [
     await expect(first.getByTestId('widget-updated')).toContainText('Updated');
     const period = page.getByRole('form', { name: 'Dashboard filters' }).getByLabel('Period');
     const refresh = first.getByRole('button', { name: /^Refresh / });
-    for (const control of [refresh, period]) {
-      const bounds = await control.boundingBox();
-      expect(bounds.height).toBeGreaterThanOrEqual(44);
-      expect(bounds.width).toBeGreaterThanOrEqual(44);
-    }
+    await withDashboardFilters(page, async () => {
+      for (const control of [refresh, period]) {
+        const bounds = await control.boundingBox();
+        expect(bounds.height).toBeGreaterThanOrEqual(44);
+        expect(bounds.width).toBeGreaterThanOrEqual(44);
+      }
+    });
     await refresh.focus();
     await expect(refresh).toBeFocused();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -42,7 +45,7 @@ for (const [device, width, height, role] of [
       await gate;
       await route.continue();
     });
-    await period.selectOption('last-fy');
+    await withDashboardFilters(page, () => period.selectOption('last-fy'));
     try {
       await expect(first.locator('.wd-body')).toHaveAttribute('aria-busy', 'true');
       await expect(first.getByTestId('widget-updated')).toBeEmpty();
@@ -71,6 +74,6 @@ for (const [device, width, height, role] of [
     await page.evaluate(identity => localStorage.setItem('erp.dev.identity', JSON.stringify(identity)), other.identity(role));
     await page.goto('/work');
     await expect(first.getByTestId('widget-updated')).toContainText('Updated');
-    await expect(period).toHaveValue('this-fy');
+    await withDashboardFilters(page, () => expect(period).toHaveValue('this-fy'));
   });
 }

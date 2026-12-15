@@ -1,10 +1,11 @@
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { Field, Link, errorInfo, usePageTitle } from '../core/pages/ui.jsx';
 import { lv } from './api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
-import { useT } from '../../platform/i18n/index.js';
+import { useT, translate } from '../../platform/i18n/index.js';
 import { focusField, readAt, writeParam } from './hrAddress.js';
 import './hr-pages.css';
 
@@ -25,7 +26,7 @@ export default function LeaveApprovalsPage() {
   const [done, setDone] = useState(null);
   const [busy, setBusy] = useState(false);
   const q = useQuery({ queryKey: ['lv', 'approvals'], queryFn: lv.approvals, retry: false });
-  if (q.error?.status === 403) return <NoPermission what="leave approvals" permission="hr.application.approve" />;
+  if (q.error?.status === 403) return <NoPermission what={translate('hr', 'people.leaveApprovals')} permission="hr.application.approve" />;
   const all = q.data ?? [];
   const types = [...new Set(all.map((r) => r.leaveType).concat(type ? [type] : []))].sort();
   const rows = type ? all.filter((r) => r.leaveType === type) : all;
@@ -46,7 +47,7 @@ export default function LeaveApprovalsPage() {
     } catch (e) { setError(errorInfo(e)); } finally { setBusy(false); }
   };
   return (
-    <section aria-labelledby="la-title" data-testid="leave-approvals" className="hr-cls">
+    <section aria-labelledby="la-title" data-testid="leave-approvals" className="hr-cls hr-workspace">
       <PageHeader id="la-title" title={t('leaveApprovals.leaveApprovals')} />
       <form className="srch-form" aria-label={t('leaveApprovals.filters')} onSubmit={(e) => e.preventDefault()}>
         <Field label={t('leaveApprovals.type')} name="type" error={null}><select value={type} onChange={(e) => setType(e.target.value)} data-testid="la-type"><option value="">{t('leaveApprovals.allTypes')}</option>{types.map((k) => <option key={k} value={k}>{k}</option>)}</select></Field>
@@ -59,8 +60,8 @@ export default function LeaveApprovalsPage() {
         <div className="actions-row" data-testid="la-bulk">
           <button type="button" className="btn" disabled={busy} onClick={() => setPicked(ticked.length === rows.length ? [] : rows.map((r) => r.taskId))} data-testid="la-all">{ticked.length === rows.length ? t('leaveApprovals.clear') : t('leaveApprovals.pickAll')}</button>
           <button type="button" className="btn btn-primary" disabled={!ticked.length || busy} aria-busy={busy} onClick={() => decide('APPROVE')} data-testid="la-approve">{t('leaveApprovals.approve')}{' '}{ticked.length || ''}{' '}{t('leaveApprovals.ticked')}</button>
-          <button type="button" className="btn" disabled={!ticked.length || busy} onClick={() => decide('RETURN')} data-testid="la-return">{t('leaveApprovals.return')}</button>
-          <button type="button" className="btn" disabled={!ticked.length || busy} onClick={() => decide('REJECT')} data-testid="la-reject">{t('leaveApprovals.reject')}</button>
+          <button type="button" className="btn" disabled={!ticked.length || busy} onClick={() => decide('RETURN')} data-testid="la-return"><Truncate text={t('leaveApprovals.return')} /></button>
+          <button type="button" className="btn" disabled={!ticked.length || busy} onClick={() => decide('REJECT')} data-testid="la-reject"><Truncate text={t('leaveApprovals.reject')} /></button>
         </div>
       )}
       {q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : q.isPending ? <Skeleton label={t('leaveApprovals.loadingTheApprovals')} rows={4} /> : rows.length === 0 ? <EmptyState title={type && all.length ? t('leaveApprovals.noneOfType') : t('leaveApprovals.nothingWaitsForYou')} message={type && all.length ? t('attendanceApprovals.noneOfKindText', { m: all.length }) : t('leaveApprovals.emptyText')} /> : (
@@ -75,7 +76,7 @@ export default function LeaveApprovalsPage() {
               </tr>))}</tbody></table>
         </div>
       )}
-      <p className="small hr-links"><Link to="/leave/calendar">{t('leaveApprovals.teamLeaveCalendar')}</Link> · <Link to="/leave/my">{t('leaveApprovals.myLeave')}</Link></p>
+      <p className="small hr-links"><Link to="/leave/calendar"><Truncate text={t('leaveApprovals.teamLeaveCalendar')} /></Link> · <Link to="/leave/my"><Truncate text={t('leaveApprovals.myLeave')} /></Link></p>
     </section>
   );
 }

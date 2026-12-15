@@ -146,7 +146,9 @@ test('FR-02 FR-03 the rules of a type: balance, longest run, certificate, gender
   assert.equal((await t.call(emp(2), 'GET', `${H}/leave/check?employeeId=${e1}&leaveTypeId=${t.T.CL}&fromDate=2026-09-04&toDate=2026-09-04`)).status, 403, 'nobody checks the leave of somebody else');
 });
 
-test('FR-03 FR-04 BR-03 apply, approve, cancel: the ledger is charged and given back, the register shows leave, the approver is covered, and the team sees the clash', async () => {
+test('FR-03 FR-04 BR-03 apply, approve, cancel: the ledger is charged and given back, the register shows leave, the approver is covered, and the team sees the clash', async (ctx) => {
+  // August has already started, while December must still be cancellable.
+  ctx.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 10, 2, 6) });
   const t = await setup(3);
   const [e1, e2] = t.emps;
   await t.accrue('2026-01-01', '2026-12-31');

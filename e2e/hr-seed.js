@@ -205,9 +205,13 @@ export async function lvSeed(request, code) {
   await hr('post', '/hr/leave/accrual/run', { from: `${year}-01-01`, to: `${year}-12-31` });
   const types = await hr('get', '/hr/leave/types');
   const cl = types.find((x) => x.code === 'CL');
-  const next = workday(7);
-  const later = workday(14);
-  const later2 = workday(21);
+  // My Leave opens on the current accrual year. In December use earlier
+  // weeks so both pending applications and the draft stay in that year.
+  let offset = 7;
+  while (workday(offset + 14).slice(0, 4) !== String(year)) offset -= 7;
+  const next = workday(offset);
+  const later = workday(offset + 7);
+  const later2 = workday(offset + 14);
   const bhanuLeave = await api(request, c, 'EMP', u.emp2, 'post', '/hr/applications', { employeeId: people.bhanu, leaveTypeId: cl.id, fromDate: next, toDate: next, halfDay: 'NONE', reason: 'Visiting the bank', submit: true });
   const ashaDraft = await api(request, c, 'EMP', u.emp, 'post', '/hr/applications', { employeeId: people.asha, leaveTypeId: cl.id, fromDate: later2, toDate: later2, halfDay: 'NONE', reason: 'Family function', submit: false });
   const ashaLeave = await api(request, c, 'EMP', u.emp, 'post', '/hr/applications', { employeeId: people.asha, leaveTypeId: cl.id, fromDate: later, toDate: later, halfDay: 'NONE', reason: 'School admission of my son', submit: true });

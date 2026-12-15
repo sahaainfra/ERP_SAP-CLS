@@ -1,3 +1,4 @@
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useSession } from '../core/api/index.js';
 import ListReport from '../../platform/list/ListReport.jsx';
 import { Link, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
@@ -13,12 +14,12 @@ export default function OffersPage() {
   usePageTitle(t('offers.offers'));
   const session = useSession();
   return (
-    <section aria-labelledby="of-title" data-testid="offers" className="hr-cls">
+    <section aria-labelledby="of-title" data-testid="offers" className="hr-cls hr-workspace">
       <PageHeader id="of-title" srOnly title={t('offers.offers')} />
       <ListReport listCode="hr.offers" endpoint="/hr/offers" title={t('offers.offers')} session={session.data} address rowHref={(r) => `/hr/offers/offer?id=${r.id}`} onOpen={(r) => navigateTo(`/hr/offers/offer?id=${r.id}`)}
-        cardFields={['docNo', 'candidate', 'designation', 'status', 'response']} statusKey="status" dateKey="updatedAt"
+        cardFields={['candidate', 'dojProposed', 'status', 'docNo', 'designation', 'response']} statusKey="status" dateKey="dojProposed"
         empty={{ title: t('offers.noOfferYet'), text: t('offers.emptyText') }} />
-      <p className="small hr-links"><Link to="/hr/recruitment">{t('offers.candidatePipeline')}</Link></p>
+      <p className="small hr-links"><Link to="/hr/recruitment"><Truncate text={t('offers.candidatePipeline')} /></Link></p>
     </section>
   );
 }

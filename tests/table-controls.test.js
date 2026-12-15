@@ -19,7 +19,7 @@ const columns = tableColumns(rows, [
 const ids = (state, lang = 'en') => selectRows(rows, columns, state, lang).map(r => r.id);
 const range = (key, a, b) => ids({ filters: setRange([], key, a, b) });
 
-test('stable language order, status ranks, flags and untouched input', () => {
+test('FR-02 stable language order, status ranks, flags and untouched input', () => {
   assert.deepEqual(ids({ sort: 'name' }).slice(0, 3), [2, 3, 1]);
   assert.deepEqual(ids({ sort: 'name' }, 'hi').slice(0, 2), [5, 4]);
   assert.deepEqual(ids({ sort: 'phase' }), [1, 3, 4, 2, 5]);
@@ -28,7 +28,7 @@ test('stable language order, status ranks, flags and untouched input', () => {
   assert.deepEqual(rows.map(r => r.id), [1, 2, 3, 4, 5]);
 });
 
-test('value order with empty values last in either direction', () => {
+test('FR-02 value order with empty values last in either direction', () => {
   assert.deepEqual(ids({ sort: 'cost' }), [4, 2, 1, 3, 5]);
   assert.deepEqual(ids({ sort: '-cost' }), [1, 2, 4, 3, 5]);
   assert.deepEqual(ids({ sort: '-count' }), [4, 1, 5, 3, 2]);
@@ -36,14 +36,14 @@ test('value order with empty values last in either direction', () => {
   assert.deepEqual(ids({ sort: '-day' }), [1, 4, 2, 3, 5]);
 });
 
-test('search only text, including Hindi, Telugu and mixed case', () => {
+test('FR-02 search only text, including Hindi, Telugu and mixed case', () => {
   assert.deepEqual(ids({ q: ' APP ' }), [2, 3]);
   assert.deepEqual(ids({ q: 'ईंट' }, 'hi'), [4]);
   assert.deepEqual(ids({ q: 'ఇటుక' }, 'te'), [5]);
   assert.deepEqual(ids({ q: '10' }), []);
 });
 
-test('inclusive ranges, business dates, yes/no, status and contains', () => {
+test('FR-02 inclusive ranges, business dates, yes/no, status and contains', () => {
   assert.deepEqual(range('cost', '0', '2.3'), [2, 4]);
   assert.deepEqual(range('count', '3', ''), [1, 4]);
   assert.deepEqual(range('day', '', '2026-01-01'), [2]);
@@ -52,7 +52,7 @@ test('inclusive ranges, business dates, yes/no, status and contains', () => {
   assert.deepEqual(ids({ filters: [{ key: 'phase', op: 'in', value: 'New,Done' }, { key: 'name', op: 'contains', value: 'pp' }] }), [2, 3]);
 });
 
-test('show all through 300, then reveal batches after filtering and sorting', () => {
+test('FR-02 show all through 300, then reveal batches after filtering and sorting', () => {
   const many = Array.from({ length: 301 }, (_, i) => i);
   assert.equal(tableWindow(many.slice(1), 300).rows.length, 300);
   assert.equal(tableWindow(many, 301).rows.length, 100);
@@ -61,7 +61,7 @@ test('show all through 300, then reveal batches after filtering and sorting', ()
   assert.equal(tableWindow(many.slice(0, 29), 301).total, 29);
 });
 
-test('only distinct populated statuses count toward the quick chip limit', () => {
+test('FR-02 only distinct populated statuses count toward the quick chip limit', () => {
   const many = Array.from({ length: 13 }, (_, i) => ({ nested: { state: 'S' + i } }));
   const config = [{ key: 'code', type: 'status', value: row => row.nested?.state }];
   const [field] = tableColumns([...many.slice(1), many[2], {}], config);

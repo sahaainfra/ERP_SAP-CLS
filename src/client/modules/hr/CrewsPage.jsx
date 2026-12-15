@@ -1,3 +1,5 @@
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSession } from '../core/api/index.js';
@@ -35,15 +37,15 @@ export default function CrewsPage() {
   useEffect(() => { const back = () => setAdding0(new URLSearchParams(window.location.search).get('new') === '1'); window.addEventListener('popstate', back); return () => window.removeEventListener('popstate', back); }, []);
   const setAdding = (on) => { setAdding0(on); writeParam('new', on ? '1' : ''); };
   return (
-    <section aria-labelledby="cw-title" data-testid="crews" className="hr-cls">
+    <section aria-labelledby="cw-title" data-testid="crews" className="hr-cls hr-workspace">
       <PageHeader id="cw-title" srOnly title={t('crews.crewsGangs')} />
       <ListReport listCode="hr.crews" endpoint="/hr/crews" exportEndpoint="/ui/lists/hr.crews/export" title={t('crews.crewsGangs')} session={session.data} address
         rowHref={(r) => `/hr/crews/crew?id=${r.id}`} onOpen={(r) => navigateTo(`/hr/crews/crew?id=${r.id}`)}
-        cardFields={['code', 'name', 'site', 'members', 'active']} statusKey="active"
+        cardFields={['name', 'code', 'active', 'site', 'members']} statusKey="active"
         newAction={canNew ? { label: t('crews.newCrew'), onClick: () => setAdding(true) } : undefined}
         empty={{ title: t('crews.noCrewHere'), text: canNew ? t('crews.emptyMaker') : t('crews.emptyReader') }} />
       {adding && canNew && <NewCrew close={() => setAdding(false)} />}
-      <p className="small hr-links"><Link to="/hr/deployment-board">{t('crews.deploymentBoard')}</Link> · <Link to="/hr/deployments">{t('crews.deployments')}</Link></p>
+      <p className="small hr-links"><Link to="/hr/deployment-board"><Truncate text={t('crews.deploymentBoard')} /></Link> · <Link to="/hr/deployments"><Truncate text={t('crews.deployments')} /></Link></p>
     </section>
   );
 }
@@ -78,7 +80,7 @@ function NewCrew({ close }) {
       <Field label={t('crews.nameRequired')} name="name" error={error}><input id="cw-f-name" value={v.name} maxLength={80} onChange={(e) => set({ name: e.target.value })} required data-testid="cw-name" /></Field>
       <Field label={t('crews.trade')} name="trade" error={error}><input id="cw-f-trade" value={v.trade} maxLength={60} onChange={(e) => set({ trade: e.target.value })} data-testid="cw-trade" /></Field>
       <LookupField id="cw-supervisor" label={t('crews.supervisor')} lookup="hr/employees" value={v.supervisorId} onChange={(x) => set({ supervisorId: x })} error={fe('supervisorId')} />
-      <div className="actions"><button type="button" className="btn" onClick={close} data-testid="cw-close">{t('crews.close')}</button><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy} data-testid="cw-create">{busy ? t('requisition.working') : t('crews.makeTheCrew')}</button></div>
+      <ActionBar><button type="button" className="btn" onClick={close} data-testid="cw-close"><Truncate text={t('crews.close')} /></button><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy} data-testid="cw-create"><Truncate text={busy ? t('requisition.working') : t('crews.makeTheCrew')} /></button></ActionBar>
     </form>
   );
 }

@@ -404,7 +404,7 @@ test('FR-58 P218 leave balances: the count and totals the server\'s, the year as
   await expect(rows).toHaveCount(Math.min(one, 25));
   await search.fill('zzqx-none');
   await expect(rows).toHaveCount(0);
-  await expect(page.getByTestId('leave-balances')).toContainText(/match/i);
+  await expect(page.getByTestId('leave-balances')).toContainText('No results for these filters');
   await denied(browser, info, g.c, 'EMP', g.u.emp, '/leave/balances', 'lv.team.view');
   expect(errors).toEqual([]);
 });
