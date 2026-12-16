@@ -571,3 +571,13 @@ Leave pages and capped subsets in server order unless their endpoint already sup
 ### Carry over
 
 Finish the full Node run, device reruns and fresh visual comparisons. Repeat the Fast 3G probe at lower load. Publish the route and image lists with the verification results. Obtain independent visual review before merge. Do not begin Prompt 18 until Prompt 17 is verified.
+
+### Pause at 02:41 UTC on 16 December
+
+All local jobs were stopped on request. The full Node suite reported 1,665 passed, 8 skipped and 125 cancelled. The latest desktop functional run had 141 passes, one trace failure fixed in a separate rerun, one interruption and 20 unrun cases. The queued tablet and mobile repeats have not run. Desktop light and dark passed against the proposed images. High contrast was interrupted and tablet comparison remains pending. The proposed PNG commit is `f9d939a10a127a242dcd43f83bea52c85a9dab07`. No reviewer has signed off.
+
+On a busy runner after progressive guide rendering, cold Fast 3G at 360 × 740 gave Architecture skeleton / heading / first table at 2.348 / 3.352 / 6.558 s, longest task 181 ms. Scheduled Jobs measured 2.205 / 3.207 / 3.953 s, longest task 322 ms. These include boot time. Long tasks remain. Repeat with lower load before judging responsiveness.
+
+### Carry over
+
+Restart the incomplete suites from the new checkpoint using HANDOFF.md. Recheck the 39 native controls with larger labels and 149 text input font advisories. Review any repeat contrast or offline delivery failures, record final coverage, repeat speed checks and obtain independent baseline approval. Keep Prompt 18 on hold.

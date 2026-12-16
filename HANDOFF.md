@@ -1,27 +1,108 @@
-# Prompt 17 in progress · 16 December 2026 UTC
+# Prompt 17 paused by the user · 16 December 2026 UTC
 
-[Prompt 16 PR #167](https://github.com/sahaainfra/ERP_SAP-CLS/pull/167) was merged with the user's explicit exceptions for independent review and dependency review. Verified the remote main commit `36aba2fc20739cf9463409962118a8a307de8dbc` has exactly the tested Prompt 16 tree. The post-merge [main CI run](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49693745327) reported a perf-smoke failure. This is separate from the Prompt 17 browser measurements.
+Resume from the tip of `checkpoint/ui-light-17-20261216-0241` in [ERP_SAP-CLS](https://github.com/sahaainfra/ERP_SAP-CLS). Verify its SHA against the checkpoint report, then branch from it. Do not change the original checkpoints or merge this work. Prompt 18 remains on hold.
 
-Verified the saved `checkpoint/ui-light-17-20261216-0124` at `bb18cb721a1168f84101da0da664de9052b486c6` and integrated main on `resume/ui-light-17-post167`. Both original checkpoints remain intact. The user supplied the Prompt 17 brief again and requested that work resume. The branch includes the earlier partial work in full. Prompt 18 is on hold.
+## Goal and implementation
 
-## Current work
+Apply the approved light UI to all 44 company setup, messaging and policy routes from Prompt 17. Keep the database, API contracts, validation, permissions, workflow and business rules intact. The user supplied the Prompt 17 brief again. [PR #167](https://github.com/sahaainfra/ERP_SAP-CLS/pull/167) merged Prompt 16 at `36aba2fc20739cf9463409962118a8a307de8dbc` with exceptions for dependency review and independent approval for that PR only. Its [main CI run](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49693745327) had failures in performance, date-specific unit jobs and E2E shards. Check its current status separately.
 
-- Recreated and inspected overview sheets for the 132 before images from the Prompt 16 tree. The exceptionally long Architecture guide required tiled Chromium capture with the same identity and viewports.
-- Moved the Holidays field descriptors out of the workbook importer. Updated multilingual labels, table filters, message layout, accessible controls and document titles. Restored the server-defined order of the ten busiest event types. The full event catalogue supports local controls and windowing.
-- Updated UI scenarios to search the full event catalogue, select the intended formula controls, verify tablet conversation details and check the dock shortcut after closing a floating chat. The application still uses the same permissions, field values, navigation and endpoints.
-- The first pushed milestone was `9b0cad59774c7ee450cc66e22532a89d7532d98b`. See the latest Prompt 17 entry in NOTES-ui.md for test results, remaining work and exceptions. Do not merge or accept baselines while checks or the review are outstanding.
+The resume branch retained the prior work from `0125bb8cf` and `bb18cb721` and integrated main before continuing. Its last pushed commit was `b95aa741a679037a32f4b9991b8082501b387e1b`. The new checkpoint includes all of that work and the separate PNG proposal `f9d939a10a127a242dcd43f83bea52c85a9dab07`.
 
-### Verification checkpoint
+- Fixed the Holidays descriptor scope. Updated shared page headers, feedback states, tables, phone cards, form section links, action bars and multilingual labels. Use local controls only for complete collections. Retain server order for paged or ranked results, including the top ten event types.
+- Preserved the existing message flows. Desktop and tablet show two panes. Phone shows a single pane with Back. Details sit below the desktop thread or overlay smaller screens. Policy text uses a readable line length. The long Architecture guide renders progressively at section boundaries outside code fences.
+- Replaced nonexistent test companies with isolated fixtures. Phone tests open the secondary action menu. Initial requests settle before offline messaging tests disconnect. The long conversation checks scroll and keyboard paging. Diagnostic export compares the download with the actual response for that trace, avoiding differences from newly appended spans.
+- See [NOTES-ui.md](NOTES-ui.md) for the change history and [the image inventory](docs/erp/COMPLETION/UI-LIGHT-17-images.csv) for 396 changed desktop and 396 new tablet proposals, their hashes and review focus. These references await review.
 
-The implementation through `90ae55e27` is built. Test updates through `f23df5beb` were pushed. The long-conversation paging and subsequent trace export tests each passed twice on all three device profiles. The 44-route coverage audit, responsive measurements, 28 focused Node tests and 25 separate regression stages passed. See NOTES-ui.md for the failures found and changes to the tests.
+## Verification at the pause
 
-At this checkpoint, the full Node run, combined browser reruns and visual comparisons were active. They do not resume across machines. Check the logs in /tmp/check17 on this machine or run the commands below in a new workspace. Preserve the original comparison tolerance and keep the image proposal separate. Prompt 16 post-merge CI also recorded failures on date-specific jobs and E2E shards. Its exceptions do not apply to this work.
+Passed lint, type checking, build, bundle budget (226.2 KB gzip of 350 KB), secret scan, translation checks, UI audit, 25 separate regression stages and 28 focused Node tests. Full Node and browser runs were separate. No full LCOV report or changed-file coverage gate was run. All 44 routes opened. Reviewed 132 before and 132 after images as contact sheets. The 755-route phone crawl, scoped page checks, optional screenshot cases, manual capture and accessibility sweep ran. All 264 combinations of route, width and language passed the layout probe. See NOTES-ui.md for raw accessibility advisories and provisional timing results.
 
-## Reproduce
+**Stopped all three local development jobs at the user's request.** None can resume mid-run. Restart in fresh test environments. No development server or watcher from these jobs was left running. GitHub Actions run independently.
 
-Use Node 24, npm 11, Linux and Chromium. Run `npm ci --no-audit --no-fund`, then `npm run dev` or `NODE_ENV=production npm run build && npm start`. No external credentials or production database are needed for the checks. Use the command block in the historical Prompt 17 checkpoint below. Run the Node suite in its own checkout without dist. Use fresh fixture databases per Playwright project and for the Data Health spec. Other specs deliberately create synthetic references to companies that do not exist. Use separate projects for visual checks because the company codes are shared. Do not commit local test data, generated logs or environment settings.
+- Full `npm test` in an isolated earlier UI checkout reported 1,665 passes, 0 failures, 8 skips and 125 cancellations after interruption. This is an incomplete run. Rerun on the checkpoint source.
+- Initial combined runs had 10 desktop, 2 tablet and 15 mobile failures. Test fixes and focused reruns covered fixture contamination, menu access, approval identity, offline timing and export. One transient file-storage contrast finding passed five repeats. The latest combined desktop run stopped with 141 passes, one earlier trace comparison failure, one interrupted policy case and 20 unrun cases. The revised trace test passed twice on each profile separately. The queued tablet and phone repeats never started.
+- Official desktop light and dark visual comparisons passed against the proposal. High contrast was interrupted. Tablet comparison was queued. The visual spec covers 360, 768 and 1280 px itself and skips the mobile project. Keep the existing masks and 1% tolerance. A second person must approve the images under docs/erp/E2E_EVIDENCE.md §3. No such approval has been recorded.
+
+## Setup and next steps
+
+First rerun the incomplete suites on a fresh work branch. Use Node 24, npm 11 and Chromium on Linux. Run `npm ci --no-audit --no-fund`. For development run `npm run dev` (API 3000, Vite 5173). For production-like testing use `NODE_ENV=production npm run build` then `npm start`. Local checks use disposable SQLite and synthetic identities. Production credentials and database files are unnecessary.
+
+Use a clean checkout without dist for the full Node suite. For Playwright build the client first and use the local Playwright config. Use separate fresh runs for each project and for the visual spec, which reserves company codes. The commands below assume the repository root and system Chromium.
+
+```bash
+ERP_TEST_TIME_FACTOR=3 npm test
+npm run lint
+npm run typecheck
+NODE_ENV=production npm run build
+npm run erp:bundle-budget
+npm run erp:secret-scan
+test -f reports/ui-coverage.md || npm run ui:coverage
+awk -F' *[|] *' '$4=="17" {print $3}' reports/ui-coverage.md > /tmp/ui17.routes
+awk -F' *[|] *' '$4=="17" {print $5}' reports/ui-coverage.md | tr ',' '\n' | sed 's/^ *//;s/ *$//' | sort -u > /tmp/ui17.specs
+wc -l /tmp/ui17.routes /tmp/ui17.specs
+export PW_EXE=/usr/bin/chromium
+export PAGES_ROUTES_FILE=/tmp/ui17.routes VISUAL_ROUTES_FILE=/tmp/ui17.routes
+export A11Y_ROUTES=/tmp/ui17.routes MAN_ROUTES=/tmp/ui17.routes
+for project in desktop tablet mobile; do
+  SHOTS=1 npm run test:e2e -- --config=playwright.local.config.js --project="$project" --update-snapshots=none $(grep -v 'a0-visual.spec.js' /tmp/ui17.specs)
+  npm run test:e2e -- --config=playwright.local.config.js --project="$project" --update-snapshots=none e2e/a0-visual.spec.js
+done
+```
+
+Check for 44 routes and 46 specs. Review failures and accessibility advisories, repeat Fast 3G measurements under lower load and finalize the coverage matrix only after verification. Prepare the per-image review using the tracked CSV. Record the approved commit and reviewer in the completion report before merging. Do not start Prompt 18 until Prompt 17 is complete.
+
+Raw before/after captures, probe scripts and metrics were preserved locally in `/workspace/Prompt17-paused-evidence.zip`. Logs in `/tmp/check17` and test worktrees are machine-local and may disappear on replacement. The archive and ignored reports, databases, environment settings and credentials are excluded from Git. The route table below tracks evidence available at pause, not final sign-off.
+
+| Module | Route | Captures reviewed | Language and width checks | Mapped specs |
+|---|---|---|---|---|
+| core | `/admin/feature-flags` | 3 pairs | 6/6 | 10 |
+| core | `/admin/audit` | 3 pairs | 6/6 | 7 |
+| core | `/admin/security-events` | 3 pairs | 6/6 | 7 |
+| core | `/admin/security/routes` | 3 pairs | 6/6 | 8 |
+| core | `/admin/security/settings` | 3 pairs | 6/6 | 8 |
+| core | `/admin/about` | 3 pairs | 6/6 | 17 |
+| core | `/admin/data-health` | 3 pairs | 6/6 | 7 |
+| core | `/admin/architecture` | 3 pairs | 6/6 | 7 |
+| core | `/admin/company-settings` | 3 pairs | 6/6 | 7 |
+| core | `/admin/financial-years` | 3 pairs | 6/6 | 7 |
+| core | `/admin/numbering` | 3 pairs | 6/6 | 8 |
+| core | `/admin/parameters` | 3 pairs | 6/6 | 7 |
+| core | `/admin/holidays` | 3 pairs | 6/6 | 8 |
+| core | `/admin/operations` | 3 pairs | 6/6 | 8 |
+| core | `/admin/operations/health` | 3 pairs | 6/6 | 7 |
+| core | `/admin/integrations` | 3 pairs | 6/6 | 8 |
+| core | `/admin/integrations/connector` | 3 pairs | 6/6 | 7 |
+| core | `/admin/integrations/log` | 3 pairs | 6/6 | 7 |
+| core | `/admin/operations/dead-letters` | 3 pairs | 6/6 | 7 |
+| core | `/admin/operations/jobs` | 3 pairs | 6/6 | 6 |
+| core | `/admin/operations/schedules` | 3 pairs | 6/6 | 7 |
+| core | `/admin/file-storage` | 3 pairs | 6/6 | 8 |
+| core | `/admin/sample-documents` | 3 pairs | 6/6 | 8 |
+| core | `/admin/formulas` | 3 pairs | 6/6 | 8 |
+| core | `/admin/formulas/shadow` | 3 pairs | 6/6 | 7 |
+| core | `/admin/sample-bills` | 3 pairs | 6/6 | 9 |
+| core | `/admin/approvals` | 3 pairs | 6/6 | 9 |
+| msg | `/collab/messages` | 3 pairs | 6/6 | 17 |
+| msg | `/collab/call` | 3 pairs | 6/6 | 8 |
+| msg | `/admin/messaging` | 3 pairs | 6/6 | 9 |
+| msg | `/collab/safety-number` | 3 pairs | 6/6 | 9 |
+| msg | `/admin/secure-messaging` | 3 pairs | 6/6 | 9 |
+| msg | `/admin/licences` | 3 pairs | 6/6 | 9 |
+| msg | `/collab/center` | 3 pairs | 6/6 | 9 |
+| msg | `/collab/acknowledgements` | 3 pairs | 6/6 | 8 |
+| msg | `/collab/instructions` | 3 pairs | 6/6 | 9 |
+| msg | `/collab/announcements` | 3 pairs | 6/6 | 9 |
+| msg | `/collab/announcements/new` | 3 pairs | 6/6 | 9 |
+| msg | `/admin/auto-groups` | 3 pairs | 6/6 | 9 |
+| msg | `/collab/messages/new` | 3 pairs | 6/6 | 9 |
+| pol | `/collab/policies` | 3 pairs | 6/6 | 9 |
+| pol | `/collab/policies/edit` | 3 pairs | 6/6 | 9 |
+| pol | `/collab/my-policies` | 3 pairs | 6/6 | 9 |
+| pol | `/admin/policy-drafts` | 3 pairs | 6/6 | 9 |
 
 ---
+
+# Earlier handoffs for historical context
 
 # Resume point · Prompt 16 awaiting GitHub approval
 
