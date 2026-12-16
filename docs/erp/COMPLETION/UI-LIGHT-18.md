@@ -5,7 +5,9 @@
 | Record | Value |
 | --- | --- |
 | Working branch | `resume/finance-18-20261216-1524` |
-| Last source and test commit | `9406bb90c84a4acb4a7868d9214f0e2e5fd6e5e3` |
+| Finance diagnostic | `9406bb90c84a4acb4a7868d9214f0e2e5fd6e5e3` |
+| Latest source and tests | `b78e2ac86dac1c71cd16a3e76e0ddb46ce599177` |
+| Workers Register test | `c0af975c94ff67205f71b145629c5e3e68426043` |
 | Verified starting checkpoint | `checkpoint/ui-light-18-20261216-1518` at `e075bf443c653e72093b31a526825aafc7f41645` |
 | Before views and coverage base | `046fb63c262aeb17c8639f4a5df1086f51cfb480` |
 | Independent reviewer and approval commit | Pending |
@@ -17,6 +19,8 @@
 - `647794ac4` separated HSE test companies and image names for nested 768 px and native tablet runs. See `e2e/hse-helpers.js` and the induction, JSA, observations, P557–558, PPE issue and PPE register specs. The isolated run had 36 passes and six configured skips. No HSE product changes.
 - `3c47490e8` made phone selection checkboxes use their existing 44 px footprint in `src/client/modules/fin/masters.css`. The new Posting Rules check in `e2e/pe-p646.spec.js` reproduced a 24 px target before the fix. All five mobile cases passed after it.
 - `9406bb90c` fixes the Data Health diagnostic with user authorization. `src/server/modules/fin/index.js` declares the signed variance. `src/server/platform/integrity/registry.js` checks the identifiers and `integrity/index.js` compares the stored difference to counted minus book. Both input amounts remain nonnegative. `tests/integrity.test.js` accepts exact shortages, zero and surpluses and rejects incorrect values of each sign and negative inputs. The earlier check rejected a valid 100,000 − 1,955,000 = −1,855,000 paise. No schema, posting, API, permissions or accounting behavior changed.
+- `c0af975c9` corrects the stale Workers Register check in `e2e/labour-pages.spec.js`. The shared filtered state now says “No results for these filters”. The older broad search for “match” failed on the hosted and local tablet runs. The test now checks the exact heading, clears the search through the visible action and verifies that all five workers return.
+- `b78e2ac86` restores the 44 px minimum for invoice queue buttons in `src/client/modules/bill/mb.css`. The phone toolbar had reduced the All button to 43.546875 px. In `e2e/adm-p751.spec.js`, `adm-p753.spec.js`, `bi-p722.spec.js`, `close-p701.spec.js` and `close-p705.spec.js`, use the existing phone More menu before operating secondary actions. Close the navigation drawer after inspecting the portal invitation link. The uncorrected first run was stopped on the obscured record action. A separate diagnostic run identified the other blocked controls with a shorter action timeout. Final reruns use the repository assertions and normal test timeouts.
 
 ## Testing
 
@@ -28,12 +32,19 @@ Results below are distinct runs and overlap. The 28 workflow files were selected
 | Page checklist and UI v3 | Desktop 3/3, tablet 3/3, mobile 2 passes and one configured skip. |
 | Manual screen capture | One run passed. 49 captures across 47 routes. No approved comparison implied. |
 | Cash and Data Health | A mixed run changed from a Data Health failure to 40/41 passing. P723 timed out on the loading state in that repeat and passed unchanged in isolation. Both cash cases and all 12 Data Health cases passed together after the correction. |
-| Other hosted failures reproduced as focused runs | Two tablet, three mobile, two desktop Excel/Exit and two mobile Field/MDM cases passed locally. This does not establish the hosted failures were fixed. |
+| Focused reruns of other hosted failures | Two tablet, three mobile, two desktop Excel/Exit and two mobile Field/MDM cases passed locally. This does not establish the hosted failures were fixed. |
 | Focused Node coverage | 46/46 across cash, integrity, DB foundation and i18n. All 15 measured changed files passed the repository gate against the base. 98.6% for the integrity implementation, 100% for both registrations and all 12 locale files. |
 | BI volume | Both 100,000-record tests passed on the quiet six-test rerun. |
 | Local services | PostgreSQL 17 15/15. MinIO and ClamAV 20/20. No skips in the service reruns. These used disposable localhost containers. MinIO used the cached Bitnami image, while CI builds a pinned upstream version. |
-| Final regression | In progress. First 25 checks passed including ESLint, type checks, schema, migration, locale, authorization and secret checks. |
-| Full suite and build | Full Node run on `647794ac4`, mobile registry crawl and final build checks pending. The separate production build with the corrections passed the 350/250 KB gzip limits at 226.8/171.7 KB. |
+| Mobile registry | Passed. The crawler visited all 755 eligible routes in a registry of 756 including onboarding. It checks blanks, overflow, server failures and console errors. |
+| Production build | Passed, including the PWA manifest, icons and service worker checks. Initial gzip 226.8 KB and largest script 171.7 KB against limits of 350 and 250 KB. |
+| Additional targeted reruns | Support Desk passed. A six-case business-development run had one connection reset, then all six passed on a new database. HSE carbon and Inbox passed on tablet. Workers Register passed in both applicable profiles after the assertion correction. Its separate mobile run skips by design as the scenario checks all three sizes. |
+| Static and integration regression | 26/26 passed on the latest test commit including lint, types, coverage, migration round trip, schema, data health, i18n, secrets, golden outputs and fresh cross-company access probe. The regression command explicitly separated Node and Playwright. |
+| Related Node checks | 65/65 passed on the corrected integrity code. Includes finance, health, fixture integrity, backup, periods, numbering and security checks. |
+| Final visual replay | After the mobile fix, the first desktop repeat stopped advancing and was interrupted. A clean replay passed 3/3 desktop and the tablet repeat passed 3/3 using the separate proposal directory, with no snapshot updates. All three mobile-project skips were confirmed. |
+| Shard 6 follow-up | All nine affected cases passed on the corrected desktop, tablet and mobile runs (27 checks). The hosted deviation button contrast failure did not reproduce locally. The test still checks contrast. |
+| Full local Node suite | `ERP_TEST_TIME_FACTOR=3 npm test` at `647794ac4` finished with 2,371 passes, 17 skips, 0 failures and 0 cancellations. The skips were five PostgreSQL and twelve S3 or ClamAV cases, all covered in the two service reruns. This full run started before the cash diagnostic. The 46 coverage and 65 related checks ran with the correction. |
+| Final focused finance verification | At `b78e2ac86`, 33/33 passed on each profile (99 executions) with SHOTS enabled. The seven specs were cash-p2306, data-health, fin-p638, fin-screenshots, fin, gl-p641 and pe-p646. These overlap the earlier finance workflow set. |
 
 ## Responsive and visual evidence
 
@@ -48,6 +59,8 @@ The [proposal inventory](UI-LIGHT-18-images.csv) lists 47 routes × 3 themes × 
 **What these images show.** For every proposal, the heading region exactly matches the access refusal on the corresponding Chart of Accounts screenshot. The standard SUPADM identity has no business-page access here. Preserve that boundary. Review shell and permission presentation in the proposal archive and actual page content in the separate internal-role comparisons. The latter can include empty, missing-record and missing-financial-year states. Consult the prepared examples and workflow checks for populated screens.
 
 The light-theme signed-in pairs cover all 47 routes at 1280, 820 and 360 px. Light desktop and tablet were captured before the phone-only CSS change. The 47 final phone views were captured again after it. Of these 141 PNG pairs, 47 matched byte for byte and 94 differed. A changed hash can reflect data or time as well as styling. The refreshed phone UI v3, axe and controls checks passed. The 13 opened group selectors measured at least 44 px in both dimensions. The only visible sub-44 inputs in this probe were covered by 44 px labels.
+
+The [signed-in inventory](UI-LIGHT-18-business.csv) adds 141 dark and 141 high-contrast pairs using the internal test roles and the same route and viewport list. These extra captures also checked the requested theme, absence of the access refusal and zero page-level horizontal overflow. There are 423 pairs in total. In dark and high contrast each, 50 PNG pairs matched and 91 changed. The full set has 147 identical and 276 changed pairs. Both gallery navigation and all archived hashes were checked. A developer spot check of the Posting Rules cards showed the GRN and RTV descriptions and approval statuses in each theme.
 
 The three downloadable archives are `Prompt18-finance-comparison.zip` for business pages, `Prompt18-visual-review.zip` for SUPADM proposals and `Prompt18-verification.zip` for supporting results. Extract each gallery before opening `index.html`. Local archives are outside Git and need to be retained separately.
 
@@ -66,6 +79,10 @@ All six samples completed without HTTP or page errors. The earlier slowdown did 
 
 ## CI and next steps
 
-[Run 49835449623](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49835449623) covers `647794ac4`. At 16:33 UTC, failures included performance smoke and browser shards 1, 4 and 7. Annotations include AI visual mismatches, Support Desk, setup rate limits, tablet cases, Field and MDM. The hosted performance logs and artifacts were inaccessible. No metric or correction can be inferred from the exit code alone. [Run 49843947668](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49843947668) is queued on `9406bb90c`.
+[Run 49835449623](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49835449623) covers earlier commit `647794ac4`. Hosted failures include performance smoke and browser shards 1, 4, 6 and 7. Annotations include AI visual mismatches, Support Desk, rate limits during setup, tablet Workers Register, Inbox and HSE carbon, phone action routing, contrast, tap targets, Field and MDM. The hosted performance logs and artifacts were inaccessible. The exit code does not identify the failing metric. Local focused reruns do not clear those hosted checks.
+
+GitHub serializes manual runs on the same branch. Check [the working branch CI history](https://github.com/sahaainfra/ERP_SAP-CLS/actions/workflows/ci.yml?query=branch%3Aresume%2Ffinance-18-20261216-1524) for the run matching the final documentation tip. Earlier pending dispatches may be superseded. Require all applicable checks and independent approval before considering a release.
+
+At 17:18 UTC the earlier run still had four E2E shards active, 16 successful jobs, five failures and one skip. The last pending dispatch before the documentation checkpoint covered `c0af975c9`. There is no green hosted verdict for the newest source. The final working branch SHA can be resolved with `git ls-remote origin refs/heads/resume/finance-18-20261216-1524`. Compare it to the checkpoint receipt before resuming.
 
 Use the [handoff](../../../HANDOFF.md) to restart. Preserve the original snapshots, both inventories, the review archives and the source branch. Resolve remaining failures on this branch, obtain the independent review, record its commit and reviewer here, and rerun the official comparison and required CI. A merge needs separate authorization.
