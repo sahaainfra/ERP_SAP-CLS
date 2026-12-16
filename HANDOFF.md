@@ -1,3 +1,17 @@
+# Prompt 17 checkpoint · 16 December 2026 · 08:54 UTC
+
+**Local verification finished. Hosted checks and independent review remain open.** The branch `checkpoint/ui-light-17-20261216-0854` preserves the verified PR revision described below plus this handoff and NOTES-ui.md update. No merge to main. Prompt 18 has not started.
+
+[PR #168](https://github.com/sahaainfra/ERP_SAP-CLS/pull/168) is open at `b14c9a60c2f1b9748eb5f71af2f2826f98135fc7` on `resume/ui-light-17-dac34c74`. The remote head was verified after a fast-forward push. At 08:54 UTC on 16 December 2026, [full CI](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49754810615) showed 15 passes, one failure and 10 jobs in progress. The four unit shards, client build, CodeQL, security, container scan, DAST, deployment rehearsal, PostgreSQL, object storage and ClamAV, integration threads and performance smoke passed. The combined unit, API and static checks passed as well. Both fixed-date suites and all eight browser shards were running. GitHub runs them independently. The final verify result was still pending.
+
+[Dependency review](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49754810615/job/153274873440) reported unsupported repository configuration. The comparison endpoint returned HTTP 403. The current log download was denied at productionresultssa11.blob.core.windows.net even after retrying outside the command sandbox. The job annotation was readable. GitHub listed only the PR author as collaborator and zero reviews. A second person must review the proposed images. No review or dependency exception has been applied.
+
+## Next action
+
+Verify this checkpoint against the SHA supplied in the checkpoint report. Create a new working branch from it. Check `gh run view 49754810615` and `gh pr checks 168` first. Use the latest head for any diagnosis. Follow the setup and remaining gates below. No local test process remains running or needs resuming. The generated ZIP viewers, validation data and local coverage report are workspace artifacts. The repository contains the 792 proposals, hashes, route coverage and per-case outcomes. Keep the checkpoint unchanged.
+
+---
+
 # Prompt 17 · Integrated verification · 16 December 2026
 
 **Prompt 17 is open. Do not merge or start Prompt 18.** This section supersedes the earlier pauses. The goal remains the approved light UI on all 44 company setup, messaging and policy routes. Work started from a clean fetch of `checkpoint/ui-light-17-20261216-0241` at `dac34c74b0934e12bb6e89450200922eef39cd5e` on a new working branch. GitHub also contained the later descendant `checkpoint/ui-light-17-20261216-0550` at `d0e70be695726d5bdea657be47fe9b27ccba0dc5`, including the 05:33 handoff and [PR #168](https://github.com/sahaainfra/ERP_SAP-CLS/pull/168). Integration commit `879a91d23c3d2302a8214251d3d4c2e9b87b9b94` preserves both histories. The test fixture corrections are at `799272ebb04dd3033fb29e3336433198c7d199ba`. The original checkpoint branches and main were left intact.
