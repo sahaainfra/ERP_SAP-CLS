@@ -1,6 +1,20 @@
 # Prompt 17 checkpoint · 16 December 2026 · 08:54 UTC
 
-**Local verification finished. Hosted checks and independent review remain open.** The branch `checkpoint/ui-light-17-20261216-0854` preserves the verified PR revision described below plus this handoff and NOTES-ui.md update. No merge to main. Prompt 18 has not started.
+**Local verification finished. Hosted checks and independent review remain open.** The branch `checkpoint/ui-light-17-20261216-0855` preserves the verified PR revision described below plus this handoff and NOTES-ui.md update. No merge to main. Prompt 18 has not started.
+
+**PR #168 remains blocked.** At 08:55 UTC the full PR rollup had 15 successful checks, two failures and ten jobs in progress. The CI workflow's CodeQL execution passed, but the [separate CodeQL results check](https://github.com/sahaainfra/ERP_SAP-CLS/runs/153280263105) failed with three high-severity annotations. Dependency review is the other failure. No independent review was recorded.
+
+Compared the exact annotated source lines at PR head `b14c9a60c2f1b9748eb5f71af2f2826f98135fc7` to main `36aba2fc20739cf9463409962118a8a307de8dbc`. All three lines also occur verbatim on main. That does not establish whether surrounding changes introduced a new data flow or whether an alert is safe to dismiss.
+
+| File | PR line | Main line | Reported issue |
+|---|---:|---:|---|
+| src/client/modules/core/pages/SecuritySettingsPage.jsx | 119 | 115 | Only the first role separator is replaced |
+| src/client/modules/core/pages/ui.jsx | 183 | 183 | DOM text reinterpreted as HTML at the shared link |
+| tests/messaging-features.test.js | 317 | 314 | SHA-1 HMAC in the TURN protocol assertion |
+
+Next, obtain the full alert paths from a maintainer with code-scanning access. This integration received HTTP 403 on the alert listing. Review each flow, resolve confirmed issues and repeat the affected tests and GitHub checks. Do not suppress alerts, weaken the protocol assertion or change security contracts to clear the gate. No product or test changes were made after these alerts appeared. The remaining time in the prompt would not cover another full local verification cycle.
+
+## CI workflow and pending review
 
 [PR #168](https://github.com/sahaainfra/ERP_SAP-CLS/pull/168) is open at `b14c9a60c2f1b9748eb5f71af2f2826f98135fc7` on `resume/ui-light-17-dac34c74`. The remote head was verified after a fast-forward push. At 08:54 UTC on 16 December 2026, [full CI](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49754810615) showed 15 passes, one failure and 10 jobs in progress. The four unit shards, client build, CodeQL, security, container scan, DAST, deployment rehearsal, PostgreSQL, object storage and ClamAV, integration threads and performance smoke passed. The combined unit, API and static checks passed as well. Both fixed-date suites and all eight browser shards were running. GitHub runs them independently. The final verify result was still pending.
 

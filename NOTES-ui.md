@@ -700,3 +700,19 @@ Median first table times under concurrent test load were 5382 and 3676 ms, with 
 [Dependency review](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49754810615/job/153274873440) reported unsupported repository configuration. The comparison endpoint returned HTTP 403. The current log download was denied at productionresultssa11.blob.core.windows.net even after retrying outside the command sandbox. The job annotation was readable. GitHub listed only the PR author as collaborator and zero reviews. A second person must review the proposed images. No review or dependency exception has been applied.
 
 Carry over the review, dependency configuration and outstanding job follow-up above. No local jobs remain. Resume from `checkpoint/ui-light-17-20261216-0854` on a new branch.
+
+### Carry over · security review and final checkpoint
+
+**PR #168 remains blocked.** At 08:55 UTC the full PR rollup had 15 successful checks, two failures and ten jobs in progress. The CI workflow's CodeQL execution passed, but the [separate CodeQL results check](https://github.com/sahaainfra/ERP_SAP-CLS/runs/153280263105) failed with three high-severity annotations. Dependency review is the other failure. No independent review was recorded.
+
+Compared the exact annotated source lines at PR head `b14c9a60c2f1b9748eb5f71af2f2826f98135fc7` to main `36aba2fc20739cf9463409962118a8a307de8dbc`. All three lines also occur verbatim on main. That does not establish whether surrounding changes introduced a new data flow or whether an alert is safe to dismiss.
+
+| File | PR line | Main line | Reported issue |
+|---|---:|---:|---|
+| src/client/modules/core/pages/SecuritySettingsPage.jsx | 119 | 115 | Only the first role separator is replaced |
+| src/client/modules/core/pages/ui.jsx | 183 | 183 | DOM text reinterpreted as HTML at the shared link |
+| tests/messaging-features.test.js | 317 | 314 | SHA-1 HMAC in the TURN protocol assertion |
+
+Next, obtain the full alert paths from a maintainer with code-scanning access. This integration received HTTP 403 on the alert listing. Review each flow, resolve confirmed issues and repeat the affected tests and GitHub checks. Do not suppress alerts, weaken the protocol assertion or change security contracts to clear the gate. No product or test changes were made after these alerts appeared. The remaining time in the prompt would not cover another full local verification cycle.
+
+The latest checkpoint for this pass is `checkpoint/ui-light-17-20261216-0855`. Its predecessor at `3a833c86708eb2db08b1b87f6abe9e676c11ac11` is preserved. This update adds the separate security check to the handoff.
