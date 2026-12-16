@@ -1,0 +1,283 @@
+route,language,width,heading,longest,overflow,clipped_amounts,small_controls,phone_small_input,clipped_controls,bars_above_nav,error
+/finance/chart-of-accounts,en,360,Chart of Accounts,410090 Contract revenue - recognition adjustment (percentage of completion) · 119003 Accumulated depreciation - computers and IT equipment,0,0,0,0,0,True,False
+/finance/chart-of-accounts,en,820,Chart of Accounts,410090 Contract revenue - recognition adjustment (percentage of completion) · 119003 Accumulated depreciation - computers and IT equipment,0,0,0,,0,True,False
+/finance/accounts/account,en,360,Account,Add to favourites · Chart of accounts,0,0,0,0,0,True,False
+/finance/accounts/account,en,820,Account,Add to favourites · Chart of accounts,0,0,0,,0,True,False
+/finance/cost-codes,en,360,Cost Heads & Cost Codes,"3.1 Owned equipment running, 1 cost code(s) · 1.2 Reinforcement steel, 1 cost code(s)",0,0,0,0,0,True,False
+/finance/cost-codes,en,820,Cost Heads & Cost Codes,"3.1 Owned equipment running, 1 cost code(s) · 1.2 Reinforcement steel, 1 cost code(s)",0,0,0,,0,True,False
+/finance/journals,en,360,Journals,Returned for correction · Waiting for approval,0,0,0,0,0,True,False
+/finance/journals,en,820,Journals,Returned for correction · Waiting for approval,0,0,0,,0,True,False
+/finance/journal-entry,en,360,Manual journal,Save and send for approval · Add to favourites,0,0,0,0,0,True,False
+/finance/journal-entry,en,820,Manual journal,Save and send for approval · Add to favourites,0,0,0,,0,True,False
+/finance/ledger,en,360,Account Ledger,Add to favourites · Trial Balance,0,0,0,0,0,True,False
+/finance/ledger,en,820,Account Ledger,Add to favourites · Trial Balance,0,0,0,,0,True,False
+/finance/trial-balance,en,360,Trial Balance,Filters · As of 2026-12-16 · Add to favourites,0,0,0,0,0,True,False
+/finance/trial-balance,en,820,Trial Balance,Filters · As of 2026-12-16 · Add to favourites,0,0,0,,0,True,False
+/finance/recurring-journals,en,360,Recurring Journals,New recurring journal · New recurring journal,0,0,0,0,0,True,False
+/finance/recurring-journals,en,820,Recurring Journals,New recurring journal · New recurring journal,0,0,0,,0,True,False
+/finance/posting-rules,en,360,Posting Rules,"GRN Name: Goods receipt: inventory against goods received not invoiced Event: Goods r · RTV Name: Return to vendor: out of inventory, off goods received not invoiced Event: ",0,0,0,0,0,True,False
+/finance/posting-rules,en,820,Posting Rules,Returned for correction · Waiting for approval,0,0,0,,0,True,False
+/finance/failed-postings,en,360,Failed Postings,Add to favourites · Posting Rules,0,0,0,0,0,True,False
+/finance/failed-postings,en,820,Failed Postings,Add to favourites · Posting Rules,0,0,0,,0,True,False
+/finance/posting-replay,en,360,Replay Events,Returned for correction · Waiting for approval,0,0,0,0,0,True,False
+/finance/posting-replay,en,820,Replay Events,Returned for correction · Waiting for approval,0,0,0,,0,True,False
+/finance/reconciliation,en,360,Sub-ledger vs GL,Goods received not invoiced (receipts less returns less invoices on purchase orders) · Accounts payable (vendor invoices and subcontractor bills),0,0,0,0,0,True,False
+/finance/reconciliation,en,820,Sub-ledger vs GL,Goods received not invoiced (receipts less returns less invoices on purchase orders) · Accounts payable (vendor invoices and subcontractor bills),0,0,0,,0,True,False
+/finance/ap-bills,en,360,AP Bills,Vendor Ledger & Payables Reports · New direct expense bill,0,0,0,0,0,True,False
+/finance/ap-bills,en,820,AP Bills,Vendor Ledger & Payables Reports · New direct expense bill,0,0,0,,0,True,False
+/finance/debit-notes,en,360,Debit Notes,Returned for correction · Waiting for approval,0,0,0,0,0,True,False
+/finance/debit-notes,en,820,Debit Notes,Returned for correction · Waiting for approval,0,0,0,,0,True,False
+/finance/payables,en,360,Vendor Ledger & Payables Reports,Add to favourites · Vendor ledger,0,0,0,0,0,True,False
+/finance/payables,en,820,Vendor Ledger & Payables Reports,Add to favourites · Vendor ledger,0,0,0,,0,True,False
+/finance/payment-proposals,en,360,Payment Proposals,Returned for correction · Company Bank Accounts,0,0,0,0,0,True,False
+/finance/payment-proposals,en,820,Payment Proposals,Returned for correction · Company Bank Accounts,0,0,0,,0,True,False
+/finance/payments,en,360,Payments,Company Bank Accounts · New payment proposal,0,0,0,0,0,True,False
+/finance/payments,en,820,Payments,Company Bank Accounts · New payment proposal,0,0,0,,0,True,False
+/finance/bank-accounts,en,360,Company Bank Accounts,Add to favourites · Payment Proposals,0,0,0,0,0,True,False
+/finance/bank-accounts,en,820,Company Bank Accounts,Add to favourites · Payment Proposals,0,0,0,,0,True,False
+/finance/receivables,en,360,Receivables,Returned for correction · Collections Follow-up,0,0,0,0,0,True,False
+/finance/receivables,en,820,Receivables,Returned for correction · Collections Follow-up,0,0,0,,0,True,False
+/finance/collections,en,360,Collections Follow-up,Add to favourites · Client statement,0,0,0,0,0,True,False
+/finance/collections,en,820,Collections Follow-up,Add to favourites · Client statement,0,0,0,,0,True,False
+/finance/bank-reconciliation,en,360,Bank Reconciliation,Daily Cash & Bank Position · Add to favourites,0,0,0,0,0,True,False
+/finance/bank-reconciliation,en,820,Bank Reconciliation,Daily Cash & Bank Position · Add to favourites,0,0,0,,0,True,False
+/finance/imprest,en,360,Site Imprest & Petty Cash,Add to favourites · Quick create,0,0,0,0,0,True,False
+/finance/imprest,en,820,Site Imprest & Petty Cash,Add to favourites · Home,0,0,0,,0,True,False
+/finance/cash-position,en,360,Daily Cash & Bank Position,Bank Reconciliation · Add to favourites,0,0,0,0,0,True,False
+/finance/cash-position,en,820,Daily Cash & Bank Position,Bank Reconciliation · Add to favourites,0,0,0,,0,True,False
+/finance/e-invoices,en,360,e-Invoice & e-Way Bill Register,Waiting to be sent · Add to favourites,0,0,0,0,0,True,False
+/finance/e-invoices,en,820,e-Invoice & e-Way Bill Register,Waiting to be sent · Add to favourites,0,0,0,,0,True,False
+/finance/e-way-bills,en,360,e-Way Bill Register,e-Invoice & e-Way Bill Register · Part A only (no vehicle),0,0,0,0,0,True,False
+/finance/e-way-bills,en,820,e-Way Bill Register,e-Invoice & e-Way Bill Register · Part A only (no vehicle),0,0,0,,0,True,False
+/finance/gst-settings,en,360,GST Settings,e-Invoice & e-Way Bill Register · Propose a new version,0,0,0,0,0,True,False
+/finance/gst-settings,en,820,GST Settings,e-Invoice & e-Way Bill Register · Propose a new version,0,0,0,,0,True,False
+/finance/gst-reconciliation,en,360,GSTR-2B Reconciliation & ITC Review,"GST & TDS Returns, Compliance Calendar · Missing in the books (0)",0,0,0,0,0,True,False
+/finance/gst-reconciliation,en,820,GSTR-2B Reconciliation & ITC Review,"GST & TDS Returns, Compliance Calendar · Missing in the books (0)",0,0,0,,0,True,False
+/finance/gst-returns,en,360,"GST & TDS Returns, Compliance Calendar",GSTR-2B Reconciliation & ITC Review · Compliance calendar,0,0,0,0,0,True,False
+/finance/gst-returns,en,820,"GST & TDS Returns, Compliance Calendar",GSTR-2B Reconciliation & ITC Review · Compliance calendar,0,0,0,,0,True,False
+/finance/assets,en,360,Asset Register,"Capitalise, Depreciate & FA Reports · Returned for correction",0,0,0,0,0,True,False
+/finance/assets,en,820,Asset Register,"Capitalise, Depreciate & FA Reports · Returned for correction",0,0,0,,0,True,False
+/finance/asset-accounting,en,360,"Capitalise, Depreciate & FA Reports",4 · Tax depreciation by block (fin.depreciation.view) · 3 · Fixed asset schedule (fin.depreciation.view),0,0,0,0,0,True,False
+/finance/asset-accounting,en,820,"Capitalise, Depreciate & FA Reports",4 · Tax depreciation by block (fin.depreciation.view) · 3 · Fixed asset schedule (fin.depreciation.view),0,0,0,,0,True,False
+/finance/revenue-recognition,en,360,Revenue Recognition,Project Trial Balance & WIP · Preview the figures,0,0,0,0,0,True,False
+/finance/revenue-recognition,en,820,Revenue Recognition,Project Trial Balance & WIP · Preview the figures,0,0,0,,0,True,False
+/finance/project-accounts,en,360,Project Trial Balance & WIP,WIP & unbilled revenue · Project trial balance,0,0,0,0,0,True,False
+/finance/project-accounts,en,820,Project Trial Balance & WIP,WIP & unbilled revenue · Project trial balance,0,0,0,,0,True,False
+/finance/cost-forecasts,en,360,Forecast Workbench,EAC Trend & Forecast Variance · Add to favourites,0,0,0,0,0,True,False
+/finance/cost-forecasts,en,820,Forecast Workbench,EAC Trend & Forecast Variance · Add to favourites,0,0,0,,0,True,False
+/finance/forecast-reports,en,360,EAC Trend & Forecast Variance,Forecast Workbench · Forecast vs budget,0,0,0,0,0,True,False
+/finance/forecast-reports,en,820,EAC Trend & Forecast Variance,Forecast Workbench · Forecast vs budget,0,0,0,,0,True,False
+/finance/project-pl,en,360,Project P&L,Profitability Overview · Add to favourites,0,0,0,0,0,True,False
+/finance/project-pl,en,820,Project P&L,Profitability Overview · Add to favourites,0,0,0,,0,True,False
+/finance/profitability,en,360,Profitability Overview,Add to favourites · Quick create,0,0,0,0,0,True,False
+/finance/profitability,en,820,Profitability Overview,Add to favourites · Project P&L,0,0,0,,0,True,False
+/finance/treasury,en,360,Treasury & Cash Position,Prepare this week's forecast · Add to favourites,0,0,0,0,0,True,False
+/finance/treasury,en,820,Treasury & Cash Position,Prepare this week's forecast · Add to favourites,0,0,0,,0,True,False
+/finance/cash-reports,en,360,Cash Reports,Treasury & Cash Position · Project cash curve,0,0,0,0,0,True,False
+/finance/cash-reports,en,820,Cash Reports,Treasury & Cash Position · Project cash curve,0,0,0,,0,True,False
+/finance/close,en,360,Period Close,Add to favourites · Year-End Closing,0,0,0,0,0,True,False
+/finance/close,en,820,Period Close,Add to favourites · Year-End Closing,0,0,0,,0,True,False
+/finance/statements,en,360,Financial Statements,Add to favourites · Finance Dashboard,0,0,0,0,0,True,False
+/finance/statements,en,820,Financial Statements,Add to favourites · Finance Dashboard,0,0,0,,0,True,False
+/finance/dashboard,en,360,Finance Dashboard,Financial Statements · Add to favourites,0,0,0,0,0,True,False
+/finance/dashboard,en,820,Finance Dashboard,Financial Statements · Add to favourites,0,0,0,,0,True,False
+/finance/year-end,en,360,Year-End Closing,Add to favourites · Quick create,0,0,0,0,0,True,False
+/finance/year-end,en,820,Year-End Closing,Add to favourites · Period Close,0,0,0,,0,True,False
+/finance/inter-company,en,360,Inter-company Transactions,New inter-company transaction · Inter-company Reconciliation,0,0,0,0,0,True,False
+/finance/inter-company,en,820,Inter-company Transactions,New inter-company transaction · Inter-company Reconciliation,0,0,0,,0,True,False
+/finance/ic-reconciliation,en,360,Inter-company Reconciliation,Inter-company Transactions · Consolidated Statements,0,0,0,0,0,True,False
+/finance/ic-reconciliation,en,820,Inter-company Reconciliation,Inter-company Transactions · Consolidated Statements,0,0,0,,0,True,False
+/finance/consolidation,en,360,Consolidated Statements,Inter-company Reconciliation · Add to favourites,0,0,0,0,0,True,False
+/finance/consolidation,en,820,Consolidated Statements,Inter-company Reconciliation · Add to favourites,0,0,0,,0,True,False
+/finance/jv,en,360,JV Partner Statement,Add to favourites · Quick create,0,0,0,0,0,True,False
+/finance/jv,en,820,JV Partner Statement,Add to favourites · Home,0,0,0,,0,True,False
+/finance/category-mapping,en,360,Item Category → GL / Cost Code Mapping,Changes waiting for approval · Add to favourites,0,0,0,0,0,True,False
+/finance/category-mapping,en,820,Item Category → GL / Cost Code Mapping,Changes waiting for approval · Add to favourites,0,0,0,,0,True,False
+/finance/chart-of-accounts,hi,360,खातों का चार्ट,410090 Contract revenue - recognition adjustment (percentage of completion) · 119003 Accumulated depreciation - computers and IT equipment,0,0,0,0,0,True,False
+/finance/chart-of-accounts,hi,820,खातों का चार्ट,410090 Contract revenue - recognition adjustment (percentage of completion) · 119003 Accumulated depreciation - computers and IT equipment,0,0,0,,0,True,False
+/finance/accounts/account,hi,360,खाता,पसंदीदा में जोड़ें · त्वरित निर्माण,0,0,0,0,0,True,False
+/finance/accounts/account,hi,820,खाता,पसंदीदा में जोड़ें · खातों का चार्ट,0,0,0,,0,True,False
+/finance/cost-codes,hi,360,लागत मद और लागत कोड,"3.1 Owned equipment running, 1 लागत कोड · 1.2 Reinforcement steel, 1 लागत कोड",0,0,0,0,0,True,False
+/finance/cost-codes,hi,820,लागत मद और लागत कोड,"3.1 Owned equipment running, 1 लागत कोड · 1.2 Reinforcement steel, 1 लागत कोड",0,0,0,,0,True,False
+/finance/journals,hi,360,जर्नल,Returned for correction · Waiting for approval,0,0,0,0,0,True,False
+/finance/journals,hi,820,जर्नल,Returned for correction · Waiting for approval,0,0,0,,0,True,False
+/finance/journal-entry,hi,360,मैनुअल जर्नल,सहेजें और स्वीकृति के लिए भेजें · पसंदीदा में जोड़ें,0,0,0,0,0,True,False
+/finance/journal-entry,hi,820,मैनुअल जर्नल,सहेजें और स्वीकृति के लिए भेजें · पसंदीदा में जोड़ें,0,0,0,,0,True,False
+/finance/ledger,hi,360,खाता बही,पसंदीदा में जोड़ें · त्वरित निर्माण,0,0,0,0,0,True,False
+/finance/ledger,hi,820,खाता बही,पसंदीदा में जोड़ें · दिखाएँ,0,0,0,,0,True,False
+/finance/trial-balance,hi,360,तलपट,फ़िल्टर · तारीख तक 2026-12-16 · पसंदीदा में जोड़ें,0,0,0,0,0,True,False
+/finance/trial-balance,hi,820,तलपट,फ़िल्टर · तारीख तक 2026-12-16 · पसंदीदा में जोड़ें,0,0,0,,0,True,False
+/finance/recurring-journals,hi,360,आवर्ती जर्नल,पसंदीदा में जोड़ें · नया आवर्ती जर्नल,0,0,0,0,0,True,False
+/finance/recurring-journals,hi,820,आवर्ती जर्नल,पसंदीदा में जोड़ें · नया आवर्ती जर्नल,0,0,0,,0,True,False
+/finance/posting-rules,hi,360,पोस्टिंग नियम,"GRN Name: Goods receipt: inventory against goods received not invoiced Event: Goods r · RTV Name: Return to vendor: out of inventory, off goods received not invoiced Event: ",0,0,0,0,0,True,False
+/finance/posting-rules,hi,820,पोस्टिंग नियम,Returned for correction · Waiting for approval,0,0,0,,0,True,False
+/finance/failed-postings,hi,360,विफल पोस्टिंग,घटनाएँ दोबारा चलाएँ · पसंदीदा में जोड़ें,0,0,0,0,0,True,False
+/finance/failed-postings,hi,820,विफल पोस्टिंग,घटनाएँ दोबारा चलाएँ · पसंदीदा में जोड़ें,0,0,0,,0,True,False
+/finance/posting-replay,hi,360,घटनाएँ दोबारा चलाएँ,Returned for correction · Waiting for approval,0,0,0,0,0,True,False
+/finance/posting-replay,hi,820,घटनाएँ दोबारा चलाएँ,Returned for correction · Waiting for approval,0,0,0,,0,True,False
+/finance/reconciliation,hi,360,उप-बही बनाम जीएल,Goods received not invoiced (receipts less returns less invoices on purchase orders) · Accounts payable (vendor invoices and subcontractor bills),0,0,0,0,0,True,False
+/finance/reconciliation,hi,820,उप-बही बनाम जीएल,Goods received not invoiced (receipts less returns less invoices on purchase orders) · Accounts payable (vendor invoices and subcontractor bills),0,0,0,,0,True,False
+/finance/ap-bills,hi,360,देय बिल,विक्रेता बही और देय रिपोर्ट · Returned for correction,0,0,0,0,0,True,False
+/finance/ap-bills,hi,820,देय बिल,विक्रेता बही और देय रिपोर्ट · Returned for correction,0,0,0,,0,True,False
+/finance/debit-notes,hi,360,डेबिट नोट,Returned for correction · Waiting for approval,0,0,0,0,0,True,False
+/finance/debit-notes,hi,820,डेबिट नोट,Returned for correction · Waiting for approval,0,0,0,,0,True,False
+/finance/payables,hi,360,विक्रेता बही और देय रिपोर्ट,पसंदीदा में जोड़ें · काटा गया टीडीएस,0,0,0,0,0,True,False
+/finance/payables,hi,820,विक्रेता बही और देय रिपोर्ट,पसंदीदा में जोड़ें · काटा गया टीडीएस,0,0,0,,0,True,False
+/finance/payment-proposals,hi,360,भुगतान प्रस्ताव,Returned for correction · Waiting for approval,0,0,0,0,0,True,False
+/finance/payment-proposals,hi,820,भुगतान प्रस्ताव,Returned for correction · Waiting for approval,0,0,0,,0,True,False
+/finance/payments,hi,360,भुगतान,Returned by the bank · नया भुगतान प्रस्ताव,0,0,0,0,0,True,False
+/finance/payments,hi,820,भुगतान,Returned by the bank · नया भुगतान प्रस्ताव,0,0,0,,0,True,False
+/finance/bank-accounts,hi,360,कंपनी के बैंक खाते,पसंदीदा में जोड़ें · भुगतान प्रस्ताव,0,0,0,0,0,True,False
+/finance/bank-accounts,hi,820,कंपनी के बैंक खाते,पसंदीदा में जोड़ें · भुगतान प्रस्ताव,0,0,0,,0,True,False
+/finance/receivables,hi,360,प्राप्य,Returned for correction · Waiting for approval,0,0,0,0,0,True,False
+/finance/receivables,hi,820,प्राप्य,Returned for correction · Waiting for approval,0,0,0,,0,True,False
+/finance/collections,hi,360,वसूली अनुवर्ती,पसंदीदा में जोड़ें · ग्राहकों का टीडीएस,0,0,0,0,0,True,False
+/finance/collections,hi,820,वसूली अनुवर्ती,पसंदीदा में जोड़ें · ग्राहकों का टीडीएस,0,0,0,,0,True,False
+/finance/bank-reconciliation,hi,360,बैंक मिलान,दैनिक नकद और बैंक स्थिति · पसंदीदा में जोड़ें,0,0,0,0,0,True,False
+/finance/bank-reconciliation,hi,820,बैंक मिलान,दैनिक नकद और बैंक स्थिति · पसंदीदा में जोड़ें,0,0,0,,0,True,False
+/finance/imprest,hi,360,साइट इम्प्रेस्ट और पेटी कैश,पसंदीदा में जोड़ें · त्वरित निर्माण,0,0,0,0,0,True,False
+/finance/imprest,hi,820,साइट इम्प्रेस्ट और पेटी कैश,पसंदीदा में जोड़ें · होम,0,0,0,,0,True,False
+/finance/cash-position,hi,360,दैनिक नकद और बैंक स्थिति,नई कॉन्ट्रा प्रविष्टि · पसंदीदा में जोड़ें,0,0,0,0,0,True,False
+/finance/cash-position,hi,820,दैनिक नकद और बैंक स्थिति,नई कॉन्ट्रा प्रविष्टि · पसंदीदा में जोड़ें,0,0,0,,0,True,False
+/finance/e-invoices,hi,360,ई-इनवॉइस व ई-वे बिल रजिस्टर,पसंदीदा में जोड़ें · Waiting to be sent,0,0,0,0,0,True,False
+/finance/e-invoices,hi,820,ई-इनवॉइस व ई-वे बिल रजिस्टर,पसंदीदा में जोड़ें · Waiting to be sent,0,0,0,,0,True,False
+/finance/e-way-bills,hi,360,ई-वे बिल रजिस्टर,ई-इनवॉइस व ई-वे बिल रजिस्टर · Part A only (no vehicle),0,0,0,0,0,True,False
+/finance/e-way-bills,hi,820,ई-वे बिल रजिस्टर,ई-इनवॉइस व ई-वे बिल रजिस्टर · Part A only (no vehicle),0,0,0,,0,True,False
+/finance/gst-settings,hi,360,जीएसटी सेटिंग्स,नया संस्करण प्रस्तावित करें · ई-इनवॉइस व ई-वे बिल रजिस्टर,0,0,0,0,0,True,False
+/finance/gst-settings,hi,820,जीएसटी सेटिंग्स,नया संस्करण प्रस्तावित करें · ई-इनवॉइस व ई-वे बिल रजिस्टर,0,0,0,,0,True,False
+/finance/gst-reconciliation,hi,360,जीएसटीआर-2बी मिलान व आईटीसी समीक्षा,"जीएसटी व टीडीएस रिटर्न, अनुपालन कैलेंडर · GSP से प्राप्त करें",0,0,0,0,0,True,False
+/finance/gst-reconciliation,hi,820,जीएसटीआर-2बी मिलान व आईटीसी समीक्षा,"जीएसटी व टीडीएस रिटर्न, अनुपालन कैलेंडर · GSP से प्राप्त करें",0,0,0,,0,True,False
+/finance/gst-returns,hi,360,"जीएसटी व टीडीएस रिटर्न, अनुपालन कैलेंडर",जीएसटीआर-2बी मिलान व आईटीसी समीक्षा · पसंदीदा में जोड़ें,0,0,0,0,0,True,False
+/finance/gst-returns,hi,820,"जीएसटी व टीडीएस रिटर्न, अनुपालन कैलेंडर",जीएसटीआर-2बी मिलान व आईटीसी समीक्षा · पसंदीदा में जोड़ें,0,0,0,,0,True,False
+/finance/assets,hi,360,परिसंपत्ति रजिस्टर,"पूंजीकरण, मूल्यह्रास व रिपोर्ट · परिसंपत्ति पूंजीकृत करें",0,0,0,0,0,True,False
+/finance/assets,hi,820,परिसंपत्ति रजिस्टर,"पूंजीकरण, मूल्यह्रास व रिपोर्ट · परिसंपत्ति पूंजीकृत करें",0,0,0,,0,True,False
+/finance/asset-accounting,hi,360,"पूंजीकरण, मूल्यह्रास व रिपोर्ट",3 · स्थायी परिसंपत्ति अनुसूची (fin.depreciation.view) · 4 · ब्लॉक-वार कर मूल्यह्रास (fin.depreciation.view),0,0,0,0,0,True,False
+/finance/asset-accounting,hi,820,"पूंजीकरण, मूल्यह्रास व रिपोर्ट",3 · स्थायी परिसंपत्ति अनुसूची (fin.depreciation.view) · 4 · ब्लॉक-वार कर मूल्यह्रास (fin.depreciation.view),0,0,0,,0,True,False
+/finance/revenue-recognition,hi,360,राजस्व मान्यता,परियोजना तलपट व WIP · पसंदीदा में जोड़ें,0,0,0,0,0,True,False
+/finance/revenue-recognition,hi,820,राजस्व मान्यता,परियोजना तलपट व WIP · पसंदीदा में जोड़ें,0,0,0,,0,True,False
+/finance/project-accounts,hi,360,परियोजना तलपट व WIP,पसंदीदा में जोड़ें · WIP व अबिल राजस्व,0,0,0,0,0,True,False
+/finance/project-accounts,hi,820,परियोजना तलपट व WIP,पसंदीदा में जोड़ें · WIP व अबिल राजस्व,0,0,0,,0,True,False
+/finance/cost-forecasts,hi,360,पूर्वानुमान कार्यक्षेत्र,EAC प्रवृत्ति व पूर्वानुमान अंतर · पसंदीदा में जोड़ें,0,0,0,0,0,True,False
+/finance/cost-forecasts,hi,820,पूर्वानुमान कार्यक्षेत्र,EAC प्रवृत्ति व पूर्वानुमान अंतर · पसंदीदा में जोड़ें,0,0,0,,0,True,False
+/finance/forecast-reports,hi,360,EAC प्रवृत्ति व पूर्वानुमान अंतर,पूर्वानुमान कार्यक्षेत्र · पूर्वानुमान बनाम बजट,0,0,0,0,0,True,False
+/finance/forecast-reports,hi,820,EAC प्रवृत्ति व पूर्वानुमान अंतर,पूर्वानुमान कार्यक्षेत्र · पूर्वानुमान बनाम बजट,0,0,0,,0,True,False
+/finance/project-pl,hi,360,परियोजना लाभ-हानि,पसंदीदा में जोड़ें · लाभप्रदता अवलोकन,0,0,0,0,0,True,False
+/finance/project-pl,hi,820,परियोजना लाभ-हानि,पसंदीदा में जोड़ें · लाभप्रदता अवलोकन,0,0,0,,0,True,False
+/finance/profitability,hi,360,लाभप्रदता अवलोकन,पसंदीदा में जोड़ें · परियोजना लाभ-हानि,0,0,0,0,0,True,False
+/finance/profitability,hi,820,लाभप्रदता अवलोकन,पसंदीदा में जोड़ें · परियोजना लाभ-हानि,0,0,0,,0,True,False
+/finance/treasury,hi,360,ट्रेज़री और नकद स्थिति,इस सप्ताह का पूर्वानुमान तैयार करें · पसंदीदा में जोड़ें,0,0,0,0,0,True,False
+/finance/treasury,hi,820,ट्रेज़री और नकद स्थिति,इस सप्ताह का पूर्वानुमान तैयार करें · पसंदीदा में जोड़ें,0,0,0,,0,True,False
+/finance/cash-reports,hi,360,नकद रिपोर्ट,पूर्वानुमान बनाम वास्तविक · ट्रेज़री और नकद स्थिति,0,0,0,0,0,True,False
+/finance/cash-reports,hi,820,नकद रिपोर्ट,पूर्वानुमान बनाम वास्तविक · ट्रेज़री और नकद स्थिति,0,0,0,,0,True,False
+/finance/close,hi,360,अवधि समापन,पसंदीदा में जोड़ें · त्वरित निर्माण,0,0,0,0,0,True,False
+/finance/close,hi,820,अवधि समापन,पसंदीदा में जोड़ें · वर्षांत समापन,0,0,0,,0,True,False
+/finance/statements,hi,360,वित्तीय विवरण,पसंदीदा में जोड़ें · त्वरित निर्माण,0,0,0,0,0,True,False
+/finance/statements,hi,820,वित्तीय विवरण,पसंदीदा में जोड़ें · वित्त डैशबोर्ड,0,0,0,,0,True,False
+/finance/dashboard,hi,360,वित्त डैशबोर्ड,पसंदीदा में जोड़ें · त्वरित निर्माण,0,0,0,0,0,True,False
+/finance/dashboard,hi,820,वित्त डैशबोर्ड,पसंदीदा में जोड़ें · वित्तीय विवरण,0,0,0,,0,True,False
+/finance/year-end,hi,360,वर्षांत समापन,पसंदीदा में जोड़ें · त्वरित निर्माण,0,0,0,0,0,True,False
+/finance/year-end,hi,820,वर्षांत समापन,पसंदीदा में जोड़ें · अवधि समापन,0,0,0,,0,True,False
+/finance/inter-company,hi,360,अंतर-कंपनी लेनदेन,नया अंतर-कंपनी लेनदेन · पसंदीदा में जोड़ें,0,0,0,0,0,True,False
+/finance/inter-company,hi,820,अंतर-कंपनी लेनदेन,नया अंतर-कंपनी लेनदेन · पसंदीदा में जोड़ें,0,0,0,,0,True,False
+/finance/ic-reconciliation,hi,360,अंतर-कंपनी मिलान,पसंदीदा में जोड़ें · अंतर-कंपनी लेनदेन,0,0,0,0,0,True,False
+/finance/ic-reconciliation,hi,820,अंतर-कंपनी मिलान,पसंदीदा में जोड़ें · अंतर-कंपनी लेनदेन,0,0,0,,0,True,False
+/finance/consolidation,hi,360,समेकित विवरण,पसंदीदा में जोड़ें · अंतर-कंपनी मिलान,0,0,0,0,0,True,False
+/finance/consolidation,hi,820,समेकित विवरण,पसंदीदा में जोड़ें · अंतर-कंपनी मिलान,0,0,0,,0,True,False
+/finance/jv,hi,360,जेवी साझेदार विवरण,पसंदीदा में जोड़ें · त्वरित निर्माण,0,0,0,0,0,True,False
+/finance/jv,hi,820,जेवी साझेदार विवरण,पसंदीदा में जोड़ें · होम,0,0,0,,0,True,False
+/finance/category-mapping,hi,360,मद श्रेणी → GL / लागत कोड मैपिंग,पसंदीदा में जोड़ें · अनुमोदन हेतु बदलाव,0,0,0,0,0,True,False
+/finance/category-mapping,hi,820,मद श्रेणी → GL / लागत कोड मैपिंग,पसंदीदा में जोड़ें · अनुमोदन हेतु बदलाव,0,0,0,,0,True,False
+/finance/chart-of-accounts,te,360,ఖాతాల పట్టిక,410090 Contract revenue - recognition adjustment (percentage of completion) · 119003 Accumulated depreciation - computers and IT equipment,0,0,0,0,0,True,False
+/finance/chart-of-accounts,te,820,ఖాతాల పట్టిక,410090 Contract revenue - recognition adjustment (percentage of completion) · 119003 Accumulated depreciation - computers and IT equipment,0,0,0,,0,True,False
+/finance/accounts/account,te,360,ఖాతా,ఇష్టమైనవాటికి జోడించండి · త్వరగా సృష్టించండి,0,0,0,0,0,True,False
+/finance/accounts/account,te,820,ఖాతా,ఇష్టమైనవాటికి జోడించండి · ఖాతాల పట్టిక,0,0,0,,0,True,False
+/finance/cost-codes,te,360,వ్యయ శీర్షికలు మరియు వ్యయ సంకేతాలు,"3.1 Owned equipment running, 1 cost code(s) · 1.2 Reinforcement steel, 1 cost code(s)",0,0,0,0,0,True,False
+/finance/cost-codes,te,820,వ్యయ శీర్షికలు మరియు వ్యయ సంకేతాలు,"3.1 Owned equipment running, 1 cost code(s) · 1.2 Reinforcement steel, 1 cost code(s)",0,0,0,,0,True,False
+/finance/journals,te,360,జర్నళ్లు,ఇష్టమైనవాటికి జోడించండి · Returned for correction,0,0,0,0,0,True,False
+/finance/journals,te,820,జర్నళ్లు,ఇష్టమైనవాటికి జోడించండి · Returned for correction,0,0,0,,0,True,False
+/finance/journal-entry,te,360,మాన్యువల్ జర్నల్,Save and send for approval · ఇష్టమైనవాటికి జోడించండి,0,0,0,0,0,True,False
+/finance/journal-entry,te,820,మాన్యువల్ జర్నల్,Save and send for approval · ఇష్టమైనవాటికి జోడించండి,0,0,0,,0,True,False
+/finance/ledger,te,360,ఖాతా లెడ్జర్,ఇష్టమైనవాటికి జోడించండి · త్వరగా సృష్టించండి,0,0,0,0,0,True,False
+/finance/ledger,te,820,ఖాతా లెడ్జర్,ఇష్టమైనవాటికి జోడించండి · ట్రయల్ బ్యాలెన్స్,0,0,0,,0,True,False
+/finance/trial-balance,te,360,ట్రయల్ బ్యాలెన్స్,ఫిల్టర్లు · ఈ తేదీ నాటికి 2026-12-16 · ఇష్టమైనవాటికి జోడించండి,0,0,0,0,0,True,False
+/finance/trial-balance,te,820,ట్రయల్ బ్యాలెన్స్,ఫిల్టర్లు · ఈ తేదీ నాటికి 2026-12-16 · ఇష్టమైనవాటికి జోడించండి,0,0,0,,0,True,False
+/finance/recurring-journals,te,360,పునరావృత జర్నళ్లు,ఇష్టమైనవాటికి జోడించండి · New recurring journal,0,0,0,0,0,True,False
+/finance/recurring-journals,te,820,పునరావృత జర్నళ్లు,ఇష్టమైనవాటికి జోడించండి · New recurring journal,0,0,0,,0,True,False
+/finance/posting-rules,te,360,పోస్టింగ్ నియమాలు,"GRN Name: Goods receipt: inventory against goods received not invoiced Event: Goods r · RTV Name: Return to vendor: out of inventory, off goods received not invoiced Event: ",0,0,0,0,0,True,False
+/finance/posting-rules,te,820,పోస్టింగ్ నియమాలు,ఉప లెడ్జర్ మరియు ప్రధాన లెడ్జర్ పోలిక · ఇష్టమైనవాటికి జోడించండి,0,0,0,,0,True,False
+/finance/failed-postings,te,360,విఫలమైన నమోదులు,ఈవెంట్‌లను మళ్లీ అమలు చేయండి · ఇష్టమైనవాటికి జోడించండి,0,0,0,0,0,True,False
+/finance/failed-postings,te,820,విఫలమైన నమోదులు,ఈవెంట్‌లను మళ్లీ అమలు చేయండి · ఇష్టమైనవాటికి జోడించండి,0,0,0,,0,True,False
+/finance/posting-replay,te,360,ఈవెంట్‌లను మళ్లీ అమలు చేయండి,ఇష్టమైనవాటికి జోడించండి · Returned for correction,0,0,0,0,0,True,False
+/finance/posting-replay,te,820,ఈవెంట్‌లను మళ్లీ అమలు చేయండి,ఇష్టమైనవాటికి జోడించండి · Returned for correction,0,0,0,,0,True,False
+/finance/reconciliation,te,360,ఉప లెడ్జర్ మరియు ప్రధాన లెడ్జర్ పోలిక,Goods received not invoiced (receipts less returns less invoices on purchase orders) · Accounts payable (vendor invoices and subcontractor bills),0,0,0,0,0,True,False
+/finance/reconciliation,te,820,ఉప లెడ్జర్ మరియు ప్రధాన లెడ్జర్ పోలిక,Goods received not invoiced (receipts less returns less invoices on purchase orders) · Accounts payable (vendor invoices and subcontractor bills),0,0,0,,0,True,False
+/finance/ap-bills,te,360,చెల్లించవలసిన బిల్లులు,సరఫరాదారు లెడ్జర్ మరియు చెల్లింపుల నివేదికలు · ఇష్టమైనవాటికి జోడించండి,0,0,0,0,0,True,False
+/finance/ap-bills,te,820,చెల్లించవలసిన బిల్లులు,సరఫరాదారు లెడ్జర్ మరియు చెల్లింపుల నివేదికలు · ఇష్టమైనవాటికి జోడించండి,0,0,0,,0,True,False
+/finance/debit-notes,te,360,డెబిట్ నోట్లు,ఇష్టమైనవాటికి జోడించండి · Returned for correction,0,0,0,0,0,True,False
+/finance/debit-notes,te,820,డెబిట్ నోట్లు,ఇష్టమైనవాటికి జోడించండి · Returned for correction,0,0,0,,0,True,False
+/finance/payables,te,360,సరఫరాదారు లెడ్జర్ మరియు చెల్లింపుల నివేదికలు,ఇష్టమైనవాటికి జోడించండి · చెల్లించవలసిన బిల్లులు,0,0,0,0,0,True,False
+/finance/payables,te,820,సరఫరాదారు లెడ్జర్ మరియు చెల్లింపుల నివేదికలు,ఇష్టమైనవాటికి జోడించండి · చెల్లించవలసిన బిల్లులు,0,0,0,,0,True,False
+/finance/payment-proposals,te,360,చెల్లింపు ప్రతిపాదనలు,ఇష్టమైనవాటికి జోడించండి · Returned for correction,0,0,0,0,0,True,False
+/finance/payment-proposals,te,820,చెల్లింపు ప్రతిపాదనలు,ఇష్టమైనవాటికి జోడించండి · Returned for correction,0,0,0,,0,True,False
+/finance/payments,te,360,చెల్లింపులు,ఇష్టమైనవాటికి జోడించండి · చెల్లింపు ప్రతిపాదనలు,0,0,0,0,0,True,False
+/finance/payments,te,820,చెల్లింపులు,ఇష్టమైనవాటికి జోడించండి · చెల్లింపు ప్రతిపాదనలు,0,0,0,,0,True,False
+/finance/bank-accounts,te,360,కంపెనీ బ్యాంకు ఖాతాలు,ఇష్టమైనవాటికి జోడించండి · చెల్లింపు ప్రతిపాదనలు,0,0,0,0,0,True,False
+/finance/bank-accounts,te,820,కంపెనీ బ్యాంకు ఖాతాలు,ఇష్టమైనవాటికి జోడించండి · చెల్లింపు ప్రతిపాదనలు,0,0,0,,0,True,False
+/finance/receivables,te,360,రావలసిన బకాయిలు,ఇష్టమైనవాటికి జోడించండి · Returned for correction,0,0,0,0,0,True,False
+/finance/receivables,te,820,రావలసిన బకాయిలు,ఇష్టమైనవాటికి జోడించండి · Returned for correction,0,0,0,,0,True,False
+/finance/collections,te,360,వసూళ్ల అనుసరణ,ఇష్టమైనవాటికి జోడించండి · త్వరగా సృష్టించండి,0,0,0,0,0,True,False
+/finance/collections,te,820,వసూళ్ల అనుసరణ,ఇష్టమైనవాటికి జోడించండి · Client statement,0,0,0,,0,True,False
+/finance/bank-reconciliation,te,360,బ్యాంకు సయోధ్య,రోజువారీ నగదు మరియు బ్యాంకు స్థితి · ఇష్టమైనవాటికి జోడించండి,0,0,0,0,0,True,False
+/finance/bank-reconciliation,te,820,బ్యాంకు సయోధ్య,రోజువారీ నగదు మరియు బ్యాంకు స్థితి · ఇష్టమైనవాటికి జోడించండి,0,0,0,,0,True,False
+/finance/imprest,te,360,సైట్ ఇంప్రెస్ట్ & పెట్టీ క్యాష్,ఇష్టమైనవాటికి జోడించండి · త్వరగా సృష్టించండి,0,0,0,0,0,True,False
+/finance/imprest,te,820,సైట్ ఇంప్రెస్ట్ & పెట్టీ క్యాష్,ఇష్టమైనవాటికి జోడించండి · హోమ్,0,0,0,,0,True,False
+/finance/cash-position,te,360,రోజువారీ నగదు మరియు బ్యాంకు స్థితి,ఇష్టమైనవాటికి జోడించండి · త్వరగా సృష్టించండి,0,0,0,0,0,True,False
+/finance/cash-position,te,820,రోజువారీ నగదు మరియు బ్యాంకు స్థితి,ఇష్టమైనవాటికి జోడించండి · New contra entry,0,0,0,,0,True,False
+/finance/e-invoices,te,360,ఈ-ఇన్‌వాయిస్ మరియు ఈ-వే బిల్లు రిజిస్టర్,ఇష్టమైనవాటికి జోడించండి · త్వరగా సృష్టించండి,0,0,0,0,0,True,False
+/finance/e-invoices,te,820,ఈ-ఇన్‌వాయిస్ మరియు ఈ-వే బిల్లు రిజిస్టర్,ఇష్టమైనవాటికి జోడించండి · Waiting to be sent,0,0,0,,0,True,False
+/finance/e-way-bills,te,360,ఈ-వే బిల్లు రిజిస్టర్,ఈ-ఇన్‌వాయిస్ మరియు ఈ-వే బిల్లు రిజిస్టర్ · Part A only (no vehicle),0,0,0,0,0,True,False
+/finance/e-way-bills,te,820,ఈ-వే బిల్లు రిజిస్టర్,ఈ-ఇన్‌వాయిస్ మరియు ఈ-వే బిల్లు రిజిస్టర్ · Part A only (no vehicle),0,0,0,,0,True,False
+/finance/gst-settings,te,360,GST సెట్టింగ్‌లు,ఈ-ఇన్‌వాయిస్ మరియు ఈ-వే బిల్లు రిజిస్టర్ · ఇష్టమైనవాటికి జోడించండి,0,0,0,0,0,True,False
+/finance/gst-settings,te,820,GST సెట్టింగ్‌లు,ఈ-ఇన్‌వాయిస్ మరియు ఈ-వే బిల్లు రిజిస్టర్ · ఇష్టమైనవాటికి జోడించండి,0,0,0,,0,True,False
+/finance/gst-reconciliation,te,360,GSTR-2B సయోధ్య మరియు ఇన్‌పుట్ పన్ను క్రెడిట్ సమీక్ష,"GST మరియు TDS రిటర్నులు, గడువుల క్యాలెండర్ · Missing in the books (0)",0,0,0,0,0,True,False
+/finance/gst-reconciliation,te,820,GSTR-2B సయోధ్య మరియు ఇన్‌పుట్ పన్ను క్రెడిట్ సమీక్ష,"GST మరియు TDS రిటర్నులు, గడువుల క్యాలెండర్ · Missing in the books (0)",0,0,0,,0,True,False
+/finance/gst-returns,te,360,"GST మరియు TDS రిటర్నులు, గడువుల క్యాలెండర్",GSTR-2B సయోధ్య మరియు ఇన్‌పుట్ పన్ను క్రెడిట్ సమీక్ష · ఇష్టమైనవాటికి జోడించండి,0,0,0,0,0,True,False
+/finance/gst-returns,te,820,"GST మరియు TDS రిటర్నులు, గడువుల క్యాలెండర్",GSTR-2B సయోధ్య మరియు ఇన్‌పుట్ పన్ను క్రెడిట్ సమీక్ష · ఇష్టమైనవాటికి జోడించండి,0,0,0,,0,True,False
+/finance/assets,te,360,ఆస్తుల రిజిస్టర్,"మూలధనీకరణ, తరుగుదల మరియు స్థిర ఆస్తుల నివేదికలు · ఇష్టమైనవాటికి జోడించండి",0,0,0,0,0,True,False
+/finance/assets,te,820,ఆస్తుల రిజిస్టర్,"మూలధనీకరణ, తరుగుదల మరియు స్థిర ఆస్తుల నివేదికలు · ఇష్టమైనవాటికి జోడించండి",0,0,0,,0,True,False
+/finance/asset-accounting,te,360,"మూలధనీకరణ, తరుగుదల మరియు స్థిర ఆస్తుల నివేదికలు",4 · Tax depreciation by block (fin.depreciation.view) · 3 · Fixed asset schedule (fin.depreciation.view),0,0,0,0,0,True,False
+/finance/asset-accounting,te,820,"మూలధనీకరణ, తరుగుదల మరియు స్థిర ఆస్తుల నివేదికలు",4 · Tax depreciation by block (fin.depreciation.view) · 3 · Fixed asset schedule (fin.depreciation.view),0,0,0,,0,True,False
+/finance/revenue-recognition,te,360,ఆదాయ గుర్తింపు,ప్రాజెక్టు ట్రయల్ బ్యాలెన్స్ మరియు పురోగతిలోని పనులు · ఇష్టమైనవాటికి జోడించండి,0,0,0,0,0,True,False
+/finance/revenue-recognition,te,820,ఆదాయ గుర్తింపు,ప్రాజెక్టు ట్రయల్ బ్యాలెన్స్ మరియు పురోగతిలోని పనులు · ఇష్టమైనవాటికి జోడించండి,0,0,0,,0,True,False
+/finance/project-accounts,te,360,ప్రాజెక్టు ట్రయల్ బ్యాలెన్స్ మరియు పురోగతిలోని పనులు,ఇష్టమైనవాటికి జోడించండి · WIP & unbilled revenue,0,0,0,0,0,True,False
+/finance/project-accounts,te,820,ప్రాజెక్టు ట్రయల్ బ్యాలెన్స్ మరియు పురోగతిలోని పనులు,ఇష్టమైనవాటికి జోడించండి · WIP & unbilled revenue,0,0,0,,0,True,False
+/finance/cost-forecasts,te,360,వ్యయ అంచనాల తయారీ,పూర్తయ్యేనాటి అంచనా వ్యయ ధోరణి మరియు అంచనాల వ్యత్యాసం · ఇష్టమైనవాటికి జోడించండి,0,0,0,0,0,True,False
+/finance/cost-forecasts,te,820,వ్యయ అంచనాల తయారీ,పూర్తయ్యేనాటి అంచనా వ్యయ ధోరణి మరియు అంచనాల వ్యత్యాసం · ఇష్టమైనవాటికి జోడించండి,0,0,0,,0,True,False
+/finance/forecast-reports,te,360,పూర్తయ్యేనాటి అంచనా వ్యయ ధోరణి మరియు అంచనాల వ్యత్యాసం,ఇష్టమైనవాటికి జోడించండి · త్వరగా సృష్టించండి,0,0,0,0,0,True,False
+/finance/forecast-reports,te,820,పూర్తయ్యేనాటి అంచనా వ్యయ ధోరణి మరియు అంచనాల వ్యత్యాసం,ఇష్టమైనవాటికి జోడించండి · Forecast vs budget,0,0,0,,0,True,False
+/finance/project-pl,te,360,ప్రాజెక్టు లాభనష్టాలు,ఇష్టమైనవాటికి జోడించండి · త్వరగా సృష్టించండి,0,0,0,0,0,True,False
+/finance/project-pl,te,820,ప్రాజెక్టు లాభనష్టాలు,ఇష్టమైనవాటికి జోడించండి · లాభదాయకత సమీక్ష,0,0,0,,0,True,False
+/finance/profitability,te,360,లాభదాయకత సమీక్ష,ఇష్టమైనవాటికి జోడించండి · ప్రాజెక్టు లాభనష్టాలు,0,0,0,0,0,True,False
+/finance/profitability,te,820,లాభదాయకత సమీక్ష,ఇష్టమైనవాటికి జోడించండి · ప్రాజెక్టు లాభనష్టాలు,0,0,0,,0,True,False
+/finance/treasury,te,360,ఖజానా మరియు నగదు స్థితి,Prepare this week's forecast · ఇష్టమైనవాటికి జోడించండి,0,0,0,0,0,True,False
+/finance/treasury,te,820,ఖజానా మరియు నగదు స్థితి,Prepare this week's forecast · ఇష్టమైనవాటికి జోడించండి,0,0,0,,0,True,False
+/finance/cash-reports,te,360,నగదు నివేదికలు,ఇష్టమైనవాటికి జోడించండి · ఖజానా మరియు నగదు స్థితి,0,0,0,0,0,True,False
+/finance/cash-reports,te,820,నగదు నివేదికలు,ఇష్టమైనవాటికి జోడించండి · ఖజానా మరియు నగదు స్థితి,0,0,0,,0,True,False
+/finance/close,te,360,ఆర్థిక కాలం ముగింపు,ఇష్టమైనవాటికి జోడించండి · త్వరగా సృష్టించండి,0,0,0,0,0,True,False
+/finance/close,te,820,ఆర్థిక కాలం ముగింపు,ఇష్టమైనవాటికి జోడించండి · సంవత్సరాంత ముగింపు,0,0,0,,0,True,False
+/finance/statements,te,360,ఆర్థిక నివేదికలు,ఇష్టమైనవాటికి జోడించండి · త్వరగా సృష్టించండి,0,0,0,0,0,True,False
+/finance/statements,te,820,ఆర్థిక నివేదికలు,ఇష్టమైనవాటికి జోడించండి · ఆర్థిక డాష్‌బోర్డ్,0,0,0,,0,True,False
+/finance/dashboard,te,360,ఆర్థిక డాష్‌బోర్డ్,ఇష్టమైనవాటికి జోడించండి · త్వరగా సృష్టించండి,0,0,0,0,0,True,False
+/finance/dashboard,te,820,ఆర్థిక డాష్‌బోర్డ్,ఇష్టమైనవాటికి జోడించండి · ఆర్థిక నివేదికలు,0,0,0,,0,True,False
+/finance/year-end,te,360,సంవత్సరాంత ముగింపు,ఇష్టమైనవాటికి జోడించండి · ఆర్థిక కాలం ముగింపు,0,0,0,0,0,True,False
+/finance/year-end,te,820,సంవత్సరాంత ముగింపు,ఇష్టమైనవాటికి జోడించండి · ఆర్థిక కాలం ముగింపు,0,0,0,,0,True,False
+/finance/inter-company,te,360,కంపెనీల మధ్య లావాదేవీలు,New inter-company transaction · కంపెనీల మధ్య ఖాతాల సయోధ్య,0,0,0,0,0,True,False
+/finance/inter-company,te,820,కంపెనీల మధ్య లావాదేవీలు,New inter-company transaction · కంపెనీల మధ్య ఖాతాల సయోధ్య,0,0,0,,0,True,False
+/finance/ic-reconciliation,te,360,కంపెనీల మధ్య ఖాతాల సయోధ్య,ఇష్టమైనవాటికి జోడించండి · కంపెనీల మధ్య లావాదేవీలు,0,0,0,0,0,True,False
+/finance/ic-reconciliation,te,820,కంపెనీల మధ్య ఖాతాల సయోధ్య,ఇష్టమైనవాటికి జోడించండి · కంపెనీల మధ్య లావాదేవీలు,0,0,0,,0,True,False
+/finance/consolidation,te,360,ఏకీకృత నివేదికలు,కంపెనీల మధ్య ఖాతాల సయోధ్య · ఇష్టమైనవాటికి జోడించండి,0,0,0,0,0,True,False
+/finance/consolidation,te,820,ఏకీకృత నివేదికలు,కంపెనీల మధ్య ఖాతాల సయోధ్య · ఇష్టమైనవాటికి జోడించండి,0,0,0,,0,True,False
+/finance/jv,te,360,ఉమ్మడి సంస్థ భాగస్వామి నివేదిక,ఇష్టమైనవాటికి జోడించండి · త్వరగా సృష్టించండి,0,0,0,0,0,True,False
+/finance/jv,te,820,ఉమ్మడి సంస్థ భాగస్వామి నివేదిక,ఇష్టమైనవాటికి జోడించండి · హోమ్,0,0,0,,0,True,False
+/finance/category-mapping,te,360,వస్తు వర్గం → ప్రధాన లెడ్జర్ / వ్యయ సంకేతం అనుసంధానం,Changes waiting for approval · ఇష్టమైనవాటికి జోడించండి,0,0,0,0,0,True,False
+/finance/category-mapping,te,820,వస్తు వర్గం → ప్రధాన లెడ్జర్ / వ్యయ సంకేతం అనుసంధానం,Changes waiting for approval · ఇష్టమైనవాటికి జోడించండి,0,0,0,,0,True,False

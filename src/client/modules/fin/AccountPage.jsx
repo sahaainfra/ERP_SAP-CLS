@@ -103,7 +103,7 @@ export default function AccountPage() {
             <label className="check"><input type="checkbox" checked={edit.manualPosting} onChange={(e) => setEdit({ ...edit, manualPosting: e.target.checked })} data-testid="acc-f-manual" />{' '}{t('account.manualJournalsMayPost')}{edit.controlKind ? " " + t('account.anExceptionForA') : ''}</label>
             <Field label={t('account.reasonRequired')} name="reason" error={error}><input name="reason" value={reason} onChange={(e) => setReason(e.target.value)} data-testid="acc-f-reason" /></Field>
           </div>
-          <div className="actions ff-actionbar"><button type="button" className="btn" onClick={() => { setEdit(null); setError(null); }}>{t('account.cancel')}</button><button type="submit" className="btn btn-primary" data-testid="acc-f-save">{t('account.sendForApproval')}</button></div>
+          <div className="actions ff-actionbar"><button type="button" className="btn" onClick={() => { setEdit(null); setError(null); }}>{t('account.cancel')}</button><button type="submit" className="btn btn-primary" disabled={q.isFetching} data-testid="acc-f-save">{t('account.sendForApproval')}</button></div>
         </form>
       ))}
       {tab === 'dimensions' && (
@@ -113,7 +113,7 @@ export default function AccountPage() {
           <div className="table-wrap" tabIndex={0} role="region" aria-label={t('account.rules')}><table className="grid"><thead><tr><th>{t('account.dimension')}</th><th>{t('account.rule')}</th></tr></thead>
             <tbody>{a.dimensionsList.map((dm) => { const cur = (rules ?? a.dimensions)[dm.code] ?? ''; return <tr key={dm.code} data-testid="acc-dim"><th scope="row" data-label={t('account.dimension')}><Truncate text={dm.label} /></th><td data-label={t('account.rule')}>{a.canEdit && !pending ? <select aria-label={`${dm.label} rule`} value={cur} onChange={(e) => setRules({ ...(rules ?? a.dimensions), [dm.code]: e.target.value })} data-testid={`acc-dim-${dm.code}`}><option value="">{t('account.notUsedOptional')}</option>{REQ.map(([k]) => <option key={k} value={k}>{t(`requirement.${k}`)}</option>)}</select> : (REQ.some(([k]) => k === cur) ? t(`requirement.${cur}`) : t('account.notUsed'))}</td></tr>; })}</tbody></table></div>
           {rules && <div className="mdm-fields"><Field label={t('account.reasonRequired')} name="reason" error={error}><input name="reason" value={reason} onChange={(e) => setReason(e.target.value)} data-testid="acc-dims-reason" /></Field>
-            <div className="actions ff-actionbar"><button type="button" className="btn" onClick={() => setRules(null)}>{t('account.cancel')}</button><button type="submit" className="btn btn-primary" data-testid="acc-dims-save">{t('account.sendForApproval')}</button></div></div>}
+            <div className="actions ff-actionbar"><button type="button" className="btn" onClick={() => setRules(null)}>{t('account.cancel')}</button><button type="submit" className="btn btn-primary" disabled={q.isFetching} data-testid="acc-dims-save">{t('account.sendForApproval')}</button></div></div>}
         </form>
       )}
       {tab === 'mapping' && (

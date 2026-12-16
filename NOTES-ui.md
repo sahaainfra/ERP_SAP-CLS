@@ -793,6 +793,19 @@ The account ledger uses pages of 100 rows and the chart change history is capped
 - The journal form now brings a focused input back into view if the totals bar obscures it. A separate mobile run confirmed that the filled credit field cleared the bar, posted the journal and checked the ledger and trial balance.
 - The initial desktop workflow run passed 65 of 67. The e-way vehicle edit cancellation passed after the focus fix. The optional finance master screenshot spec timed out while waiting for network inactivity on two different pages. The tablet suite exposed a related focus issue on cancellation of the depreciation prompt. A direct reference to the recreated button now restores focus after render.
 
+### Pause results · 16 December 2026
+
+The user requested a checkpoint at 15:18 UTC. See [HANDOFF.md](HANDOFF.md) for the branch, results, background CI and restart sequence. The 47 finance rows are marked in the local coverage report. The desktop page checklist passed. Tablet focus corrections passed a targeted rerun and all 67 mobile workflows passed. The original optional desktop and tablet screenshot tests still time out. The latest account submit guard built within budget and passed its delayed desktop probe. Tablet was interrupted and mobile did not run against the guard.
+
+The Fast 3G probe used three cold Chromium contexts per page at 360 × 740, 150 ms latency, 1.6 Mbps down and 750 kbps up, with cache and service workers disabled. Times are medians in milliseconds since navigation except the last column, which shows the median longest task duration. The two largest pages were chosen by rendered DOM size. The after run shared four CPUs with other tests. No HTTP or page errors occurred in the twelve samples. The measurements do not establish instant skeletons or a freeze-free result.
+
+| Page | Run | Shell | Skeleton | Content | Longest task |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Category mapping | Before | 986 | 2499 | 3754 | 96 |
+| Category mapping | After, under load | 1602 | 3922 | 6758 | 496 |
+| Chart of accounts | Before | 987 | 2091 | 3324 | 100 |
+| Chart of accounts | After, under load | 1324 | 3618 | 6025 | 508 |
+
 ### Carry over
 
-Checkpoint in progress. Complete the outstanding workflow runs, the confirmation rerun, visual review, Node test results and isolated Fast 3G measurements before sign-off. See HANDOFF.md for resumption.
+Resume on a new branch from the verified checkpoint. Recheck account conflict reload with delayed and normal responses on all devices. Finish the interrupted sweeps, 149 remaining tablet visual captures and independent review of the full candidate set. Repeat Fast 3G measurements without competing jobs. Recheck Node, BI volume, screenshot and GitHub failures, the final build and the static gates. Do not merge or advance to the next prompt until verified.
