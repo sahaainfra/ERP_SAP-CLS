@@ -809,3 +809,13 @@ The Fast 3G probe used three cold Chromium contexts per page at 360 × 740, 150 
 ### Carry over
 
 Resume on a new branch from the verified checkpoint. Recheck account conflict reload with delayed and normal responses on all devices. Finish the interrupted sweeps, 149 remaining tablet visual captures and independent review of the full candidate set. Repeat Fast 3G measurements without competing jobs. Recheck Node, BI volume, screenshot and GitHub failures, the final build and the static gates. Do not merge or advance to the next prompt until verified.
+
+### Prompt 18 resumption · 16 December 2026
+
+The [finance verification report](docs/erp/COMPLETION/UI-LIGHT-18.md) supersedes the carry-over above. Working branch `resume/finance-18-20261216-1524` started from `e075bf443c653e72093b31a526825aafc7f41645`. Source and test changes end at `9406bb90c84a4acb4a7868d9214f0e2e5fd6e5e3`. For the later documentation commit use `git rev-parse HEAD` and verify it against the working ref on origin.
+
+- The two account reload paths passed across all three profiles. The telemetry-sensitive master screenshot check now uses page request tracking and font readiness. All 207 finance workflow executions passed before the final targeted corrections. The 44 px Posting Rules correction and signed cash-count integrity rule passed their targeted reruns. HSE test fixtures distinguish the native tablet from the 768 px nested scenario.
+- All 846 candidate hashes are recorded. Every standard capture shows the SUPADM access refusal. Keep that permission check intact. Use the signed-in pairs to review actual screens. No independent approval has been obtained and the official references still fail or are missing. No approved PNG was overwritten.
+- Quiet Fast 3G median skeleton/content times were 2443/3589 ms for Category Mapping and 2153/3289 ms for Chart of Accounts. Both BI volume checks and the 15 local smoke checks passed. See the report for sample limits, exact files, performance methodology, regressions, service reruns and open hosted checks.
+
+Verification is still running. Recheck the full Node suite, registry crawl, supplemental signed-in theme comparisons, final static checks, build and GitHub runs. Independent human review is required under E2E_EVIDENCE §3.

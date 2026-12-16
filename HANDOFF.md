@@ -2,6 +2,17 @@
 
 The goal is to complete the existing light UI across the 47 finance routes on a dedicated branch from the merge of PR #168. Preserve accounting behavior, role restrictions, public routes, named fields and accessibility identifiers. See the Prompt 18 section of [NOTES-ui.md](NOTES-ui.md) for implementation choices, checks and carry-over. Earlier handoff entries below this section record the pre-merge history.
 
+## Latest Prompt 18 verification · 16 December 2026
+
+**Open. No merge or Prompt 19.** Start with the [verification report](docs/erp/COMPLETION/UI-LIGHT-18.md) and the latest [UI notes](NOTES-ui.md). The earlier pause below is historical.
+
+- The fetched GitHub checkpoint `checkpoint/ui-light-18-20261216-1518` matched `e075bf443c653e72093b31a526825aafc7f41645`. Its descendant `resume/finance-18-20261216-1524` has source and tests through `9406bb90c84a4acb4a7868d9214f0e2e5fd6e5e3`. Later commits record evidence. Fetch the working branch, compare `git rev-parse HEAD` with `git ls-remote origin refs/heads/resume/finance-18-20261216-1524` and continue from that tip. Never reset to the pre-correction checkpoint.
+- Verified account conflict reload and the finance workflow sweep. Corrected the finance master capture timing, isolated nested HSE fixtures, enlarged phone checkbox targets and fixed the authorized cash variance diagnostic. The report lists changed files, passing tests, reruns, exceptions and performance data.
+- The three local review archives listed in the report replace unavailable older scratch archives. They are separate downloads. Retain them outside this environment. No production data, credentials or unapproved baselines were added. Original Prompt 18 attachment and previous scratch scripts were unavailable here. Use the recorded requirements and include the original brief for any further requirement-by-requirement review.
+- Follow “Reproducing the finance checks” below. The restored environment used Node 24, npm 11 and system Chromium with `PW_EXE=/usr/bin/chromium` and `--config=playwright.local.config.js`. For coverage use `COVERAGE_BASE=046fb63c262aeb17c8639f4a5df1086f51cfb480`. Use fresh disposable databases. Start with `npm ci --no-audit --no-fund` and `NODE_ENV=production npm run build`. Test workers cannot resume mid-test. Hosted jobs can be inspected separately with `gh run view 49843947668`.
+
+Verification is still running. Recheck the full Node suite, registry crawl, supplemental signed-in theme comparisons, final static checks, build and GitHub runs. Independent human review is required under E2E_EVIDENCE §3.
+
 ## Paused on 16 December 2026 at 15:18 UTC
 
 The user requested a checkpoint and a halt. Work is unfinished. Do not merge or proceed to Prompt 19. The checkpoint branch is `checkpoint/ui-light-18-20261216-1518`. On resumption, fetch that ref, compare its SHA with the verified ID in the checkpoint message and create a new branch there. Do not reset the earlier branches.
