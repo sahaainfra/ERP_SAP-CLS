@@ -48,7 +48,7 @@ async function world(request, code) {
 
 test('AC-01 receivables with ageing; a receipt with deductions set against the oldest invoices; the collections worklist and a follow-up with a promise', async ({ browser, request }, info) => {
   test.setTimeout(240_000);
-  const phone = info.project.name === 'mobile'; const w = await world(request, phone ? 'ARM' : 'ARD');
+  const phone = info.project.name === 'mobile'; const w = await world(request, `AR${info.project.name[0].toUpperCase()}`);
   const fin = await as(browser, info, { user: w.fin, roles: 'FINEX', company: w.company });
   await fin.page.goto('/finance/receivables');
   await expect(fin.page.getByTestId('ar-total-open')).toContainText('2,00,600');
