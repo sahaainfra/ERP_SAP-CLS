@@ -2,7 +2,17 @@
 
 The goal is to complete the existing light UI across the 47 finance routes on a dedicated branch from the merge of PR #168. Preserve accounting behavior, role restrictions, public routes, named fields and accessibility identifiers. See the Prompt 18 section of [NOTES-ui.md](NOTES-ui.md) for implementation choices, checks and carry-over. Earlier handoff entries below this section record the pre-merge history.
 
-## Current Prompt 18 checkpoint · 16 December 2026
+## Post-merge verification · 16 December 2026
+
+[PR #170](https://github.com/sahaainfra/ERP_SAP-CLS/pull/170) merged at `73fabd4e8b0045f4cb3259edfffebea69341a587` under the user's one-time exception for checks and independent visual approval. The fetched main tree matched `8b005f2cc2b93d0d7bef7a0eda07ca77693ac1a6` exactly. No PNGs changed on main. The original checkpoint and [draft PR #169](https://github.com/sahaainfra/ERP_SAP-CLS/pull/169) are preserved. The visual reviewer and approval remain outstanding.
+
+The [working branch run](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49861321982) passed performance smoke. Check the separate [main run](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49863040755) for its final results. Dependency review reported the feature unavailable on both PRs. The review PR's first unit shard and aggregate check failed. GitHub denied access to the unit log, so the hosted assertion is unknown.
+
+Local coverage shard 1 of 4 on the original source ran 719 tests with 714 passes, 4 service skips and one failure at `tests/tst-catalogue.test.js:33`. Only 3,459 of 3,847 tests were mapped to a project part. Five new tests lacked their part and requirement references. The fix on `fix/finance-18-test-catalogue-20261216` at `430606b9d8c6fc1a68cba78113946e9c55b11abb` labels `tests/cls-setup.test.js` with Part 02.07 FR-03 and `tests/perf-smoke-verdict.test.js` with Part 30.06 FR-01 and FR-02. No assertions, thresholds, runtime code or images changed. The scanner now maps 3,464 of 3,847 tests, above the unchanged 90% gate. All nine tests in those files and the catalogue suite passed normally and under coverage. The two runs overlap.
+
+Fetch the follow-up branch and run `ERP_TEST_TIME_FACTOR=3 ERP_TEST_SHARD=1/4 node scripts/test_coverage.mjs` for a complete shard rerun. Confirm the remaining GitHub results, resolve D-840, and obtain the independent review. The one-time merge exception is spent. Keep the follow-up separate pending review. Do not start Prompt 19.
+
+## Pre-merge Prompt 18 checkpoint · 16 December 2026
 
 **Open.** Start with the [finance verification report](docs/erp/COMPLETION/UI-LIGHT-18.md) and [UI notes](NOTES-ui.md). The earlier verification checkpoint below remains for history.
 
