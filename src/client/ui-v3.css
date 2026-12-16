@@ -250,6 +250,7 @@ main :is(.theme-previews, .cc-grid, .form-grid, .ui-card-grid, .dash-grid, .fact
 /* P747–P750 (go-live consoles, .tst-cls): 44 px touch targets, including the chart's table and file buttons, the hand-off toggles, the
    cards' links and the record links in the tables; the search with its button. */
 .tst-cls .btn, .tst-cls select, .tst-cls input:not([type=checkbox]):not([type=radio]), .tst-cls summary { min-height: var(--erp-target-min); }
+.tst-cls td .actions-row .btn-small { min-width: var(--erp-target-min); }
 .tst-cls summary { display: flex; align-items: center; cursor: pointer; }
 .tst-cls :is(.ui-card, .lp-list, td) a:not(.btn) { display: inline-flex; align-items: center; min-height: var(--erp-target-min); min-width: var(--erp-target-min); }
 .tst-cls .tst-search { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--erp-space-2); }

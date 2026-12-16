@@ -274,7 +274,7 @@ test('FR-06 P761 an approval link: reject with its reason, used once, working, a
   await page.goto(quick.path);
   const sentBefore = decisions.length;
   await page.getByRole('button', { name: 'Approve', exact: true }).click();
-  const approve = page.locator('.mob-actions .btn-primary');
+  const approve = page.getByTestId('approve-link').getByRole('button', { name: 'Approving…', exact: true });
   await expect(approve).toHaveText('Approving…');
   await expect(approve).toHaveAttribute('aria-disabled', 'true');
   await expect(approve).toBeFocused();

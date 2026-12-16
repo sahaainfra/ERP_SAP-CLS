@@ -141,7 +141,7 @@ test('FR-113 P273 tender dashboard: the figures the server\'s, the drill-down to
   await everySize(page, page.getByTestId('tender-dashboard'), 'p273-after', { selector: TARGETS });
   // the live tenders: the register shows the same tenders, kept on reload
   await page.getByTestId('tile-live').click();
-  await expect(page).toHaveURL(/\/bd\/tenders\?.*filter\[stage\]\[in\]=OPEN,BID,READY/);
+  await expect(page).toHaveURL(url => url.pathname === '/bd/tenders' && url.searchParams.get('filter[stage][in]') === 'OPEN,BID,READY');
   await expect(listRows(page, 'tenders')).toHaveCount(d.tiles.live);
   await page.reload();
   await expect(listRows(page, 'tenders')).toHaveCount(d.tiles.live);
