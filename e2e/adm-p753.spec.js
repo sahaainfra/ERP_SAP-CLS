@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { open, watch } from './hse-helpers.js';
-import { menu } from './shell-helpers.js';
+import { menu, openSecondaryActions } from './shell-helpers.js';
 import { bdWorld } from './bd-fixture.js';
 
 // P753 IT: the scope line (who ran the latest run); the list's count equal to the server; a one-letter search said; a search, its count
@@ -87,6 +87,7 @@ test('FR-02 FR-04 BR-01 P753 accessibility validation: scope, search, export row
   await expect(page.getByTestId('ax-panel-issue')).toHaveAttribute('data-issue', 'FIXED');
   // a failed session says what failed before it is sent; then it is recorded
   await page.goto(A);
+  await openSecondaryActions(page);
   await page.getByTestId('ax-record').click();
   await page.getByTestId('mf-journey').fill('Approve leave with TalkBack');
   await page.getByTestId('mf-result').selectOption('FAIL');

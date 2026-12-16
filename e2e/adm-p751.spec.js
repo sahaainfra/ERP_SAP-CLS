@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { open, watch } from './hse-helpers.js';
-import { menu } from './shell-helpers.js';
+import { menu, openSecondaryActions } from './shell-helpers.js';
 import { bcWorld } from './bc-fixture.js';
 
 // P751 IT: the scope line (findings recorded, the latest scan); the list's count and its search (a one-letter search said); the export's
@@ -112,6 +112,7 @@ test('FR-01 FR-02 FR-05 BR-01 P751 security findings: scope, search, export rows
   const aud = await as(browser, info, w, 'AUD', S);
   const ap = aud.page; const audErrors = watch(ap);
   await linked(ap, info, S, 1);
+  await openSecondaryActions(ap);
   await ap.getByTestId('sx-record').click();
   const rf = ap.getByTestId('sx-record-form');
   await rf.getByTestId('rf-title').fill('abc');

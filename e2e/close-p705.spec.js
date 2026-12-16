@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { H, noOverflow, open } from './hse-helpers.js';
-import { menu } from './shell-helpers.js';
+import { menu, openSecondaryActions } from './shell-helpers.js';
 import { SIGNED, hoWorld } from './ho-fixture.js';
 
 // P705–P708 at desktop, tablet and phone on the fixture of e2e/ho-fixture.js (Tower A with systems FW-01, HV-01 and PS-01 whose MC certificates
@@ -107,6 +107,7 @@ test('P706 handovers: new handover only for who may start one, checked in a summ
   await page.getByTestId('nh-save').click();
   await expect(page.getByTestId('close-handover')).toHaveAttribute('data-status', 'DRAFT'); await expect(page.locator('#hd-h')).toContainText('Second Tower A handover');
   await expect.poll(() => draftOf(request, w, 'PM', 'close.new_handover')).toBeNull();
+  await openSecondaryActions(page);
   await page.getByTestId('hd-back').first().click(); await expect(page.getByTestId('ho-row')).toHaveCount(3); // the back link keeps the project
   await noOverflow(page);
   await expect((await menu(page)).locator('a[href="/close/handovers"]')).toHaveCount(1); await context.close();
@@ -153,6 +154,7 @@ test('P707 a handover: each item recorded with its evidence, a reason for not ap
   await expect(page.getByTestId('hd-assets').getByRole('region')).toHaveAttribute('aria-label', 'Client Asset Register');
   // the dossier index: its scope stated, downloaded, and said so
   await expect(page.getByTestId('hd-dossier-scope')).toContainText('10 checklist item(s)');
+  await openSecondaryActions(page);
   expect(await download(page, 'hd-dossier-csv')).toContain('OM_MANUAL'); await expect(page.getByTestId('hd-exported')).toContainText('10 item(s)');
   await noOverflow(page);
   // the page is reached from the handovers, not the menu
