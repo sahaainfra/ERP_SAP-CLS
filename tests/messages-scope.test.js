@@ -1,6 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { useMessageClock } from './helpers/message_clock.mjs';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -16,11 +15,10 @@ const PW = 'Tr0ub4dor&3-Excavator';
 const M = '/api/v1/msg';
 const idem = () => ({ 'idempotency-key': `s-${Math.random().toString(36).slice(2, 12)}` });
 
-test('BR-01 AC-04 project and site channels take their members from active assignments, and lose them when an assignment ends; the real-time room follows the same rule', async (t) => {
+test('BR-01 AC-04 project and site channels take their members from active assignments, and lose them when an assignment ends; the real-time room follows the same rule', async () => {
   const storage = mkdtempSync(join(tmpdir(), 'erp-msg-scope-'));
   const api = await startApi({ AUTH_MODE: 'iam' }, { storagePath: storage, logger: createLogger({ write: () => {} }), identityOptions: { passwordCost: { memory: 8, passes: 1 } } });
   try {
-    useMessageClock(t, api.db);
     const store = createUserStore({ db: api.db, identity: identityOf(api.db) });
     api.db.prepare("INSERT INTO iam_auth_policy (company_id, settings_json, created_by, source_type) VALUES (1, ?, 'test', 'seed')").run(JSON.stringify({ mfa: { enforced: false } }));
     const http = async (method, path, { token, body } = {}) => {

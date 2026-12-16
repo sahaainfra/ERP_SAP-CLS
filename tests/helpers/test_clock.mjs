@@ -8,7 +8,8 @@
 //
 // Loaded with  NODE_OPTIONS=--import=./tests/helpers/test_clock.mjs  (the clock job in .github/workflows/ci.yml), this module
 // moves Date.now() and `new Date()` of the test process to ERP_TEST_NOW and lets time run on from there, so test and application
-// agree on the day. Timers, performance.now() and SQLite's own datetime('now') keep the real clock. Without ERP_TEST_NOW, or with
+// agree on the day. memoryDb also aligns two-argument strftime defaults and triggers in these tests. Timers, performance.now()
+// and SQLite's own datetime('now') keep the real clock. Without ERP_TEST_NOW, or with
 // NODE_ENV=production, it does nothing.
 const fixed = process.env.ERP_TEST_NOW && process.env.NODE_ENV !== 'production' ? Date.parse(process.env.ERP_TEST_NOW) : Number.NaN;
 const clock = { offset: 0 };

@@ -1,7 +1,6 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { useMessageClock } from './helpers/message_clock.mjs';
-import { createHmac } from 'node:crypto';
+import { useSqliteClock } from './helpers/sqlite_clock.mjs';
 import '../src/server/modules/registry.js';
 import { realtimeOf } from '../src/server/platform/realtime/index.js';
 import { messagesOf } from '../src/server/modules/msg/messages.js';
@@ -115,9 +114,8 @@ test('T-01 FR-02 receipts: sent, delivered, read for the sender of a group messa
   void api;
 });
 
-test('T-02 FR-03 search: by text, sender, date and kind across my conversations, with a jump to the message in context; never what was said while I was out, never a conversation I am not in', async (t) => {
+test('T-02 FR-03 search: by text, sender, date and kind across my conversations, with a jump to the message in context; never what was said while I was out, never a conversation I am not in', async () => {
   const { api, call, group, say, msgs } = await setup();
-  useMessageClock(t, api.db);
   const g = await group(pd, 'Plant', ['pm1', 'se1']);
   const other = await group(pd, 'Private', ['pm1']);
   await say(pd, g, 'Crane 12 arrives Monday');
@@ -257,7 +255,10 @@ test('FR-09 legal hold and retention: a held conversation keeps everything; rete
 
 test('FR-08 BR-02 calls: ringing, joining, signalling between the two, decline, end with the duration in the conversation, a missed call, a limit, TURN credentials, never recorded', async (t) => {
   const { api, call, group, events, setConfig, msgs, say } = await setup();
-  useMessageClock(t, api.db);
+  // Freeze this fixture so the TURN response can be checked against an
+  // independent known answer, including the exact one-hour expiry.
+  if (!Date.__erpTestClock) useSqliteClock(api.db);
+  t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 10, 15, 6) });
   const dm = (await call(pd, 'POST', '/conversations', { type: 'DIRECT', members: ['pm1'] })).json.data.id;
   const started = await call(pd, 'POST', `/conversations/${dm}/calls`, { type: 'VIDEO' });
   assert.equal(started.status, 201, JSON.stringify(started.json));
@@ -311,10 +312,8 @@ test('FR-08 BR-02 calls: ringing, joining, signalling between the two, decline, 
   const dm2 = (await call(pd, 'POST', '/conversations', { type: 'DIRECT', members: ['se1'] })).json.data.id;
   const ice = (await call(pd, 'POST', `/conversations/${dm2}/calls`, { type: 'AUDIO' })).json.data.iceServers;
   assert.deepEqual(ice[0], { urls: ['stun:stun.example.com:3478'] });
-  const [exp, who] = ice[1].username.split(':');
-  assert.equal(who, 'pd1');
-  assert.ok(Number(exp) > Date.now() / 1000 + 3500);
-  assert.equal(ice[1].credential, createHmac('sha1', 'shared-secret').update(ice[1].username).digest('base64'));
+  assert.equal(ice[1].username, '1794726000:pd1');
+  assert.equal(ice[1].credential, 'qBUfBGeMOSYDeWvj9uxUXyyttuU=');
   // an external provider: a room address, no signalling here
   await call(pd, 'POST', `/calls/${(await call(pd, 'GET', `/conversations/${dm2}/calls`)).json.data.active}/end`);
   setConfig({ callProvider: 'EXTERNAL', providerBaseUrl: 'https://meet.example.com' });
