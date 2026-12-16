@@ -1,4 +1,29 @@
-# Paused checkpoint · Prompt 17 in progress, Prompt 18 queued
+# Resume point · Prompt 16 awaiting GitHub approval
+
+**16 December 2026 UTC** · The latest request requires completing and merging Prompt 16 before resuming Prompt 17. Prompt 18 follows full verification of Prompt 17. The handoffs below describe earlier sessions. Use this section for current sequencing.
+
+## Source and environment
+
+- Fetched `checkpoint/ui-light-17-20261216-0052` from [sahaainfra/ERP_SAP-CLS](https://github.com/sahaainfra/ERP_SAP-CLS) and confirmed its full SHA `0125bb8cf533a7f2be9833cf53b27352f09184ed` twice. Created `resume/ui-light-17-20261216-verified` from that SHA. The 77 source and translation files for the partial Prompt 17 work are preserved. The checkpoint also carried the previous handoff.
+- The primary workspace is `/workspace/ERP_SAP-CLS`. Node 24.22.3, npm 11.19.1 and system Chromium were available. Installed 329 packages with `npm ci --cache /tmp/erp-17-npm-cache --no-audit --no-fund` and checked the dependency tree. On fresh machines use the same command with a writable cache. Use `npm run dev` for API and Vite or the commands below for production and verification. The local checks used fresh test databases.
+- Only the Prompt 16 brief was found in this workspace. The Prompt 17 and 18 briefs and the newer evidence archives listed in the historical handoff were absent. The ignored coverage file here has 30 Prompt 16, 44 Prompt 17 and 47 Prompt 18 rows, with none of those rows marked. It predates the completed Prompt 16 review work described below. Preserve it before regenerating coverage. Recover the full briefs and the later evidence where available.
+
+## Saved verification milestone
+
+This documentation checkpoint is `checkpoint/ui-light-17-20261216-0124`. All verification processes ended normally. There are no active jobs to resume. The independent PR checkout passed 25 regression stages, three client stages, 163 focused tests and all 522 comparisons with updates disabled. The job summary and local results are in `/workspace/PR167-verification.zip`. Both ZIP files are local deliverables. The original GitHub report and raw log downloads returned HTTP 403. The PR still had zero reviews and a failing dependency check on the last remote query. Prompt 17 implementation and Prompt 18 remain pending.
+
+## PR #167 and the next action
+
+[PR #167](https://github.com/sahaainfra/ERP_SAP-CLS/pull/167) is open from `resume/ui-light-16-verified` at `78adefb8cdaa6113e2b29e4801051b8ef78492bc` against `main` at `fc63c5029a9436b4f652ce004605132cfc11aae3`. Its head is the direct parent of the supplied Prompt 17 checkpoint. Verification used an isolated checkout of the PR head in `/tmp/erp-pr167-0052`. See the December 16 entry in `NOTES-ui.md` for results and limitations.
+
+1. The owner needs to enable Dependency graph under [repository security settings](https://github.com/sahaainfra/ERP_SAP-CLS/settings/security_analysis) and allow indexing. GitHub reports no manifests, the dependency comparison returned HTTP 403 and the settings page could not be opened in the Cloud browser. This is the repository issue tracked as D-840 and D-970. After checking the current head, rerun the failed dependency-review job and verify its result. For the current run use `gh run rerun 49679148009 --failed` if supported, or use the failed job's GitHub Actions page.
+2. Obtain a second person's review under `docs/erp/E2E_EVIDENCE.md` §3. The only collaborator and CODEOWNER returned was the PR author. GitHub listed zero requested or suggested reviewers and zero submitted reviews. A design or module owner needs to compare all proposed references at native size, approve the light, dark and high-contrast sets on GitHub and identify the reviewed commit. Record that approval in the part's completion document. The local reviewer archive is `/workspace/PR167-visual-review.zip`. It contains the images and hashes, and can be regenerated from the PR and its base. It is outside Git.
+3. Verify the current head, all applicable checks and approval immediately before merging PR #167. Verify the resulting main commit. Then create a working branch from the latest saved checkpoint and integrate the verified main history while preserving the Prompt 17 work. Keep unfinished Prompt 17 changes out of PR #167.
+4. The first Prompt 17 fix remains the scope of `calHolidaysFields` in `HolidaysPage.jsx`. Follow the setup, remaining tasks and checks in the historical Prompt 17 section below. Do not start finance until Prompt 17 is complete.
+
+---
+
+# Historical checkpoint · Prompt 17 in progress, Prompt 18 queued
 
 **16 December 2026 UTC** · Development paused at the user's request. This is unfinished work with a known lint failure. No merge, release, baseline acceptance or route completion is implied.
 
