@@ -1,3 +1,4 @@
+import { scenarioDay } from './helpers/scenario_day.mjs';
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { U, attachFile, key, ready } from './qa-helpers.js';
@@ -8,7 +9,8 @@ const opened = [];
 after(async () => { for (const api of opened) { await api.close(); api.db.close(); } });
 const C = '/api/v1/close/commissioning';
 
-test('26.01 commissioning: readiness, certificates through the workflow and the client, scope and flag', async () => {
+test('26.01 commissioning: readiness, certificates through the workflow and the client, scope and flag', async (ctx) => {
+  scenarioDay(ctx, '2026-11-25');
   const r = await ready(opened);
   const call = (who, method, path, body) => r.api.call(method, `${C}${path}`, { ...who, headers: key(), body });
   const okay = (res, status = 200) => { assert.equal(res.status, status, JSON.stringify(res.json)); return res.json.data; };

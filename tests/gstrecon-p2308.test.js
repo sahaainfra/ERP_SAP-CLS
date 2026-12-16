@@ -1,3 +1,4 @@
+import { scenarioDay } from './helpers/scenario_day.mjs';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { ready as qaReady, as, fill, key, U as QU } from './qa-helpers.js';
@@ -144,7 +145,8 @@ test('ITC review: eligible, held, blocked, override with a reason, reversal beyo
   assert.equal((await w.call(U.se, 'GET', '/compliance-calendar')).status, 403);
 });
 
-test('D-738 ITC reversed for an unpaid vendor is claimed again once paid; GSTR-3B set-off by head with interest and late fee', async () => {
+test('D-738 ITC reversed for an unpaid vendor is claimed again once paid; GSTR-3B set-off by head with interest and late fee', async (ctx) => {
+  scenarioDay(ctx, '2026-11-25');
   const w = await world(); const d = w.d;
   const paid = w.bill(w.v1, 'INV/R1', '2026-01-10', 50000, 9000, { paid: 5900000 }); // fully paid since
   const rv0 = fill(d, 'gst_itc_reviews', { company_id: 1, doc_no: 'ITC/JUL', period: '2026-07', status: 'APPROVED', reversed_paise: 900000 }); fill(d, 'gst_itc_review_lines', { company_id: 1, review_id: rv0, bill_id: paid, supplier_gstin: V1, decision: 'REVERSED_UNPAID_180', tax_paise: 900000, reverse_paise: 900000 });

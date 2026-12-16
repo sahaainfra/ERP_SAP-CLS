@@ -90,7 +90,7 @@ test('FR-04 T-01 the contractor safety score from live data: inductions, PPE pas
   r.d.prepare("UPDATE hse_observations SET created_at = '2026-11-30T19:00:00.000Z' WHERE responsible_id = ?").run(sub);
   const month = async (p) => (await r.call(U.pm, 'GET', `/contractor-scores?period=${p}`)).json.data.rows.find((x) => x.partnerId === sub).violations;
   assert.deepEqual([await month('2026-11'), await month('2026-12')], [0, 2]);
-  r.d.prepare("UPDATE hse_observations SET created_at = datetime('now') WHERE responsible_id = ?").run(sub);
+  r.d.prepare('UPDATE hse_observations SET created_at = ? WHERE responsible_id = ?').run(new Date().toISOString(), sub);
   r.setParam('hse.contractor.weight_violation', '10', 'integer'); assert.equal((await r.call(U.pm, 'GET', '/contractor-scores')).json.data.rows.find((x) => x.partnerId === sub).score, row.score - 10);
   assert.equal((await r.call(U.hsee, 'GET', '/contractor-scores?period=2024-02')).json.data.asOf, '2024-02-29');
   assert.equal(res.asOf, plusDay(0));

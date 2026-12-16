@@ -1,3 +1,4 @@
+import { scenarioDay } from './helpers/scenario_day.mjs';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { ready, as, fill, key, U as QU } from './qa-helpers.js';
@@ -63,7 +64,8 @@ function payroll(d, companyId) {
   return { run, e1, e2 };
 }
 
-test('AC-01 the statutory chain on a locked payroll: the ECR file tied to the payroll, a filing approved PAY → ACCMGR → CFO, the challan, a late payment flagged, duplicates refused, the rights', async () => {
+test('AC-01 the statutory chain on a locked payroll: the ECR file tied to the payroll, a filing approved PAY → ACCMGR → CFO, the challan, a late payment flagged, duplicates refused, the rights', async (ctx) => {
+  scenarioDay(ctx, '2026-11-25');
   const r = await ready(opened, { users: Object.values(U) }); const d = r.d; const call = (who, method, path, body, k = key()) => r.api.call(method, `${P}${path}`, { ...who, headers: k, body });
   const pay = payroll(d, 1);
   // the ECR file: the record layout is checked and the totals tie to the locked payroll

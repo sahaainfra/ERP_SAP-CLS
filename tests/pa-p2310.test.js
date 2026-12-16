@@ -1,3 +1,4 @@
+import { todayIST } from '../src/shared/dates.js';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { ready as qaReady, as, fill, key, U as QU } from './qa-helpers.js';
@@ -49,7 +50,9 @@ test('AC-01 monthly recognition prepared, approved by ACCMGR and CFO, posted as 
   assert.equal((await w.call(U.se, 'POST', '/revenue-recognition', { projectId: w.A, period: '2026-10' })).status, 403);
   assert.equal((await w.call(U.pm, 'POST', '/revenue-recognition', { projectId: w.A, period: '2026-10' })).status, 403);
   assert.equal((await w.call(U.pcm, 'POST', '/revenue-recognition', { projectId: w.B, period: '2026-10' })).status, 400, 'project B has no contract');
-  assert.equal((await w.call(U.pcm, 'POST', '/revenue-recognition', { projectId: w.A, period: '2027-01' })).status, 400, 'not a month to come');
+  const [year, month] = todayIST().split('-').map(Number);
+  const nextMonth = new Date(Date.UTC(year, month, 1)).toISOString().slice(0, 7);
+  assert.equal((await w.call(U.pcm, 'POST', '/revenue-recognition', { projectId: w.A, period: nextMonth })).status, 400, 'not a month to come');
   const pv = await w.call(U.pcm, 'POST', '/revenue-recognition/preview', { projectId: w.A, period: '2026-10' }); assert.equal(pv.status, 200, JSON.stringify(pv.json)); assert.equal(w.d.prepare('SELECT COUNT(*) AS n FROM pa_revenue_recognition').get().n, 0, 'a preview saves nothing');
   const c = await w.call(U.pcm, 'POST', '/revenue-recognition', { projectId: w.A, period: '2026-10' }); assert.equal(c.status, 201, JSON.stringify(c.json)); let x = c.json.data;
   assert.deepEqual([x.costToDate, x.eac, x.eacSource, x.pocPct, x.contractRevenue, x.recognisedCum, x.recognisedPeriod, x.billed, x.unbilled, x.excess, x.lossProvision], [200000, 800000, 'BUDGET', 25, 1000000, 250000, 250000, 300000, 0, 50000, 0]);

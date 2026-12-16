@@ -1,3 +1,4 @@
+import { scenarioDay } from './helpers/scenario_day.mjs';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import '../src/server/modules/registry.js';
@@ -148,7 +149,7 @@ test('FR-02 FR-03 the rules of a type: balance, longest run, certificate, gender
 
 test('FR-03 FR-04 BR-03 apply, approve, cancel: the ledger is charged and given back, the register shows leave, the approver is covered, and the team sees the clash', async (ctx) => {
   // August has already started, while December must still be cancellable.
-  ctx.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 10, 2, 6) });
+  scenarioDay(ctx, '2026-11-02');
   const t = await setup(3);
   const [e1, e2] = t.emps;
   await t.accrue('2026-01-01', '2026-12-31');
@@ -216,7 +217,8 @@ test('FR-03 FR-04 BR-03 apply, approve, cancel: the ledger is charged and given 
   assert.equal((await t.api.raw('GET', `${H}/applications/${app.id}/print`, emp(1))).status, 200);
 });
 
-test('FR-04 the chain: the HR manager also decides beyond 10 days or for a special type; delegation covers the approver while on leave', async () => {
+test('FR-04 the chain: the HR manager also decides beyond 10 days or for a special type; delegation covers the approver while on leave', async (ctx) => {
+  scenarioDay(ctx, '2026-11-25');
   const t = await setup(2);
   const [e1] = t.emps;
   await t.accrue('2026-01-01', '2026-12-31');
@@ -293,7 +295,8 @@ test('FR-06 comp-off earned by working on a day off is credited once, valid for 
   assert.equal(svc.lapseCompOff(1, '2026-12-01').lapsed, 0, 'what was used is not lapsed');
 });
 
-test('FR-08 AC-01 year-end: encash up to the limit, carry forward up to the limit, lapse the rest; once; not while applications wait; the payroll inputs go out', async () => {
+test('FR-08 AC-01 year-end: encash up to the limit, carry forward up to the limit, lapse the rest; once; not while applications wait; the payroll inputs go out', async (ctx) => {
+  scenarioDay(ctx, '2026-11-25');
   const t = await setup(2);
   const [e1, e2] = t.emps;
   t.api.db.prepare("UPDATE hr_employees SET doj = '2025-01-01'").run();
@@ -329,7 +332,8 @@ test('FR-08 AC-01 year-end: encash up to the limit, carry forward up to the limi
   assert.equal((await t.call(hr1, 'GET', `${H}/leave/year-end`)).json.data[0].year, 2025);
 });
 
-test('FR-01 FR-07 AC-03 types are configured by HR; the team calendar and the balance report are scoped and exported; nobody sees the leave of others', async () => {
+test('FR-01 FR-07 AC-03 types are configured by HR; the team calendar and the balance report are scoped and exported; nobody sees the leave of others', async (ctx) => {
+  scenarioDay(ctx, '2026-11-25');
   const t = await setup(3);
   const [e1, e2] = t.emps;
   await t.accrue('2026-01-01', '2026-12-31');
