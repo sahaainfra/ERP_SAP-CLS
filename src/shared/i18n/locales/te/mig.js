@@ -1,5 +1,6 @@
 // తెలుగు పాఠం of the area "mig" (part 166.3; one file per area since PACK-59, as for Hindi and English, so no chunk of the Telugu text passes the bundle budget).
 export default {
+  "migration.glCodeAccountcode": "GL Code,accountCode",
     "title": "మైగ్రేషన్ కాక్‌పిట్",
     "subtitle": "పాత వ్యవస్థ నుండి మార్పు ప్రణాళిక: ప్రతి ఆబ్జెక్ట్ దాని యజమాని మరియు క్రమంతో, దాని మ్యాపింగ్, సరిపోలికతో ట్రయల్ లోడ్‌లు, యజమాని ఆమోదం మరియు కట్-ఓవర్ వ్యవధిలో చివరి లోడ్.",
     "desk": "మైగ్రేషన్ డెస్క్ పని: మ్యాపింగ్ మరియు లోడ్‌ల కోసం కంప్యూటర్ వాడండి. ఫోన్‌లో బోర్డు ఒకదాని కింద ఒకటి కనిపిస్తుంది.",

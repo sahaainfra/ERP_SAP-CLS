@@ -1,3 +1,6 @@
+import { ActionBar } from '../../platform/forms/layout.jsx';
+import Truncate from '../../platform/design/Truncate.jsx';
+import ReportTable from './ReportTable.jsx';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../platform/api/index.js';
@@ -11,7 +14,7 @@ import { Field, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { useSearch } from '../eng/common.js';
 import { downloadReport } from '../bi/api.js';
 import { Missing } from '../ai/aiParts.jsx';
-import { ExportOutcome, FormErrors, Scroll, check, onFields, summary, useAdmAct, useExport } from './adminParts.jsx';
+import { ExportOutcome, FormErrors, check, onFields, summary, useAdmAct, useExport } from './adminParts.jsx';
 
 // Part 29.05: the Migration Cockpit (board, UI v3 §3.6). Objects move from planned through trial loads (run and rolled back, with their
 // reconciliation) and the owner's sign-off to the final load in the cut-over freeze. Migration is desk work: on a phone the board stacks.
@@ -91,7 +94,7 @@ function ObjectPanel({ code, board }) {
     else act.setError((e) => onFields(e, { csv: 'mig-csv', controls: 'mig-count' }));
   };
   const labels = { 'mig-comment': t('comment'), 'mig-reason': t('signReason'), 'mig-rename': t('rename'), 'mig-csv': t('csv'), 'mig-dr': t('cDebit'), 'mig-cr': t('cCredit'), 'mig-sv': t('cStock'), 'mig-total': t('op.total'), 'mig-asof': t('op.asOf'), 'mig-count': t('cCount') };
-  const reload = act.error?.status === 409 ? <button type="button" className="btn" onClick={() => act.reload()} data-testid="mig-reload">{t('reload')}</button> : null;
+  const reload = act.error?.status === 409 ? <button type="button" className="btn" onClick={() => act.reload()} data-testid="mig-reload"><Truncate text={t('reload')} /></button> : null;
   return <Card title={`${o.name} · ${o.code}`} subtitle={t('objSub', { kind: o.kindLabel, phase: t(`ph.${o.phase}`), seq: o.sequence, owner: o.ownerRole })} testid="mig-object">
     <p className="small"><StatusBadge status={TONE[o.status]} label={t(`st.${o.status}`)} size="sm" /> · {t('trials', { n: o.trialsPassed, of: o.trialsNeeded, v: o.mappingVersion })}{o.signedOffBy ? ` · ${t('signedBy', { who: o.signedOffBy })}` : ''}</p>
     <Notice text={notice} testid="mig-notice" />
@@ -100,15 +103,15 @@ function ObjectPanel({ code, board }) {
       <FormErrors error={err('act')} labels={labels} testid="mig-act-errors" action={reload} />
       <Field name="mig-comment" label={t('comment')} error={err('act')}><input id="mig-comment" name="mig-comment" value={comment} onChange={(e) => setComment(e.target.value)} maxLength={500} /></Field>
       <p className="muted small" id="mig-act-note">{t('signNote')}</p>
-      <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={act.busy} aria-describedby="mig-act-note" data-testid="mig-approve">{t('signOff')}</button>
-        <button type="button" className="btn" disabled={act.busy} onClick={() => decide('return')} data-testid="mig-return">{t('return')}</button></div>
+      <ActionBar><button type="submit" className="btn btn-primary" disabled={act.busy} aria-describedby="mig-act-note" data-testid="mig-approve"><Truncate text={t('signOff')} /></button>
+        <button type="button" className="btn" disabled={act.busy} onClick={() => decide('return')} data-testid="mig-return"><Truncate text={t('return')} /></button></ActionBar>
     </form>}
     {board.canManage && ['TRIAL', 'READY'].includes(o.status) && <form className="mig-form" noValidate onSubmit={(e) => { e.preventDefault(); askSignOff(); }} aria-busy={act.busy}>
       <FormErrors error={err('ask')} labels={labels} testid="mig-ask-errors" action={reload} />
       <Field name="mig-reason" label={t('signReason')} error={err('ask')}><input id="mig-reason" name="mig-reason" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} /></Field>
-      <button type="submit" className="btn" disabled={act.busy} data-testid="mig-ask">{t('askSignOff')}</button>
+      <button type="submit" className="btn" disabled={act.busy} data-testid="mig-ask"><Truncate text={t('askSignOff')} /></button>
     </form>}
-    <details className="mig-section" open={!o.runs.length}><summary>{t('mapping', { v: o.mappingVersion })}</summary>
+    <details className="mig-section" open={!o.runs.length}><summary><Truncate text={t('mapping', { v: o.mappingVersion })} /></summary>
       <form noValidate onSubmit={(e) => { e.preventDefault(); saveMap(); }} aria-busy={act.busy}>
         <p className="muted small">{t('mappingHelp')}</p>
         <FormErrors error={err('map')} labels={labels} testid="mig-map-errors" action={reload} />
@@ -122,14 +125,14 @@ function ObjectPanel({ code, board }) {
           </div>
         </fieldset>)}
         <div className="actions-row">
-          {board.canManage && <button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="mig-save-map">{t('saveMapping')}</button>}
-          <button type="button" className="btn" disabled={files.busy} onClick={() => files.get(() => downloadReport(`/api/v1/admin/migration/objects/${code}/mapping/export`, `mapping-${code}.xlsx`), t('x.mapping', { code }))} data-testid="mig-map-xlsx">{files.busy ? t('x.saving') : t('mappingXlsx')}</button>
-          {board.openings && <button type="button" className="btn" onClick={() => files.get(() => downloadReport(`/api/v1/admin/migration/templates/${o.kind}?format=xlsx`, `template-${o.kind.toLowerCase()}.xlsx`), t('x.template', { kind: o.kindLabel }))} disabled={files.busy} data-testid="mig-template">{t('op.template')}</button>}
+          {board.canManage && <button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="mig-save-map"><Truncate text={t('saveMapping')} /></button>}
+          <button type="button" className="btn" disabled={files.busy} onClick={() => files.get(() => downloadReport(`/api/v1/admin/migration/objects/${code}/mapping/export`, `mapping-${code}.xlsx`), t('x.mapping', { code }))} data-testid="mig-map-xlsx"><Truncate text={files.busy ? t('x.saving') : t('mappingXlsx')} /></button>
+          {board.openings && <button type="button" className="btn" onClick={() => files.get(() => downloadReport(`/api/v1/admin/migration/templates/${o.kind}?format=xlsx`, `template-${o.kind.toLowerCase()}.xlsx`), t('x.template', { kind: o.kindLabel }))} disabled={files.busy} data-testid="mig-template"><Truncate text={t('op.template')} /></button>}
         </div>
       </form>
     </details>
     {o.canRun ? <form className="mig-section" noValidate onSubmit={(e) => { e.preventDefault(); doRun(); }} aria-busy={act.busy} data-testid="mig-run">
-      <h3 className="mig-h">{t('load')}</h3>
+      <h3 className="mig-h"><Truncate lines={2} text={t('load')} /></h3>
       <FormErrors error={err('run')} labels={labels} testid="mig-run-errors" action={reload} />
       <div className="mig-form">
         <Field name="mig-type" label={t('loadType')}><select id="mig-type" value={run.type} onChange={(e) => setRun({ ...run, type: e.target.value })}>{o.status !== 'LOADED' && <option value="TRIAL">{t('trial')}</option>}<option value="FINAL">{t('final')}</option></select></Field>
@@ -149,17 +152,23 @@ function ObjectPanel({ code, board }) {
         {(SIDES[o.kind] ?? []).map((side) => <Field key={side} name={`mig-acct-${side}`} label={t(`op.account.${side}`)}><input id={`mig-acct-${side}`} value={run.accounts[side] ?? ''} maxLength={40} onChange={(e) => setRun({ ...run, accounts: { ...run.accounts, [side]: e.target.value } })} /></Field>)}
       </div>
       <p className="muted small" id="mig-run-note">{run.type === 'TRIAL' ? t('trialNote') : t('finalNote')}</p>
-      <button type="submit" className="btn btn-primary" disabled={act.busy} aria-describedby="mig-run-note" data-testid="mig-go">{act.busy && at === 'run' ? t('loading') : run.type === 'TRIAL' ? t('runTrial') : t('runFinal')}</button>
+      <button type="submit" className="btn btn-primary" disabled={act.busy} aria-describedby="mig-run-note" data-testid="mig-go"><Truncate text={act.busy && at === 'run' ? t('loading') : run.type === 'TRIAL' ? t('runTrial') : t('runFinal')} /></button>
     </form> : null}
-    <h3 className="mig-h">{t('runs')}</h3>
+    <h3 className="mig-h"><Truncate lines={2} text={t('runs')} /></h3>
     <p className="muted small" data-testid="mig-runs-scope">{t('runs.scope', { n: number(o.runs.length, { decimals: 0 }), passed: number(o.trialsPassed, { decimals: 0 }) })}</p>
     {!o.runs.length ? <p className="muted">{t('noRuns')}</p> : <ul className="mig-runs">{o.runs.map((r) => <li key={r.id} className="mig-card" data-testid="mig-runrow">
       <div className="actions-row"><strong>{t(`rt.${r.type}`)}{r.mode === 'DELTA' ? ` · ${t('deltaShort')}` : ''}</strong><StatusBadge status={RUN[r.status]} label={t(`rs.${r.status}`)} size="sm" /></div>
       <p className="muted small">{dateTime(r.startedAt)} · {r.by} · {t('runCounts', { legacy: number(r.legacyRows, { decimals: 0 }), rec: number(r.records, { decimals: 0 }), err: number(r.errors, { decimals: 0 }), drop: number(r.dropped, { decimals: 0 }), v: r.mappingVersion })}</p>
-      {r.reconciliation.length > 0 && <Scroll label={t('recon')}><table className="mig-recon"><caption className="sr-only">{t('recon')}</caption><thead><tr><th scope="col">{t('check')}</th><th scope="col">{t('legacy')}</th><th scope="col">{t('migrated')}</th><th scope="col">{t('result')}</th></tr></thead>
-        <tbody>{r.reconciliation.map((x) => <tr key={x.check} className={x.ok ? '' : 'mig-off'}><td>{x.check}</td><td>{x.legacy}</td><td>{x.migrated}</td><td>{x.ok ? `✓ ${t('ok')}` : `✗ ${t('off')}`}</td></tr>)}</tbody></table></Scroll>}
+      {r.reconciliation.length > 0 && <ReportTable title={t('recon')} className="mig-recon" rows={r.reconciliation} columns={[
+        { key: 'check', label: t('check') },
+        { key: 'legacy', label: t('legacy'), type: 'number' },
+        { key: 'migrated', label: t('migrated'), type: 'number' },
+        { key: 'ok', label: t('result'), value: x => t(x.ok ? 'ok' : 'off') },
+      ]}>
+        {(x) => <tr key={x.check} className={x.ok ? '' : 'mig-off'}><td data-label={t('check')}>{x.check}</td><td data-label={t('legacy')}>{x.legacy}</td><td data-label={t('migrated')}>{x.migrated}</td><td data-label={t('result')}>{x.ok ? `✓ ${t('ok')}` : `✗ ${t('off')}`}</td></tr>}
+      </ReportTable>}
       {r.problems.slice(0, 5).map((p, i) => <p key={i} className="small mig-problem">{p.line ? t('rowN', { n: p.line }) : ''}{p.errors.map((e) => e.message).join(' ')}</p>)}
-      {board.openings && <button type="button" className="btn" onClick={() => files.get(() => downloadReport(`/api/v1/admin/migration/runs/${r.id}/report?format=xlsx`, `migration-run-${r.id}.xlsx`), t('x.report', { id: r.id }))} disabled={files.busy} data-testid="mig-run-report">{t('op.report')}</button>}
+      {board.openings && <button type="button" className="btn" onClick={() => files.get(() => downloadReport(`/api/v1/admin/migration/runs/${r.id}/report?format=xlsx`, `migration-run-${r.id}.xlsx`), t('x.report', { id: r.id }))} disabled={files.busy} data-testid="mig-run-report"><Truncate text={t('op.report')} /></button>}
     </li>)}</ul>}
   </Card>;
 }
@@ -175,8 +184,8 @@ function SignoffSheet({ board }) {
     <div className="mig-form">
       <Field name="mig-sheet-module" label={t('op.module')}><select id="mig-sheet-module" value={module} onChange={(e) => setModule(e.target.value)}><option value="">{t('op.allModules')}</option>{board.modules.map((m) => <option key={m} value={m}>{t(`op.mod.${m}`)}</option>)}</select></Field>
     </div>
-    <div className="actions-row"><button type="button" className="btn" onClick={() => dl('xlsx')} disabled={x.busy} data-testid="mig-sheet-xlsx">{t('op.sheetXlsx')}</button>
-      <button type="button" className="btn" onClick={() => dl('pdf')} disabled={x.busy} data-testid="mig-sheet-pdf">{t('op.sheetPdf')}</button></div>
+    <div className="actions-row"><button type="button" className="btn" onClick={() => dl('xlsx')} disabled={x.busy} data-testid="mig-sheet-xlsx"><Truncate text={t('op.sheetXlsx')} /></button>
+      <button type="button" className="btn" onClick={() => dl('pdf')} disabled={x.busy} data-testid="mig-sheet-pdf"><Truncate text={t('op.sheetPdf')} /></button></div>
     <ExportOutcome x={x} testid="mig-sheet-outcome" />
   </Card>;
 }
@@ -207,7 +216,7 @@ function Cutover({ board }) {
       <Field name="mig-c-to" label={t('freezeTo')} error={act.error}><input id="mig-c-to" name="mig-c-to" type="datetime-local" value={f.freezeTo} onChange={(e) => setF({ ...f, freezeTo: e.target.value })} /></Field>
       <Field name="mig-c-rb" label={t('rollback')} error={act.error}><input id="mig-c-rb" name="mig-c-rb" value={f.rollbackPoint} onChange={(e) => setF({ ...f, rollbackPoint: e.target.value })} maxLength={500} /></Field>
       <p className="muted small">{t('cutNote')}</p>
-      <button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="mig-plan-cutover">{t('planCutover')}</button>
+      <button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="mig-plan-cutover"><Truncate text={t('planCutover')} /></button>
     </form>
   </Card> : null;
   return <Card title={`${t('cutover')} · ${c.name}`} subtitle={t('window', { from: dateTime(c.freezeFrom), to: dateTime(c.freezeTo) })} testid="mig-cutover">
@@ -217,13 +226,13 @@ function Cutover({ board }) {
     <p className="muted small" data-testid="mig-steps-scope">{t('steps.scope', { done: c.steps.filter((s) => s.done).length, n: c.steps.length })}</p>
     <ol className="mig-steps">{c.steps.map((s) => <li key={s.no}><label className="mig-check"><input type="checkbox" checked={s.done} disabled={!board.canManage || c.status === 'CLOSED' || act.busy} onChange={() => step(s)} /> {s.title}</label>{s.done && <span className="muted small"> · {s.by}, {dateTime(s.at)}</span>}</li>)}</ol>
     {board.canManage && <div className="actions-row">
-      {c.status === 'PLANNED' && <button type="button" className="btn btn-primary" disabled={act.busy} onClick={() => status('FROZEN')} data-testid="mig-freeze">{t('freeze')}</button>}
-      {c.status !== 'CLOSED' && !asking && <button type="button" className="btn" disabled={act.busy} onClick={() => setAsking(true)} data-testid="mig-close">{t('close')}</button>}
+      {c.status === 'PLANNED' && <button type="button" className="btn btn-primary" disabled={act.busy} onClick={() => status('FROZEN')} data-testid="mig-freeze"><Truncate text={t('freeze')} /></button>}
+      {c.status !== 'CLOSED' && !asking && <button type="button" className="btn" disabled={act.busy} onClick={() => setAsking(true)} data-testid="mig-close"><Truncate text={t('close')} /></button>}
     </div>}
     {asking && <div className="mig-confirm" role="group" aria-label={t('close')} data-testid="mig-close-confirm">
       <p className="small">{t('closeAsk', { done: c.steps.filter((s) => s.done).length, n: c.steps.length })}</p>
-      <div className="actions-row"><button type="button" className="btn" onClick={() => setAsking(false)}>{t('keepOpen')}</button>
-        <button type="button" className="btn btn-primary" disabled={act.busy} onClick={() => status('CLOSED')} data-testid="mig-close-yes">{t('closeYes')}</button></div>
+      <div className="actions-row"><button type="button" className="btn" onClick={() => setAsking(false)}><Truncate text={t('keepOpen')} /></button>
+        <button type="button" className="btn btn-primary" disabled={act.busy} onClick={() => status('CLOSED')} data-testid="mig-close-yes"><Truncate text={t('closeYes')} /></button></div>
     </div>}
   </Card>;
 }
@@ -241,7 +250,7 @@ function PlanForm({ board }) {
     if (r) go({ object: r.data.code }); else act.setError((e) => onFields(e, { code: 'mig-p-code', name: 'mig-p-name', sequence: 'mig-p-seq', ownerRole: 'mig-p-owner', phase: 'mig-p-phase', kind: 'mig-p-kind' }));
   };
   const labels = { 'mig-p-code': t('code'), 'mig-p-name': t('name'), 'mig-p-seq': t('sequence'), 'mig-p-owner': t('owner'), 'mig-p-phase': t('phase'), 'mig-p-kind': t('kind') };
-  return <details className="mig-section"><summary>{t('planObject')}</summary>
+  return <details className="mig-section"><summary><Truncate text={t('planObject')} /></summary>
     <form className="mig-form" noValidate onSubmit={(e) => { e.preventDefault(); create(); }} aria-busy={act.busy}>
       <FormErrors error={act.error} labels={labels} testid="mig-plan-errors" />
       <Field name="mig-p-code" label={t('code')} error={act.error}><input id="mig-p-code" name="mig-p-code" value={f.code} onChange={(e) => setF({ ...f, code: e.target.value })} autoCapitalize="characters" maxLength={40} /></Field>
@@ -250,7 +259,7 @@ function PlanForm({ board }) {
       <Field name="mig-p-phase" label={t('phase')} error={act.error}><select id="mig-p-phase" name="mig-p-phase" value={f.phase} onChange={(e) => setF({ ...f, phase: e.target.value })}>{['MASTERS', 'OPEN_DOCUMENTS', 'BALANCES'].map((p) => <option key={p} value={p}>{t(`ph.${p}`)}</option>)}</select></Field>
       <Field name="mig-p-seq" label={t('sequence')} error={act.error}><input id="mig-p-seq" name="mig-p-seq" inputMode="numeric" value={f.sequence} onChange={(e) => setF({ ...f, sequence: e.target.value.replace(/\D/g, '') })} /></Field>
       <Field name="mig-p-owner" label={t('owner')} error={act.error}><input id="mig-p-owner" name="mig-p-owner" value={f.ownerRole} onChange={(e) => setF({ ...f, ownerRole: e.target.value.toUpperCase() })} maxLength={20} /></Field>
-      <button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="mig-add">{t('addObject')}</button>
+      <button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="mig-add"><Truncate text={t('addObject')} /></button>
     </form>
   </details>;
 }
@@ -262,10 +271,10 @@ function Figures({ d, at }) {
   const mine = d.rows.filter((r) => r.canSignOff);
   const lanes = LANES.map(([col, sts]) => [col, d.rows.filter((r) => sts.includes(r.status)).length]);
   const figures = [
-    ['mine', number(mine.length, { decimals: 0 }), t('k.mineHelp')],
-    ['objects', number(d.totals.objects, { decimals: 0 }), t('k.objectsHelp')],
-    ['signed', number(d.totals.signedOff, { decimals: 0 }), t('k.signedHelp')],
-    ['loaded', number(d.totals.loaded, { decimals: 0 }), t('k.loadedHelp')],
+    ['mine', number(mine.length, { decimals: 0 }), t('k.mineHelp'), mine.length],
+    ['objects', number(d.totals.objects, { decimals: 0 }), t('k.objectsHelp'), d.totals.objects],
+    ['signed', number(d.totals.signedOff, { decimals: 0 }), t('k.signedHelp'), d.totals.signedOff],
+    ['loaded', number(d.totals.loaded, { decimals: 0 }), t('k.loadedHelp'), d.totals.loaded],
     ['cutover', d.cutover ? t(`cs.${d.cutover.status}`) : t('k.none'), d.cutover?.name ?? t('k.noneHelp')],
   ];
   return <>
@@ -277,13 +286,21 @@ function Figures({ d, at }) {
       <KpiTile testid="mig-k-loaded" kind="count" label={t('k.loaded')} value={figures[3][1]} tone={d.totals.loaded === d.totals.objects && d.totals.objects ? 'success' : 'neutral'}>{figures[3][2]}</KpiTile>
       <KpiTile testid="mig-k-cutover" label={t('k.cutover')} value={figures[4][1]} tone={d.cutover?.status === 'FROZEN' ? 'warning' : 'neutral'}>{figures[4][2]}</KpiTile>
     </KpiRow>
-    <div className="actions-row"><button type="button" className="btn" aria-expanded={table} aria-controls="mig-figures" onClick={() => setTable(!table)} data-testid="mig-table-toggle">{table ? t('hideTable') : t('showTable')}</button></div>
-    {table && <Scroll label={t('table')}><table className="data-table" id="mig-figures" data-testid="mig-figures">
-      <caption className="sr-only">{t('table')}</caption>
-      <thead><tr><th scope="col">{t('figure')}</th><th scope="col" className="num">{t('value')}</th><th scope="col">{t('counts')}</th></tr></thead>
-      <tbody>{figures.map(([k, v, h]) => <tr key={k} data-key={k}><th scope="row">{t(`k.${k}`)}</th><td className="num" data-label={t('value')}>{v}</td><td data-label={t('counts')}>{h}</td></tr>)}
-        {lanes.map(([col, n]) => <tr key={col} data-key={`lane-${col}`}><th scope="row">{t(`lane.${col}`)}</th><td className="num" data-label={t('value')}>{number(n, { decimals: 0 })}</td><td data-label={t('counts')}>{t('laneHelp')}</td></tr>)}</tbody>
-    </table></Scroll>}
+    <div className="actions-row"><button type="button" className="btn" aria-expanded={table} aria-controls="mig-figures" onClick={() => setTable(!table)} data-testid="mig-table-toggle"><Truncate text={table ? t('hideTable') : t('showTable')} /></button></div>
+    {table && <ReportTable title={t('table')} id="mig-figures" data-testid="mig-figures"
+      rows={[...figures.map(([key, shown, note, value]) => ({ key, label: t(`k.${key}`), value, shown, note })),
+        ...lanes.map(([col, value]) => ({ key: `lane-${col}`, label: t(`lane.${col}`), value, shown: number(value, { decimals: 0 }), note: t('laneHelp') }))]}
+      columns={[
+        { key: 'label', label: t('figure') },
+        { key: 'value', label: t('value'), type: 'number' },
+        { key: 'note', label: t('counts') },
+      ]}>
+        {row => <tr key={row.key} data-key={row.key}>
+          <th scope="row">{row.label}</th>
+          <td className="num" data-label={t('value')}>{row.shown}</td>
+          <td data-label={t('counts')}>{row.note}</td>
+        </tr>}
+      </ReportTable>}
   </>;
 }
 
@@ -294,7 +311,7 @@ export function MigrationCockpit() {
   usePageTitle(t('title'));
   const selected = search.get('object') ?? '';
   const q = useQuery({ queryKey: ['mig', 'board'], queryFn: () => read('/admin/migration'), retry: false });
-  return <section aria-labelledby="mig-h" data-testid="mig-page" className="fin-page fin-masters adm-mig">
+  return <section aria-labelledby="mig-h" data-testid="mig-page" className="admin-page fin-page fin-masters adm-mig">
     <PageHeader id="mig-h" title={t('title')} subtitle={t('subtitle')} />
     <p className="mig-desk" data-testid="mig-desk">{t('desk')}</p>
     {q.isPending ? <Skeleton label={t('title')} rows={6} /> : q.error?.status === 403 ? <NoPermission what={t('title')} permission="adm.migration.view" /> : q.error ? <ErrorState error={q.error} onRetry={q.refetch} /> : <>

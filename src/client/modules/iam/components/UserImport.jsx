@@ -1,3 +1,5 @@
+import Truncate from '../../../platform/design/Truncate.jsx';
+import PlainTable from '../../../platform/list/TableTools.jsx';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { authHeaders } from '../../../platform/api/index.js';
@@ -38,7 +40,7 @@ export default function UserImport({ onClose, onDone }) {
       if (mode === 'validate') setCheck(out);
       else {
         await qc.invalidateQueries({ queryKey: queryKeys.iam.all });
-        onDone(`Imported ${out.created} user(s) as Invited${invite ? `; ${out.invited} invitation(s) sent${out.inviteFailed.length ? `, ${out.inviteFailed.length} not sent` : ''}` : ''}${out.invalid ? `; ${out.invalid} row(s) skipped` : ''}.`);
+        onDone(t('feedback.users', { created: out.created, detail: invite ? t('detail.sentCount', { count: out.invited, failed: out.inviteFailed.length ? t('detail.unsent', { count: out.inviteFailed.length }) : '' }) : '', extra: out.invalid ? t('detail.skipped', { count: out.invalid }) : '' }));
         setText(''); setFileName(''); setCheck(null);
         onClose();
       }
@@ -56,13 +58,13 @@ export default function UserImport({ onClose, onDone }) {
 
   return (
     <div>
-      <h2 id="import-title">{t('userImport.importUsersFromA')}</h2>
+      <h2 id="import-title"><Truncate lines={2} text={t('userImport.importUsersFromA')} /></h2>
       <p className="muted">{t('userImport.onePersonPerRow')}</p>
       <div className="actions">
-        <button type="button" className="btn" onClick={template}>{t('userImport.downloadTheTemplate')}</button>
+        <button type="button" className="btn" onClick={template}><Truncate text={t('userImport.downloadTheTemplate')} /></button>
       </div>
       <label className="field"><span>{t('userImport.csvFile')}</span><input type="file" accept=".csv,text/csv" onChange={(e) => pick(e.target.files?.[0])} data-testid="import-file" /></label>
-      <label className="field"><span>{t('userImport.orPasteTheRows')}{fileName ? ` (${fileName} loaded)` : ''}</span>
+      <label className="field"><span>{t('userImport.orPasteTheRows')}{fileName ? t('detail.loaded', { fileName }) : ''}</span>
         <textarea rows="6" value={text} onChange={(e) => { setText(e.target.value); setFileName(''); reset(); }} data-testid="import-text" spellCheck="false" />
       </label>
       {problem && (
@@ -72,17 +74,23 @@ export default function UserImport({ onClose, onDone }) {
       )}
       {check && (
         <div data-testid="import-summary">
-          <p role="status"><strong>{check.valid}</strong>{' '}{t('userImport.ofRowsAreReady', { total: check.total ?? '' })}{check.invalid ? `; ${check.invalid} have problems` : ''}{t('userImport.nothingHasBeenImported')}</p>
+          <p role="status"><strong>{check.valid}</strong>{' '}{t('userImport.ofRowsAreReady', { total: check.total ?? '' })}{check.invalid ? t('feedback.issues', { invalid: check.invalid }) : ''}{t('userImport.nothingHasBeenImported')}</p>
           {check.errors.length > 0 && (
             <>
-              <div className="table-wrap">
-                <table>
-                  <caption className="sr-only">{t('userImport.problemsFoundByRow')}</caption>
-                  <thead><tr><th>{t('userImport.row')}</th><th>{t('userImport.field')}</th><th>{t('userImport.problem')}</th></tr></thead>
-                  <tbody>{check.errors.map((e, i) => <tr key={i} data-testid="import-error"><td data-label="Row">{e.row}</td><td data-label="Field">{e.field}</td><td data-label="Problem">{e.message}</td></tr>)}</tbody>
-                </table>
-              </div>
-              <button type="button" className="btn btn-small" onClick={errorsCsv}>{t('userImport.downloadTheProblemsAs')}</button>
+              <PlainTable title={t('userImport.problemsFoundByRow')} rows={check.errors} columns={[
+                { key: 'row', label: t('userImport.row'), type: 'number' },
+                { key: 'field', label: t('userImport.field') },
+                { key: 'message', label: t('userImport.problem') },
+              ]}>
+                {(e, i) => (
+                  <tr key={i} data-testid="import-error">
+                    <td data-label={t('userImport.row')}><Truncate text={e.row} /></td>
+                    <td data-label={t('roles.field')}><Truncate text={e.field} /></td>
+                    <td data-label={t('userImport.problem')}><Truncate lines={2} text={e.message} /></td>
+                  </tr>
+                )}
+              </PlainTable>
+              <button type="button" className="btn btn-small" onClick={errorsCsv}><Truncate text={t('userImport.downloadTheProblemsAs')} /></button>
               <label className="field"><span><input type="checkbox" checked={skipInvalid} onChange={(e) => setSkip(e.target.checked)} />{' '}{t('userImport.importOnlyTheValid')}</span></label>
             </>
           )}
@@ -90,9 +98,9 @@ export default function UserImport({ onClose, onDone }) {
         </div>
       )}
       <div className="actions">
-        <button type="button" className="btn" onClick={onClose}>{t('userImport.close')}</button>
-        <button type="button" className="btn" disabled={busy || !text.trim()} onClick={() => run('validate')}>{busy && !check ? t('userImport.checking') : t('userImport.checkTheFile')}</button>
-        <button type="button" className="btn btn-primary" disabled={busy || !check || check.valid === 0 || (check.errors.length > 0 && !skipInvalid)} onClick={() => run('commit')}>{busy && check ? t('userImport.importing') : `Import ${check ? (skipInvalid ? check.valid : check.total) : ''} user(s)`}</button>
+        <button type="button" className="btn" onClick={onClose}><Truncate text={t('userImport.close')} /></button>
+        <button type="button" className="btn" disabled={busy || !text.trim()} onClick={() => run('validate')}><Truncate text={busy && !check ? t('userImport.checking') : t('userImport.checkTheFile')} /></button>
+        <button type="button" className="btn btn-primary" disabled={busy || !check || check.valid === 0 || (check.errors.length > 0 && !skipInvalid)} onClick={() => run('commit')}><Truncate text={busy && check ? t('userImport.importing') : t('detail.import', { count: check ? (skipInvalid ? check.valid : check.total) : '' })} /></button>
       </div>
     </div>
   );

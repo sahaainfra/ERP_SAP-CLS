@@ -1,9 +1,15 @@
+import QueryState from '../components/QueryState.jsx';
+import Truncate from '../../../platform/design/Truncate.jsx';
+import { iamLabel } from '../labels.js';
+import { EmptyState } from '../../../platform/feedback/states.jsx';
+import { ActionBar } from '../../../platform/forms/layout.jsx';
+import '../iam.css';
 import './AssignmentsPage.css';
 import AuditListFilters from '../../core/pages/AuditListFilters.jsx';
 import { useAuditListLocation, useAuditPageBounds } from '../../core/pages/useAuditListLocation.js';
 import { useMemo, useRef, useState } from 'react';
 import { formatDate } from '../../../platform/format.js';
-import { Field, FormDialog, Link, Pager, QueryState, can, errorInfo, usePageTitle } from '../../core/pages/ui.jsx';
+import { Field, FormDialog, Link, Pager, can, errorInfo, usePageTitle } from '../../core/pages/ui.jsx';
 import { useAssignments, useEndAssignment, useRequestAssignment, useRoles } from '../api/access.js';
 import { useOrgTree } from '../api/org.js';
 import { useUser, useUsers } from '../api/users.js';
@@ -59,9 +65,11 @@ export default function AssignmentsPage({ session }) {
   const rows = confirmed?.data ?? [];
 
   return (
-    <section className="assignments-page" aria-labelledby="page-title">
+    <section className="iam-page assignments-page" aria-labelledby="page-title">
       <nav aria-label={t('assignments.breadcrumb')} className="breadcrumb">{t('assignments.administrationAssignments')}</nav>
-      <PageHeader id="page-title" title={t('assignments.assignments')} subtitle={t('assignments.aPersonCanHold')} />
+      <PageHeader id="page-title" title={t('assignments.assignments')}
+        actions={manage && <button type="button" className="btn btn-primary" onClick={() => { form.current?.scrollIntoView?.({ block: 'start' }); document.getElementById('assign-user')?.focus(); }}><Truncate text={t('assignments.assignARole')} /></button>}
+        subtitle={t('assignments.aPersonCanHold')} />
       <p role="status" className="notice" data-testid="assign-notice">{notice}</p>
       <div className="toolbar">
         <label className="field field-inline"><span className="sr-only">{t('assignments.searchAssignments')}</span><input type="search" placeholder={t('assignments.searchPersonOrRole')} value={q} maxLength={100} onChange={e => set('q', e.target.value)} /></label>
@@ -71,14 +79,13 @@ export default function AssignmentsPage({ session }) {
               <select aria-label={t('assignments.status')} value={filter.status ?? ''} onChange={e => set('filter[status]', e.target.value || 'ANY')}><option value="">{t('assignments.statusAny')}</option><option value="ACTIVE">{t('assignments.inEffectOrWaiting')}</option><option value="ENDED">{t('assignments.ended')}</option></select>
             </label>
             <label className="field field-inline"><span className="sr-only">{t('assignments.scope')}</span>
-              <select aria-label={t('assignments.scope')} value={filter.scopeType ?? ''} onChange={e => set('filter[scopeType]', e.target.value)}><option value="">{t('assignments.scopeAny')}</option>{SCOPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+              <select aria-label={t('assignments.scope')} value={filter.scopeType ?? ''} onChange={e => set('filter[scopeType]', e.target.value)}><option value="">{t('assignments.scopeAny')}</option>{SCOPES.map(([v, l]) => <option key={v} value={v}>{iamLabel(t, l)}</option>)}</select>
             </label>
           </div>
         </AuditListFilters>
-        {manage && <button type="button" className="btn btn-primary" onClick={() => { form.current?.scrollIntoView?.({ block: 'start' }); document.getElementById('assign-user')?.focus(); }}>{t('assignments.assignARole')}</button>}
       </div>
-      <QueryState query={waiting ? { isPending: true } : list} what="assignments" permission="iam.assignment.view" />
-      {confirmed && rows.length === 0 && <div className="state"><h2>{t('assignments.noAssignments')}</h2><p>{manage ? t('assignments.useTheFormBelow') : t('assignments.nothingMatchesThoseFilters')}</p></div>}
+      <QueryState query={waiting ? { isPending: true } : list} what={t('query.assignments')} permission="iam.assignment.view" />
+      {confirmed && rows.length === 0 && <EmptyState title={t('assignments.noAssignments')} message={manage ? t('assignments.useTheFormBelow') : t('assignments.nothingMatchesThoseFilters')} />}
       {rows.length > 0 && (
         <>
           <div className="table-wrap" role="region" aria-label={t('assignments.assignments')} tabIndex={0}>
@@ -88,19 +95,19 @@ export default function AssignmentsPage({ session }) {
               <tbody>
                 {rows.map((a) => (
                   <tr key={a.id} data-testid={`assignment-${a.id}`}>
-                    <td data-label="Person">{a.displayName} <span className="muted">({a.username})</span></td>
-                    <td data-label="Role"><code>{a.roleCode}</code> {a.roleName}</td>
-                    <td data-label="Held for">{a.scopeType === 'COMPANY' ? t('assignments.theWholeCompany') : a.scopeType === 'OWN' ? t('assignments.ownRecords') : `${scopeLabel(a.scopeType)}: ${a.scopeNames.join(', ')}`}</td>
-                    <td data-label="From">{a.effectiveFrom ? formatDate(a.effectiveFrom) : t('assignments.approval')}</td>
-                    <td data-label="To">{a.effectiveTo ? formatDate(a.effectiveTo) : t('assignments.noEnd')}</td>
-                    <td data-label="Status"><span className={`chip ${a.status === 'ENDED' ? 'chip-never' : a.inForce ? 'chip-pass' : 'chip-not_applicable'}`}>{a.status === 'ENDED' ? t('assignments.ended') : a.inForce ? t('assignments.inForce') : t('assignments.notInForceYet')}</span></td>
-                    <td data-label="Actions">{manage && a.status === 'ACTIVE' && <button type="button" className="btn btn-small" aria-label={`End the assignment of ${a.roleCode} to ${a.username}`} onClick={() => { setEndTarget(a); setError(null); endDialog.current?.showModal(); }}>{t('assignments.end')}</button>}</td>
+                    <td data-label={t('elevation.person')}>{a.displayName} <span className="muted">({a.username})</span></td>
+                    <td data-label={t('elevation.role')}><code>{a.roleCode}</code> {a.roleName}</td>
+                    <td data-label={t('accessReviews.heldFor')}>{a.scopeType === 'COMPANY' ? t('assignments.theWholeCompany') : a.scopeType === 'OWN' ? t('assignments.ownRecords') : `${scopeLabel(a.scopeType)}: ${a.scopeNames.join(', ')}`}</td>
+                    <td data-label={t('loginHistory.from')}>{a.effectiveFrom ? formatDate(a.effectiveFrom) : t('assignments.approval')}</td>
+                    <td data-label={t('loginHistory.to')}>{a.effectiveTo ? formatDate(a.effectiveTo) : t('assignments.noEnd')}</td>
+                    <td data-label={t('elevation.status')}><span className={`chip ${a.status === 'ENDED' ? 'chip-never' : a.inForce ? 'chip-pass' : 'chip-not_applicable'}`}>{a.status === 'ENDED' ? t('assignments.ended') : a.inForce ? t('assignments.inForce') : t('assignments.notInForceYet')}</span></td>
+                    <td data-label={t('elevation.actions')}>{manage && a.status === 'ACTIVE' && <button type="button" className="btn btn-small" aria-label={t('assignments.endForUser', { role: a.roleCode, user: a.username })} onClick={() => { setEndTarget(a); setError(null); endDialog.current?.showModal(); }}><Truncate text={t('assignments.end')} /></button>}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <Pager meta={confirmed.meta} page={page} setPage={setPage} noun="assignments" />
+          <Pager meta={confirmed.meta} page={page} setPage={setPage} noun={t('labels.assignments')} />
         </>
       )}
 
@@ -108,8 +115,8 @@ export default function AssignmentsPage({ session }) {
 
       {manage && <FormDialog
         dialogRef={endDialog}
-        title={endTarget ? `End ${endTarget.roleCode} for ${endTarget.username}` : t('assignments.endTheAssignment')}
-        submitLabel="End the assignment"
+        title={endTarget ? t('detail.roleAction', { action: t('detail.end'), code: endTarget.roleCode, user: endTarget.username }) : t('assignments.endTheAssignment')}
+        submitLabel={t('assignments.endTheAssignment')}
         error={error}
         busy={end.isPending}
         onSubmit={async (f) => {
@@ -117,7 +124,7 @@ export default function AssignmentsPage({ session }) {
           try {
             await end.mutateAsync({ id: endTarget.id, reason: String(f.get('reason')) });
             endDialog.current?.close();
-            setNotice(`The assignment of ${endTarget.roleCode} to ${endTarget.username} has ended.`);
+            setNotice(t('feedback.ended', { value: endTarget.roleCode, detail: endTarget.username }));
           } catch (err) { setError(errorInfo(err)); }
         }}
       >
@@ -154,7 +161,7 @@ function AssignmentForm({ userId, form, setNotice }) {
         setNotice('');
         try {
           const out = await request.mutateAsync({ userId: Number(f.get('userId')), roleId: Number(f.get('roleId')), scopeType, scopeIds, effectiveFrom: String(f.get('effectiveFrom') || '') || null, effectiveTo: String(f.get('effectiveTo') || '') || null, reason: String(f.get('reason')) });
-          setNotice(`Request ${out.id} was raised: ${out.title}. It needs ${out.chain.map((c) => c.replace('|', ' or ')).join(' then ')} to approve it on the Approvals page.`);
+          setNotice(t('feedback.raised', { id: out.id, title: out.title, extra: out.chain.map((c) => c.replace('|', ' or ')).join(' then ') }));
           formEl.reset();
           setSelectedUser(userId);
           setScopeType('COMPANY');
@@ -162,7 +169,7 @@ function AssignmentForm({ userId, form, setNotice }) {
         } catch (err) { setError(errorInfo(err)); }
       }}
     >
-      <h2 id="assign-title">{t('assignments.assignARole')}</h2>
+      <h2 id="assign-title"><Truncate lines={2} text={t('assignments.assignARole')} /></h2>
       <div className="form-grid">
         <Field label={t('assignments.person2')} name="userId" error={error}>
           <select id="assign-user" name="userId" required value={selectedUser} onChange={e => setSelectedUser(e.target.value)}>
@@ -177,16 +184,16 @@ function AssignmentForm({ userId, form, setNotice }) {
           </select>
         </Field>
         <Field label={t('assignments.heldFor2')} name="scopeType" error={error}>
-          <select name="scopeType" value={scopeType} onChange={(e) => { setScopeType(e.target.value); setScopeIds([]); }}>{SCOPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+          <select name="scopeType" value={scopeType} onChange={(e) => { setScopeType(e.target.value); setScopeIds([]); }}>{SCOPES.map(([v, l]) => <option key={v} value={v}>{iamLabel(t, l)}</option>)}</select>
         </Field>
         <ScopePicker type={scopeType} selected={scopeIds} onChange={setScopeIds} tree={tree.data} />
         {error?.fields?.scopeIds && <span className="field-error" role="alert">{error.fields.scopeIds}</span>}
-        <Field label={t('assignments.from')} name="effectiveFrom" error={error} hint="Leave empty to start when approved"><input type="date" name="effectiveFrom" /></Field>
-        <Field label={t('assignments.to')} name="effectiveTo" error={error} hint="Leave empty for no end"><input type="date" name="effectiveTo" /></Field>
+        <Field label={t('assignments.from')} name="effectiveFrom" error={error} hint={t('labels.leaveEmptyToStartWhenApproved')}><input type="date" name="effectiveFrom" /></Field>
+        <Field label={t('assignments.to')} name="effectiveTo" error={error} hint={t('labels.leaveEmptyForNoEnd')}><input type="date" name="effectiveTo" /></Field>
         <Field label={t('assignments.reasonRequiredMin5')} name="reason" error={error}><textarea name="reason" rows="2" required minLength={5} maxLength={500} /></Field>
       </div>
       {error?.form && <p className="field-error" role="alert">{error.form}{error.correlationId && <>{' '}{t('assignments.correlationId')}{' '}<code>{error.correlationId}</code>)</>}</p>}
-      <div className="actions"><button type="reset" className="btn" onClick={() => { setSelectedUser(userId); setScopeType('COMPANY'); setScopeIds([]); setError(null); }}>{t('assignments.clear')}</button><button type="submit" className="btn btn-primary" disabled={request.isPending}>{request.isPending ? t('assignments.sending') : t('assignments.raiseTheRequest')}</button></div>
+      <ActionBar><button type="reset" className="btn" onClick={() => { setSelectedUser(userId); setScopeType('COMPANY'); setScopeIds([]); setError(null); }}><Truncate text={t('assignments.clear')} /></button><button type="submit" className="btn btn-primary" disabled={request.isPending}><Truncate text={request.isPending ? t('assignments.sending') : t('assignments.raiseTheRequest')} /></button></ActionBar>
       <p className="muted small">{t('assignments.whoApprovesTheSystem')}{' '}<Link to="/admin/effective-access">{t('assignments.effectivePermissions')}</Link>{' '}{t('assignments.forWhatAPerson')}</p>
     </form>
   );

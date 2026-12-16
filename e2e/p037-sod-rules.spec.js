@@ -31,10 +31,21 @@ test('AC-03 P037 preserves the filtered rule list on Back and reload', async ({ 
   const rule = page.getByRole('button', { name: 'Open rule ' + result.data[0].code });
   await rule.click();
   await expect(page.getByTestId('rule-detail')).toContainText(result.data[0].code);
-  await page.reload();
-  await expect(page.getByTestId('rule-detail')).toContainText(result.data[0].code);
-  await page.goBack();
-  await expect(page.getByTestId('rule-detail')).toHaveCount(0);
+  // Hold the real list response until Back closes the reloaded detail.
+  const listReady = Promise.withResolvers();
+  await page.route('**/iam/sod-rules?**', async route => {
+    await listReady.promise;
+    await route.continue();
+  }, { times: 1 });
+  try {
+    await page.reload();
+    await expect(page.getByTestId('rule-detail')).toContainText(result.data[0].code);
+    await page.goBack();
+    await expect(page.getByTestId('rule-detail')).toHaveCount(0);
+    await expect(rule).toHaveCount(0);
+  } finally {
+    listReady.resolve();
+  }
   await expect(rule).toBeFocused();
   await expect(page.locator('tr[data-testid^="rule-"]')).toHaveCount(1);
   expect((await rule.boundingBox()).height).toBeGreaterThanOrEqual(44);

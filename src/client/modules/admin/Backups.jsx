@@ -1,3 +1,5 @@
+import { ActionBar } from '../../platform/forms/layout.jsx';
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../platform/api/index.js';
@@ -60,13 +62,13 @@ function Status({ s, at }) {
       <KpiTile testid="bkp-k-drill" kind="time" label={t('k.drill', { n: s.targets.rtoMinutes })} value={s.lastDrill ? t(`ts.${s.lastDrill.status}`) : t('never')} tone={h.drill.ok ? 'success' : 'warning'} to="/admin/backups?tab=tests">{h.drill.message}</KpiTile>
     </KpiRow>
     {s.canRun ? <div className="actions-row bkp-actions" aria-busy={j.busy}>
-      <button type="button" className="btn btn-primary" disabled={j.busy} onClick={() => backup('FULL')} data-testid="bkp-full">{label('FULL', t('backupNow'))}</button>
-      <button type="button" className="btn" disabled={j.busy} onClick={() => backup('SNAPSHOT')} data-testid="bkp-snapshot">{label('SNAPSHOT', t('snapshotNow'))}</button>
-      <button type="button" className="btn" disabled={j.busy} onClick={drill} data-testid="bkp-drill">{label('drill', t('runDrill'))}</button>
-      <button type="button" className="btn" disabled={j.busy} onClick={monitor} data-testid="bkp-monitor">{label('monitor', t('checkNow'))}</button>
+      <button type="button" className="btn btn-primary" disabled={j.busy} onClick={() => backup('FULL')} data-testid="bkp-full"><Truncate text={label('FULL', t('backupNow'))} /></button>
+      <button type="button" className="btn" disabled={j.busy} onClick={() => backup('SNAPSHOT')} data-testid="bkp-snapshot"><Truncate text={label('SNAPSHOT', t('snapshotNow'))} /></button>
+      <button type="button" className="btn" disabled={j.busy} onClick={drill} data-testid="bkp-drill"><Truncate text={label('drill', t('runDrill'))} /></button>
+      <button type="button" className="btn" disabled={j.busy} onClick={monitor} data-testid="bkp-monitor"><Truncate text={label('monitor', t('checkNow'))} /></button>
     </div> : <p className="muted small" data-testid="bkp-readonly">{t('readOnly')}</p>}
     {j.busy && <p className="small muted" role="status" data-testid="bkp-running">{t('running')}</p>}
-    {j.error && <div role="alert" className="field-error" data-testid="bkp-failed"><p>{t('failed', { why: j.error.form ?? j.error.message ?? '' })}</p><button type="button" className="btn" onClick={j.again}>{t('dismiss')}</button></div>}
+    {j.error && <div role="alert" className="field-error" data-testid="bkp-failed"><p>{t('failed', { why: j.error.form ?? j.error.message ?? '' })}</p><button type="button" className="btn" onClick={j.again}><Truncate text={t('dismiss')} /></button></div>}
     {j.done?.key === 'FULL' || j.done?.key === 'SNAPSHOT' ? <p className="small" role="status" data-testid="bkp-result">{j.done.text}</p> : null}
     {j.done?.key === 'drill' && <p className="small" role="status" data-testid="bkp-drill-result">{j.done.text}</p>}
     {j.done?.key === 'monitor' && <p className="small" role="status" data-testid="bkp-monitor-result">{j.done.text}</p>}
@@ -90,7 +92,7 @@ function Backups() {
     {q.isPending ? <Skeleton label={t('tab.backups')} rows={4} /> : q.error ? <ErrorState error={q.error} onRetry={q.refetch} /> : <>
       <p className="muted small" data-testid="bkp-list-scope">{t('list.scope', { n: number(q.data.rows.length, { decimals: 0 }), total: number(q.data.total, { decimals: 0 }), type: type ? t(`bt.${type}`) : t('all') })}</p>
       {!q.data.rows.length ? (type
-        ? <EmptyState title={t('noBackupsOf', { type: t(`bt.${type}`) })} message={t('noBackupsOfBody')} action={<button type="button" className="btn" onClick={() => go({ type: '' })} data-testid="bkp-show-all">{t('showAll')}</button>} />
+        ? <EmptyState title={t('noBackupsOf', { type: t(`bt.${type}`) })} message={t('noBackupsOfBody')} action={<button type="button" className="btn" onClick={() => go({ type: '' })} data-testid="bkp-show-all"><Truncate text={t('showAll')} /></button>} />
         : <EmptyState title={t('noBackups')} message={t('noBackupsBody')} />) :
         <Card title={t('tab.backups')} count={{ shown: q.data.rows.length, total: q.data.total }} testid="bkp-backups">
           <ul className="bkp-cards">{q.data.rows.map((b) => <li key={b.id} className="bkp-card" data-testid="bkp-backup">
@@ -116,17 +118,17 @@ function Tests({ s }) {
   return <>
     <div className="toolbar">
       <Field name="bkp-kind" label={t('kind')}><select id="bkp-kind" value={kind} onChange={(e) => go({ kind: e.target.value })}><option value="">{t('all')}</option><option value="TEST">{t('tk.TEST')}</option><option value="DRILL">{t('tk.DRILL')}</option></select></Field>
-      {s.canRun && <><button type="button" className="btn" disabled={j.busy} onClick={() => runTest('TEST')} data-testid="bkp-test">{j.job === 'TEST' ? t('busy.test') : t('runTest')}</button>
-        <button type="button" className="btn" disabled={j.busy} onClick={() => runTest('DRILL')} data-testid="bkp-test-drill">{j.job === 'DRILL' ? t('busy.drill') : t('runDrill')}</button></>}
+      {s.canRun && <><button type="button" className="btn" disabled={j.busy} onClick={() => runTest('TEST')} data-testid="bkp-test"><Truncate text={j.job === 'TEST' ? t('busy.test') : t('runTest')} /></button>
+        <button type="button" className="btn" disabled={j.busy} onClick={() => runTest('DRILL')} data-testid="bkp-test-drill"><Truncate text={j.job === 'DRILL' ? t('busy.drill') : t('runDrill')} /></button></>}
     </div>
     {j.busy && <p className="small muted" role="status">{t('running')}</p>}
-    {j.error && <div role="alert" className="field-error" data-testid="bkp-test-failed"><p>{t('failed', { why: j.error.form ?? '' })}</p><button type="button" className="btn" onClick={j.again}>{t('dismiss')}</button></div>}
+    {j.error && <div role="alert" className="field-error" data-testid="bkp-test-failed"><p>{t('failed', { why: j.error.form ?? '' })}</p><button type="button" className="btn" onClick={j.again}><Truncate text={t('dismiss')} /></button></div>}
     <Notice text={j.done?.text} testid="bkp-test-result" />
     <ExportOutcome x={x} testid="bkp-report-outcome" />
     {q.isPending ? <Skeleton label={t('tab.tests')} rows={4} /> : q.error ? <ErrorState error={q.error} onRetry={q.refetch} /> : <>
       <p className="muted small" data-testid="bkp-tests-scope">{t('tests.scope', { n: number(q.data.rows.length, { decimals: 0 }), total: number(q.data.total, { decimals: 0 }), kind: kind ? t(`tk.${kind}`) : t('all') })}</p>
       {!q.data.rows.length ? (kind
-        ? <EmptyState title={t('noTestsOf', { kind: t(`tk.${kind}`) })} message={t('noTestsOfBody')} action={<button type="button" className="btn" onClick={() => go({ kind: '' })} data-testid="bkp-show-all">{t('showAllTests')}</button>} />
+        ? <EmptyState title={t('noTestsOf', { kind: t(`tk.${kind}`) })} message={t('noTestsOfBody')} action={<button type="button" className="btn" onClick={() => go({ kind: '' })} data-testid="bkp-show-all"><Truncate text={t('showAllTests')} /></button>} />
         : <EmptyState title={t('noTests')} message={t('noTestsBody')} />) :
         <Card title={t('tab.tests')} count={{ shown: q.data.rows.length, total: q.data.total }} testid="bkp-tests">
           <ul className="bkp-cards">{q.data.rows.map((y) => <li key={y.id} className="bkp-card" data-testid="bkp-testrow">
@@ -134,7 +136,7 @@ function Tests({ s }) {
             <p className="muted small">{y.backup} · {dateTime(y.startedAt)} · {y.by}</p>
             <p className="small">{t('measured', { rto: Number(y.restoreMinutes ?? 0).toFixed(2), rtoT: y.rtoTarget, rpo: Number(y.dataLossMinutes ?? 0).toFixed(1), rpoT: y.rpoTarget })}</p>
             <ul className="bkp-checks">{y.checks.map((c) => <li key={c.check} className={`small${c.ok ? '' : ' bkp-problem'}`}>{c.ok ? '✓' : '✗'} {c.check}: {c.detail}</li>)}</ul>
-            <button type="button" className="btn" disabled={x.busy} onClick={() => x.get(() => downloadReport(`/api/v1/admin/backups/tests/${y.id}/report?format=pdf`, `restore-test-${y.id}.pdf`), t('x.report', { kind: t(`tk.${y.kind}`), id: y.id }))} data-testid="bkp-report">{x.busy ? t('x.saving') : t('report')}</button>
+            <button type="button" className="btn" disabled={x.busy} onClick={() => x.get(() => downloadReport(`/api/v1/admin/backups/tests/${y.id}/report?format=pdf`, `restore-test-${y.id}.pdf`), t('x.report', { kind: t(`tk.${y.kind}`), id: y.id }))} data-testid="bkp-report"><Truncate text={x.busy ? t('x.saving') : t('report')} /></button>
           </li>)}</ul>
         </Card>}
     </>}
@@ -177,7 +179,7 @@ function Restores({ s }) {
         <Field name="bkp-r-ref" label={t('incidentRef')} error={ask.error}><input id="bkp-r-ref" name="bkp-r-ref" value={f.incidentRef} onChange={(e) => setF({ ...f, incidentRef: e.target.value })} maxLength={60} /></Field>
         <Field name="bkp-r-inc" label={t('incident')} error={ask.error}><input id="bkp-r-inc" name="bkp-r-inc" value={f.incident} onChange={(e) => setF({ ...f, incident: e.target.value })} maxLength={500} /></Field>
         <p className="muted small" id="bkp-r-note">{t('requestNote')}</p>
-        <button type="submit" className="btn btn-primary" disabled={ask.busy} aria-describedby="bkp-r-note" data-testid="bkp-r-send">{ask.busy ? t('sending') : t('send')}</button>
+        <button type="submit" className="btn btn-primary" disabled={ask.busy} aria-describedby="bkp-r-note" data-testid="bkp-r-send"><Truncate text={ask.busy ? t('sending') : t('send')} /></button>
       </form>
     </Card>}
     <p className="muted small" data-testid="bkp-r-scope">{t('r.scope', { n: s.requests.length })}</p>
@@ -187,11 +189,11 @@ function Restores({ s }) {
       {r.command && <p className="small">{t('operator')} <code className="bkp-code">{r.command}</code></p>}
       {r.canDecide && <form className="bkp-form" noValidate onSubmit={(e) => { e.preventDefault(); decide(r, 'approve'); }} aria-busy={act.busy}>
         <FormErrors error={mine} labels={{ [`bkp-c-${r.id}`]: t('comment') }} testid="bkp-act-errors"
-          action={mine?.status === 409 ? <button type="button" className="btn" onClick={() => act.reload()} data-testid="bkp-reload">{t('reload')}</button> : null} />
+          action={mine?.status === 409 ? <button type="button" className="btn" onClick={() => act.reload()} data-testid="bkp-reload"><Truncate text={t('reload')} /></button> : null} />
         <Field name={`bkp-c-${r.id}`} label={t('comment')} error={mine}><input id={`bkp-c-${r.id}`} name={`bkp-c-${r.id}`} value={comment[r.id] ?? ''} onChange={(e) => setComment({ ...comment, [r.id]: e.target.value })} maxLength={500} /></Field>
         <p className="muted small" id={`bkp-act-note-${r.id}`}>{t('decideNote')}</p>
-        <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={act.busy} aria-describedby={`bkp-act-note-${r.id}`} data-testid="bkp-approve">{t('approve')}</button>
-          <button type="button" className="btn" disabled={act.busy} onClick={() => decide(r, 'reject')} data-testid="bkp-reject">{t('reject')}</button></div>
+        <ActionBar><button type="submit" className="btn btn-primary" disabled={act.busy} aria-describedby={`bkp-act-note-${r.id}`} data-testid="bkp-approve"><Truncate text={t('approve')} /></button>
+          <button type="button" className="btn" disabled={act.busy} onClick={() => decide(r, 'reject')} data-testid="bkp-reject"><Truncate text={t('reject')} /></button></ActionBar>
       </form>}
     </li>; })}</ul>}
   </>;
@@ -204,7 +206,7 @@ export function BackupDr() {
   const q = useQuery({ queryKey: ['bkp', 'status'], queryFn: () => read('/admin/backups/status'), retry: false });
   const tabs = ['status', 'backups', 'tests', 'restores'];
   const tab = tabs.includes(search.get('tab')) ? search.get('tab') : 'status';
-  return <section aria-labelledby="bkp-h" data-testid="bkp-page" className="fin-page fin-masters adm-bkp">
+  return <section aria-labelledby="bkp-h" data-testid="bkp-page" className="admin-page fin-page fin-masters adm-bkp">
     <PageHeader id="bkp-h" title={t('title')} subtitle={t('subtitle')} />
     <div data-testid="bkp-tabs"><Tabs prefix="bkp" label={t('title')} tabs={tabs.map((k) => [k, t(`tab.${k}`)])} value={tab} onChange={(k) => go({ tab: k === 'status' ? '' : k, type: '', kind: '' })} /></div>
     <div id="bkp-panel" role="tabpanel" aria-labelledby={`bkp-tab-${tab}`}>

@@ -1,11 +1,17 @@
+import QueryState from '../components/QueryState.jsx';
+import Truncate from '../../../platform/design/Truncate.jsx';
+import { iamLabel } from '../labels.js';
+import PlainTable from '../../../platform/list/TableTools.jsx';
+import { EmptyState } from '../../../platform/feedback/states.jsx';
+import '../iam.css';
 import './LegacyAccessPage.css';
 import AuditListFilters from '../../core/pages/AuditListFilters.jsx';
 import { useAuditListLocation, useAuditPageBounds } from '../../core/pages/useAuditListLocation.js';
 import { toCsv } from '../../../platform/format.js';
-import { Pager, QueryState, downloadCsv, usePageTitle } from '../../core/pages/ui.jsx';
+import { Pager, downloadCsv, usePageTitle } from '../../core/pages/ui.jsx';
 import { useLegacyComparison } from '../api/access.js';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
-import { KpiRow } from '../../../platform/design/Kpi.jsx';
+import { KpiRow, KpiTile } from '../../../platform/design/Kpi.jsx';
 import { useT } from '../../../platform/i18n/index.js';
 
 const RESULT = {
@@ -34,42 +40,48 @@ export default function LegacyAccessPage() {
   const exportCsv = () => downloadCsv('legacy-access-comparison.csv', toCsv(['User', 'Name', 'Roles', 'Permissions before', 'Permissions now', 'Result', 'Lost', 'Gained', 'New only'], rows.map((r) => [r.username, r.displayName, r.roles.join(' '), r.before, r.after, RESULT[r.result][0], r.lost.join(' '), r.gained.join(' '), r.newOnly.join(' ')])), undefined, rows.length);
 
   return (
-    <section className="legacy-access-page" aria-labelledby="page-title">
+    <section className="iam-page legacy-access-page" aria-labelledby="page-title">
       <nav aria-label={t('legacyAccess.breadcrumb')} className="breadcrumb">{t('legacyAccess.administrationLegacyAccessComparison')}</nav>
       <PageHeader id="page-title" title={t('legacyAccess.legacyAccessComparison')} subtitle={t('legacyAccess.beforeTheRoleEngine')} />
       {d && (
         <>
-          <p role="status" className={`notice${d.clean ? '' : ' field-error'}`} data-testid="legacy-verdict">{d.clean ? t('legacyAccess.cleanNobodyLostAccess') : `Not clean: ${d.summary.lost} user(s) lost access and ${d.summary.gained} gained access they did not have. Review them below.`}</p>
+          <p role="status" className={`notice${d.clean ? '' : ' field-error'}`} data-testid="legacy-verdict">{d.clean ? t('legacyAccess.cleanNobodyLostAccess') : t('feedback.review', { lost: d.summary.lost, gained: d.summary.gained })}</p>
           <KpiRow>
-            {[['Users', d.summary.users], ['Same', d.summary.same], ['New permissions only', d.summary.newOnly], ['Lost access', d.summary.lost], ['Gained access', d.summary.gained], ['Role not mapped', d.summary.unmapped]].map(([l, v]) => <div key={l} className="tile"><span className="tile-value" data-testid={`legacy-${l.toLowerCase().replace(/ /g, '-')}`}>{v}</span><span className="tile-label">{l}</span></div>)}
+            {[['Users', d.summary.users], ['Same', d.summary.same], ['New permissions only', d.summary.newOnly], ['Lost access', d.summary.lost], ['Gained access', d.summary.gained], ['Role not mapped', d.summary.unmapped]].map(([l, v]) => <KpiTile key={l} valueTestid={`legacy-${l.toLowerCase().replace(/ /g, '-')}`} label={iamLabel(t, l)} value={v} kind="count" />)}
           </KpiRow>
-          <h2>{t('legacyAccess.whereEachOldRole')}</h2>
-          <div className="table-wrap" role="region" tabIndex={0} aria-label={t('legacyAccess.mappingOfTheRoles')}>
-            <table>
-              <caption className="sr-only">{t('legacyAccess.mappingOfTheRoles')}</caption>
-              <thead><tr><th>{t('legacyAccess.oldRole')}</th><th>{t('legacyAccess.now')}</th><th>{t('legacyAccess.how')}</th><th>{t('legacyAccess.notes')}</th></tr></thead>
-              <tbody>{d.mapping.map((m) => <tr key={m.legacyRole}><td data-label="Old role"><code>{m.legacyRole}</code></td><td data-label="Now">{m.roleCode} {m.roleName}</td><td data-label="How">{m.mappingType === 'ALIAS' ? t('legacyAccess.sameRoleSameCode') : m.mappingType}</td><td data-label="Notes">{m.notes}</td></tr>)}</tbody>
-            </table>
-          </div>
+          <h2><Truncate lines={2} text={t('legacyAccess.whereEachOldRole')} /></h2>
+          <PlainTable title={t('legacyAccess.mappingOfTheRoles')} rows={d.mapping} columns={[
+            { key: 'legacyRole', label: t('legacyAccess.oldRole') },
+            { key: 'roleName', label: t('legacyAccess.now'), value: row => [row.roleCode, row.roleName].join(' ') },
+            { key: 'mappingType', label: t('legacyAccess.how'), value: row => row.mappingType === 'ALIAS' ? t('legacyAccess.sameRoleSameCode') : row.mappingType },
+            { key: 'notes', label: t('legacyAccess.notes') },
+          ]}>
+            {(m) => <tr key={m.legacyRole}>
+              <td data-label={t('legacyAccess.oldRole')}><code>{m.legacyRole}</code></td>
+              <td data-label={t('legacyAccess.now')}>{m.roleCode} {m.roleName}</td>
+              <td data-label={t('legacyAccess.how')}>{m.mappingType === 'ALIAS' ? t('legacyAccess.sameRoleSameCode') : m.mappingType}</td>
+              <td data-label={t('legacyAccess.notes')}><Truncate lines={2} text={m.notes} /></td>
+            </tr>}
+          </PlainTable>
         </>
       )}
-      <h2>{t('legacyAccess.users')}</h2>
+      <h2><Truncate lines={2} text={t('legacyAccess.users')} /></h2>
       <div className="toolbar">
         <label className="field field-inline"><span className="sr-only">{t('legacyAccess.searchUsers')}</span><input type="search" placeholder={t('legacyAccess.searchUsers')} value={q} maxLength={100} onChange={e => set('q', e.target.value)} /></label>
         <AuditListFilters>
           <div className="toolbar">
             <label className="field field-inline"><span className="sr-only">{t('legacyAccess.result')}</span>
-              <select aria-label={t('legacyAccess.result')} value={result} onChange={e => set('filter[result]', e.target.value)}><option value="">{t('legacyAccess.resultAny')}</option>{Object.entries(RESULT).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}</select>
+              <select aria-label={t('legacyAccess.result')} value={result} onChange={e => set('filter[result]', e.target.value)}><option value="">{t('legacyAccess.resultAny')}</option>{Object.entries(RESULT).map(([k, [l]]) => <option key={k} value={k}>{iamLabel(t, l)}</option>)}</select>
             </label>
             <label className="field field-inline"><span className="sr-only">{t('legacyAccess.rowsPerPage')}</span>
               <select aria-label={t('legacyAccess.rowsPerPage')} value={pageSize} onChange={e => set('pageSize', e.target.value)}>{[25, 50, 100].map((n) => <option key={n} value={n}>{t('legacyAccess.perPage', { n: n ?? '' })}</option>)}</select>
             </label>
           </div>
         </AuditListFilters>
-        <button type="button" className="btn" disabled={query.isFetching || rows.length === 0} onClick={exportCsv}>{t('legacyAccess.exportCsv')}</button>
+        <button type="button" className="btn" disabled={query.isFetching || rows.length === 0} onClick={exportCsv}><Truncate text={t('legacyAccess.exportCsv')} /></button>
       </div>
-      <QueryState query={waiting ? { isPending: true } : query} what="the comparison" permission="iam.role.view" />
-      {confirmed && rows.length === 0 && <div className="state"><h2>{t('legacyAccess.noUsers')}</h2><p>{t('legacyAccess.nobodyMatchesThoseFilters')}</p></div>}
+      <QueryState query={waiting ? { isPending: true } : query} what={t('query.theComparison')} permission="iam.role.view" />
+      {confirmed && rows.length === 0 && <EmptyState title={t('legacyAccess.noUsers')} message={t('legacyAccess.nobodyMatchesThoseFilters')} />}
       {rows.length > 0 && (
         <>
           <div className="table-wrap" role="region" tabIndex={0} aria-label={t('legacyAccess.accessBeforeAndNow')}>
@@ -81,12 +93,12 @@ export default function LegacyAccessPage() {
                   const [label, cls, hint] = RESULT[r.result];
                   return (
                     <tr key={r.userId} data-testid={`legacy-row-${r.username}`}>
-                      <td data-label="User">{r.displayName} <span className="muted">({r.username})</span></td>
-                      <td data-label="Roles">{r.roles.length ? r.roles.join(', ') : t('legacyAccess.none')}</td>
-                      <td data-label="Before">{r.before}</td>
-                      <td data-label="Now">{r.after}</td>
-                      <td data-label="Result"><span className={`chip ${cls}`} title={hint}>{label}</span></td>
-                      <td data-label="Differences">
+                      <td data-label={t('loginHistory.user')}>{r.displayName} <span className="muted">({r.username})</span></td>
+                      <td data-label={t('loginHistory.roles')}>{r.roles.length ? r.roles.join(', ') : t('legacyAccess.none')}</td>
+                      <td data-label={t('legacyAccess.before')}><Truncate text={r.before} /></td>
+                      <td data-label={t('legacyAccess.now')}><Truncate text={r.after} /></td>
+                      <td data-label={t('loginHistory.result')}><span className={`chip ${cls}`} title={iamLabel(t, hint)}>{iamLabel(t, label)}</span></td>
+                      <td data-label={t('legacyAccess.differences')}>
                         {r.lost.length > 0 && <div>{t('legacyAccess.lost', { v: r.lost.join(', ') })}</div>}
                         {r.gained.length > 0 && <div>{t('legacyAccess.gained', { v: r.gained.join(', ') })}</div>}
                         {r.newOnly.length > 0 && <div className="muted small">{t('legacyAccess.new', { v: r.newOnly.join(', ') })}</div>}
@@ -99,7 +111,7 @@ export default function LegacyAccessPage() {
               </tbody>
             </table>
           </div>
-          <Pager meta={confirmed.meta} page={page} setPage={setPage} noun="users" />
+          <Pager meta={confirmed.meta} page={page} setPage={setPage} noun={t('labels.users')} />
         </>
       )}
     </section>

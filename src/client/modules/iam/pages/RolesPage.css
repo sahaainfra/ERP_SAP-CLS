@@ -5,6 +5,6 @@
   min-height: var(--erp-target-min);
   min-width: var(--erp-target-min);
 }
-@media (min-width: 48em) {
+@media (width >= 600px) {
   .role-directory .role-sort { display: none; }
 }

@@ -1,5 +1,6 @@
 // తెలుగు పాఠం of the area "adm" (part 166.3; one file per area since PACK-59, as for Hindi and English, so no chunk of the Telugu text passes the bundle budget).
 export default {
+  "control.ffModulePnnnn": "ff.module.pNNNN",
     "title": "ఎంటర్‌ప్రైజ్ నియంత్రణ కేంద్రం",
     "subtitle": "ERP పాలనకు ఒకే కన్సోల్: దృష్టి అవసరమైనవి, చెకర్ ఆమోదించిన కాన్ఫిగరేషన్ మార్పులు, అత్యవసర నియంత్రణలు, పరిసరాల మధ్య కాన్ఫిగరేషన్ మరియు కంపెనీ సెటప్.",
     "tab.dashboard": "పాలన",
@@ -30,7 +31,7 @@ export default {
     "h.integrity": "చివరి రన్‌లో విఫల తనిఖీలు",
     "h.expiries": "త్వరలో చెల్లుబాటు ముగిసే పత్రాలు",
     "h.emergency": "24 గంటల ధృవీకరణ దాటింది",
-    "b.VERIFIED": "ధృవీకరించబడింది",
+    "b.VERIFIED": "ధృవీకృతం",
     "b.COMPLETED": "పూర్తయింది",
     "b.FAILED": "విఫలమైంది",
     "b.none": "ఇంకా లేదు",

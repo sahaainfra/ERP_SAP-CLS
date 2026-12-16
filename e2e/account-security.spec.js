@@ -25,10 +25,11 @@ async function signIn(page, roles = ['ITADM']) {
     return (await response.json()).data;
   };
   const login = await post('login', { username, password, ...device });
-  if (!login.challengeToken) return login;
+  if (!login.challengeToken) return password;
   const { challengeToken } = login;
   const { secret } = await post('mfa/enrol/begin', { challengeToken });
-  return post('mfa/enrol/confirm', { challengeToken, code: totpAt(secret, counterAt(Date.now())), ...device });
+  await post('mfa/enrol/confirm', { challengeToken, code: totpAt(secret, counterAt(Date.now())), ...device });
+  return password;
 }
 
 test('ITADM opens Security & MFA from the menu and directly', async ({ page }, info) => {
@@ -77,7 +78,7 @@ test('optional authenticator enrolment, backup rotation and removal', async ({ p
 });
 
 test('password validation, interrupted submission and single retry', async ({ page }) => {
-  await signIn(page);
+  const password = await signIn(page);
   await page.goto('/account/security');
   const form = page.getByRole('form', { name: 'Change password' });
   const save = form.getByRole('button');
@@ -88,7 +89,7 @@ test('password validation, interrupted submission and single retry', async ({ pa
   await expect(form.getByRole('alert')).toBeFocused();
   await form.getByRole('link', { name: /Current password/i }).click();
   await expect(current).toBeFocused();
-  await current.fill('Excavator-Test-9-Pw');
+  await current.fill(password);
   await next.fill('Updated-Excavator-39-Pw');
   const path = '**/api/v1/iam/auth/password/change';
   await page.route(path, route => route.abort(), { times: 1 });

@@ -1,0 +1,66 @@
+.admin-page {
+  overflow-wrap: anywhere;
+  min-inline-size: 0;
+  padding-block-end: var(--erp-space-7);
+}
+.admin-page :is(.form-grid, .field, .ff-actionbar, fieldset, .table-scroll, .plain-table, .actions-row, .hd-split, .card, li) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.admin-page :is(.adm-card, .dev-card, .bk-card, .bkp-card, .arc-card, .con-card, .mig-card, .hd-card, .bk-grid-frame, .table-scroll) {
+  background: var(--erp-color-bg-surface);
+  border-radius: var(--erp-radius-2xl);
+  border: 1px solid var(--erp-color-border-subtle);
+}
+.admin-page :is(.adm-card, .dev-card, .bk-card, .bkp-card, .arc-card, .con-card, .mig-card, .hd-card) {
+  padding: var(--erp-space-5);
+}
+.admin-page :is(.adm-cards, .dev-cards, .bk-cards, .bkp-cards, .arc-cards, .con-cards, .mig-runs, .hd-cards) {
+  gap: var(--erp-space-5);
+}
+.admin-page :is(button, .btn, input:not([type="hidden"]), select, summary, textarea, a) {
+  min-block-size: var(--erp-target-min);
+  max-inline-size: 100%;
+}
+.admin-page :is(button, input:not([type="hidden"]), select, summary, a) { min-inline-size: var(--erp-target-min); }
+.admin-page :is(a:not(.kpi-link), .check, label:has(> input[type="checkbox"]):not(.field)) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--erp-space-2);
+}
+/* Let a populated backup timestamp break between its date and time, even at larger text sizes. */
+:root .adm-bkp .kpi-tile[data-kind="time"] .kpi-value {
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.admin-page .ff-actionbar { grid-column: 1 / -1; }
+.admin-page :is(.actions, .actions-row, .ff-actionbar) { flex-wrap: wrap; }
+.admin-page :is(.btn, [role="tab"], .chip) svg { flex: none; }
+.admin-page :is(.btn, [role="tab"], .chip) > .t-clamp-1 { min-width: 0; line-height: 1.6; }
+.admin-page .table-scroll { overflow-x: auto; overscroll-behavior-inline: contain; }
+.admin-page .plain-grid { width: 100%; }
+.admin-page .plain-grid .num { font-variant-numeric: tabular-nums; text-align: end; }
+@media (600px <= width < 1200px) {
+  .admin-page .table-scroll tr > :first-child { position: sticky; inset-inline-start: 0; background: var(--erp-color-bg-surface); }
+  .admin-page .table-scroll thead tr > :first-child { z-index: 1; background: var(--erp-color-bg-page); }
+}
+@media (width < 600px) {
+  :root .adm-bkp .kpi-tile[data-kind="time"] .kpi-value { font-size: var(--erp-font-size-title); }
+  :root .admin-page :is(input, select, textarea) { font-size: var(--erp-font-size-body-lg); }
+  .admin-page :is(.form-grid, .hd-split) { grid-template-columns: minmax(0, 1fr); }
+  .admin-page .ff-actionbar .actions { inline-size: 100%; }
+  .admin-page .btn-primary { min-height: var(--erp-target-large); }
+  .admin-page .bk-grid-frame { max-block-size: none; }
+  .admin-page :is(.bk-grid, .arc-table, .hd-table, .plain-grid) :is(tfoot, th[scope="row"], td) {
+    display: block;
+    width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .admin-page .bk-grid :is(input, select) { width: 100%; border-color: var(--erp-color-border-subtle); }
+  .admin-page .bk-grid .bk-bad { border-color: var(--erp-color-status-error-fg); }
+  .admin-page .bk-grid td { padding: var(--erp-space-3); }
+  .admin-page .bk-grid tbody th { padding: var(--erp-space-3); font-weight: 600; }
+  .admin-page :is(input, button, select, textarea) { scroll-margin-block-end: calc(var(--sh-clearance, 0px) + var(--erp-target-large) * 2); }
+}

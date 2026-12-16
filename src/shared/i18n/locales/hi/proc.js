@@ -1774,7 +1774,7 @@ export default {
   "vendorQuote.quantityYouOffer": "आपकी दी जाने वाली मात्रा",
   "vendorQuote.ratePer": "प्रति {uom} दर (₹)",
   "vendorQuote.discountPct": "छूट (%)",
-  "vendorQuote.gstPct": "जीएसटी (%)",
+  "vendorQuote.gstPct": "GST (%)",
   "vendorQuote.freight": "भाड़ा (₹)",
   "vendorQuote.loading": "चढ़ाई और उतराई (₹)",
   "vendorQuote.otherCharges": "अन्य शुल्क (₹)",

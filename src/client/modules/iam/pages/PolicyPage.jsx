@@ -1,6 +1,12 @@
+import QueryState from '../components/QueryState.jsx';
+import { iamLabel } from '../labels.js';
+import Truncate from '../../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../../platform/forms/layout.jsx';
+import SettingsLink from '../components/SettingsLink.jsx';
+import '../iam.css';
 import { useRef, useState } from 'react';
 import { formatDateTime } from '../../../platform/format.js';
-import { Field, FormDialog, Link, QueryState, can, downloadCsv, errorInfo, useOneAtATime, usePageTitle } from '../../core/pages/ui.jsx';
+import { Field, FormDialog, Link, can, downloadCsv, errorInfo, useOneAtATime, usePageTitle } from '../../core/pages/ui.jsx';
 import { usePolicy, useRequestPolicyChange } from '../api/index.js';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { useT } from '../../../platform/i18n/index.js';
@@ -11,34 +17,34 @@ import './PolicyPage.css';
 
 /** [section, key, label, kind, hint] */
 const FIELDS = [
-  ['password', 'minLength', 'Minimum length', 'number', 'Never below 10'],
-  ['password', 'expiryDays', 'Password expires after (days)', 'number', '0 means never'],
-  ['password', 'historyCount', 'Passwords remembered', 'number', 'At least 5'],
-  ['password', 'breachedCheck', 'Breached-password check', ['off', 'local', 'hibp'], 'local = common-password list; hibp = also ask the Pwned Passwords service (5 characters of a hash leave the server)'],
-  ['lockout', 'threshold', 'Lock after failed attempts', 'number', '3 to 20'],
-  ['lockout', 'baseDelayMinutes', 'First lock (minutes)', 'number', 'Doubles with each further failure'],
-  ['lockout', 'maxDelayMinutes', 'Longest lock (minutes)', 'number', ''],
-  ['lockout', 'captchaAfter', 'Ask a question after failures', 'number', 'Not above the lock threshold'],
-  ['mfa', 'enforced', 'Second step required for the roles below', 'bool', ''],
-  ['mfa', 'requiredRoles', 'Roles that need a second step', 'list', 'Role codes separated by commas'],
-  ['mfa', 'rememberDeviceDays', 'Remember a device for (days)', 'number', '0 to 30'],
-  ['mfa', 'rememberForPrivileged', 'Remembered devices skip the second step for those roles', 'bool', 'Off is safer'],
-  ['mfa', 'challengeMinutes', 'Time to finish the second step (minutes)', 'number', ''],
-  ['session', 'idleMinutes', 'Sign out after idle minutes', 'number', ''],
-  ['session', 'absoluteHours', 'Longest session (hours)', 'number', ''],
-  ['session', 'maxConcurrent', 'Sessions at once per person', 'number', 'The oldest ends when exceeded'],
-  ['session', 'accessMinutes', 'Access token life (minutes)', 'number', ''],
-  ['alerts', 'newDevice', 'Alert on a new device', 'bool', ''],
-  ['alerts', 'newCountry', 'Alert on a new country', 'bool', 'Needs the country header from the proxy'],
-  ['alerts', 'impossibleTravelHours', 'Impossible travel window (hours)', 'number', '0 turns it off'],
-  ['notify', 'connector', 'Email connector for codes and alerts', 'text', 'A connector under Integrations'],
-  ['notify', 'smsConnector', 'SMS connector', 'text', ''],
-  ['notify', 'whatsappConnector', 'WhatsApp connector', 'text', ''],
-  ['sso', 'enabled', 'Single sign-on enabled', 'bool', 'Configuration only until the provider flow is built'],
+  ['password', 'minLength', 'policy.field.minLength', 'number', 'policy.hint.minLength'],
+  ['password', 'expiryDays', 'policy.field.expiryDays', 'number', 'policy.hint.expiryDays'],
+  ['password', 'historyCount', 'policy.field.historyCount', 'number', 'policy.hint.historyCount'],
+  ['password', 'breachedCheck', 'policy.field.breachedCheck', ['off', 'local', 'hibp'], 'policy.hint.breachedCheck'],
+  ['lockout', 'threshold', 'policy.field.threshold', 'number', 'policy.hint.threshold'],
+  ['lockout', 'baseDelayMinutes', 'policy.field.baseDelayMinutes', 'number', 'policy.hint.baseDelayMinutes'],
+  ['lockout', 'maxDelayMinutes', 'policy.field.maxDelayMinutes', 'number', ''],
+  ['lockout', 'captchaAfter', 'policy.field.captchaAfter', 'number', 'policy.hint.captchaAfter'],
+  ['mfa', 'enforced', 'policy.field.enforced', 'bool', ''],
+  ['mfa', 'requiredRoles', 'policy.field.requiredRoles', 'list', 'policy.hint.requiredRoles'],
+  ['mfa', 'rememberDeviceDays', 'policy.field.rememberDeviceDays', 'number', 'policy.hint.rememberDeviceDays'],
+  ['mfa', 'rememberForPrivileged', 'policy.field.rememberForPrivileged', 'bool', 'policy.hint.rememberForPrivileged'],
+  ['mfa', 'challengeMinutes', 'policy.field.challengeMinutes', 'number', ''],
+  ['session', 'idleMinutes', 'policy.field.idleMinutes', 'number', ''],
+  ['session', 'absoluteHours', 'policy.field.absoluteHours', 'number', ''],
+  ['session', 'maxConcurrent', 'policy.field.maxConcurrent', 'number', 'policy.hint.maxConcurrent'],
+  ['session', 'accessMinutes', 'policy.field.accessMinutes', 'number', ''],
+  ['alerts', 'newDevice', 'policy.field.newDevice', 'bool', ''],
+  ['alerts', 'newCountry', 'policy.field.newCountry', 'bool', 'policy.hint.newCountry'],
+  ['alerts', 'impossibleTravelHours', 'policy.field.impossibleTravelHours', 'number', 'policy.hint.impossibleTravelHours'],
+  ['notify', 'connector', 'policy.field.connector', 'text', 'policy.hint.connector'],
+  ['notify', 'smsConnector', 'policy.field.smsConnector', 'text', ''],
+  ['notify', 'whatsappConnector', 'policy.field.whatsappConnector', 'text', ''],
+  ['sso', 'enabled', 'policy.field.enabled', 'bool', 'policy.hint.enabled'],
 ];
-const SECTION_TITLE = { password: 'Passwords', lockout: 'Lockout', mfa: 'Second step (MFA)', session: 'Sessions', alerts: 'Suspicious sign-ins', notify: 'Where messages are sent', sso: 'Single sign-on' }; // secret-scan:allow label text, not a credential
+const SECTION_TITLE = { password: 'policy.section.password', lockout: 'policy.section.lockout', mfa: 'policy.section.mfa', session: 'policy.section.session', alerts: 'policy.section.alerts', notify: 'policy.section.notify', sso: 'policy.section.sso' }; // secret-scan:allow label text, not a credential
 
-const fieldLabel = path => FIELDS.find(([section, key]) => path === section + '.' + key)?.[2] ?? 'Providers (JSON)';
+const fieldLabel = path => FIELDS.find(([section, key]) => path === section + '.' + key)?.[2] ?? 'policy.providersJson';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -109,7 +115,7 @@ export default function PolicyPage({ session }) {
     const { fields, changes } = diffOf(p.settings, form);
     if (fields) { setProblems({ fields }); return; }
     setProblems(null);
-    if (!Object.keys(changes).length) { setNotice('Nothing has been changed.'); return; }
+    if (!Object.keys(changes).length) { setNotice(t('feedback.unchanged')); return; }
     setPending(changes);
     dialog.current?.showModal();
   };
@@ -122,43 +128,44 @@ export default function PolicyPage({ session }) {
       const imported = JSON.parse(await file.text());
       const settings = imported.settings ?? imported;
       if (!policyChanges.safeParse(settings).success) {
-        setProblems({ form: 'Choose a settings export with valid authentication policy fields.' });
+        setProblems({ form: t('feedback.settings') });
         return;
       }
       const merged = structuredClone(p.settings);
       for (const section of Object.keys(merged)) Object.assign(merged[section], settings[section] ?? {});
       setDraft({ version: p.version, values: draftFrom(merged) });
-      setNotice(`Imported ${file.name}. Review the form and press "Request change".`);
+      setNotice(t('feedback.imported', { name: file.name }));
     } catch {
-      setProblems({ form: 'That file is not a settings export.' });
+      setProblems({ form: t('feedback.badFile') });
     }
   };
 
   return (
-    <section className="authentication-policy" aria-labelledby="page-title">
+    <section className="iam-page iam-security authentication-policy" aria-labelledby="page-title">
       <nav aria-label={t('policy.breadcrumb')} className="breadcrumb">{t('policy.administrationSecurityAuthenticationPolicy')}</nav>
+      <SettingsLink />
       <PageHeader id="page-title" title={t('policy.authenticationPolicy')} actions={<><div className="actions">
-          <button type="button" className="btn" disabled={!p} onClick={() => downloadCsv('authentication-policy.json', JSON.stringify({ exportedAt: new Date().toISOString(), settings: p.settings }, null, 2), 'application/json')}>{t('policy.exportSettings')}</button>
-          <button type="button" className="btn" disabled={!canManage || !p} onClick={() => fileInput.current?.click()}>{t('policy.importSettings')}</button>
+          <button type="button" className="btn btn-primary" disabled={!p} onClick={() => downloadCsv('authentication-policy.json', JSON.stringify({ exportedAt: new Date().toISOString(), settings: p.settings }, null, 2), 'application/json')}><Truncate text={t('policy.exportSettings')} /></button>
+          <button type="button" className="btn" disabled={!canManage || !p} onClick={() => fileInput.current?.click()}><Truncate text={t('policy.importSettings')} /></button>
           <input ref={fileInput} type="file" disabled={!canManage || !p} tabIndex={-1} accept="application/json,.json" className="sr-only" aria-label={t('policy.importSettingsFile')} onChange={e => { const file = e.target.files[0]; e.target.value = ''; if (file) importFile(file); }} />
         </div></>} subtitle={<>{t('policy.appliesToEveryoneIn')}{' '}<Link to="/admin/approvals">{t('policy.approvals')}</Link>{t('policy.andItIsAudited')}{' '}<Link to="/admin/security/login-history">{t('policy.loginHistory')}</Link></>} />
       <p role="status" className="notice" data-testid="policy-notice">{notice}</p>
-      <QueryState query={policy} what="the authentication policy" permission="iam.security.view" />
+      <QueryState query={policy} what={t('query.theAuthenticationPolicy')} permission="iam.security.view" />
       {p && form && (
         <>
           {p.openRequest && <p className="state state-warn" role="status">{t('policy.aPolicyChangeIs')}{' '}<Link to="/admin/approvals">{t('policy.openApprovals')}</Link></p>}
           <form onSubmit={(e) => { e.preventDefault(); review(); }} className="form-grid" aria-label={t('policy.authenticationPolicy2')}>
-            <ErrorSummary errors={problems?.fields} formError={problems?.form ? problems : null} labelOf={fieldLabel} />
+            <ErrorSummary errors={problems?.fields} formError={problems?.form ? problems : null} labelOf={path => t(fieldLabel(path))} />
             {Object.keys(SECTION_TITLE).map((section) => (
               <fieldset key={section} data-testid={`policy-${section}`}>
-                <legend>{SECTION_TITLE[section]}</legend>
+                <legend>{t(SECTION_TITLE[section])}</legend>
                 <div className="row">
                   {FIELDS.filter((f) => f[0] === section).map(([, key, label, kind, hint]) => (
-                    <Field key={key} label={label} name={section + '.' + key} error={problems} hint={hint}>
+                    <Field key={key} label={t(label)} name={section + '.' + key} error={problems} hint={hint && t(hint)}>
                       {kind === 'bool' ? (
                         <input type="checkbox" id={fieldId(section + '.' + key)} name={`${section}.${key}`} checked={Boolean(form[section][key])} disabled={!canManage} onChange={(e) => set(section, key, e.target.checked)} />
                       ) : Array.isArray(kind) ? (
-                        <select id={fieldId(section + '.' + key)} name={`${section}.${key}`} value={form[section][key]} disabled={!canManage} onChange={(e) => set(section, key, e.target.value)}>{kind.map((o) => <option key={o}>{o}</option>)}</select>
+                        <select id={fieldId(section + '.' + key)} name={`${section}.${key}`} value={form[section][key]} disabled={!canManage} onChange={(e) => set(section, key, e.target.value)}>{kind.map((o) => <option key={o} value={o}>{iamLabel(t, o)}</option>)}</select>
                       ) : (
                         <input id={fieldId(section + '.' + key)} name={`${section}.${key}`} type={kind === 'number' ? 'number' : 'text'} value={form[section][key]} disabled={!canManage} onChange={(e) => set(section, key, kind === 'number' && e.target.value !== '' ? Number(e.target.value) : e.target.value)} />
                       )}
@@ -172,19 +179,19 @@ export default function PolicyPage({ session }) {
                 )}
               </fieldset>
             ))}
-            <div className="actions">
-              <button type="button" className="btn" disabled={!draft} onClick={() => { setDraft(null); setProblems(null); setNotice(''); }}>{t('policy.discardEdits')}</button>
-              <button type="submit" className="btn btn-primary" disabled={!canManage || p.openRequest || checking || request.isPending} title={canManage ? '' : t('policy.needsIamSecurityManage')}>{t('policy.requestChange')}</button>
-            </div>
+            <ActionBar>
+              <button type="button" className="btn" disabled={!draft} onClick={() => { setDraft(null); setProblems(null); setNotice(''); }}><Truncate text={t('policy.discardEdits')} /></button>
+              <button type="submit" className="btn btn-primary" disabled={!canManage || p.openRequest || checking || request.isPending} title={canManage ? '' : t('policy.needsIamSecurityManage')}><Truncate text={t('policy.requestChange')} /></button>
+            </ActionBar>
           </form>
 
-          <h2>{t('policy.changeHistory')}</h2>
+          <h2><Truncate lines={2} text={t('policy.changeHistory')} /></h2>
           {p.history.length === 0 ? <p className="muted">{t('policy.theDefaultPolicyHas')}</p> : (
             <div className="table-wrap">
               <table>
                 <caption className="sr-only">{t('policy.policyChangeHistory')}</caption>
                 <thead><tr><th>{t('policy.whenIst')}</th><th>{t('policy.action')}</th><th>{t('policy.by')}</th><th>{t('policy.reason')}</th></tr></thead>
-                <tbody>{p.history.map((h, i) => <tr key={i}><td data-label="When">{formatDateTime(h.at)}</td><td data-label="Action">{h.action.replace('_', ' ')}</td><td data-label="By">{h.actor}</td><td data-label="Reason">{h.reason}</td></tr>)}</tbody>
+                <tbody>{p.history.map((h, i) => <tr key={i}><td data-label={t('elevation.when')}>{formatDateTime(h.at)}</td><td data-label={t('policy.action')}>{h.action.replace('_', ' ')}</td><td data-label={t('policy.by')}>{h.actor}</td><td data-label={t('elevation.reason')}>{h.reason}</td></tr>)}</tbody>
               </table>
             </div>
           )}
@@ -196,7 +203,7 @@ export default function PolicyPage({ session }) {
         title={t('policy.requestAPolicyChange')}
         error={error}
         busy={checking || request.isPending}
-        submitLabel="Request change"
+        submitLabel={t('policy.requestChange')}
         onSubmit={once(async (f) => {
           setError(null);
           setChecking(true);
@@ -204,13 +211,13 @@ export default function PolicyPage({ session }) {
             const latest = await policy.refetch({ throwOnError: true });
             if (!dialog.current?.open) return;
             if (latest.data.version !== draft.version || latest.data.openRequest) {
-              setError({ form: latest.data.openRequest ? 'A policy change is already waiting for approval.' : 'The saved policy changed. Cancel this request and review the current policy.' });
+              setError({ form: latest.data.openRequest ? t('feedback.pendingPolicy') : t('feedback.stalePolicy') });
               return;
             }
             await request.mutateAsync({ changes: pending, reason: String(f.get('reason')) });
             dialog.current?.close();
             setDraft(null);
-            setNotice('Change requested. It takes effect when the other administrator approves it.');
+            setNotice(t('feedback.requested'));
           } catch (err) {
             const issue = errorInfo(err);
             const details = Object.entries(issue.fields).filter(([key]) => key !== 'reason').map(([, message]) => message);

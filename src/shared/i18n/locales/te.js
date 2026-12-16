@@ -4,6 +4,7 @@
 // Words site teams say in English (DPR, GRN, QR, OTP, WA) stay in English.
 // PACK-59: one file per area (./te/<area>.js) as for Hindi and English; the screens fetch the areas in parallel (src/client/platform/i18n),
 // this file joins them for the server and the tests. Add a new area's file here and in no other place.
+import iam from "./te/iam.js";
 import fin from "./te/fin.js";
 import hr from "./te/hr.js";
 import inv from "./te/inv.js";
@@ -63,6 +64,7 @@ import eng from "./te/eng.js";
 import uix from "./te/uix.js";
 
 export default {
+  iam,
   eng,
   uix,
   fin,

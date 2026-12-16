@@ -86,6 +86,8 @@ test('AC-05 P035 untouched form, absent person and cross-company record stay sco
   const chooser = page.getByLabel('Person', { exact: true });
   await expect(chooser.locator('option[value="' + foreign.id + '"]')).toHaveCount(0);
   await chooser.selectOption(String(own.id));
+  // The complete permission list is windowed on large registries.
+  await page.getByRole('searchbox').fill('org.view');
   await expect(page.getByTestId('eff-org.view')).toBeVisible();
   expect((await chooser.boundingBox()).height).toBeGreaterThanOrEqual(44);
   await page.getByLabel('Record type').selectOption('user');

@@ -1,8 +1,14 @@
+import QueryState from '../components/QueryState.jsx';
+import Truncate from '../../../platform/design/Truncate.jsx';
+import { iamLabel } from '../labels.js';
+import { EmptyState } from '../../../platform/feedback/states.jsx';
+import SettingsLink from '../components/SettingsLink.jsx';
+import '../iam.css';
 import { useRef, useState } from 'react';
 import AuditListFilters from '../../core/pages/AuditListFilters.jsx';
 import { useAuditListLocation, useAuditPageBounds } from '../../core/pages/useAuditListLocation.js';
 import { formatDateTime, toCsv } from '../../../platform/format.js';
-import { FormDialog, Link, Pager, QueryState, can, downloadCsv, errorInfo, usePageTitle } from '../../core/pages/ui.jsx';
+import { FormDialog, Link, Pager, can, downloadCsv, errorInfo, usePageTitle } from '../../core/pages/ui.jsx';
 import { useAdminSessions, useAdminUsers, useLoginEvents, useRevokeAny, useSignOutUser, useUnlockUser } from '../api/index.js';
 import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { useT } from '../../../platform/i18n/index.js';
@@ -48,16 +54,16 @@ function History({ location }) {
           <div className="toolbar">
             <label className="field field-inline"><span className="sr-only">{t('loginHistory.user')}</span><input placeholder={t('loginHistory.exactUsername')} value={filters.user} onChange={set('filter[user]')} /></label>
             <label className="field field-inline"><span className="sr-only">{t('loginHistory.result')}</span>
-              <select value={filters.result} onChange={set('filter[result]')}><option value="">{t('loginHistory.anyResult')}</option>{Object.entries(RESULTS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+              <select value={filters.result} onChange={set('filter[result]')}><option value="">{t('loginHistory.anyResult')}</option>{Object.entries(RESULTS).map(([k, v]) => <option key={k} value={k}>{iamLabel(t, v)}</option>)}</select>
             </label>
             <label className="field field-inline"><span>{t('loginHistory.from')}</span><input type="date" value={filters.from} onChange={set('from')} /></label>
             <label className="field field-inline"><span>{t('loginHistory.to')}</span><input type="date" value={filters.to} onChange={set('to')} /></label>
           </div>
         </AuditListFilters>
-        <button type="button" className="btn" disabled={events.isFetching || rows.length === 0} onClick={exportCsv}>{t('loginHistory.exportCsv')}</button>
+        <button type="button" className="btn" disabled={events.isFetching || rows.length === 0} onClick={exportCsv}><Truncate text={t('loginHistory.exportCsv')} /></button>
       </div>
-      <QueryState query={state} what="the login history" permission="iam.security.view" />
-      {confirmed && rows.length === 0 && <div className="state"><h2>{t('loginHistory.noSignInActivity')}</h2><p>{Object.values(filters).some(Boolean) ? t('loginHistory.nothingMatchesThoseFilters') : t('loginHistory.nobodyHasSignedIn')}</p></div>}
+      <QueryState query={state} what={t('query.theLoginHistory')} permission="iam.security.view" />
+      {confirmed && rows.length === 0 && <EmptyState title={t('loginHistory.noSignInActivity')} message={Object.values(filters).some(Boolean) ? t('loginHistory.nothingMatchesThoseFilters') : t('loginHistory.nobodyHasSignedIn')} />}
       {rows.length > 0 && (
         <>
           <div className="table-wrap" role="region" tabIndex={0} aria-label={t('loginHistory.signInActivityNewest')}>
@@ -67,18 +73,18 @@ function History({ location }) {
               <tbody>
                 {rows.map((e) => (
                   <tr key={e.id} data-testid={`event-${e.id}`} className={e.result === 'suspicious' ? 'row-bad' : ''}>
-                    <td data-label="When">{formatDateTime(e.at)}</td>
-                    <td data-label="User">{e.user ?? '-'}</td>
-                    <td data-label="Result"><span className={`chip ${CHIP[e.result] ?? 'chip-not_applicable'}`}>{RESULTS[e.result] ?? e.result}</span></td>
-                    <td data-label="Address">{e.ip ?? '-'}{e.country ? ` (${e.country})` : ''}</td>
-                    <td data-label="Device">{e.device ?? '-'}</td>
-                    <td data-label="Note">{e.reason ?? ''}</td>
+                    <td data-label={t('elevation.when')}>{formatDateTime(e.at)}</td>
+                    <td data-label={t('loginHistory.user')}>{e.user ?? '-'}</td>
+                    <td data-label={t('loginHistory.result')}><span className={`chip ${CHIP[e.result] ?? 'chip-not_applicable'}`}>{iamLabel(t, RESULTS[e.result]) ?? e.result}</span></td>
+                    <td data-label={t('loginHistory.address')}>{e.ip ?? '-'}{e.country ? ` (${e.country})` : ''}</td>
+                    <td data-label={t('loginHistory.device')}>{e.device ?? '-'}</td>
+                    <td data-label={t('loginHistory.note')}>{e.reason ?? ''}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <Pager meta={events.data.meta} page={page} setPage={setPage} noun="events" />
+          <Pager meta={events.data.meta} page={page} setPage={setPage} noun={t('labels.events')} />
         </>
       )}
     </>
@@ -98,8 +104,8 @@ function Sessions({ canManage, location }) {
   return (
     <>
       <p role="status" className="notice" data-testid="sessions-admin-notice">{notice}</p>
-      <QueryState query={state} what="active sessions" permission="iam.security.view" />
-      {confirmed && rows.length === 0 && <div className="state"><h2>{t('loginHistory.noActiveSessions')}</h2></div>}
+      <QueryState query={state} what={t('query.activeSessions')} permission="iam.security.view" />
+      {confirmed && rows.length === 0 && <EmptyState title={t('loginHistory.noActiveSessions')} />}
       {rows.length > 0 && (
         <>
           <div className="table-wrap" role="region" tabIndex={0} aria-label={t('loginHistory.activeSessionsOfThe')}>
@@ -109,29 +115,29 @@ function Sessions({ canManage, location }) {
               <tbody>
                 {rows.map((s) => (
                   <tr key={s.id} data-testid={`admin-session-${s.user}`}>
-                    <td data-label="User">{s.user}</td><td data-label="Device">{s.device ?? '-'}</td><td data-label="Address">{s.ip ?? '-'}</td>
-                    <td data-label="Signed in">{formatDateTime(s.createdAt)}</td><td data-label="Last active">{formatDateTime(s.lastSeenAt)}</td>
-                    <td data-label="Force"><button type="button" className="btn btn-small" disabled={!canManage} aria-label={`Force sign-out of ${s.user} on ${s.device ?? 'a device'}`} onClick={() => { setTarget(s); setError(null); dialog.current?.showModal(); }}>{t('loginHistory.forceSignOut')}</button></td>
+                    <td data-label={t('loginHistory.user')}>{s.user}</td><td data-label={t('loginHistory.device')}>{s.device ?? '-'}</td><td data-label={t('loginHistory.address')}>{s.ip ?? '-'}</td>
+                    <td data-label={t('loginHistory.signedIn')}>{formatDateTime(s.createdAt)}</td><td data-label={t('loginHistory.lastActive')}>{formatDateTime(s.lastSeenAt)}</td>
+                    <td data-label={t('labels.force')}><button type="button" className="btn btn-small" disabled={!canManage} aria-label={t('loginHistory.forceDeviceSignOut', { user: s.user, device: s.device ?? t('loginHistory.aDevice') })} onClick={() => { setTarget(s); setError(null); dialog.current?.showModal(); }}><Truncate text={t('loginHistory.forceSignOut')} /></button></td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <Pager meta={sessions.data.meta} page={page} setPage={setPage} noun="sessions" />
+          <Pager meta={sessions.data.meta} page={page} setPage={setPage} noun={t('labels.sessions')} />
         </>
       )}
       <FormDialog
         dialogRef={dialog}
-        title={`Force sign-out of ${target?.user ?? ''}`}
+        title={t('feedback.force', { value: target?.user ?? '' })}
         error={error}
         busy={revoke.isPending}
-        submitLabel="Sign them out"
+        submitLabel={t('labels.signThemOut')}
         onSubmit={async (f) => {
           setError(null);
           try {
             await revoke.mutateAsync({ id: target.id, reason: String(f.get('reason')) });
             dialog.current?.close();
-            setNotice(`${target.user} was signed out on ${target.device ?? 'that device'}. It takes effect on their next request.`);
+            setNotice(t('feedback.deviceOut', { user: target.user, detail: target.device ?? 'that device' }));
           } catch (err) {
             setError(errorInfo(err));
           }
@@ -159,8 +165,8 @@ function Users({ canManage, location }) {
     <>
       <div className="toolbar"><label className="field field-inline"><span className="sr-only">{t('loginHistory.searchUsers')}</span><input type="search" placeholder={t('loginHistory.searchUsernameOrName')} value={q} maxLength={100} onChange={(e) => location.set('userSearch', e.target.value)} /></label></div>
       <p role="status" className="notice" data-testid="users-notice">{notice}</p>
-      <QueryState query={state} what="users" permission="iam.security.view" />
-      {confirmed && rows.length === 0 && <div className="state"><h2>{t('users.noUsers')}</h2></div>}
+      <QueryState query={state} what={t('query.users')} permission="iam.security.view" />
+      {confirmed && rows.length === 0 && <EmptyState title={t('users.noUsers')} />}
       {rows.length > 0 && (
         <>
           <div className="table-wrap" role="region" tabIndex={0} aria-label={t('loginHistory.usersWithTheirSecond')}>
@@ -170,16 +176,16 @@ function Users({ canManage, location }) {
               <tbody>
                 {rows.map((u) => (
                   <tr key={u.username} data-testid={`user-${u.username}`}>
-                    <td data-label="User"><strong>{u.username}</strong><div className="muted small">{u.displayName}</div></td>
-                    <td data-label="Roles">{u.roles.join(', ')}</td>
-                    <td data-label="Second step"><span className={`chip ${u.mfaEnrolled ? 'chip-pass' : u.mfaRequired ? 'chip-fail' : 'chip-not_applicable'}`}>{u.mfaEnrolled ? t('loginHistory.enrolled') : u.mfaRequired ? t('loginHistory.requiredNotSetUp') : t('loginHistory.notSetUp')}</span></td>
-                    <td data-label="State">{u.status !== 'ACTIVE' ? t('loginHistory.disabled') : u.locked ? <span className="chip chip-fail">{t('loginHistory.locked')}</span> : t('loginHistory.active')}</td>
-                    <td data-label="Sessions" className="num">{u.liveSessions}</td>
-                    <td data-label="Last sign-in">{u.lastLoginAt ? formatDateTime(u.lastLoginAt) : t('loginHistory.never')}</td>
-                    <td data-label="Actions">
+                    <td data-label={t('loginHistory.user')}><strong>{u.username}</strong><div className="muted small">{u.displayName}</div></td>
+                    <td data-label={t('loginHistory.roles')}>{u.roles.join(', ')}</td>
+                    <td data-label={t('loginHistory.secondStep')}><span className={`chip ${u.mfaEnrolled ? 'chip-pass' : u.mfaRequired ? 'chip-fail' : 'chip-not_applicable'}`}>{u.mfaEnrolled ? t('loginHistory.enrolled') : u.mfaRequired ? t('loginHistory.requiredNotSetUp') : t('loginHistory.notSetUp')}</span></td>
+                    <td data-label={t('loginHistory.state')}>{u.status !== 'ACTIVE' ? t('loginHistory.disabled') : u.locked ? <span className="chip chip-fail"><Truncate text={t('loginHistory.locked')} /></span> : t('loginHistory.active')}</td>
+                    <td data-label={t('loginHistory.sessions')} className="num">{u.liveSessions}</td>
+                    <td data-label={t('loginHistory.lastSignIn')}>{u.lastLoginAt ? formatDateTime(u.lastLoginAt) : t('loginHistory.never')}</td>
+                    <td data-label={t('elevation.actions')}>
                       <div className="actions">
-                        <button type="button" className="btn btn-small" disabled={!canManage || !u.locked} onClick={() => { setTarget({ ...u, kind: 'unlock' }); setError(null); dialog.current?.showModal(); }} aria-label={`Unlock ${u.username}`}>{t('loginHistory.unlock')}</button>
-                        <button type="button" className="btn btn-small" disabled={!canManage || u.liveSessions === 0} onClick={() => { setTarget({ ...u, kind: 'signout' }); setError(null); dialog.current?.showModal(); }} aria-label={`Sign out ${u.username} everywhere`}>{t('loginHistory.signOutEverywhere')}</button>
+                        <button type="button" className="btn btn-small" disabled={!canManage || !u.locked} onClick={() => { setTarget({ ...u, kind: 'unlock' }); setError(null); dialog.current?.showModal(); }} aria-label={t('loginHistory.unlockUser', { name: u.username })}><Truncate text={t('loginHistory.unlock')} /></button>
+                        <button type="button" className="btn btn-small" disabled={!canManage || u.liveSessions === 0} onClick={() => { setTarget({ ...u, kind: 'signout' }); setError(null); dialog.current?.showModal(); }} aria-label={t('loginHistory.signOutUserEverywhere', { name: u.username })}><Truncate text={t('loginHistory.signOutEverywhere')} /></button>
                       </div>
                     </td>
                   </tr>
@@ -187,15 +193,15 @@ function Users({ canManage, location }) {
               </tbody>
             </table>
           </div>
-          <Pager meta={users.data.meta} page={page} setPage={setPage} noun="users" />
+          <Pager meta={users.data.meta} page={page} setPage={setPage} noun={t('labels.users')} />
         </>
       )}
       <FormDialog
         dialogRef={dialog}
-        title={target?.kind === 'unlock' ? `Unlock ${target?.username}` : `Sign ${target?.username ?? ''} out everywhere`}
+        title={target?.kind === 'unlock' ? t('detail.namedAction', { action: t('loginHistory.unlock'), name: target?.username }) : t('feedback.everywhere', { value: target?.username ?? '' })}
         error={error}
         busy={signOut.isPending || unlock.isPending}
-        submitLabel={target?.kind === 'unlock' ? 'Unlock' : 'Sign out everywhere'}
+        submitLabel={target?.kind === 'unlock' ? 'Unlock' : t('feedback.allOut')}
         onSubmit={async (f) => {
           setError(null);
           try {
@@ -203,7 +209,7 @@ function Users({ canManage, location }) {
             if (target.kind === 'unlock') await unlock.mutateAsync({ username: target.username, reason });
             else await signOut.mutateAsync({ username: target.username, reason });
             dialog.current?.close();
-            setNotice(target.kind === 'unlock' ? `${target.username} can sign in again.` : `${target.username} was signed out everywhere.`);
+            setNotice(target.kind === 'unlock' ? t('feedback.unlocked', { username: target.username }) : t('feedback.signedOut', { username: target.username }));
           } catch (err) {
             setError(errorInfo(err));
           }
@@ -236,13 +242,14 @@ export default function LoginHistoryPage({ session }) {
     document.getElementById(`tab-${id}`)?.focus();
   };
   return (
-    <section className="audit-list" aria-labelledby="page-title">
+    <section className="iam-page iam-security audit-list" aria-labelledby="page-title">
       <nav aria-label={t('loginHistory.breadcrumb')} className="breadcrumb">{t('loginHistory.administrationSecurityLoginHistory')}</nav>
+      <SettingsLink />
       <PageHeader id="page-title" title={t('loginHistory.loginHistory')} subtitle={<>{t('loginHistory.whoSignedInFrom')}{' '}<Link to="/admin/security/policy">{t('loginHistory.authenticationPolicy')}</Link></>} />
       <div role="tablist" aria-label={t('loginHistory.securityViews')} className="actions">
         {TABS.map(([id, label], index) => (
           <button key={id} type="button" role="tab" id={`tab-${id}`} aria-selected={tab === id} className={`btn${tab === id ? ' btn-primary' : ''}`} aria-controls="login-history-panel" tabIndex={tab === id ? 0 : -1}
-            onClick={() => selectTab(id)} onKeyDown={(event) => moveTabFocus(event, index)}>{label}</button>
+            onClick={() => selectTab(id)} onKeyDown={(event) => moveTabFocus(event, index)}><Truncate text={iamLabel(t, label)} /></button>
         ))}
       </div>
       <div id="login-history-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>

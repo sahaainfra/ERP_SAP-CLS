@@ -1,6 +1,11 @@
+import QueryState from '../components/QueryState.jsx';
+import Truncate from '../../../platform/design/Truncate.jsx';
+import { EmptyState } from '../../../platform/feedback/states.jsx';
+import SettingsLink from '../components/SettingsLink.jsx';
+import '../iam.css';
 import { useCallback, useRef, useState } from 'react';
 import { formatDate, formatDateTime } from '../../../platform/format.js';
-import { Field, FormDialog, Pager, QueryState, errorInfo, useOneAtATime, usePageTitle } from '../../core/pages/ui.jsx';
+import { Field, FormDialog, Pager, errorInfo, useOneAtATime, usePageTitle } from '../../core/pages/ui.jsx';
 import AuditListFilters from '../../core/pages/AuditListFilters.jsx';
 import { useAuditListLocation, useAuditPageBounds } from '../../core/pages/useAuditListLocation.js';
 import { useDecideReview, useMyReviewItems } from '../api/privileged.js';
@@ -44,7 +49,7 @@ export function MyAccessReviewPage() {
     try {
       const out = await decide.mutateAsync({ ids: [id], decision: 'CERTIFY' });
       setPicked(current => current.filter(item => item !== id));
-      setNotice(`${out.decided} line certified.`);
+      setNotice(t('feedback.certified', { decided: out.decided }));
     } catch (err) { setNotice(errorInfo(err).form); }
   });
   const submit = once(async form => {
@@ -53,15 +58,16 @@ export function MyAccessReviewPage() {
       const comment = String(form.get('comment') ?? '');
       const out = await decide.mutateAsync({ ids: targets, decision: mode, comment: comment || undefined });
       setPicked(current => current.filter(id => !targets.includes(id)));
-      setNotice(`${out.decided} line(s) ${mode === 'CERTIFY' ? 'certified' : 'marked to be revoked when the campaign closes'}.`);
+      setNotice(t('detail.decided', { count: out.decided, status: mode === 'CERTIFY' ? t('accessReviews.certified').toLowerCase() : t('feedback.pendingRevoke') }));
       dialog.current?.close();
     } catch (err) { setError(errorInfo(err)); }
   });
   return (
-    <section className="audit-list" aria-labelledby="page-title">
+    <section className="iam-page iam-security audit-list" aria-labelledby="page-title">
       <nav aria-label={t('accessReviews.breadcrumb')} className="breadcrumb">{t('accessReviews.myAccountAccessReview')}</nav>
+      <SettingsLink />
       <PageHeader id="page-title" title={t('accessReviews.myAccessReview')} />
-      {result?.campaigns?.length > 0 && <p className="muted">{t('accessReviews.openCertifyWhatIs', { v: result.campaigns.map((c) => `${c.code} (due ${formatDate(c.due_date)})`).join(', ') })}</p>}
+      {result?.campaigns?.length > 0 && <p className="muted">{t('accessReviews.openCertifyWhatIs', { v: result.campaigns.map((c) => t('detail.due', { code: c.code, date: formatDate(c.due_date) })).join(', ') })}</p>}
       <p role="status" className="notice" data-testid="myreview-notice">{notice}</p>
       <div className="toolbar">
         <AuditListFilters>
@@ -72,8 +78,8 @@ export function MyAccessReviewPage() {
         <button type="button" className="btn btn-primary" disabled={!selected.length || decide.isPending} onClick={() => open('CERTIFY', selected)}>{t('accessReviews.certifySelected', { pickedCount: selected.length })})</button>
         <button type="button" className="btn" disabled={!selected.length || decide.isPending} onClick={() => open('REVOKE', selected)}>{t('accessReviews.revokeSelected', { pickedCount: selected.length })})</button>
       </div>
-      <QueryState query={loading ? { isPending: true } : list} what="your review lines" permission="iam.review.decide" />
-      {result && rows.length === 0 && <div className="state" role="status"><h2>{t('accessReviews.nothingToReview')}</h2><p>{decision === 'PENDING' ? t('accessReviews.youHaveNoUndecided') : t('accessReviews.noLinesMatch')}</p></div>}
+      <QueryState query={loading ? { isPending: true } : list} what={t('query.yourReviewLines')} permission="iam.review.decide" />
+      {result && rows.length === 0 && <div role="status"><EmptyState title={t('accessReviews.nothingToReview')} message={decision === 'PENDING' ? t('accessReviews.youHaveNoUndecided') : t('accessReviews.noLinesMatch')} /></div>}
       {rows.length > 0 && (
         <>
           <div className="table-wrap">
@@ -83,28 +89,28 @@ export function MyAccessReviewPage() {
               <tbody>
                 {rows.map((i) => (
                   <tr key={i.id} data-testid={`review-line-${i.id}`}>
-                    <td data-label="Select"><input type="checkbox" aria-label={`Select ${i.roleCode} of ${i.user}`} checked={selected.includes(i.id)} onChange={() => toggle(i.id)} disabled={!editable(i) || decide.isPending} /></td>
-                    <td data-label="Person">{i.displayName} <span className="muted">({i.user})</span></td>
-                    <td data-label="Role"><code>{i.roleCode}</code> {i.roleName}{i.privileged ? " " + t('accessReviews.privileged') : ''}</td>
-                    <td data-label="Held for">{i.scope}</td>
-                    <td data-label="Last sign-in">{i.lastLoginAt ? formatDateTime(i.lastLoginAt) : t('accessReviews.never')}</td>
-                    <td data-label="Decision"><StatusChip status={i.decision} />{i.comment ? ` ${i.comment}` : ''}</td>
-                    <td data-label="Actions" className="actions">
-                      <button type="button" className="btn btn-small" aria-label={`Certify ${i.roleCode} of ${i.user}`} disabled={!editable(i) || decide.isPending} onClick={() => certify(i.id)}>{t('accessReviews.certify')}</button>
-                      <button type="button" className="btn btn-small" aria-label={`Revoke ${i.roleCode} of ${i.user}`} disabled={!editable(i) || decide.isPending} onClick={() => open('REVOKE', [i.id])}>{t('accessReviews.revoke')}</button>
+                    <td data-label={t('labels.select')}><input type="checkbox" aria-label={t('myAccessReview.selectRole', { role: i.roleCode, user: i.user })} checked={selected.includes(i.id)} onChange={() => toggle(i.id)} disabled={!editable(i) || decide.isPending} /></td>
+                    <td data-label={t('elevation.person')}>{i.displayName} <span className="muted">({i.user})</span></td>
+                    <td data-label={t('elevation.role')}><code>{i.roleCode}</code> {i.roleName}{i.privileged ? " " + t('accessReviews.privileged') : ''}</td>
+                    <td data-label={t('accessReviews.heldFor')}>{i.scope}</td>
+                    <td data-label={t('loginHistory.lastSignIn')}>{i.lastLoginAt ? formatDateTime(i.lastLoginAt) : t('accessReviews.never')}</td>
+                    <td data-label={t('accessReviews.decision')}><StatusChip status={i.decision} />{i.comment ? ` ${i.comment}` : ''}</td>
+                    <td data-label={t('elevation.actions')} className="actions">
+                      <button type="button" className="btn btn-small" aria-label={t('myAccessReview.certifyRole', { role: i.roleCode, user: i.user })} disabled={!editable(i) || decide.isPending} onClick={() => certify(i.id)}><Truncate text={t('accessReviews.certify')} /></button>
+                      <button type="button" className="btn btn-small" aria-label={t('myAccessReview.revokeRole', { role: i.roleCode, user: i.user })} disabled={!editable(i) || decide.isPending} onClick={() => open('REVOKE', [i.id])}><Truncate text={t('accessReviews.revoke')} /></button>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <Pager meta={result.meta} page={page} setPage={setPage} noun="lines" />
+          <Pager meta={result.meta} page={page} setPage={setPage} noun={t('labels.lines')} />
         </>
       )}
       <FormDialog
         dialogRef={dialog}
-        title={`${mode === 'CERTIFY' ? 'Certify' : 'Revoke'} ${targets.length} line(s)`}
-        submitLabel={mode === 'CERTIFY' ? 'Certify' : 'Mark to revoke'}
+        title={t('detail.actionLines', { action: t(mode === 'CERTIFY' ? 'accessReviews.certify' : 'accessReviews.revoke'), count: targets.length })}
+        submitLabel={mode === 'CERTIFY' ? 'Certify' : t('feedback.markRevoke')}
         error={error}
         busy={decide.isPending}
         reason={false}

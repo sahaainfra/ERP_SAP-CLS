@@ -160,17 +160,28 @@ test('Assignments, effective permissions and the legacy comparison', async ({ pa
   // why can she, and where
   await page.goto(`/admin/effective-access?userId=${user.data.id}`);
   await expect(page.getByRole('heading', { name: 'Effective Permissions', exact: true })).toBeVisible();
+  // Search across the full registry, including permissions beyond the first 100.
+  const findPermission = async key => {
+    const search = page.getByRole('searchbox');
+    await search.fill(key);
+    await search.press('Enter');
+  };
+  await findPermission('org.view');
   await expect(page.getByTestId('eff-org.view')).toContainText('Allowed');
   await expect(page.getByTestId('eff-org.view')).toContainText('part of the company');
+  await findPermission('core.settings.configure');
   await expect(page.getByTestId('eff-core.settings.configure')).toContainText('Refused');
   await page.locator('select[aria-label="Record type"]').selectOption('project');
   await page.getByLabel('Record number').fill(String(project.data.id));
   await expect(page.getByTestId('eff-record')).toContainText('Alpha road');
+  await findPermission('org.project.manage');
   await expect(page.getByTestId('eff-org.project.manage')).toContainText('inside the scope');
   await page.getByLabel('Record number').fill('999');
   await expect(page.getByRole('alert')).toContainText('does not exist');
   await page.getByLabel('Record number').fill(String(project.data.id + 1));
   await expect(page.getByTestId('eff-org.project.manage')).toContainText('outside the scope');
+  await findPermission('core.settings.configure');
+  await expect(page.getByTestId('eff-core.settings.configure')).toContainText('Refused');
   await page.locator('select[aria-label="Show"]').selectOption('allowed');
   await expect(page.getByTestId('eff-core.settings.configure')).toHaveCount(0);
 

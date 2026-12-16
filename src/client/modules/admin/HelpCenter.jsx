@@ -1,3 +1,5 @@
+import { ActionBar } from '../../platform/forms/layout.jsx';
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api, authHeaders, lastApiFailure } from '../../platform/api/index.js';
@@ -68,7 +70,7 @@ function Raise() {
   };
   if (done) return <Card title={t('raised', { no: done.ticketNo })} testid="hd-raised"><p role="status">{t('raisedBody', { due: dateTime(done.slaDue) })}</p>
     {done.shotFailed && <p role="alert" className="field-error" data-testid="hd-shot-failed">{t('shotFailed', { why: done.shotFailed })}</p>}
-    <button type="button" className="btn btn-primary hd-wide" onClick={() => go({ tab: 'mine', ticket: done.id, from: '', title: '' })}>{t('follow')}</button></Card>;
+    <button type="button" className="btn btn-primary hd-wide" onClick={() => go({ tab: 'mine', ticket: done.id, from: '', title: '' })}><Truncate text={t('follow')} /></button></Card>;
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
   const labels = { 'hd-subject': t('subject'), 'hd-desc': t('description'), 'hd-shot': t('screenshot'), 'hd-cat': t('category'), 'hd-prio': t('priority') };
   return <Card title={t('raiseTitle')} subtitle={t('raiseSub')} testid="hd-raise-form">
@@ -96,11 +98,11 @@ function Raise() {
         <p className="muted small" data-testid="hd-review">{t('review', { subject: f.subject.trim(), category: t(`cat.${f.category}`), priority: t(`pr.${f.priority}`) })}</p>
       </div>}
       {opts.error && <ErrorState error={opts.error} onRetry={opts.refetch} />}
-      <div className="hd-footer">
-        {step > 1 && <button type="button" className="btn" disabled={act.busy} onClick={() => { act.setError(null); setStep(step - 1); }}>{t('back')}</button>}
-        {step < 3 ? <button type="submit" className="btn btn-primary" data-testid="hd-next">{t('next')}</button>
-          : <button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="hd-submit">{act.busy ? t('sending') : t('submit')}</button>}
-      </div>
+      <ActionBar>
+        {step > 1 && <button type="button" className="btn" disabled={act.busy} onClick={() => { act.setError(null); setStep(step - 1); }}><Truncate text={t('back')} /></button>}
+        {step < 3 ? <button type="submit" className="btn btn-primary" data-testid="hd-next"><Truncate text={t('next')} /></button>
+          : <button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="hd-submit"><Truncate text={act.busy ? t('sending') : t('submit')} /></button>}
+      </ActionBar>
     </form>
   </Card>;
 }
@@ -141,35 +143,35 @@ export function TicketView({ id, work = false, onBack }) {
     {k.correlationId && <p className="muted small">{t('correlation')}: <code className="hd-code" data-testid="hd-correlation">{k.correlationId}</code></p>}
     {k.failedCall && <p className="muted small">{t('failedCall', { status: k.failedCall.status ?? '—', path: k.failedCall.path ?? '' })}</p>}
     {k.resolution && <p className="small hd-resolution"><strong>{t('resolution')}:</strong> {k.resolution}</p>}
-    <h3 className="hd-h">{t('timeline', { n: k.notes.length })}</h3>
+    <h3 className="hd-h"><Truncate lines={2} text={t('timeline', { n: k.notes.length })} /></h3>
     <ol className="hd-timeline">{k.notes.map((n) => <li key={n.id} className={n.internal ? 'hd-internal' : ''}><span className="muted small">{dateTime(n.at)} · {n.by}{n.internal ? ` · ${t('internal')}` : ''}</span><br />{n.body}</li>)}</ol>
     <Notice text={notice} testid="hd-notice" />
     <form noValidate onSubmit={(e) => { e.preventDefault(); run({ action: 'comment', note: text.trim() }, t('n.sent'), { [note]: len(2, t('v.reply')) }); }} aria-busy={act.busy}>
       <FormErrors error={act.error} labels={{ [note]: work ? t('noteOrResolution') : t('reply'), [stars]: t('rating') }} testid="hd-ticket-errors"
-        action={act.error?.status === 409 ? <button type="button" className="btn" onClick={() => act.reload()} data-testid="hd-reload">{t('reload')}</button> : null} />
+        action={act.error?.status === 409 ? <button type="button" className="btn" onClick={() => act.reload()} data-testid="hd-reload"><Truncate text={t('reload')} /></button> : null} />
       {!['CLOSED', 'CANCELLED'].includes(k.status) && <Field name={note} label={work ? t('noteOrResolution') : t('reply')} error={act.error}><textarea id={note} name={note} rows={3} value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} /></Field>}
-      <div className="hd-footer">
-        {!['CLOSED', 'CANCELLED'].includes(k.status) && <button type="submit" className="btn" disabled={act.busy} data-testid="hd-comment">{t('sendNote')}</button>}
+      <ActionBar>
+        {!['CLOSED', 'CANCELLED'].includes(k.status) && <button type="submit" className="btn" disabled={act.busy} data-testid="hd-comment"><Truncate text={t('sendNote')} /></button>}
         {work && k.canWork && open && <>
-          {k.status === 'NEW' && <button type="button" className="btn" disabled={act.busy} onClick={() => run({ action: 'assign' }, t('n.assigned', { no: k.ticketNo }))} data-testid="hd-assign">{t('takeIt')}</button>}
-          <button type="button" className="btn" disabled={act.busy} onClick={() => run({ action: 'wait', note: text.trim() }, t('n.asked', { no: k.ticketNo }), { [note]: len(2, t('v.ask')) })} data-testid="hd-ask">{t('askUser')}</button>
-          <button type="button" className="btn btn-primary" disabled={act.busy} onClick={() => run({ action: 'resolve', resolution: text.trim() }, t('n.resolved', { no: k.ticketNo }), { [note]: len(5, t('v.resolution')) })} data-testid="hd-resolve">{t('resolve')}</button>
+          {k.status === 'NEW' && <button type="button" className="btn" disabled={act.busy} onClick={() => run({ action: 'assign' }, t('n.assigned', { no: k.ticketNo }))} data-testid="hd-assign"><Truncate text={t('takeIt')} /></button>}
+          <button type="button" className="btn" disabled={act.busy} onClick={() => run({ action: 'wait', note: text.trim() }, t('n.asked', { no: k.ticketNo }), { [note]: len(2, t('v.ask')) })} data-testid="hd-ask"><Truncate text={t('askUser')} /></button>
+          <button type="button" className="btn btn-primary" disabled={act.busy} onClick={() => run({ action: 'resolve', resolution: text.trim() }, t('n.resolved', { no: k.ticketNo }), { [note]: len(5, t('v.resolution')) })} data-testid="hd-resolve"><Truncate text={t('resolve')} /></button>
         </>}
-        {k.mine && open && !work && <button type="button" className="btn" disabled={act.busy} onClick={() => setAsking(true)} data-testid="hd-cancel">{t('cancelTicket')}</button>}
-        {k.mine && k.status === 'RESOLVED' && !work && <button type="button" className="btn" disabled={act.busy} onClick={() => run({ action: 'reopen', note: text.trim() || undefined }, t('n.reopened', { no: k.ticketNo }))} data-testid="hd-reopen">{t('reopen')}</button>}
-      </div>
+        {k.mine && open && !work && <button type="button" className="btn" disabled={act.busy} onClick={() => setAsking(true)} data-testid="hd-cancel"><Truncate text={t('cancelTicket')} /></button>}
+        {k.mine && k.status === 'RESOLVED' && !work && <button type="button" className="btn" disabled={act.busy} onClick={() => run({ action: 'reopen', note: text.trim() || undefined }, t('n.reopened', { no: k.ticketNo }))} data-testid="hd-reopen"><Truncate text={t('reopen')} /></button>}
+      </ActionBar>
       {asking && <div className="hd-confirm" role="group" aria-label={t('cancelTicket')} data-testid="hd-cancel-confirm">
         <p className="small">{t('cancelAsk', { no: k.ticketNo })}</p>
-        <div className="actions-row"><button type="button" className="btn" onClick={() => setAsking(false)}>{t('keepIt')}</button>
-          <button type="button" className="btn btn-primary" disabled={act.busy} onClick={() => run({ action: 'cancel' }, t('n.cancelled', { no: k.ticketNo }))} data-testid="hd-cancel-yes">{t('cancelYes')}</button></div>
+        <div className="actions-row"><button type="button" className="btn" onClick={() => setAsking(false)}><Truncate text={t('keepIt')} /></button>
+          <button type="button" className="btn btn-primary" disabled={act.busy} onClick={() => run({ action: 'cancel' }, t('n.cancelled', { no: k.ticketNo }))} data-testid="hd-cancel-yes"><Truncate text={t('cancelYes')} /></button></div>
       </div>}
     </form>
     {k.canRate && !work && <form className="hd-rate" noValidate onSubmit={(e) => { e.preventDefault(); rate(); }} data-testid="hd-rate"><p className="small">{t('rateAsk')}</p>
       <div className="hd-stars" role="radiogroup" id={stars} tabIndex={-1} aria-label={t('rating')} aria-invalid={act.error?.fields?.[stars] ? true : undefined}>{[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" role="radio" aria-checked={rating === n} className={`btn${rating >= n ? ' btn-primary' : ''}`} onClick={() => setRating(n)} aria-label={t('stars', { n })}>★</button>)}</div>
       {act.error?.fields?.[stars] && <p className="field-error small">{act.error.fields[stars]}</p>}
-      <button type="submit" className="btn btn-primary hd-wide" disabled={act.busy} data-testid="hd-send-rating">{act.busy ? t('sending') : t('sendRating')}</button></form>}
+      <button type="submit" className="btn btn-primary hd-wide" disabled={act.busy} data-testid="hd-send-rating"><Truncate text={act.busy ? t('sending') : t('sendRating')} /></button></form>}
     {k.rating && <p className="small">{t('rated', { n: k.rating })}</p>}
-    {onBack && <button type="button" className="btn" onClick={onBack} data-testid="hd-back">{t('m.back')}</button>}
+    {onBack && <button type="button" className="btn" onClick={onBack} data-testid="hd-back"><Truncate text={t('m.back')} /></button>}
   </Card>;
 }
 
@@ -185,7 +187,7 @@ function Mine() {
   return <>
     {sel && <TicketView key={sel} id={sel} onBack={() => go({ ticket: '' })} />}
     <p className="muted small" data-testid="hd-mine-scope">{t('mine.scope', { n: number(q.data.rows.length, { decimals: 0 }), total: number(q.data.total, { decimals: 0 }), open: number(open, { decimals: 0 }) })}</p>
-    {!q.data.rows.length ? <EmptyState title={t('noTickets')} message={t('noTicketsBody')} action={<button type="button" className="btn" onClick={() => go({ tab: 'raise' })}>{t('raise')}</button>} /> :
+    {!q.data.rows.length ? <EmptyState title={t('noTickets')} message={t('noTicketsBody')} action={<button type="button" className="btn" onClick={() => go({ tab: 'raise' })}><Truncate text={t('raise')} /></button>} /> :
       <ul className="hd-cards" data-testid="hd-mine">{q.data.rows.map((k) => <li key={k.id} className="hd-card" data-testid="hd-ticketrow">
         <button type="button" className="hd-cardbtn" aria-current={String(k.id) === sel ? 'true' : undefined} onClick={() => go({ ticket: k.id })}><span className="actions-row"><strong>{k.ticketNo} · {k.subject}</strong><StatusBadge status={TS[k.status]} label={t(`s.${k.status}`)} size="sm" /></span>
           <span className="muted small">{t(`cat.${k.category}`)} · {dateTime(k.createdAt)}</span></button>
@@ -208,15 +210,15 @@ function Knowledge() {
     <form className="hd-form hd-search" role="search" noValidate onSubmit={(e) => { e.preventDefault(); find(); }}>
       <FormErrors error={err} labels={{ 'hd-kbq': t('searchKb') }} testid="hd-kb-errors" />
       <Field name="hd-kbq" label={t('searchKb')} error={err}><input id="hd-kbq" name="hd-kbq" type="search" inputMode="search" value={text} onChange={(e) => setText(e.target.value)} maxLength={60} /></Field>
-      <button type="submit" className="btn" data-testid="hd-kb-search">{t('search')}</button>
+      <button type="submit" className="btn" data-testid="hd-kb-search"><Truncate text={t('search')} /></button>
     </form>
     {sel && (a.isPending ? <Skeleton label={t('article')} rows={4} /> : a.error?.status === 404 ? <Missing title={t('m.article')} body={t('m.articleBody')} back={t('m.backKb')} onBack={() => go({ article: '' })} />
       : a.error ? <ErrorState error={a.error} onRetry={a.refetch} /> : <Card title={a.data.title} subtitle={t('version', { v: a.data.version })} testid="hd-article"><Markdown source={a.data.body} /></Card>)}
     {q.isPending ? <Skeleton label={t('tab.kb')} rows={3} /> : q.error ? <ErrorState error={q.error} onRetry={q.refetch} /> : <>
       <p className="muted small" data-testid="hd-kb-scope">{term ? t('kb.scopeQ', { n: number(q.data.rows.length, { decimals: 0 }), q: term }) : t('kb.scope', { n: number(q.data.rows.length, { decimals: 0 }) })}</p>
       {!q.data.rows.length ? (term
-        ? <EmptyState title={t('noKbMatch', { q: term })} message={t('noKbMatchBody')} action={<div className="actions-row"><button type="button" className="btn" onClick={() => { setText(''); go({ q: '' }); }} data-testid="hd-kb-all">{t('allArticles')}</button><button type="button" className="btn" onClick={() => go({ tab: 'raise', q: '' })}>{t('raise')}</button></div>} />
-        : <EmptyState title={t('noKb')} message={t('noKbBody')} action={<button type="button" className="btn" onClick={() => go({ tab: 'raise' })}>{t('raise')}</button>} />) :
+        ? <EmptyState title={t('noKbMatch', { q: term })} message={t('noKbMatchBody')} action={<div className="actions-row"><button type="button" className="btn" onClick={() => { setText(''); go({ q: '' }); }} data-testid="hd-kb-all"><Truncate text={t('allArticles')} /></button><button type="button" className="btn" onClick={() => go({ tab: 'raise', q: '' })}><Truncate text={t('raise')} /></button></div>} />
+        : <EmptyState title={t('noKb')} message={t('noKbBody')} action={<button type="button" className="btn" onClick={() => go({ tab: 'raise' })}><Truncate text={t('raise')} /></button>} />) :
         <ul className="hd-cards" data-testid="hd-kb">{q.data.rows.map((x) => <li key={x.id} className="hd-card"><button type="button" className="hd-cardbtn" aria-current={String(x.id) === sel ? 'true' : undefined} onClick={() => go({ article: x.id })}><strong>{x.title}</strong><span className="muted small">{x.module ?? ''}</span></button></li>)}</ul>}
     </>}
   </>;
@@ -246,7 +248,7 @@ function Guides() {
     </Field>
     <ol className="hd-links" data-testid="hd-guide-tasks">{role.tasks.map((id) => <li key={id}><a href={`/help?tab=guide&role=${role.code}&task=${id}`} aria-current={id === taskId ? 'true' : undefined} onClick={(e) => { e.preventDefault(); go({ role: role.code, task: id }); }}>{inLang(TASKS[id].title, lang)}</a></li>)}</ol>
     {!task ? <p className="muted small">{t('guide.none')}</p> : <section aria-labelledby="hd-guide-task" data-testid="hd-guide-task">
-      <h3 id="hd-guide-task" className="hd-h">{inLang(task.title, lang)}</h3>
+      <h3 id="hd-guide-task" className="hd-h"><Truncate lines={2} text={inLang(task.title, lang)} /></h3>
       <ol>{(task.steps[lang] ?? task.steps.en).map((step) => <li key={step}>{step}</li>)}</ol>
       <a className="btn" href={task.route} onClick={(e) => { e.preventDefault(); navigateTo(task.route); }} data-testid="hd-guide-open">{t('guide.open')}</a>
     </section>}
@@ -260,7 +262,7 @@ export function HelpCenter() {
   const ctx = useQuery({ queryKey: ['hd', 'options'], queryFn: () => read('/admin/help/options'), retry: false });
   const tabs = ['raise', 'mine', 'kb', 'guide', 'releases'];
   const tab = tabs.includes(search.get('tab')) ? search.get('tab') : 'raise';
-  return <section aria-labelledby="hd-h" data-testid="hd-page" className="fin-page fin-masters adm-hd">
+  return <section aria-labelledby="hd-h" data-testid="hd-page" className="admin-page fin-page fin-masters adm-hd">
     <PageHeader id="hd-h" title={t('title')} subtitle={t('subtitle')} />
     <div data-testid="hd-tabs"><Tabs prefix="hd" label={t('title')} tabs={tabs.map((k) => [k, t(`tab.${k}`)])} value={tab} onChange={(k) => go({ tab: k === 'raise' ? '' : k, ticket: '', article: '', role: '', task: '', q: '' })} /></div>
     <div id="hd-panel" role="tabpanel" aria-labelledby={`hd-tab-${tab}`}>

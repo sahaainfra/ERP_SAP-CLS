@@ -1,3 +1,6 @@
+import { ActionBar } from '../../platform/forms/layout.jsx';
+import Truncate from '../../platform/design/Truncate.jsx';
+import ReportTable from './ReportTable.jsx';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../platform/api/index.js';
@@ -10,7 +13,7 @@ import { useFormat, useT } from '../../platform/i18n/index.js';
 import { Field, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { useSearch } from '../eng/common.js';
 import { Notice, TS, TicketView, useDraftKey } from './HelpCenter.jsx';
-import { FormErrors, Scroll, Tabs, check, onFields, summary, useAdmAct } from './adminParts.jsx';
+import { FormErrors, Tabs, check, onFields, summary, useAdmAct } from './adminParts.jsx';
 
 // Part 29.08: the Support Desk (worklist): the queue by priority and SLA with the ticket's page and correlation ID, data corrections routed
 // to the module owner (implemented only through the module's transaction), knowledge management (articles, tours, announcements) and the
@@ -59,7 +62,7 @@ function CorrectionForm({ ticketId, owners }) {
   };
   const owner = owners?.[f.module];
   const labels = { 'hd-c-ent': t('table'), 'hd-c-id': t('recordId'), 'hd-c-ref': t('recordRef'), 'hd-c-field': t('field'), 'hd-c-new': t('proposed'), 'hd-c-why': t('reason') };
-  return <details className="hd-section" data-testid="hd-correction-form" open={Boolean(act.error || notice) || undefined}><summary>{t('requestCorrection')}</summary>
+  return <details className="hd-section" data-testid="hd-correction-form" open={Boolean(act.error || notice) || undefined}><summary><Truncate text={t('requestCorrection')} /></summary>
     <p className="muted small">{t('correctionRule')}</p>
     <Notice text={notice} testid="hd-correction-notice" />
     <form noValidate onSubmit={(e) => { e.preventDefault(); save(); }} aria-busy={act.busy}>
@@ -74,7 +77,7 @@ function CorrectionForm({ ticketId, owners }) {
         <Field name="hd-c-new" label={t('proposed')} error={act.error}><input id="hd-c-new" name="hd-c-new" value={f.proposed} onChange={set('proposed')} maxLength={500} /></Field>
         <Field name="hd-c-why" label={t('reason')} error={act.error}><input id="hd-c-why" name="hd-c-why" value={f.reason} onChange={set('reason')} maxLength={500} /></Field>
       </div>
-      <button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="hd-send-correction">{act.busy ? t('sending') : t('sendCorrection')}</button>
+      <button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="hd-send-correction"><Truncate text={act.busy ? t('sending') : t('sendCorrection')} /></button>
     </form>
   </details>;
 }
@@ -104,7 +107,7 @@ function Queue() {
     {q.isPending ? <Skeleton label={t('tab.queue')} rows={4} /> : q.error?.status === 403 ? <NoPermission what={t('deskTitle')} permission="hd.ticket.work" /> : q.error ? <ErrorState error={q.error} onRetry={q.refetch} /> : <>
       <p className="muted small" data-testid="hd-queue-scope">{t('queue.scope', { n: number(q.data.rows.length, { decimals: 0 }), total: number(q.data.total, { decimals: 0 }), scope: t(`sc.${scope}`) })}{status ? ` · ${t(`s.${status}`)}` : ''}{team ? ` · ${teams.find((x) => x.code === team)?.label ?? team}` : ''}{breached ? ` · ${t('onlyBreached')}` : ''}</p>
       {!q.data.rows.length ? (filtered
-        ? <EmptyState title={t('noMatchQueue')} message={t('noMatchQueueBody')} action={<button type="button" className="btn" onClick={() => go({ breached: '', status: '', team: '', ticket: '' })} data-testid="hd-queue-all">{t('showAllOpen')}</button>} />
+        ? <EmptyState title={t('noMatchQueue')} message={t('noMatchQueueBody')} action={<button type="button" className="btn" onClick={() => go({ breached: '', status: '', team: '', ticket: '' })} data-testid="hd-queue-all"><Truncate text={t('showAllOpen')} /></button>} />
         : <EmptyState title={scope === 'assigned' ? t('noneAssigned') : t('queueEmpty')} message={scope === 'assigned' ? t('noneAssignedBody') : t('queueEmptyBody')} />) :
         <Card title={t('tab.queue')} count={{ shown: q.data.rows.length, total: q.data.total }} testid="hd-queue">
           <ul className="hd-cards">{q.data.rows.map((k) => <li key={k.id} className={`hd-card${k.breached ? ' hd-late' : ''}`} data-testid="hd-queuerow">
@@ -152,12 +155,12 @@ function Corrections() {
       {c.transactionRef && <p className="small">{t('implementedBy', { ref: c.transactionRef, who: c.implementedBy })}</p>}
       {(c.canApprove || c.canImplement) && <form className="hd-form" noValidate onSubmit={(e) => { e.preventDefault(); if (c.canImplement) implement(c); else decide(c, 'approve'); }} aria-busy={act.busy}>
         <FormErrors error={mine} labels={{ [fld]: c.canImplement ? t('transactionRef') : t('comment') }} testid="hd-correction-act-errors"
-          action={mine?.status === 409 ? <button type="button" className="btn" onClick={() => act.reload()} data-testid="hd-reload">{t('reload')}</button> : null} />
+          action={mine?.status === 409 ? <button type="button" className="btn" onClick={() => act.reload()} data-testid="hd-reload"><Truncate text={t('reload')} /></button> : null} />
         <Field name={fld} label={c.canImplement ? t('transactionRef') : t('comment')} error={mine}><input id={fld} name={fld} value={txt[c.id] ?? ''} onChange={(e) => setTxt({ ...txt, [c.id]: e.target.value })} maxLength={c.canImplement ? 120 : 500} /></Field>
         <div className="actions-row">
-          {c.canApprove && <><button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="hd-approve-correction">{t('approve')}</button>
-            <button type="button" className="btn" disabled={act.busy} onClick={() => decide(c, 'reject')} data-testid="hd-reject-correction">{t('reject')}</button></>}
-          {c.canImplement && <button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="hd-implement">{t('implement')}</button>}
+          {c.canApprove && <><button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="hd-approve-correction"><Truncate text={t('approve')} /></button>
+            <button type="button" className="btn" disabled={act.busy} onClick={() => decide(c, 'reject')} data-testid="hd-reject-correction"><Truncate text={t('reject')} /></button></>}
+          {c.canImplement && <button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="hd-implement"><Truncate text={t('implement')} /></button>}
         </div>
       </form>}
     </li>; })}</ul>}
@@ -213,20 +216,21 @@ function Articles() {
         </div>
         <Field name="hd-a-body" label={t('body')} error={act.error}><textarea id="hd-a-body" name="hd-a-body" rows={6} value={f.body} onChange={set('body')} maxLength={20000} /></Field>
         {f.kind === 'TOUR' && <Field name="hd-a-steps" label={t('tourSteps')} error={act.error}><textarea id="hd-a-steps" name="hd-a-steps" rows={4} value={f.steps} onChange={set('steps')} placeholder={t('tourStepsPh')} /></Field>}
-        <div className="hd-footer"><button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="hd-save-article">{act.busy ? t('saving') : t('saveArticle')}</button>{f.id && <button type="button" className="btn" onClick={() => { act.setError(null); setF(blank); }}>{t('cancel')}</button>}</div>
+        <ActionBar><button type="submit" className="btn btn-primary" disabled={act.busy} data-testid="hd-save-article"><Truncate text={act.busy ? t('saving') : t('saveArticle')} /></button>{f.id && <button type="button" className="btn" onClick={() => { act.setError(null); setF(blank); }}><Truncate text={t('cancel')} /></button>}</ActionBar>
       </form>
     </Card>}
     <p className="muted small" data-testid="hd-articles-scope">{t('articles.scope', { n: number(q.data.rows.length, { decimals: 0 }), p: number(q.data.rows.filter((a) => a.status === 'PUBLISHED').length, { decimals: 0 }) })}</p>
     {!q.data.rows.length ? <EmptyState title={t('noKb')} message={t('noKbBody')} /> : <ul className="hd-cards" data-testid="hd-articles">{q.data.rows.map((a) => <li key={a.id} className="hd-card" data-testid="hd-article-row">
       <div className="actions-row"><strong>{a.title}</strong><StatusBadge status={a.status === 'PUBLISHED' ? 'APPROVED' : a.status === 'DRAFT' ? 'DRAFT' : 'CANCELLED'} label={t(`as.${a.status}`)} size="sm" /></div>
       <p className="muted small">{t(`k.${a.kind}`)} · v{a.version}{a.routes.length ? ` · ${a.routes.join(', ')}` : ''}{a.roles.length ? ` · ${a.roles.join(', ')}` : ''}</p>
-      {q.data.canManage && <button type="button" className="btn" onClick={() => edit(a)} aria-label={t('editOf', { title: a.title })}>{t('edit')}</button>}
+      {q.data.canManage && <button type="button" className="btn" onClick={() => edit(a)} aria-label={t('editOf', { title: a.title })}><Truncate text={t('edit')} /></button>}
     </li>)}</ul>}
   </>;
 }
 
 /** The figures of the desk: past SLA and open first; each says what it counts; the table gives each group's exact values and their total. */
 function Dashboard() {
+  const [showFigures, setShowFigures] = useState(false);
   const t = useT('hd');
   const { dateTime, number } = useFormat();
   const q = useQuery({ queryKey: ['hd', 'dashboard'], queryFn: () => read('/admin/help/dashboard'), retry: false });
@@ -247,15 +251,27 @@ function Dashboard() {
     <div className="hd-split">
       {groups.map(([k, label, to]) => <Card key={k} title={t(`by.${k}`)} testid={`hd-${k}`}>{!d[k].length ? <p className="muted small">{t('noneOpen')}</p> : <><ul className="hd-list">{d[k].map((r) => <li key={r.key} className="small">{to ? <a href={to(r)} onClick={(e) => { e.preventDefault(); navigateTo(to(r)); }}>{label(r)}: {n(r.n)}</a> : `${label(r)}: ${n(r.n)}`}</li>)}</ul><p className="muted small">{t('groupTotal', { n: n(total(k)) })}</p></>}</Card>)}
     </div>
-    <details className="hd-figures" data-testid="hd-figures">
-      <summary>{t('asTable')}</summary>
-      <Scroll label={t('tab.dashboard')}><table className="hd-table" data-testid="hd-figures-table">
-        <caption className="muted small">{t('tableCaption')}</caption>
-        <thead><tr><th scope="col">{t('col.group')}</th><th scope="col">{t('col.value')}</th><th scope="col" className="num">{t('col.tickets')}</th></tr></thead>
-        {groups.map(([k, label]) => <tbody key={k} data-group={k}>{d[k].map((r, i) => <tr key={r.key}>{i === 0 && <th scope="rowgroup" rowSpan={d[k].length + 1}>{t(`by.${k}`)}</th>}<td>{label(r)}</td><td className="num">{n(r.n)}</td></tr>)}
-          {d[k].length ? <tr className="hd-subtotal"><td>{t('total')}</td><td className="num" data-testid={`hd-t-${k}`}>{n(total(k))}</td></tr> : <tr><th scope="row">{t(`by.${k}`)}</th><td>{t('noneOpen')}</td><td className="num" data-testid={`hd-t-${k}`}>{n(0)}</td></tr>}</tbody>)}
-        <tbody data-group="corrections">{d.corrections.length ? d.corrections.map((r, i) => <tr key={r.key}>{i === 0 && <th scope="rowgroup" rowSpan={d.corrections.length}>{t('by.corrections')}</th>}<td>{t(`cs.${r.key}`)}</td><td className="num">{n(r.n)}</td></tr>) : <tr><th scope="row">{t('by.corrections')}</th><td>{t('none')}</td><td className="num">{n(0)}</td></tr>}</tbody>
-      </table></Scroll>
+    <details className="hd-figures" data-testid="hd-figures" onToggle={e => { if (e.currentTarget.open) setShowFigures(true); }}>
+      <summary><Truncate text={t('asTable')} /></summary>
+      {showFigures && <ReportTable title={t('tab.dashboard')} className="hd-table" data-testid="hd-figures-table" caption={t('tableCaption')}
+        rows={[...groups, ['corrections', r => t(`cs.${r.key}`)]].flatMap(([k, label]) => {
+          const group = t(`by.${k}`);
+          return d[k].length ? d[k].map(r => ({ key: `${k}-${r.key}`, group, value: label(r), count: r.n }))
+            : [{ key: k, group, value: t(k === 'corrections' ? 'none' : 'noneOpen'), count: 0 }];
+        })} columns={[
+          { key: 'group', label: t('col.group') },
+          { key: 'value', label: t('col.value') },
+          { key: 'count', label: t('col.tickets'), type: 'number' },
+        ]} summary={<tfoot>{groups.map(([k]) => <tr className="hd-subtotal" key={k}>
+          <th scope="row">{t(`by.${k}`)}</th><td data-label={t('col.value')}>{t('total')}</td>
+          <td data-label={t('col.tickets')} className="num" data-testid={`hd-t-${k}`}>{n(total(k))}</td>
+        </tr>)}</tfoot>}>
+        {row => <tr key={row.key}>
+          <th scope="row">{row.group}</th>
+          <td data-label={t('col.value')}>{row.value}</td>
+          <td className="num" data-label={t('col.tickets')}>{n(row.count)}</td>
+        </tr>}
+      </ReportTable>}
     </details>
   </>;
 }
@@ -266,7 +282,7 @@ export function SupportDesk() {
   usePageTitle(t('deskTitle'));
   const tabs = ['queue', 'corrections', 'articles', 'dashboard'];
   const tab = tabs.includes(search.get('tab')) ? search.get('tab') : 'queue';
-  return <section aria-labelledby="sd-h" data-testid="sd-page" className="fin-page fin-masters adm-sd">
+  return <section aria-labelledby="sd-h" data-testid="sd-page" className="admin-page fin-page fin-masters adm-sd">
     <PageHeader id="sd-h" title={t('deskTitle')} subtitle={t('deskSubtitle')} />
     <div data-testid="sd-tabs"><Tabs prefix="sd" label={t('deskTitle')} tabs={tabs.map((k) => [k, t(`tab.${k}`)])} value={tab} onChange={(k) => go({ tab: k === 'queue' ? '' : k, ticket: '', scope: '', breached: '', status: '', team: '' })} /></div>
     <div id="sd-panel" role="tabpanel" aria-labelledby={`sd-tab-${tab}`}>

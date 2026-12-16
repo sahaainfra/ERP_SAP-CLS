@@ -1,13 +1,21 @@
+import QueryState from './QueryState.jsx';
+import Truncate from '../../../platform/design/Truncate.jsx';
+import { iamLabel } from '../labels.js';
+import { EmptyState } from '../../../platform/feedback/states.jsx';
+import { SortArrow } from '../../../platform/list/SortMenu.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../../../platform/api/index.js';
 import { formatDateTime, toCsv } from '../../../platform/format.js';
-import { Field, FormDialog, Pager, QueryState, downloadCsv, errorInfo } from '../../core/pages/ui.jsx';
+import { Field, FormDialog, Pager, downloadCsv, errorInfo } from '../../core/pages/ui.jsx';
 import { useOrgActivate, useOrgCreate, useOrgDeactivate, useOrgList, useOrgUpdate, useOrgUsers } from '../api/org.js';
 import { useT } from '../../../platform/i18n/index.js';
 
 export const STATUS_LABEL = { ACTIVE: 'Active', INACTIVE: 'Inactive', DRAFT: 'Draft', ON_HOLD: 'On hold', COMPLETED: 'Completed', CLOSED: 'Closed' };
 const STATUS_CHIP = { ACTIVE: 'chip-pass', INACTIVE: 'chip-never', DRAFT: 'chip-not_applicable', ON_HOLD: 'chip-fail', COMPLETED: 'chip-never', CLOSED: 'chip-never' };
-export const StatusChip = ({ status }) => <span className={`chip ${STATUS_CHIP[status] ?? 'chip-not_applicable'}`}>{STATUS_LABEL[status] ?? status}</span>;
+export function StatusChip({ status }) {
+  const t = useT('iam');
+  return <span className={`chip ${STATUS_CHIP[status] ?? 'chip-not_applicable'}`}>{iamLabel(t, STATUS_LABEL[status]) ?? status}</span>;
+}
 
 const pretty = (v) => String(v ?? '').toLowerCase().replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
 export const labelOf = (options, v) => options.find(([value]) => value === v)?.[1] ?? pretty(v);
@@ -47,7 +55,7 @@ function LinkedPicker({ row, error }) {
       <Field label={t('orgList.mappedTo')} name="linkedType" error={error}>
         <select name="linkedType" value={type} onChange={(e) => setType(e.target.value)}>
           <option value="">{t('orgList.nothingAGeneralCost')}</option>
-          {LINK_TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          {LINK_TYPES.map(([v, l]) => <option key={v} value={v}>{iamLabel(t, l)}</option>)}
         </select>
       </Field>
       {entity && (
@@ -73,7 +81,7 @@ export function FieldInput({ spec, row, error }) {
     input = (
       <select {...common} defaultValue={value ?? spec.default ?? ''}>
         {!spec.required && <option value="">{t('orgList.none')}</option>}
-        {spec.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        {spec.options.map(([v, l]) => <option key={v} value={v}>{iamLabel(t, l)}</option>)}
       </select>
     );
   } else if (spec.type === 'ref') input = <RefSelect entity={spec.ref} name={spec.name} defaultValue={value} required={spec.required} />;
@@ -81,7 +89,7 @@ export function FieldInput({ spec, row, error }) {
   else if (spec.type === 'textarea') input = <textarea {...common} rows="2" defaultValue={value ?? ''} maxLength={spec.max ?? 400} />;
   else if (spec.type === 'number') input = <input {...common} type="number" step={spec.step ?? 1} min={spec.min} max={spec.max} defaultValue={value ?? spec.default ?? ''} />;
   else input = <input {...common} type={spec.type === 'date' ? 'date' : spec.type === 'time' ? 'time' : 'text'} defaultValue={value ?? ''} maxLength={spec.max ?? 200} />;
-  return <Field label={`${spec.label}${spec.required ? ' *' : ''}`} name={spec.name} error={error} hint={spec.hint}>{input}</Field>;
+  return <Field label={`${iamLabel(t, spec.label)}${spec.required ? ' *' : ''}`} name={spec.name} error={error} hint={iamLabel(t, spec.hint)}>{input}</Field>;
 }
 
 /** Turn the submitted form into the body the API expects. */
@@ -191,21 +199,21 @@ export default function OrgList({ entity, title, noun, columns, fields, filters 
 
   return (
     <>
-      {hint && <p className="muted">{hint}</p>}
+      {hint && <p className="muted">{iamLabel(t, hint)}</p>}
       <p role="status" className="notice" data-testid={`${entity}-notice`}>{notice}</p>
       <div className="toolbar">
-        <label className="field field-inline"><span className="sr-only">{t('orgList.search')}{' '}{title}</span><input type="search" placeholder={`Search ${title.toLowerCase()}`} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} /></label>
+        <label className="field field-inline"><span className="sr-only">{t('orgList.search')}{' '}{title}</span><input type="search" placeholder={t('orgList.searchTitle', { title: title.toLowerCase() })} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} /></label>
         <label className="field field-inline"><span className="sr-only">{t('orgList.status')}</span>
           <select value={filter.status ?? ''} onChange={(e) => { setFilter((f) => ({ ...f, status: e.target.value })); setPage(1); }} aria-label={t('orgList.status')}>
             <option value="">{t('orgList.anyStatus')}</option>
-            {Object.entries(STATUS_LABEL).filter(([k]) => !(entity !== 'projects' && ['ON_HOLD', 'COMPLETED', 'CLOSED'].includes(k)) && !(!['projects', 'sites'].includes(entity) && k === 'DRAFT')).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            {Object.entries(STATUS_LABEL).filter(([k]) => !(entity !== 'projects' && ['ON_HOLD', 'COMPLETED', 'CLOSED'].includes(k)) && !(!['projects', 'sites'].includes(entity) && k === 'DRAFT')).map(([k, v]) => <option key={k} value={k}>{iamLabel(t, v)}</option>)}
           </select>
         </label>
         {filters.map((fl) => (
-          <label key={fl.name} className="field field-inline"><span className="sr-only">{fl.label}</span>
+          <label key={fl.name} className="field field-inline"><span className="sr-only">{iamLabel(t, fl.label)}</span>
             <select aria-label={fl.label} value={filter[fl.name] ?? ''} onChange={(e) => { setFilter((f) => ({ ...f, [fl.name]: e.target.value })); setPage(1); }}>
-              <option value="">{fl.label}{t('orgList.any')}</option>
-              {fl.options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              <option value="">{iamLabel(t, fl.label)}{t('orgList.any')}</option>
+              {fl.options.map(([v, l]) => <option key={v} value={v}>{iamLabel(t, l)}</option>)}
             </select>
           </label>
         ))}
@@ -213,15 +221,15 @@ export default function OrgList({ entity, title, noun, columns, fields, filters 
           <select aria-label={t('orgList.rowsPerPage')} value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); setPage(1); }}>{[25, 50, 100].map((n) => <option key={n} value={n}>{t('orgList.perPage', { n: n ?? '' })}</option>)}</select>
         </label>
         <details className="col-chooser">
-          <summary className="btn">{t('orgList.columns')}</summary>
+          <summary className="btn"><Truncate text={t('orgList.columns')} /></summary>
           <div className="col-chooser-list" role="group" aria-label={t('orgList.chooseColumns')}>
             {columns.map((c) => (
-              <label key={c.key}><input type="checkbox" checked={visible.includes(c.key)} disabled={visible.length === 1 && visible.includes(c.key)} onChange={(e) => setCols(e.target.checked ? [...visible, c.key] : visible.filter((k) => k !== c.key))} /> {c.label}</label>
+              <label key={c.key}><input type="checkbox" checked={visible.includes(c.key)} disabled={visible.length === 1 && visible.includes(c.key)} onChange={(e) => setCols(e.target.checked ? [...visible, c.key] : visible.filter((k) => k !== c.key))} /> {iamLabel(t, c.label)}</label>
             ))}
           </div>
         </details>
-        <button type="button" className="btn" disabled={rows.length === 0 || exporting} onClick={exportCsv}>{t(exporting ? 'orgList.exporting' : 'orgList.exportCsv')}</button>
-        {canManage && <button type="button" className="btn btn-primary" onClick={() => openForm(null)}>{newLabel ?? `New ${noun}`}</button>}
+        <button type="button" className="btn" disabled={rows.length === 0 || exporting} onClick={exportCsv}><Truncate text={t(exporting ? 'orgList.exporting' : 'orgList.exportCsv')} /></button>
+        {canManage && <button type="button" className="btn btn-primary" onClick={() => openForm(null)}><Truncate text={newLabel ?? t('orgList.newRecord', { noun })} /></button>}
       </div>
       {exportError && <p role="alert">{t('orgList.exportFailed')} {exportError}</p>}
       {reportScope && <p role="status" className="organisation-summary">
@@ -231,11 +239,7 @@ export default function OrgList({ entity, title, noun, columns, fields, filters 
       {reportScope && list.isPlaceholderData && <p role="status">{t('organisation.loading')}</p>}
       <QueryState query={list} what={title.toLowerCase()} permission="org.view" />
       {result && rows.length === 0 && (
-        <div className="state">
-          <h2>{t('orgList.no')}{' '}{title.toLowerCase()}</h2>
-          <p>{q || Object.values(filter).some(Boolean) ? t('orgList.nothingMatchesThoseFilters') : canManage ? `Add the first ${noun} to get started.` : `No ${title.toLowerCase()} have been set up yet.`}</p>
-          {canManage && !q && <button type="button" className="btn btn-primary" onClick={() => openForm(null)}>{newLabel ?? `New ${noun}`}</button>}
-        </div>
+        <EmptyState title={t('orgList.no') + ' ' + title.toLowerCase()} message={q || Object.values(filter).some(Boolean) ? t('orgList.nothingMatchesThoseFilters') : canManage ? t('orgList.firstRecord', { noun }) : t('orgList.noRecords', { title: title.toLowerCase() })} action={canManage && !q && <button type="button" className="btn" onClick={() => openForm(null)}><Truncate text={newLabel ?? t('orgList.newRecord', { noun })} /></button>} />
       )}
       {rows.length > 0 && (
         <>
@@ -246,7 +250,7 @@ export default function OrgList({ entity, title, noun, columns, fields, filters 
                 <tr>
                   {shown.map((c) => (
                     <th key={c.key} aria-sort={sort === c.sort ? 'ascending' : sort === `-${c.sort}` ? 'descending' : undefined}>
-                      {c.sort ? <button type="button" className="th-sort" onClick={() => toggleSort(c.sort)}>{c.label}{sort === c.sort ? ' ▲' : sort === `-${c.sort}` ? ' ▼' : ''}</button> : c.label}
+                      {c.sort ? <button type="button" className="th-sort" onClick={() => toggleSort(c.sort)}>{iamLabel(t, c.label)}<SortArrow direction={sort === c.sort ? 'ascending' : sort === `-${c.sort}` ? 'descending' : 'none'} /></button> : iamLabel(t, c.label)}
                     </th>
                   ))}
                   {showActions && <th><span className="sr-only">{t('orgList.actions')}</span></th>}
@@ -256,16 +260,16 @@ export default function OrgList({ entity, title, noun, columns, fields, filters 
                 {rows.map((r) => (
                   <tr key={r.id} data-testid={`${entity}-row-${r.code}`}>
                     {shown.map((c, i) => (
-                      <td key={c.key} data-label={c.label}>
-                        {i === 0 && onOpen ? <a href="#open" onClick={(e) => { e.preventDefault(); onOpen(r); }}>{c.render ? c.render(r) : r[c.key]}</a> : c.key === 'status' ? <StatusChip status={r.status} /> : c.render ? c.render(r) : (r[c.key] ?? '')}
+                      <td key={c.key} data-label={iamLabel(t, c.label)}>
+                        {i === 0 && onOpen ? <a href="#open" onClick={(e) => { e.preventDefault(); onOpen(r); }}><Truncate text={c.render ? c.render(r) : r[c.key]} /></a> : c.key === 'status' ? <StatusChip status={r.status} /> : <Truncate text={c.render ? c.render(r) : (r[c.key] ?? '')} />}
                       </td>
                     ))}
-                    {showActions && <td data-label="Actions">
+                    {showActions && <td data-label={t('elevation.actions')}>
                       {canManage && (
                         <div className="actions">
-                          {!onOpen && <button type="button" className="btn btn-small" onClick={() => openForm(r)} aria-label={`Edit ${r.code}`}>{t('orgList.edit')}</button>}
-                          {r.status === 'INACTIVE' && !controlled && <button type="button" className="btn btn-small" onClick={() => openState(r, 'activate')} aria-label={`Activate ${r.code}`}>{t('orgList.activate')}</button>}
-                          {r.status !== 'INACTIVE' && !controlled && <button type="button" className="btn btn-small" onClick={() => openState(r, 'deactivate')} aria-label={`Deactivate ${r.code}`}>{t('orgList.deactivate')}</button>}
+                          {!onOpen && <button type="button" className="btn btn-small" onClick={() => openForm(r)} aria-label={t('orgList.editByCode', { code: r.code })}><Truncate text={t('orgList.edit')} /></button>}
+                          {r.status === 'INACTIVE' && !controlled && <button type="button" className="btn btn-small" onClick={() => openState(r, 'activate')} aria-label={t('orgList.activateCode', { code: r.code })}><Truncate text={t('orgList.activate')} /></button>}
+                          {r.status !== 'INACTIVE' && !controlled && <button type="button" className="btn btn-small" onClick={() => openState(r, 'deactivate')} aria-label={t('orgList.deactivateCode', { code: r.code })}><Truncate text={t('orgList.deactivate')} /></button>}
                         </div>
                       )}
                     </td>}
@@ -280,7 +284,7 @@ export default function OrgList({ entity, title, noun, columns, fields, filters 
 
       <FormDialog
         dialogRef={formDialog}
-        title={target ? `Edit ${noun} ${target.code}` : `New ${noun}`}
+        title={target ? t('orgList.editCode', { noun, code: target.code }) : t('orgList.newRecord', { noun })}
         reason={Boolean(target)}
         error={error}
         busy={create.isPending || update.isPending}
@@ -291,7 +295,7 @@ export default function OrgList({ entity, title, noun, columns, fields, filters 
             if (target) await update.mutateAsync({ id: target.id, version: target.version, ...body, reason: String(f.get('reason')) });
             else await create.mutateAsync({ ...defaults, ...body });
             formDialog.current?.close();
-            setNotice(target ? `${noun} ${target.code} was saved.` : `The ${noun} was created.`);
+            setNotice(target ? t('feedback.saved', { value: noun, code: target.code }) : t('feedback.created', { value: noun }));
           } catch (err) {
             setError(errorInfo(err));
           }
@@ -304,8 +308,8 @@ export default function OrgList({ entity, title, noun, columns, fields, filters 
 
       <FormDialog
         dialogRef={stateDialog}
-        title={state?.kind === 'activate' ? `Activate ${noun} ${state?.row.code}` : `Deactivate ${noun} ${state?.row.code ?? ''}`}
-        submitLabel={state?.kind === 'activate' ? 'Activate' : 'Deactivate'}
+        title={t(state?.kind === 'activate' ? 'orgList.activateRecord' : 'orgList.deactivateRecord', { noun, code: state?.row.code ?? '' })}
+        submitLabel={t(state?.kind === 'activate' ? 'orgList.activate' : 'orgList.deactivate')}
         error={error?.raw?.some?.((d) => d.field === 'blockers') ? { ...error, form: error.form } : error}
         busy={deactivate.isPending || activate.isPending}
         onSubmit={async (f) => {
@@ -315,7 +319,7 @@ export default function OrgList({ entity, title, noun, columns, fields, filters 
             if (state.kind === 'activate') await activate.mutateAsync(body);
             else await deactivate.mutateAsync(body);
             stateDialog.current?.close();
-            setNotice(`${noun} ${state.row.code} is now ${state.kind === 'activate' ? 'active' : 'inactive'}.`);
+            setNotice(t('feedback.status', { value: noun, code: state.row.code, extra: t(state.kind === 'activate' ? 'user.active' : 'labels.inactive').toLowerCase() }));
           } catch (err) {
             setError({ ...errorInfo(err), raw: err.details ?? [] });
           }
@@ -324,7 +328,7 @@ export default function OrgList({ entity, title, noun, columns, fields, filters 
         <p className="muted">{t('orgList.recordedInTheAudit')}</p>
         {blockers.length > 0 && (
           <div className="state state-error" role="alert" data-testid="blockers">
-            <h3>{t('orgList.blockedByOpenRecords')}</h3>
+            <h3><Truncate lines={2} text={t('orgList.blockedByOpenRecords')} /></h3>
             <ul>{blockers.map((b, i) => <li key={i}>{b.message}</li>)}</ul>
           </div>
         )}

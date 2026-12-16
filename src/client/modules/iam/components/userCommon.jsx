@@ -1,3 +1,5 @@
+import { iamLabel } from '../labels.js';
+import { useT } from '../../../platform/i18n/index.js';
 export const USER_STATUS = {
   INVITED: ['Invited', 'chip-not_applicable'],
   ONBOARDING: ['Onboarding', 'chip-not_applicable'],
@@ -13,8 +15,9 @@ export const ROLE_LABEL = {
 };
 
 export const UserStatusChip = ({ status }) => {
+  const t = useT('iam');
   const [label, cls] = USER_STATUS[status] ?? [status, 'chip-not_applicable'];
-  return <span className={`chip ${cls}`} data-testid="user-status">{label}</span>;
+  return <span className={`chip ${cls}`} data-testid="user-status">{iamLabel(t, label)}</span>;
 };
 export const typeLabel = (v) => USER_TYPES.find(([k]) => k === v)?.[1] ?? v;
 export const roleLabel = (code) => ROLE_LABEL[code] ?? code;

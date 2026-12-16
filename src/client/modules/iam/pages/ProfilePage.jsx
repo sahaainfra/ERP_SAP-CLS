@@ -1,8 +1,13 @@
+import QueryState from '../components/QueryState.jsx';
+import Truncate from '../../../platform/design/Truncate.jsx';
+import { iamLabel } from '../labels.js';
+import { ActionBar } from '../../../platform/forms/layout.jsx';
+import '../iam.css';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api, authHeaders } from '../../../platform/api/index.js';
 import { browserTransport, uploadFile } from '../../../platform/files/upload.js';
-import { Field, Link, QueryState, usePageTitle } from '../../core/pages/ui.jsx';
+import { Field, Link, usePageTitle } from '../../core/pages/ui.jsx';
 import { useMe } from '../api/index.js';
 import { useUpdateMe } from '../api/users.js';
 import { LANGUAGES, UserStatusChip, typeLabel } from '../components/userCommon.jsx';
@@ -43,16 +48,16 @@ function PictureField({ label, kind, userId, fileId, onChange, hint, busy }) {
         stored = await uploadFile(file, { transport, entity: 'iam_user_profile', entityId: userId });
         setPendingFile(stored);
       }
-      setState('Checking the file for viruses...');
+      setState(t('feedback.scanning'));
       let status = stored.scanStatus;
       for (let i = 0; i < 40 && status === 'PENDING'; i += 1) {
         await wait(500);
         status = (await api.get(`/core/files/${stored.id}`)).data.scanStatus;
       }
-      if (status === 'PENDING') throw new Error('The scan is taking longer than usual. Try again in a minute.');
+      if (status === 'PENDING') throw new Error(t('feedback.slowScan'));
       if (status !== 'CLEAN') {
         setPendingFile(null);
-        throw new Error('The file did not pass the virus scan.');
+        throw new Error(t('feedback.unsafe'));
       }
       setState(t('profile.saving'));
       await onChange(stored.id);
@@ -79,13 +84,13 @@ function PictureField({ label, kind, userId, fileId, onChange, hint, busy }) {
   return (
     <div className="field" data-testid={`picture-${kind}`}>
       <span>{label}</span>
-      {fileId && url.isError ? <QueryState query={url} what={label} permission="a signed-in account" /> : fileId && url.data ? <img src={url.data} alt={`Your ${kind}`} className="profile-picture" /> : <p className="muted">{fileId ? t('profile.loadingThePicture') : `No ${kind} yet.`}</p>}
-      <input disabled={Boolean(state) || busy} ref={input} type="file" accept={kind === 'photo' ? 'image/png,image/jpeg,image/webp' : 'image/png,image/jpeg'} aria-label={`Choose a ${kind}`} onChange={(e) => e.target.files?.[0] && attach(e.target.files[0])} />
-      {fileId && <button type="button" className="btn btn-small" disabled={Boolean(state) || busy} onClick={remove}>{t('profile.removeThe', { kind: kind ?? '' })}</button>}
+      {fileId && url.isError ? <QueryState query={url} what={label} permission={t('query.aSignedInAccount')} /> : fileId && url.data ? <img src={url.data} alt={t('profile.yourImage', { kind: t(kind === 'photo' ? 'detail.photo' : 'detail.signature') })} className="profile-picture" /> : <p className="muted">{fileId ? t('profile.loadingThePicture') : t('detail.emptyPicture', { kind: t(kind === 'photo' ? 'detail.photo' : 'detail.signature') })}</p>}
+      <input disabled={Boolean(state) || busy} ref={input} type="file" accept={kind === 'photo' ? 'image/png,image/jpeg,image/webp' : 'image/png,image/jpeg'} aria-label={t('profile.chooseImage', { kind: t(kind === 'photo' ? 'detail.photo' : 'detail.signature') })} onChange={(e) => e.target.files?.[0] && attach(e.target.files[0])} />
+      {fileId && <button type="button" className="btn btn-small" disabled={Boolean(state) || busy} onClick={remove}><Truncate text={t('profile.removeThe', { kind: t(kind === 'photo' ? 'detail.photo' : 'detail.signature') })} /></button>}
       <span className="muted small">{hint}</span>
       {state && <span role="status">{state}</span>}
       {problem && <span className="field-error" role="alert">{problem}</span>}
-      {problem && pendingFile && <button type="button" className="btn" disabled={Boolean(state) || busy} onClick={() => attach(null)}>{t('profile.retryAttachment')}</button>}
+      {problem && pendingFile && <button type="button" className="btn" disabled={Boolean(state) || busy} onClick={() => attach(null)}><Truncate text={t('profile.retryAttachment')} /></button>}
     </div>
   );
 }
@@ -139,7 +144,7 @@ function PersonalSettings({ user, refresh, patch, busy }) {
       return;
     }
     try {
-      const result = await patch(changes, 'Your profile was saved.', base.current.version);
+      const result = await patch(changes, t('feedback.profile'), base.current.version);
       base.current = { ...user, ...changes, ...result };
       reset(personalValues(base.current));
       setReviewed(false);
@@ -174,20 +179,20 @@ function PersonalSettings({ user, refresh, patch, busy }) {
       onSubmit={submit}
     >
       <ErrorSummary errors={form.errors} formError={form.formError} labelOf={key => key === 'displayName' ? t('profile.fullName') : key} />
-      {form.formError?.status === 409 && <button type="button" className="btn" disabled={busy || reviewing} onClick={review}>{t('profile.review')}</button>}
+      {form.formError?.status === 409 && <button type="button" className="btn" disabled={busy || reviewing} onClick={review}><Truncate text={t('profile.review')} /></button>}
       {reviewed && <p role="status">{t('profile.reviewed')}</p>}
-      <h2 id="personal-title">{t('profile.personalSettings')}</h2>
+      <h2 id="personal-title"><Truncate lines={2} text={t('profile.personalSettings')} /></h2>
       <fieldset disabled={busy || reviewing} className="form-grid profile-fields">
         <Field label={t('profile.fullName')} name="displayName" error={{ fields: form.errors }}><input name="displayName" required maxLength={120} id={fieldId('displayName')} value={form.values.displayName} onChange={e => form.set('displayName', e.target.value)} /></Field>
-        <Field label={t('profile.preferredLanguage')} name="language" error={{ fields: form.errors }} hint="For messages, notifications and printed documents. The language of the screens is under Appearance.">
-          <select name="language" id={fieldId('language')} value={form.values.language} onChange={e => form.set('language', e.target.value)}>{LANGUAGES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+        <Field label={t('profile.preferredLanguage')} name="language" error={{ fields: form.errors }} hint={t('labels.forMessagesNotificationsAndPrintedDocumentsThe')}>
+          <select name="language" id={fieldId('language')} value={form.values.language} onChange={e => form.set('language', e.target.value)}>{LANGUAGES.map(([v, l]) => <option key={v} value={v}>{iamLabel(t, l)}</option>)}</select>
         </Field>
         <fieldset className="field"><legend>{t('profile.notifyMeBy')}</legend>
-          {CHANNELS.map(([k, l]) => <label key={k}><input type="checkbox" name={`n_${k}`} checked={form.values.notifications[k]} onChange={e => form.set(`notifications.${k}`, e.target.checked)} /> {l}</label>)}
+          {CHANNELS.map(([k, l]) => <label key={k}><input type="checkbox" name={`n_${k}`} checked={form.values.notifications[k]} onChange={e => form.set(`notifications.${k}`, e.target.checked)} /> {iamLabel(t, l)}</label>)}
           <span className="muted small">{t('profile.whichMessagesUseThese')}</span>
         </fieldset>
       </fieldset>
-      <div className="actions"><button type="submit" className="btn btn-primary" disabled={busy || !form.dirty || Boolean(form.formError?.status === 409)}>{busy ? t('profile.saving') : t('profile.save')}</button></div>
+      <ActionBar><button type="submit" className="btn btn-primary" disabled={busy || !form.dirty || Boolean(form.formError?.status === 409)}><Truncate text={busy ? t('profile.saving') : t('profile.save')} /></button></ActionBar>
     </form>
   );
 }
@@ -220,10 +225,10 @@ export default function ProfilePage({ session }) {
   };
 
   return (
-    <section className="account-profile" aria-labelledby="page-title">
+    <section className="iam-page account-profile" aria-labelledby="page-title">
       <nav aria-label={t('profile.breadcrumb')} className="breadcrumb">{t('profile.accountMyProfile')}</nav>
       <PageHeader id="page-title" title={t('profile.myProfile')} />
-      <QueryState query={me} what="your profile" permission="a signed-in account" />
+      <QueryState query={me} what={t('query.yourProfile')} permission={t('query.aSignedInAccount')} />
       {u && (
         <>
           <p className="muted"><UserStatusChip status={u.lifecycle ?? 'ACTIVE'} /> {typeLabel(u.userType)}{' '}{t('profile.account')}{u.username ? ` · ${u.username}` : ''}</p>
@@ -235,23 +240,23 @@ export default function ProfilePage({ session }) {
           {appearance && <FormatPanel />}
 
           <div className="card">
-            <h2>{t('profile.yourDetails')}</h2>
+            <h2><Truncate lines={2} text={t('profile.yourDetails')} /></h2>
             <p className="muted">{t('profile.yourEmailMobileNumber')}</p>
             <dl className="facts">
-              {[['Email', u.email], ['Mobile', u.mobile], ['Employee code', u.employeeCode], ['Department', u.departmentName], ['Home project', u.projectName], ['Roles', u.roles?.length ? u.roles.join(', ') : 'None yet']].map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v || <span className="muted">{t('profile.notSet')}</span>}</dd></div>)}
+              {[['Email', u.email], ['Mobile', u.mobile], ['Employee code', u.employeeCode], ['Department', u.departmentName], ['Home project', u.projectName], ['Roles', u.roles?.length ? u.roles.join(', ') : iamLabel(t, 'None yet')]].map(([k, v]) => <div key={k}><dt>{iamLabel(t, k)}</dt><dd>{v || <span className="muted">{t('profile.notSet')}</span>}</dd></div>)}
             </dl>
           </div>
 
           <div className="card">
-            <h2>{t('profile.photoAndSignature')}</h2>
+            <h2><Truncate lines={2} text={t('profile.photoAndSignature')} /></h2>
             <div className="form-grid" key={u.id}>
-              <PictureField busy={save.isPending} label={t('profile.photo')} kind="photo" userId={u.id} fileId={u.photoFileId} hint="PNG, JPEG or WebP." onChange={(id) => patch({ photoFileId: id }, id ? 'Your photo was saved.' : 'Your photo was removed.')} />
-              <PictureField busy={save.isPending} label={t('profile.signatureImage')} kind="signature" userId={u.id} fileId={u.signatureFileId} hint="A PNG or JPEG of your signature, used on printed documents you approve." onChange={(id) => patch({ signatureFileId: id }, id ? 'Your signature was saved.' : 'Your signature was removed.')} />
+              <PictureField busy={save.isPending} label={t('profile.photo')} kind="photo" userId={u.id} fileId={u.photoFileId} hint={t('labels.pngJPEGOrWebP')} onChange={(id) => patch({ photoFileId: id }, id ? t('feedback.photo') : t('feedback.removedPhoto'))} />
+              <PictureField busy={save.isPending} label={t('profile.signatureImage')} kind="signature" userId={u.id} fileId={u.signatureFileId} hint={t('labels.aPNGOrJPEGOfYourSignature')} onChange={(id) => patch({ signatureFileId: id }, id ? t('feedback.signature') : t('feedback.removedSignature'))} />
             </div>
           </div>
 
           <div className="card">
-            <h2>{t('profile.security')}</h2>
+            <h2><Truncate lines={2} text={t('profile.security')} /></h2>
             <p><Link to="/account/security">{t('profile.passwordAndSecondStep')}</Link> · <Link to="/account/sessions">{t('profile.mySessionsAndDevices')}</Link></p>
           </div>
         </>

@@ -1,5 +1,7 @@
 // తెలుగు పాఠం of the area "dev" (part 166.3; one file per area since PACK-59, as for Hindi and English, so no chunk of the Telugu text passes the bundle budget).
 export default {
+  "apiPlatform.page1Pagesize5": "page=1&pageSize=5",
+  "apiPlatform.https": "https://",
     "title": "API క్లయింట్లు & వెబ్‌హుక్‌లు",
     "subtitle": "పబ్లిక్ API కోసం పరిమిత కీలతో సర్వీస్ ఖాతాలు, వ్యాపార సంఘటనల సంతకం చేసిన వెబ్‌హుక్‌లు మరియు వాటి డెలివరీ లాగ్, డెవలపర్ పోర్టల్ మరియు టియర్ వారీ వినియోగం.",
     "tab.clients": "క్లయింట్లు & కీలు",

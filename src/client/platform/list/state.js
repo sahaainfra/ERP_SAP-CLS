@@ -1,3 +1,5 @@
+import english from '../../../shared/i18n/locales/en/plat.js';
+
 // The pure rules of the List Report (part 03.03): the query string a list state asks for (the server's filter contract), date presets
 // for quick filters (this month, last financial year, ...), what a saved view holds, and how column choices combine. No React here,
 // so Node tests drive the same code the browser runs.
@@ -21,12 +23,12 @@ export function datePresets(today) {
   const shift = (offset) => new Date(day.getTime() + offset * 86400000).toISOString().slice(0, 10);
   const monday = -((day.getUTCDay() + 6) % 7);
   return [
-    { id: 'today', label: 'Today', from: today, to: today },
-    { id: 'yesterday', label: 'Yesterday', from: shift(-1), to: shift(-1) },
-    { id: 'this-week', label: 'This week', from: shift(monday), to: shift(monday + 6) },
-    { id: 'this-month', label: 'This month', from: iso(y, m, 1), to: iso(y, m, lastDay(y, m)) },
-    { id: 'last-month', label: 'Last month', from: iso(prevMonth[0], prevMonth[1], 1), to: iso(prevMonth[0], prevMonth[1], lastDay(prevMonth[0], prevMonth[1])) },
-    { id: 'this-quarter', label: 'This quarter', from: iso(y, q * 3, 1), to: iso(y, q * 3 + 2, lastDay(y, q * 3 + 2)) },
+    { id: 'today', label: english['lr.today'], from: today, to: today },
+    { id: 'yesterday', label: english['lr.yesterday'], from: shift(-1), to: shift(-1) },
+    { id: 'this-week', label: english['lr.this-week'], from: shift(monday), to: shift(monday + 6) },
+    { id: 'this-month', label: english['lr.this-month'], from: iso(y, m, 1), to: iso(y, m, lastDay(y, m)) },
+    { id: 'last-month', label: english['lr.last-month'], from: iso(prevMonth[0], prevMonth[1], 1), to: iso(prevMonth[0], prevMonth[1], lastDay(prevMonth[0], prevMonth[1])) },
+    { id: 'this-quarter', label: english['lr.this-quarter'], from: iso(y, q * 3, 1), to: iso(y, q * 3 + 2, lastDay(y, q * 3 + 2)) },
     { id: 'this-fy', label: `This FY (${fyStart}-${pad((fyStart + 1) % 100)})`, from: `${fyStart}-04-01`, to: `${fyStart + 1}-03-31` },
     { id: 'last-fy', label: `Last FY (${fyStart - 1}-${pad(fyStart % 100)})`, from: `${fyStart - 1}-04-01`, to: `${fyStart}-03-31` },
   ];

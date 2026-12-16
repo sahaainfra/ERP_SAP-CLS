@@ -3,7 +3,7 @@
 }
 .organisation-report .th-sort { min-width: var(--erp-target-min); }
 .organisation-report .organisation-summary { overflow-wrap: anywhere; }
-@media (max-width: 47.99em) {
+@media (width < 600px) {
   .organisation-report .col-chooser[open] { flex-basis: 100%; }
   .organisation-report .col-chooser-list { position: static; }
   .organisation-report td { overflow-wrap: anywhere; }
