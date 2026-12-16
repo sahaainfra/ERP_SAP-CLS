@@ -50,7 +50,7 @@ export default function JobsPage({ session }) {
     try {
       const out = await (action === 'cancel' ? cancel : retry).mutateAsync({ id: target.id, reason: String(f.get('reason')) });
       dialog.current?.close();
-      setNotice(action === 'cancel' ? (out.cancelRequested && out.status === 'RUNNING' ? `Cancellation requested for job ${target.id}; it stops at its next check.` : `Job ${target.id} cancelled.`) : `Job ${target.id} queued again as job ${out.id}.`);
+      setNotice(action === 'cancel' ? (out.cancelRequested && out.status === 'RUNNING' ? t('jobs.cancelSent', { id: target.id }) : t('jobs.cancelledNotice', { id: target.id })) : t('jobs.requeued', { id: target.id, newId: out.id }));
     } catch (err) {
       setError(errorInfo(err));
     }

@@ -100,7 +100,7 @@ export default function ParametersPage({ session }) {
         reason: String(f.get('reason')),
       });
       submittedDialog.close();
-      setNotice(`Saved. ${target.key} changes from ${formatDate(String(f.get('effectiveFrom')))}; the earlier value is kept as history.`);
+      setNotice(t('parameters.valueSaved', { key: target.key, date: formatDate(String(f.get('effectiveFrom'))) }));
     } catch (err) {
       if (submittedDialog.open && submittedDialog === dialog.current) setError(errorInfo(err));
     }

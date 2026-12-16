@@ -42,7 +42,7 @@ export default function SampleDocumentsPage() {
       const doc = await create.mutateAsync({ title: String(f.get('title')), docDate: String(f.get('docDate')) });
       dialog.current?.close();
       changeView({ entry: doc.id, sort: '', 'filter[status]': '' });
-      setNotice(`Created ${doc.docNo ?? doc.title}.`);
+      setNotice(t('sampleDocuments.createdNotice', { name: doc.docNo ?? doc.title }));
     } catch (err) {
       setError(errorInfo(err));
     }
@@ -51,7 +51,7 @@ export default function SampleDocumentsPage() {
     setNotice('');
     try {
       await submit.mutateAsync({ id: d.id, version: d.version });
-      setNotice(`${d.docNo ?? d.title} submitted. Its files are now locked: they can be replaced by a new version but not removed.`);
+      setNotice(t('sampleDocuments.submittedNotice', { name: d.docNo ?? d.title }));
     } catch (err) {
       setNotice(err.message);
     }

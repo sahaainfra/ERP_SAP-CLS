@@ -109,7 +109,7 @@ export default function RouteRegistryPage({ session }) {
         {can(session, 'core.security.configure') && (
           <button type="button" className="btn btn-primary" disabled={test.isPending} onClick={async () => {
             setNotice(''); setFailures([]);
-            try { const r = await test.mutateAsync(); setFailures(r.failures); setNotice(`Tested ${r.tested} routes: ${r.passed} passed, ${r.failed} failed; ${r.skipped} need no test.`); } catch (err) { setNotice(errorInfo(err).form); }
+            try { const r = await test.mutateAsync(); setFailures(r.failures); setNotice(t('routeRegistry.selfTestResults', { tested: r.tested, passed: r.passed, failed: r.failed, skipped: r.skipped })); } catch (err) { setNotice(errorInfo(err).form); }
           }}>{test.isPending ? t('routeRegistry.testing') : t('routeRegistry.runTheSelfTest')}</button>
         )}
       </div>

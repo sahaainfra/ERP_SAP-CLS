@@ -149,7 +149,7 @@ export default function NumberingPage({ session }) {
       )}
 
       <FormDialog key={`type-${formKey}`} dialogRef={typeDialog} title={tt('numbering.addDocumentType')} error={error} busy={createType.isPending}
-        onSubmit={(f) => run(() => createType.mutateAsync({ code: String(f.get('code')), name: String(f.get('name')), module: String(f.get('module')), statutory: f.get('statutory') === 'on', retentionClass: String(f.get('retentionClass')), assignAt: String(f.get('assignAt')), reason: String(f.get('reason')) }), typeDialog, 'Document type added.')}>
+        onSubmit={(f) => run(() => createType.mutateAsync({ code: String(f.get('code')), name: String(f.get('name')), module: String(f.get('module')), statutory: f.get('statutory') === 'on', retentionClass: String(f.get('retentionClass')), assignAt: String(f.get('assignAt')), reason: String(f.get('reason')) }), typeDialog, tt('numbering.typeAdded'))}>
         <Field label={tt('numbering.code')} name="code" error={error}><input name="code" required /></Field>
         <Field label={tt('numbering.name')} name="name" error={error}><input name="name" required /></Field>
         <Field label={tt('numbering.module')} name="module" error={error}><input name="module" required placeholder={tt('numbering.fin')} /></Field>
@@ -159,7 +159,7 @@ export default function NumberingPage({ session }) {
       </FormDialog>
 
       <FormDialog key={`series-${formKey}`} dialogRef={seriesDialog} title={tt('numbering.addNumberSeries')} error={error} busy={createSeries.isPending}
-        onSubmit={(f) => run(() => createSeries.mutateAsync({ docType: draft.docType, name: String(f.get('name')), prefix: draft.prefix, format: draft.format, resetRule: draft.resetRule, gapFree: draft.gapFree, reason: String(f.get('reason')) }), seriesDialog, 'Number series added.')}>
+        onSubmit={(f) => run(() => createSeries.mutateAsync({ docType: draft.docType, name: String(f.get('name')), prefix: draft.prefix, format: draft.format, resetRule: draft.resetRule, gapFree: draft.gapFree, reason: String(f.get('reason')) }), seriesDialog, tt('numbering.seriesAdded'))}>
         <Field label={tt('numbering.documentType')} name="docType" error={error}>
           <select name="docType" defaultValue={initial.docType} onChange={(e) => setDraft({ ...draft, docType: e.target.value })}>{(types.data ?? []).map((t) => <option key={t.code} value={t.code}>{t.code} - {t.name}</option>)}</select>
         </Field>
@@ -168,7 +168,7 @@ export default function NumberingPage({ session }) {
       </FormDialog>
 
       <FormDialog key={`change-${formKey}`} dialogRef={changeDialog} title={target ? tt('numbering.changeNamedSeries', { name: target.series.name }) : ''} error={error} busy={requestChange.isPending} submitLabel={tt('ui.sendRequest')}
-        onSubmit={(f) => run(() => requestChange.mutateAsync({ id: target.series.id, changes: { prefix: draft.prefix, format: draft.format, resetRule: draft.resetRule, gapFree: draft.gapFree }, reason: String(f.get('reason')) }), changeDialog, 'Change request sent for approval.')}>
+        onSubmit={(f) => run(() => requestChange.mutateAsync({ id: target.series.id, changes: { prefix: draft.prefix, format: draft.format, resetRule: draft.resetRule, gapFree: draft.gapFree }, reason: String(f.get('reason')) }), changeDialog, tt('numbering.requestSent'))}>
         <p className="muted">{tt('numbering.changesToASeries')}</p>
         {draftFields}
       </FormDialog>

@@ -74,8 +74,8 @@ function ReasonDialog({ dialogRef, title, children, onSubmit, error, busy, submi
   );
 }
 
-function dialogError(err) {
-  if (!(err instanceof ApiError)) return { form: 'Something went wrong. Try again.' };
+function dialogError(err, t) {
+  if (!(err instanceof ApiError)) return { form: t('flags.tryAgainNotice') };
   const fieldMsg = (name) => err.details.find((d) => d.field === name)?.message;
   return {
     reason: fieldMsg('reason'),
@@ -98,9 +98,9 @@ function PendingChanges({ session }) {
   const run = async (row, action, decision) => {
     setError(null);
     let note; let reason;
-    if (decision === 'REJECT') { note = window.prompt(`Why is ${row.docNo} rejected?`) ?? ''; if (note.trim().length < 5) { setError('Say in a few words why the change is rejected.'); return; } }
-    if (action === 'cancel') { reason = window.prompt(`Why is ${row.docNo} cancelled?`) ?? ''; if (reason.trim().length < 5) { setError('Say in a few words why the request is cancelled.'); return; } }
-    try { await act.mutateAsync({ id: row.id, action, decision, note, reason }); } catch (err) { setError(err?.message ?? 'The change could not be saved.'); }
+    if (decision === 'REJECT') { note = window.prompt(t('flags.rejectPrompt', { number: row.docNo })) ?? ''; if (note.trim().length < 5) { setError(t('flags.rejectReason')); return; } }
+    if (action === 'cancel') { reason = window.prompt(t('flags.cancelPrompt', { number: row.docNo })) ?? ''; if (reason.trim().length < 5) { setError(t('flags.cancelReason')); return; } }
+    try { await act.mutateAsync({ id: row.id, action, decision, note, reason }); } catch (err) { setError(err?.message ?? t('flags.saveFailed')); }
   };
   return (
     <section aria-labelledby="flag-changes-title" className="card" data-testid="flag-changes">
@@ -201,10 +201,11 @@ export default function FlagsPage({ session }) {
       const out = await setFlag.mutateAsync({ key, scope, enabled, reason: String(form.get('reason') ?? ''), version });
       dialog.current?.close();
       // staging and production: a second person approves the change first (audit AUD-DEF-009); it waits in their approvals
-      if (out?.data?.pending) setNotice(`Sent for approval as ${out.data.request.docNo}: ${key} becomes ${enabled ? 'ON' : 'OFF'} for ${scopeText({ ...scope })} once an IT administrator approves it (and the CFO or a director for a financial or security flag). You can follow it in My submissions.`);
-      else setNotice(`Saved. ${key} is now ${enabled ? 'ON' : 'OFF'} for ${scopeText({ ...scope })}.`);
+      const change = { key, state: enabled ? t('flags.on') : t('flags.off'), scope: scopeText(scope) };
+      if (out?.data?.pending) setNotice(t('flags.requestSubmitted', { ...change, number: out.data.request.docNo }));
+      else setNotice(t('flags.savedNotice', change));
     } catch (err) {
-      setFormError(dialogError(err));
+      setFormError(dialogError(err, t));
     }
   };
 

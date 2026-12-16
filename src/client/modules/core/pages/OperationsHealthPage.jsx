@@ -298,7 +298,7 @@ export default function OperationsHealthPage({ session }) {
       const key = target.kind === 'alert_rule' ? target.item.code : target.item.journey;
       await change.mutateAsync({ kind: target.kind, key, changes: Object.fromEntries(Object.entries(changes).filter(([, v]) => v !== undefined && !Number.isNaN(v))), reason: String(f.get('reason')) });
       dialog.current?.close();
-      setNotice('Change requested. The System Administrator approves it under Approvals; nothing changes until then.');
+      setNotice(t('operationsHealth.requestSent'));
     } catch (err) {
       setError(errorInfo(err));
     }

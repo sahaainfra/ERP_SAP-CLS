@@ -22,7 +22,7 @@ function Pending({ session }) {
     setMessage('');
     try {
       await act.mutateAsync({ id: r.id, action, comment: action === 'reject' ? 'Not approved' : 'Approved', version: r.version });
-      setMessage(`Request ${r.id} ${action === 'approve' ? 'approved and applied' : 'rejected'}.`);
+      setMessage(action === 'approve' ? t('approvals.appliedNotice', { id: r.id }) : t('approvals.rejectedNotice', { id: r.id }));
     } catch (err) {
       setMessage(errorInfo(err).form);
     }
@@ -111,7 +111,7 @@ export default function SchedulesPage({ session }) {
     try {
       await requestChange.mutateAsync({ id: target.id, changes, reason: String(f.get('reason')) });
       dialog.current?.close();
-      setNotice(`Change to ${target.code} sent for approval by the System Administrator. It takes effect when approved.`);
+      setNotice(tt('schedules.submitted', { code: target.code }));
     } catch (err) {
       setError(errorInfo(err));
     }
@@ -142,7 +142,7 @@ export default function SchedulesPage({ session }) {
 
       {can(session, 'core.requests.view') && <Pending session={session} />}
 
-      <FormDialog dialogRef={dialog} title={target ? `Change ${target.code}` : ''} error={error} busy={requestChange.isPending} submitLabel={tt('securitySettings.sendForApproval')} onSubmit={submit}>
+      <FormDialog dialogRef={dialog} title={target ? tt('schedules.changeTitle', { code: target.code }) : ''} error={error} busy={requestChange.isPending} submitLabel={tt('securitySettings.sendForApproval')} onSubmit={submit}>
         {target && (
           <>
             <Field label={tt('schedules.cronExpression')} name="changes.cron" error={error} hint={tt('ui.minuteHourDayOfMonthMonth')}>

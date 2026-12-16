@@ -1,4 +1,26 @@
-# Prompt 17 paused by the user · 16 December 2026 UTC
+# Prompt 17 verification in progress · 16 December 2026 UTC
+
+The active work branch is `resume/ui-light-17-dac34c74`. Both GitHub and FETCH_HEAD matched `dac34c74b0934e12bb6e89450200922eef39cd5e` on `checkpoint/ui-light-17-20261216-0241`. The checkpoint is unchanged. Target `main` was `36aba2fc20739cf9463409962118a8a307de8dbc`. **Keep Prompt 18 on hold.** Merge requires passing checks and independent GitHub approval for the [792 proposed images](docs/erp/COMPLETION/UI-LIGHT-17-images.csv). Record the approved commit and reviewer in [the review record](docs/erp/COMPLETION/UI-LIGHT-17.md). The Prompt 16 exceptions do not extend to this change.
+
+The goal is to complete and validate the 44 setup, messaging and policy routes. The previous implementation and image proposal remain intact. This pass adds phone field sizing, deferred offscreen layout and translations for feedback on core pages. See [NOTES-ui.md](NOTES-ui.md) for the files, measurements and limitations. There are no changes to server code, data structures, API calls, approval rules, permissions or validation conditions.
+
+## Environment and evidence
+
+Node 24.22.3, npm 11.19.1, Chromium and synthetic SQLite companies are sufficient. A clean `npm ci --no-audit --no-fund` installed 329 packages. No production credentials or database are needed. The prior machine's paused evidence ZIP and scratch logs were unavailable. The Git history, proposal images, hashes, review CSV and previous verification notes were recovered. Keep local logs, snapshots of databases, credentials and browser output out of Git. Recreate runs from the commands below if the machine changes.
+
+- The [checkpoint CI run](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49705973054) passed all four unit shards and the combined unit/API/static job. Performance smoke and E2E shard 7 failed. GitHub returned HTTP 403 on log and artifact downloads. The local smoke probe and CI job metadata are separate evidence.
+- The original checkpoint build passed the three tablet visual scenarios (396 comparisons). Of 163 desktop functional cases, 161 passed, one skipped and one failed during a fixture PATCH in Licence Register with ECONNRESET. The new build must be verified separately.
+- Updated code passed lint, typecheck, route check, secret scan, both i18n checks, UI audit, production build and bundle budget (226.2 KB gzip against 350 KB). All 186 added catalogue entries rendered with the expected substitutions. The CSS probe passed 264 route, width and language combinations after retrying one network timeout. This does not constitute independent approval.
+
+## Work remaining
+
+- The fixed-clock job dated 31 March 2027 also failed on the checkpoint. Check remaining jobs and the PR separately. Compare failures with [the main run](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49693745327). Performance smoke missed the navigation target on both local builds. Do not change server code or weaken thresholds to make the UI change pass.
+- The updated build started a new set of device checks at 03:29 UTC. Review fresh desktop and tablet comparisons, captures, phone crawl, accessibility and mapped functional suites. Check the Licence Register PATCH on a clean database. Finish the route matrix only with supporting results. Review the remaining CI failures and record independent visual approval before merging.
+- Local Playwright jobs cannot resume mid-test after a machine reset. Restart the relevant group using the setup block below. For fresh captures export `UI_SHOTS_ROUTES=/tmp/ui17.routes` and run `UI_SHOTS_TAG=17-after npm run ui:shots -- --config=playwright.local.config.js`. Build main separately for 17-before. Use the same Node and Chromium versions. GitHub Actions run independently.
+
+---
+
+# Historical pause of Prompt 17 · 16 December 2026 UTC
 
 Resume from the tip of `checkpoint/ui-light-17-20261216-0241` in [ERP_SAP-CLS](https://github.com/sahaainfra/ERP_SAP-CLS). Verify its SHA against the checkpoint report, then branch from it. Do not change the original checkpoints or merge this work. Prompt 18 remains on hold.
 

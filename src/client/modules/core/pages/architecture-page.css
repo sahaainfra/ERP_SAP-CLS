@@ -20,3 +20,12 @@
 .architecture-report :is(h2, h3)[id] {
   scroll-margin-top: 5rem;
 }
+
+/* Large guides arrive one section group at a time. Keep the browser from
+   laying out offscreen groups on every append. Keep print fully expanded. */
+@media screen {
+  .architecture-report > .prose {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 240rem;
+  }
+}

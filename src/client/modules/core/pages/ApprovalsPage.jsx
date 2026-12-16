@@ -68,7 +68,9 @@ export default function ApprovalsPage({ session }) {
     setMessage(t('approvals.recording'));
     try {
       await act.mutateAsync({ id: r.id, action, comment: text || 'Approved', version: r.version });
-      setMessage(`${r.title}: ${action === 'approve' ? (r.currentStep < r.chain.length ? 'approved, waiting for the next approver' : 'approved and applied') : 'rejected'}.`);
+      setMessage(action === 'approve'
+        ? (r.currentStep < r.chain.length ? t('approvals.waitingNotice', { title: r.title }) : t('approvals.completedNotice', { title: r.title }))
+        : t('approvals.declinedNotice', { title: r.title }));
     } catch (err) {
       const detail = errorInfo(err);
       setMessage('');

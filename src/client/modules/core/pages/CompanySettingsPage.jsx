@@ -104,7 +104,7 @@ function SettingsForm({ settings: fetched, editable, refetch }) {
       const saved = await save.mutateAsync(body);
       setLastSaved(saved);
       setDraft(null);
-      setNotice('Saved. The change is in the audit trail.');
+      setNotice(t('companySettings.savedNotice'));
     } catch (err) {
       const info = errorInfo(err);
       // The API indexes submitted registrations after blank rows have been omitted.

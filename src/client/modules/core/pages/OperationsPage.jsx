@@ -120,7 +120,7 @@ export default function OperationsPage({ session }) {
         reason: String(f.get('reason')),
       });
       dialog.current?.close();
-      setNotice(`Replay queued as job ${job.id}. Follow it under Background Jobs.`);
+      setNotice(tt('operations.replayed', { id: job.id }));
     } catch (err) {
       setError(errorInfo(err));
     }

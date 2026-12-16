@@ -581,3 +581,31 @@ On a busy runner after progressive guide rendering, cold Fast 3G at 360 × 740 g
 ### Carry over
 
 Restart the incomplete suites from the new checkpoint using HANDOFF.md. Recheck the 39 native controls with larger labels and 149 text input font advisories. Review any repeat contrast or offline delivery failures, record final coverage, repeat speed checks and obtain independent baseline approval. Keep Prompt 18 on hold.
+
+### Resumed verification · 16 December 2026 UTC
+
+Started from the verified GitHub checkpoint `dac34c74b0934e12bb6e89450200922eef39cd5e`. The prior implementation, [PNG inventory](docs/erp/COMPLETION/UI-LIGHT-17-images.csv) and all 792 proposals are unchanged. See [the review record](docs/erp/COMPLETION/UI-LIGHT-17.md). Second-person review remains open.
+
+- Under `src/client/modules/core/pages/`, `setup.css` applies the 16 px body token to phone text fields and selectors. `SchedulesPage.css` and `architecture-page.css` let the browser defer offscreen layout on screen. Print remains expanded. A phone deep link to 8. Health and repeated jumps to middle, last and first sections and scheduled jobs landed on visible targets. All 124 job rows remained available.
+- Moved feedback text into 62 additional keys in each of `src/shared/i18n/locales/{en,hi,te}/core.js`. Changed the corresponding core Page.jsx files for Approvals, AuditExplorer, CompanySettings, ConnectorConfig, Connectors, DeadLetters, FileSettings, FinancialYears, Flags, FormulaRegistry, Jobs, Numbering, OperationsHealth, Operations, Parameters, RouteRegistry, SampleBills, SampleDocuments and Schedules. The catalogue check rendered all 186 strings with substitutions and confirmed all prior entries unchanged. Native-language editorial review is still advisable.
+- CSS candidate layout probe at 360 and 820 px in English, Hindi and Telugu passed 264/264 after one Telugu Sample Documents timeout was rerun. No horizontal page overflow, unresolved small targets, phone text fields below 16 px, clipped controls or bottom-bar collisions were detected in these states. All 39 small native controls in the English phone sweep had linked labels measuring at least 44 × 44 px. This probe counted the labels separately without changing the repository's audit.
+- Lint, typecheck, secret scan, 5,333-route check, both i18n checks, UI audit, production build and bundle budget passed on the updated source. Initial download was 226.2 KB gzip, largest script 171.7 KB. The checkpoint passed the four GitHub unit shards and merged unit/API/static job. Its local tablet comparisons passed all 396 references. Desktop functional results were 161 passed, one skipped and one connection reset in the Licence Register flag fixture. A short diagnostic screenshot run also timed out on Security Routes. Use the official visual run for the verdict.
+
+#### Fast 3G and load smoke
+
+Cold Chromium, 360 × 740, 150 ms latency, 1.6 Mbps down, 750 kbps up, disabled cache and service workers. Each number is a median of three independent navigations in milliseconds, including application boot. Ready means a table is mounted and the main busy state and skeleton have cleared. It does not imply every offscreen item has been painted. Longest task covers the observed window and includes shared shell work.
+
+| Page and build | Boot shell | Skeleton | Heading | First table | Ready | Longest task |
+|---|---:|---:|---:|---:|---:|---:|
+| Architecture · checkpoint | 1110 | 2239 | 3217 | 4829 | 6732 | 228 |
+| Architecture · updated | 992 | 2342 | 3341 | 4887 | 5208 | 101 |
+| Scheduled Jobs · checkpoint | 987 | 2154 | 3288 | 3778 | 3778 | 121 |
+| Scheduled Jobs · updated | 974 | 2182 | 3160 | 3670 | 3670 | 64 |
+
+The guide became ready earlier, though its skeleton and first table were slightly later. The schedule improvement was modest. All twelve visits returned without observed API or page errors. Long tasks over 50 ms persisted. This sample cannot establish a freeze-free experience.
+
+The local CI smoke profile had no journey errors but missed p95 for navigation (928.11 ms against 300) and punch-in (994.30 ms against 800). A separate run on main at `36aba2fc2` missed seven targets including navigation (1022.14 ms). These are API load tests, separate from the browser measurements. GitHub's checkpoint smoke verdict also failed. Its artifact download returned 403, so the individual CI measurements are unknown. No budgets, validation, server logic, data or baselines were changed.
+
+### Carry over
+
+Finish device suites, page and accessibility checks, visual comparisons, before/after inspection and coverage. Investigate the clock and E2E failures on GitHub and recheck the smoke verdict. Obtain independent visual approval and record it before merge. Prompt 18 remains on hold.
