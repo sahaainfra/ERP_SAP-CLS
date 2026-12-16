@@ -135,6 +135,34 @@ test('T-03 a negative quantity or amount is detected (High) unless the table all
   assert.equal(blocks(runChecks(db, { registry: reg }), 'High'), true);
 });
 
+test('23.06 cash differences must equal counted minus book, including shortages', async (t) => {
+  await import('../src/server/modules/registry.js');
+  const db = new DatabaseSync(':memory:');
+  t.after(() => db.close());
+  db.exec(`CREATE TABLE fin_cash_counts (id INTEGER PRIMARY KEY, counted_paise INTEGER,
+    book_paise INTEGER, difference_paise INTEGER, is_active INTEGER DEFAULT 1)`);
+  const add = db.prepare('INSERT INTO fin_cash_counts (counted_paise, book_paise, difference_paise) VALUES (?, ?, ?)');
+  const check = () => result(runChecks(db, { only: ['negative_quantities'] }), 'negative_quantities');
+  add.run(100000, 1955000, -1855000);
+  add.run(1100, 1000, 100);
+  add.run(0, 0, 0);
+  assert.equal(check().status, 'pass');
+  for (const [counted, book, difference, column] of [
+    [1, 5, -3, 'difference_paise'],
+    [5, 1, 3, 'difference_paise'],
+    [5, 1, 0, 'difference_paise'],
+    [1, -5, 6, 'book_paise'],
+    [-1, 5, -6, 'counted_paise'],
+  ]) {
+    const { lastInsertRowid } = add.run(counted, book, difference);
+    const finding = check();
+    assert.equal(finding.status, 'fail');
+    assert.equal(finding.failures, 1);
+    assert.deepEqual(finding.samples, [{ table: 'fin_cash_counts', column, id: lastInsertRowid, rows: 1 }]);
+    db.prepare('DELETE FROM fin_cash_counts WHERE id = ?').run(lastInsertRowid);
+  }
+});
+
 test('T-03 a record without a company is detected (High) unless the table is company-optional', () => {
   const { db, reg } = businessDb();
   clean(db);

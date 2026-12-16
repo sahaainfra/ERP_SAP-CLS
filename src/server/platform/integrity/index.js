@@ -137,7 +137,7 @@ export const CHECKS = [
     code: 'negative_quantities',
     name: 'No negative quantities or amounts',
     severity: 'High',
-    description: 'Quantity, amount, total, stock, rate, price and cost columns must not be negative unless the table says they may be.',
+    description: 'Quantity, amount, total, stock, rate, price and cost columns must not be negative unless the table says they may be. Signed differences must reconcile to their inputs.',
     run({ db, business, rules }) {
       let checked = 0;
       let failures = 0;
@@ -146,7 +146,12 @@ export const CHECKS = [
         for (const c of t.columns) {
           if (!MONEY_LIKE.test(c.name) || !NUMERIC_TYPE.test(c.type) || rules.allowNegative.has(`${t.name}.${c.name}`)) continue;
           checked++;
-          const bad = db.prepare(`SELECT COUNT(*) AS n, MIN(rowid) AS first FROM ${ident(t.name)} ${where([...activeConditions(t), `${ident(c.name)} < 0`])}`).get();
+          const diff = rules.signedDifferences.get(`${t.name}.${c.name}`);
+          // Check both signs and zero. An incorrect surplus is as invalid as an incorrect shortage.
+          const invalid = diff
+            ? `${ident(c.name)} IS DISTINCT FROM (${diff.actual} - ${diff.expected})`
+            : `${ident(c.name)} < 0`;
+          const bad = db.prepare(`SELECT COUNT(*) AS n, MIN(rowid) AS first FROM ${ident(t.name)} ${where([...activeConditions(t), invalid])}`).get();
           failures += bad.n;
           if (bad.n > 0 && samples.length < SAMPLE_LIMIT) samples.push({ table: t.name, column: c.name, id: bad.first, rows: bad.n });
         }
