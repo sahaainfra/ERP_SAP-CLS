@@ -20,7 +20,7 @@ test.afterEach(async ({ browser }) => { for (const ctx of browser.contexts()) aw
 
 test('PACK-39 a long conversation: grouped bubbles, the new-messages line, older pages at the top, the jump to the newest, and full screen on a phone', async ({ browser, request }, info) => {
   test.setTimeout(120_000);
-  const tag = info.project.name === 'mobile' ? 'M' : 'D';
+  const tag = `${info.project.name[0].toUpperCase()}${info.repeatEachIndex}`;
   const c = (await api(request, 1, 'SYSADM', 'e2e-setup', 'post', '/iam/org/companies', { code: `P39${tag}`, legalName: `P39${tag} Infra Pvt Ltd`, shortName: `P39${tag}` })).id;
   const flag = await request.patch('/api/v1/core/feature-flags/ff.msg.pack39', { headers: H('SYSADM', c, 'e2e-setup'), data: { scope: { level: 'company', companyId: c }, enabled: true, reason: 'e2e: PACK-39 thread' } });
   expect(flag.status(), await flag.text()).toBeLessThan(300);
@@ -55,8 +55,15 @@ test('PACK-39 a long conversation: grouped bubbles, the new-messages line, older
   await page.screenshot({ path: `test-results/pack39-thread-${viewport.width}.png` });
   // older pages: scroll to the top until the first message is there; the reader's place is kept on each page
   for (let k = 0; k < 6 && !(await page.getByText('Old message 1', { exact: true }).count()); k += 1) {
-    await page.getByTestId('msg-older').click();
-    await expect(page.getByTestId('msg-older').or(page.getByText('Old message 1', { exact: true }))).toBeVisible();
+    // Exercise automatic paging first, then use the keyboard button. Scrolling
+    // the button into view for a click can remove it as the final page arrives.
+    const older = page.getByTestId('msg-older');
+    await expect(older).toBeEnabled();
+    const messages = thread.getByTestId('msg');
+    const count = await messages.count();
+    if (k === 0) await thread.evaluate(element => { element.scrollTop = 0; });
+    else await older.press('Enter');
+    await expect.poll(() => messages.count()).toBeGreaterThan(count);
   }
   await expect(page.getByText('Old message 1', { exact: true })).toBeAttached();
   await thread.evaluate((el) => { el.scrollTop = 0; el.dispatchEvent(new Event('scroll')); });
