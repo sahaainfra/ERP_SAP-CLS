@@ -6,11 +6,41 @@
 | --- | --- |
 | Working branch | `resume/finance-18-20261216-1524` |
 | Finance diagnostic | `9406bb90c84a4acb4a7868d9214f0e2e5fd6e5e3` |
-| Latest source and tests | `b78e2ac86dac1c71cd16a3e76e0ddb46ce599177` |
+| Latest test source | `d5c90e371961f06298a537f2002bb083ff43e05d` |
+| Application source | `b78e2ac86dac1c71cd16a3e76e0ddb46ce599177` |
 | Workers Register test | `c0af975c94ff67205f71b145629c5e3e68426043` |
 | Verified starting checkpoint | `checkpoint/ui-light-18-20261216-1518` at `e075bf443c653e72093b31a526825aafc7f41645` |
 | Before views and coverage base | `046fb63c262aeb17c8639f4a5df1086f51cfb480` |
 | Independent reviewer and approval commit | Pending |
+
+## Follow-up on the verification tools and independent review
+
+The working branch retained the application and stored baselines from `62142805b31018226b59b0ee5d5859a5ff52d916`. The follow-up implementation is `9b2bf85d18da4f4bbc7759d57f2df3a7cd6f74e8`.
+
+- In `scripts/load_test.mjs`, every fourth month-end operation posts a bill. Counting that post as a report index had skipped the fourth report on every cycle. The new rotation counts reads separately. The first local run with the corrected rotation exposed 771 Daily Attendance HTTP 400 responses and navigation p95 of 311.67 ms above 300 ms. This observation does not identify the cause of the earlier GitHub failure.
+- The Node warm-up and request paths and `perf/k6/models.js` now use the existing `filter[workDate]` query. `scripts/perf_verdict.mjs` rejects Node smoke reports missing samples for any of the four month-end reads. It also reports failed journeys on GitHub. No SLO, workload or posting cadence changed.
+- In `e2e/cls-page-helpers.js` an expected-success request by the synthetic setup user can wait for up to two HTTP 429 responses with a valid 1–60 second Retry-After. It reuses the same request and key. Negative tests and ordinary business users receive the first response. No server rate limits changed.
+- `tests/cls-setup.test.js` and `tests/perf-smoke-verdict.test.js` cover missing and zero samples, failed measurements, GitHub output, retry bounds, key reuse and immediate failure for other actions. These five tests are included in the 29 below.
+
+| Local Node smoke | Passed | Daily Attendance p95 | Navigation p95 | Request errors |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 16/16 | 12.81 ms | 35.70 ms | 0 |
+| 2 | 16/16 | 27.82 ms | 75.92 ms | 0 |
+| 3 | 16/16 | 18.96 ms | 53.57 ms | 0 |
+
+Run `node scripts/load_test.mjs --profile smoke --environment ci` on a disposable installation, then `node scripts/perf_verdict.mjs reports/load-smoke.json`. These are local smoke measurements. No k6 staging run or long soak was performed. The environment lacked k6 and an authorized seeded staging target. The k6 script passed Node syntax checking.
+
+In `e2e/field.spec.js` at `d5c90e371961f06298a537f2002bb083ff43e05d`, the photo test waits for page requests to finish and the input to attach, then confirms the browser went offline before selecting the file. The earlier 30 s mobile timeout while setting the file reproduced locally in a mixed run. An instrumented repeat passed. The new readiness checks preserve the timeout, offline error, retry, result and late-response assertions. Confirm the timing fix on hosted runners.
+
+The production build, installable app check, 226.8 KB gzip initial bundle, secret scan and 26 regression gates passed. All 29 targeted Node checks, 10 desktop business-development tests, three desktop administration tests and 24 mobile finance and Data Health tests passed. The combined mobile rerun passed all three affected cases. All 12 P057 scanner checks passed across the three profiles. These counts overlap.
+
+For the targeted suite use `ERP_TEST_TIME_FACTOR=3 node --test --test-concurrency=1 tests/{cls-setup,perf-smoke-verdict,tst-perf,tst-perf-fixes,security-api}.test.js` in Bash. The regression command was `COVERAGE_BASE=046fb63c262aeb17c8639f4a5df1086f51cfb480 ERP_TEST_TIME_FACTOR=3 npm run erp:regression -- --skip-e2e --skip unit-api`. Standalone browser checks used `bd-pages` and `adm-p744` on desktop, `fin-p638`, `pe-p646`, `cash-p2306` and `data-health` on mobile, plus the affected mobile scenarios in `field`, `mdm` and `bill-qty-p616`. The larger historical suite below retains its original commit and scope.
+
+### Review packet
+
+[Draft PR #169](https://github.com/sahaainfra/ERP_SAP-CLS/pull/169) targets the working branch. The separate proposal branch `review/finance-18-20261216` was verified at `bb631b8ebfbaed2c88566746d6b25140c11e3f84`. Only the PNG proposal commit `0e84626c7a5dce9ef9d9956d6164456d910bc8ed` contains proposed baseline changes. The PR also provides synthetic signed-in comparisons and a [file index with reasons and hashes](https://github.com/sahaainfra/ERP_SAP-CLS/blob/bb631b8ebfbaed2c88566746d6b25140c11e3f84/docs/erp/REVIEW/finance-18/images.csv). All 1,692 PNGs match the recorded hashes. The published PR description was checked for all 846 proposed filenames. A fresh comparison against the PR files passed all 72 samples for Chart of Accounts, Trial Balance, Posting Rules and Category Mapping in both projects, three widths and three themes. The official stored comparison on the working branch remains red.
+
+Independent visual review is pending. Follow the [review procedure](../E2E_EVIDENCE.md#3-visual-baselines-tohavescreenshot) and retain the approvals against the reviewed SHA. No promoted baselines or release authorization. [PR CI](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49859515175) failed [dependency review](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49859515175/job/153640208300). GitHub reported the feature unavailable and returned HTTP 403 on the comparison API. An administrator needs to check [Dependency graph](https://github.com/sahaainfra/ERP_SAP-CLS/settings/security_analysis), allow indexing and rerun the check (D-840). Full working-branch CI remains unverified.
 
 ## What changed since the checkpoint
 
@@ -77,7 +107,7 @@ Three cold Chromium contexts per route, 360 × 740, 150 ms latency, 1.6 Mbps dow
 
 All six samples completed without HTTP or page errors. The earlier slowdown did not reproduce under quiet conditions. This small sample does not establish an immediate skeleton or guarantee against stalls. No speculative loading or accounting changes were made. The local CI-profile smoke verdict passed all 15 checks. Hosted results remain separate.
 
-## CI and next steps
+## Earlier CI and resumption context at 17:18 UTC
 
 [Run 49835449623](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49835449623) covers earlier commit `647794ac4`. Hosted failures include performance smoke and browser shards 1, 4, 6 and 7. Annotations include AI visual mismatches, Support Desk, rate limits during setup, tablet Workers Register, Inbox and HSE carbon, phone action routing, contrast, tap targets, Field and MDM. The hosted performance logs and artifacts were inaccessible. The exit code does not identify the failing metric. Local focused reruns do not clear those hosted checks.
 

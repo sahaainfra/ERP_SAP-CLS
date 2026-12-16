@@ -2,7 +2,21 @@
 
 The goal is to complete the existing light UI across the 47 finance routes on a dedicated branch from the merge of PR #168. Preserve accounting behavior, role restrictions, public routes, named fields and accessibility identifiers. See the Prompt 18 section of [NOTES-ui.md](NOTES-ui.md) for implementation choices, checks and carry-over. Earlier handoff entries below this section record the pre-merge history.
 
-## Latest Prompt 18 verification · 16 December 2026
+## Current Prompt 18 checkpoint · 16 December 2026
+
+**Open.** Start with the [finance verification report](docs/erp/COMPLETION/UI-LIGHT-18.md) and [UI notes](NOTES-ui.md). The earlier verification checkpoint below remains for history.
+
+- Continue on `resume/finance-18-20261216-1524`. The latest code commit is `d5c90e371961f06298a537f2002bb083ff43e05d`. Its parent `9b2bf85d18da4f4bbc7759d57f2df3a7cd6f74e8` corrected the month-end report rotation, Daily Attendance filter, smoke verdict and throttled company setup tests. The working branch still descends from `e075bf443c653e72093b31a526825aafc7f41645`. Application code, schema, permissions and stored images remain unchanged in this follow-up.
+- In `e2e/field.spec.js` at `d5c90e371961f06298a537f2002bb083ff43e05d`, the photo test waits for page requests to finish and the input to attach, then confirms the browser went offline before selecting the file. The earlier 30 s mobile timeout while setting the file reproduced locally in a mixed run. An instrumented repeat passed. The new readiness checks preserve the timeout, offline error, retry, result and late-response assertions. Confirm the timing fix on hosted runners.
+- The production build, installable app check, 226.8 KB gzip initial bundle, secret scan and 26 regression gates passed. All 29 targeted Node checks, 10 desktop business-development tests, three desktop administration tests and 24 mobile finance and Data Health tests passed. The combined mobile rerun passed all three affected cases. All 12 P057 scanner checks passed across the three profiles. These counts overlap. Three corrected Node smoke runs each passed all 16 measurements with zero request errors. The report includes the earlier failures and command scope.
+- [Draft PR #169](https://github.com/sahaainfra/ERP_SAP-CLS/pull/169) targets this working branch. Review head `bb631b8ebfbaed2c88566746d6b25140c11e3f84` has 846 unapproved access-screen proposals and 423 synthetic signed-in pairs. All 1,692 hashes match. A fresh comparison against the PR files passed all 72 samples for Chart of Accounts, Trial Balance, Posting Rules and Category Mapping in both projects, three widths and three themes. The official stored comparison on the working branch remains red.
+- [PR CI](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49859515175) failed [dependency review](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49859515175/job/153640208300). GitHub reported the feature unavailable and returned HTTP 403 on the comparison API. An administrator needs to check [Dependency graph](https://github.com/sahaainfra/ERP_SAP-CLS/settings/security_analysis), allow indexing and rerun the check (D-840). Full working-branch CI remains unverified.
+
+**Next steps**
+
+Fetch the working branch, compare its full tip SHA with the remote and the checkpoint receipt, and verify that the code commit above is an ancestor. Follow the setup below. No local job needs resuming. GitHub Actions run independently. Use `gh run list --workflow ci.yml --branch resume/finance-18-20261216-1524` and match the exact head SHA. Older manual runs on this branch can delay or supersede a pending run. Investigate any failures on the current revision. Use `gh pr checks 169` and review its separate results. The user will arrange a second person to review all images at 100%. Record the reviewer's name, decision and approved commit in the report. Keep baselines separate until approved. Rerun the official visual and regression checks after review. Do not merge into main or start Prompt 19.
+
+## Earlier Prompt 18 verification · 16 December 2026 at 17:18 UTC
 
 **Open. No merge or Prompt 19.** Start with the [verification report](docs/erp/COMPLETION/UI-LIGHT-18.md) and the latest [UI notes](NOTES-ui.md). The earlier pause below is historical.
 
