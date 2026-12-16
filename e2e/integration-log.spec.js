@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { readFile } from 'node:fs/promises';
 import { isolatedCompany } from './fixtures.js';
-import { menu } from './shell-helpers.js';
+import { menu, openSecondaryActions } from './shell-helpers.js';
 import { evidence } from './output.js';
 
 test.use({ serviceWorkers: 'block' });
@@ -69,6 +69,7 @@ test('filtered pages, audited CSV, redacted detail, and Back agree with company 
   await expect(row).toContainText('ref-25');
   const listUrl = page.url();
   await page.screenshot({ path: evidence('docs/erp/screenshots/p018/' + info.project.name + '-filtered.png') });
+  await openSecondaryActions(page);
   const download = page.waitForEvent('download');
   const audit = page.waitForRequest(req => req.url().endsWith('/core/audit/export-log') && req.method() === 'POST');
   await page.getByRole('button', { name: 'Export CSV' }).click();
@@ -107,7 +108,9 @@ test('new filters suppress stale exports and support retry and empty states', as
   seed(co);
   await page.reload();
   const button = page.getByRole('button', { name: 'Export CSV' });
+  await openSecondaryActions(page);
   await expect(button).toBeEnabled();
+  if (page.viewportSize().width < 600) await page.keyboard.press('Escape');
   let release;
   const gate = new Promise(resolve => { release = resolve; });
   await page.route('**/core/integration-logs?**', async route => {
@@ -116,13 +119,16 @@ test('new filters suppress stale exports and support retry and empty states', as
   });
   await page.getByRole('searchbox').fill('missing');
   try {
+    await openSecondaryActions(page);
     await expect(button).toBeDisabled();
     await expect(page.locator('tbody tr')).toHaveCount(0);
   } finally { release(); }
+  if (page.viewportSize().width < 600) await page.keyboard.press('Escape');
   await expect(page.getByRole('alert')).toContainText('p018-retry');
   await page.unroute('**/core/integration-logs?**');
   await page.getByRole('button', { name: /retry|try again/i }).click();
   await expect(page.getByText('Nothing matches those filters.')).toBeVisible();
+  await openSecondaryActions(page);
   await expect(button).toBeDisabled();
 });
 
