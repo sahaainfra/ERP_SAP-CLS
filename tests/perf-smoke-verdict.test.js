@@ -1,3 +1,4 @@
+// Part 30.06 covers load models and CI reporting against the performance limits.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -18,7 +19,7 @@ function verdict(t, results, ci = true) {
   });
 }
 
-test('Node smoke requires a measurement for each month-end report', (t) => {
+test('FR-01 FR-02 Node smoke requires a measurement for each month-end report', (t) => {
   const pass = verdict(t, sample());
   assert.equal(pass.status, 0, pass.stderr);
   assert.doesNotMatch(pass.stdout, /::error/);
@@ -30,7 +31,7 @@ test('Node smoke requires a measurement for each month-end report', (t) => {
   assert.equal(verdict(t, rows).status, 1);
 });
 
-test('failed smoke journeys expose the measured value and error count on GitHub without changing the verdict', (t) => {
+test('FR-02 failed smoke journeys expose the measured value and error count on GitHub without changing the verdict', (t) => {
   const rows = sample();
   rows[2].errors = 2;
   rows[3].p95 = 3001;
