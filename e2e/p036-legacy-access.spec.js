@@ -29,7 +29,7 @@ test('AC-04 P036 export follows confirmed page and recovers the current filters'
   await expect(page.getByTestId('legacy-users')).toHaveText('26');
   const rows = page.getByTestId(/^legacy-row-/);
   await expect(rows).toHaveCount(25);
-  const search = page.getByRole('searchbox');
+  const search = page.getByRole('searchbox', { name: 'Search users', exact: true });
   const exp = page.getByRole('button', { name: 'Export CSV' });
   await search.scrollIntoViewIfNeeded();
   await page.screenshot({ path: evidence('docs/erp/screenshots/p036/users-' + info.project.name + '.png') });
@@ -62,7 +62,7 @@ test('AC-04 P036 export follows confirmed page and recovers the current filters'
   expect(logged.ok()).toBeTruthy();
   expect(logged.request().postDataJSON()).toMatchObject({ sensitive: true, rows: 1, filters: { page: '2' } });
   const phone = page.viewportSize().width < 768;
-  if (phone) await page.getByRole('button', { name: 'Filters', exact: true }).click();
+  if (phone) await page.locator('.toolbar').filter({ has: search }).getByRole('button', { name: 'Filters', exact: true }).click();
   await page.getByRole('combobox', { name: 'Result', exact: true }).selectOption('LOST');
   if (phone) await page.getByRole('button', { name: 'Done' }).click();
   await expect(exp).toBeDisabled();
@@ -77,9 +77,9 @@ test('AC-04 P036 results and page bounds survive navigation', async ({ page, req
   await enter(page, co, 'ITADM', path + '?q=Reviewer&page=99&pageSize=50&filter%5Bresult%5D=SAME');
   const row = page.getByTestId('legacy-row-' + user.username);
   await expect(row).toContainText('Same');
-  await expect(page.getByRole('searchbox')).toHaveValue('Reviewer');
+  await expect(page.getByRole('searchbox', { name: 'Search users', exact: true })).toHaveValue('Reviewer');
   await expect(page.getByText('1 users, page 1 of 1')).toBeVisible();
-  const search = page.getByRole('searchbox');
+  const search = page.getByRole('searchbox', { name: 'Search users', exact: true });
   expect((await search.boundingBox()).height).toBeGreaterThanOrEqual(44);
   await search.fill('No match');
   await expect(page.getByRole('heading', { name: 'No users' })).toBeVisible();
