@@ -1,5 +1,20 @@
 # Prompt 17 · CI follow-up
 
+## Prompt 17 checkpoint · 2026-12-16 13:20 UTC
+
+**Open and unmerged.** Branch `checkpoint/ui-light-17-20261216-1312` preserves the tested fixes and the latest verification notes. [PR #168](https://github.com/sahaainfra/ERP_SAP-CLS/pull/168) was fast-forwarded to `f84ee7476ef2674d3f9bd7101cd3477c65c4936a` on `resume/ui-light-17-dac34c74`. The GitHub branch and local commit matched. Only HANDOFF.md and NOTES-ui.md differ between that PR commit and this checkpoint. The [original checkpoint](https://github.com/sahaainfra/ERP_SAP-CLS/tree/checkpoint/ui-light-17-20261216-0241) and main remain unchanged. No Prompt 18 work.
+
+### Current evidence and remaining work
+
+- [Full CI](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49803899521) on the current head at 2026-12-16 13:20 UTC had 13 passing checks, 2 failures and 11 pending or in progress. Both CodeQL checks passed, along with three unit shards, API integration, the client build and budget, PostgreSQL, storage and ClamAV, security, DAST, container scanning and deployment rehearsal. The fourth unit shard, all eight browser shards and both clock runs were still pending. The rollup may gain additional checks as jobs finish. Five unfinished browser jobs on the previous run were cancelled when this revision replaced it. Earlier results are historical.
+- [Dependency review](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49803899521/job/153443207993) reported unsupported configuration. Confirm [Dependency graph](https://github.com/sahaainfra/ERP_SAP-CLS/settings/security_analysis) is enabled with repository admin access, then rerun the check. No independent approval has been recorded. A second person still needs to inspect the [792 proposals](docs/erp/COMPLETION/UI-LIGHT-17-images.csv) at full size and approve the reviewed head. The security bot commented only.
+- [Hosted performance](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49803899521/job/153443208206) completed load generation but failed the verdict. The [report](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49803899521/artifacts/17001662977) was uploaded. Downloads returned Forbidden on both attempts. GitHub would not rerun this job while the overall run was active. A local repeat at the same commit passed all 15 journeys with the unchanged limits. This does not identify the failing hosted threshold. Inspect the hosted JSON, then rerun the job after the workflow finishes. Reproduce with `node scripts/load_test.mjs --profile smoke --environment ci` followed by `node scripts/perf_verdict.mjs reports/load-smoke.json`.
+- All local jobs are finished. The final browser comparisons passed for all 792 scoped references. The older AI Features comparisons outside this scope still require review. See the technical notes below for the local runs, skips, timing and limitations. Local tests create their own disposable data. No production credentials, databases or raw traces are included.
+
+### Resume
+
+Verify this branch's remote SHA against the checkpoint report. Create a new working branch from it and follow the setup below. Run `gh pr checks 168` and `gh run view 49803899521` first. GitHub jobs continue independently of the local session. Inspect the latest browser annotations and address any failures without replacing unapproved references. Keep the full-ci label, require a fresh pass on all checks and a second person's approval, and leave Prompt 18 on hold until Prompt 17 is fully verified.
+
 ## Prompt 17 · PR #168 browser fixes · 16 December 2026
 
 The goal is to complete and verify the light UI for all 44 company setup, messaging and policy routes. This round continues from the 08:55 checkpoint. The 12:04 checkpoint `fe668d5e90c0d1140e1890142152ee6f536a1393` is preserved. No change to the database, server, permissions, API, dependency versions or stored visual references. No merge or Prompt 18 work.
