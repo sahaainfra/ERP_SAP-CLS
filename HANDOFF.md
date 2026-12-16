@@ -1,3 +1,16 @@
+# Prompt 19 · Project close-out and payroll
+
+The user requested the light UI pass across 29 existing routes, with the financial figures, workflows, permissions, API and schema preserved. Work started from verified `checkpoint/ui-light-18-20261216-1518` at `e075bf443c653e72093b31a526825aafc7f41645`. After #170 merged separately, branch `ui-light-19-close-pay-e075bf443` fast-forwarded to `73fabd4e8b0045f4cb3259edfffebea69341a587`. Prompt 18's independent visual review and historical CI notes below are retained for context.
+
+See [Prompt 19 notes](NOTES-ui.md#prompt-19--project-close-out-and-payroll--16-december-2026) and [203 layout checks](docs/erp/COMPLETION/UI-LIGHT-19-layout.csv). All 29 pages opened with fixtures. Changes cover close-out cards, checklist progress and actor display, safe table tools, payroll cards and controls, translations and mobile menu interactions in four workflow specs. No backend changes are part of Prompt 19.
+
+## Verification and resumption
+
+- Node 24.22.3, npm 11.19.1 and Chromium 156 on Linux. In a clean checkout with sufficient space run `npm ci --no-audit`, `npm run lint`, `npm run typecheck`, `ERP_TEST_TIME_FACTOR=3 npm test`, `NODE_ENV=production npm run build` and `npm run erp:bundle-budget`. Use disposable test databases only. The E2E server recreates its SQLite database. Production credentials are unnecessary.
+- Generate the ignored report with `npm run ui:coverage`. Extract the 29 routes and 19 distinct specs from its Prompt 19 rows, preserving existing inspection ticks separately. Use the repository Playwright configuration and one worker. Run the 13 close and pay workflow specs on desktop, tablet and mobile. For the sweeps, set PAGES_ROUTES_FILE, MAN_ROUTES, A11Y_ROUTES and VISUAL_ROUTES_FILE to an absolute file of the routes, one per line. The global phone crawler always opens the full registry. Run `UI_SHOTS_ROUTES="$routes" UI_SHOTS_TAG=19-after npm run ui:shots` with the same route file. Use a full checkout for reference comparisons.
+- The workspace was nearly full. Local Playwright ran with the system Chromium and isolated memory-backed builds. The local configuration allowed 150 seconds per test, 25 seconds per expectation and 30 seconds per action, with explicit spec timeouts retained. The run used existing e2e fixtures, development headers and disposable SQLite stores. Where available, `/workspace/p19` contains temporary logs and scripts. Test processes cannot resume mid-case. The local `/workspace/Prompt19-review.zip` opens via index.html after extraction.
+- The stored screenshot comparison is still blocked. A second reviewer must approve reference changes following docs/erp/E2E_EVIDENCE.md §3. No snapshots were replaced. The shell and permission-state differences also occur on the unchanged checkpoint. No release approval or merge is implied.
+
 # Prompt 18 · Finance
 
 The goal is to complete the existing light UI across the 47 finance routes on a dedicated branch from the merge of PR #168. Preserve accounting behavior, role restrictions, public routes, named fields and accessibility identifiers. See the Prompt 18 section of [NOTES-ui.md](NOTES-ui.md) for implementation choices, checks and carry-over. Earlier handoff entries below this section record the pre-merge history.

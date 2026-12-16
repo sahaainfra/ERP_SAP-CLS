@@ -1,5 +1,10 @@
 // हिन्दी पाठ of the area "close" (module M26). Draft translation: needs review by a Hindi-speaking business owner before go-live.
 export default {
+  "step.owner": "जिम्मेदार व्यक्ति",
+  "step.recordedBy": "{name} ने दर्ज किया",
+  "step.issuedBy": "{name} ने जारी किया",
+  "step.requestedBy": "{name} ने अनुरोध किया",
+  "step.noOwner": "जिम्मेदार व्यक्ति का नाम उपलब्ध नहीं",
   "save": "सहेजें",
   "cancel": "रद्द करें",
   "pass": "पास",

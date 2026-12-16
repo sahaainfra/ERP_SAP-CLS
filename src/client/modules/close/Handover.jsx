@@ -1,4 +1,6 @@
-import { useRef, useState } from 'react';
+import { ChecklistTable, CloseTable, Progress } from './CloseTable.jsx';
+import Truncate from '../../platform/design/Truncate.jsx';
+import { useMemo, useRef, useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { authHeaders } from '../../platform/api/index.js';
 import { Card } from '../../platform/design/Card.jsx';
@@ -81,8 +83,8 @@ export function Handovers() {
         <caption className="sr-only">{t('ho.title')}</caption>
         <thead><tr><th scope="col">{t('f.docNo')}</th><th scope="col">{t('ho.f.title')}</th><th scope="col">{t('f.project')}</th><th scope="col">{t('ho.f.scope')}</th><th scope="col">{t('f.status')}</th><th scope="col">{t('ho.f.checklist')}</th><th scope="col">{t('ho.f.effective')}</th><th scope="col">{t('ho.f.dlpEnds')}</th></tr></thead>
         <tbody>{rows.map((h) => <tr key={h.id} data-testid="ho-row" data-status={h.status}>
-          <td><Link to={`/close/handover?id=${h.id}`}>{h.docNo}</Link></td><td>{h.title}</td><td>{h.project}</td><td>{scopeOf(t, h)}</td>
-          <td><Badge t={t} status={h.status} /></td><td>{t('ho.itemsDone', { done: h.items.done, total: h.items.total })}</td><td>{h.effectiveOn ?? ''}</td><td>{h.dlpEndsOn ?? ''}</td>
+          <td data-label={t('f.docNo')}><Link to={`/close/handover?id=${h.id}`}>{h.docNo}</Link></td><td data-label={t('ho.f.title')}><Truncate text={h.title} lines={2} /></td><td data-label={t('f.project')}>{h.project}</td><td data-label={t('ho.f.scope')}>{scopeOf(t, h)}</td>
+          <td data-label={t('f.status')}><Badge t={t} status={h.status} /></td><td data-label={t('ho.f.checklist')}>{t('ho.itemsDone', { done: h.items.done, total: h.items.total })}</td><td data-label={t('ho.f.effective')}>{h.effectiveOn ?? ''}</td><td data-label={t('ho.f.dlpEnds')}>{h.dlpEndsOn ?? ''}</td>
         </tr>)}</tbody>
       </table></Scroll></Card>}
   </section>}</Guard>;
@@ -121,7 +123,7 @@ function NewHandover({ t, projects, projectId, onClose }) {
       <Field name="scopeType" label={t('ho.f.scope')} error={shown} hint={t('ho.u.scope')}><select id="nh-scope" name="scopeType" value={v.scopeType} onChange={(e) => set('scopeType', e.target.value)} data-testid="nh-scope"><option value="PROJECT">{t('ho.whole')}</option><option value="AREA">{t('ho.area')}</option></select></Field>
       {area && <Field name="areaLabel" label={t('ho.f.areaLabel')} error={shown} hint={t('ho.u.area')}><input id="nh-area" name="areaLabel" maxLength={200} value={v.areaLabel} onChange={(e) => set('areaLabel', e.target.value)} data-testid="nh-area" /></Field>}
       <Field name="dlpMonths" label={t('ho.f.dlpMonths')} error={shown} hint={t('ho.u.dlp')}><input id="nh-dlp" name="dlpMonths" type="number" inputMode="numeric" min="0" max="120" step="1" value={v.dlpMonths} onChange={(e) => set('dlpMonths', e.target.value)} data-testid="nh-dlp" /></Field>
-      <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="nh-save">{busy ? t('saving') : t('save')}</button><button type="button" className="btn" onClick={onClose} data-testid="nh-cancel">{t('cancel')}</button></div>
+      <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="nh-save">{busy ? t('saving') : t('save')}</button><button type="button" className="btn" onClick={onClose} data-testid="nh-cancel">{t('cancel')}</button></div>
     </form>
   </Card>;
 }
@@ -185,7 +187,7 @@ function HandoverSign({ t, h, onDone }) {
     <FormErrors error={s.error} labels={labels} testid="hd-sign-errors" action={s.error?.status === 409 ? <button type="button" className="btn" onClick={s.reload} data-testid="hd-reload">{t('ho.reload')}</button> : null} />
     <p className="muted small">{t('ho.signLead')}</p>
     <SignFields t={t} s={s} prefix="hd" />
-    <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={s.busy} aria-busy={s.busy || undefined} data-testid="hd-sign">{s.busy ? t('sign.working') : t('ce.issue')}</button></div>
+    <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary" disabled={s.busy} aria-busy={s.busy || undefined} data-testid="hd-sign">{s.busy ? t('sign.working') : t('ce.issue')}</button></div>
   </form>;
 }
 
@@ -194,16 +196,12 @@ function Checklist({ t, h, editable }) {
   const opts = useQuery({ queryKey: ['close', 'ho', 'options', h.projectId], queryFn: () => read(`/handovers/options${qs({ projectId: h.projectId })}`), enabled: editable, retry: false });
   const open = editable ? h.checklist.find((i) => i.id === edit) : null;
   return <Card title={t('ho.checklist')} subtitle={t('ho.checklistBody')} testid="hd-checklist">
+    <Progress label={t('ho.checklist')} done={h.items.done} total={h.items.total} />
     <p className="muted small" data-testid="hd-items-count">{t('ho.itemsLine', { done: h.items.done, total: h.items.total, open: h.items.mandatoryOpen })}</p>
     {recorded && <p role="status" data-testid="hi-recorded">{t('ho.recorded', { item: recorded.title, status: t(`ho.st.${recorded.status}`) })}</p>}
-    <Scroll label={t('ho.checklist')}><table className="data-table" data-testid="hd-items">
-      <caption className="sr-only">{t('ho.checklist')}</caption>
-      <thead><tr><th scope="col">{t('ho.f.section')}</th><th scope="col">{t('ho.f.item')}</th><th scope="col">{t('f.status')}</th><th scope="col">{t('ho.f.evidence')}</th>{editable && <th scope="col">{t('f.actions')}</th>}</tr></thead>
-      <tbody>{h.checklist.map((i) => <tr key={i.id} data-testid="hd-item" data-category={i.category} data-status={i.status}>
-        <td>{t(`ho.cat.${i.category}`)}</td><td>{i.title}{i.mandatory ? <span title={t('ho.mandatory')}> *<span className="sr-only">{t('ho.mandatory')}</span></span> : ''}</td><td><Badge t={t} status={i.status} /></td><td className="small">{i.evidence?.ref ?? i.note ?? ''}</td>
-        {editable && <td><button type="button" className="btn btn-small" aria-expanded={edit === i.id} aria-controls={edit === i.id ? 'hi-form' : undefined} aria-label={t('ho.recordOf', { item: i.title })} onClick={() => { setRecorded(null); setEdit(edit === i.id ? null : i.id); }} data-testid={`hi-edit-${i.id}`}>{t('f.record')}</button></td>}
-      </tr>)}</tbody>
-    </table></Scroll>
+    <ChecklistTable handover t={t} rows={h.checklist} editable={editable} Badge={Badge}>
+      {i => <button type="button" className="btn btn-small" aria-expanded={edit === i.id} aria-controls={edit === i.id ? 'hi-form' : undefined} aria-label={t('ho.recordOf', { item: i.title })} onClick={() => { setRecorded(null); setEdit(edit === i.id ? null : i.id); }} data-testid={`hi-edit-${i.id}`}>{t('f.record')}</button>}
+    </ChecklistTable>
     {open && <ItemRecord key={`${open.id}-${open.version}`} t={t} i={open} certificates={opts.data?.certificates ?? []} onClose={() => setEdit(null)} onDone={(status) => { setEdit(null); setRecorded({ title: open.title, status }); }} />}
   </Card>;
 }
@@ -244,7 +242,7 @@ function ItemRecord({ t, i, certificates, onClose, onDone }) {
       ? <Field name="certificateId" label={t('f.certificate')} error={act.error} hint={certificates.length ? t('ho.u.cert') : t('ho.u.noCert')}><select id={`hi-cert-${i.id}`} name="certificateId" value={v.certificateId} onChange={(e) => set('certificateId', e.target.value)} data-testid={`hi-cert-${i.id}`}><option value="">{t('f.choose')}</option>{certificates.map((c) => <option key={c.id} value={c.id}>{c.kind} {c.docNo} {c.system}</option>)}</select></Field>
       : i.category !== 'SNAGS' && <Field name="evidence" label={t('ho.f.evidence')} error={act.error} hint={v.file ? t('sign.u.chosen', { name: v.file.name }) : t('ho.u.evidence')}><input id={`hi-file-${i.id}`} name="evidence" type="file" onChange={(e) => set('file', e.target.files?.[0] ?? null)} data-testid={`hi-file-${i.id}`} /></Field>}
     <Field name="note" label={t('f.note')} error={act.error} hint={i.mandatory ? t('ho.u.note') : t('ho.u.noteNa')}><input id={`hi-note-${i.id}`} name="note" maxLength={1000} value={v.note} onChange={(e) => set('note', e.target.value)} data-testid={`hi-note-${i.id}`} /></Field>
-    <div className="actions-row">
+    <div className="actions-row ff-actionbar">
       <button type="submit" className="btn btn-primary" disabled={act.busy} aria-busy={act.busy || undefined} data-testid={`hi-done-${i.id}`}>{act.busy ? t('saving') : t('ho.done')}</button>
       {!i.mandatory && <button type="button" className="btn" disabled={act.busy} onClick={() => record('NOT_APPLICABLE')} data-testid={`hi-na-${i.id}`}>{t('ho.na')}</button>}
       {i.status !== 'OPEN' && <button type="button" className="btn" disabled={act.busy} onClick={() => record('OPEN')} data-testid={`hi-open-${i.id}`}>{t('ho.reopen')}</button>}
@@ -284,19 +282,20 @@ function Assets({ t, h, editable }) {
       {ASSET_FIELDS.map((k) => <Field key={k} name={k} label={t(`ca.f.${k}`)} error={shown} hint={k === 'tagNo' ? t('ca.u.tagNo') : k === 'description' ? t('ca.u.description') : undefined}>
         <input id={`as-${k}`} name={k} type={k === 'warrantyUntil' ? 'date' : 'text'} maxLength={ASSET_MAX[k]} autoComplete="off" value={v[k]} onChange={(e) => setV({ ...v, [k]: e.target.value })} data-testid={`as-${k}`} />
       </Field>)}
-      <div className="actions-row"><button type="submit" className="btn" disabled={act.busy} aria-busy={act.busy || undefined} data-testid="as-add">{act.busy ? t('saving') : t('ca.add')}</button></div>
+      <div className="actions-row ff-actionbar"><button type="submit" className="btn" disabled={act.busy} aria-busy={act.busy || undefined} data-testid="as-add">{act.busy ? t('saving') : t('ca.add')}</button></div>
     </form>}
   </Card>;
 }
 
 function AssetTable({ t, rows, links = false }) {
-  return <Scroll label={t('ca.title')}><table className="data-table" data-testid="ca-table">
-    <caption className="sr-only">{t('ca.title')}</caption>
-    <thead><tr>{['handover', 'tagNo', 'description', 'location', 'make', 'model', 'serialNo', 'warrantyUntil'].map((k) => <th key={k} scope="col">{t(`ca.f.${k}`)}</th>)}</tr></thead>
-    <tbody>{rows.map((a) => <tr key={a.id} data-testid="ca-row" data-handover={a.handoverId}>
-      <td>{links ? <Link to={`/close/handover?id=${a.handoverId}`}>{a.handover}</Link> : a.handover}</td><td>{a.tagNo}</td><td>{a.description}</td><td>{a.location ?? ''}</td><td>{a.make ?? ''}</td><td>{a.model ?? ''}</td><td>{a.serialNo ?? ''}</td><td>{a.warrantyUntil ?? ''}</td>
-    </tr>)}</tbody>
-  </table></Scroll>;
+  const columns = useMemo(() => [
+    'handover', 'tagNo', 'description', 'location', 'make', 'model', 'serialNo', 'warrantyUntil',
+  ].map(key => ({ key, label: t(`ca.f.${key}`), type: key === 'warrantyUntil' ? 'date' : 'text' })), [t]);
+  return <CloseTable testid="ca-table" title={t('ca.title')} rows={rows} columns={columns} complete={!links}>
+    {a => <tr key={a.id} data-testid="ca-row" data-handover={a.handoverId}>
+      <td data-label={t('ca.f.handover')}>{links ? <Link to={`/close/handover?id=${a.handoverId}`}>{a.handover}</Link> : a.handover}</td><td data-label={t('ca.f.tagNo')}>{a.tagNo}</td><td data-label={t('ca.f.description')}><Truncate text={a.description} lines={2} /></td><td data-label={t('ca.f.location')}>{a.location ?? ''}</td><td data-label={t('ca.f.make')}>{a.make ?? ''}</td><td data-label={t('ca.f.model')}>{a.model ?? ''}</td><td data-label={t('ca.f.serialNo')}>{a.serialNo ?? ''}</td><td data-label={t('ca.f.warrantyUntil')}>{a.warrantyUntil ?? ''}</td>
+    </tr>}
+  </CloseTable>;
 }
 
 export function ClientAssets() {

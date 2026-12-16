@@ -1,3 +1,5 @@
+import './pay.css';
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useState } from 'react';
 import { useT } from '../../platform/i18n/index.js';
 import { useSession } from '../core/api/index.js';
@@ -23,7 +25,7 @@ export function useFile() {
 }
 export function FileButton({ f, path, name, label, testid }) {
   const t = useT('ps'); const mine = f.busy === path;
-  return <button type="button" className="btn" disabled={Boolean(f.busy)} aria-busy={mine || undefined} onClick={() => f.get(path, name)} data-testid={testid}>{mine ? t('ps.making') : label}</button>;
+  return <button type="button" className="btn" disabled={Boolean(f.busy)} aria-busy={mine || undefined} onClick={() => f.get(path, name)} data-testid={testid}><Truncate text={mine ? t('ps.making') : label} /></button>;
 }
 export function FileError({ f, testid }) { return f.failed ? <p className="field-error" role="alert" data-testid={testid}>{f.failed}</p> : null; }
 

@@ -26,6 +26,7 @@ test('P691 wage run: a new run checked, refused where it overlaps, computed; a w
   const { page, context } = await as(browser, info, w, 'PAY', '/payroll/wage-runs');
   await expect(page.getByTestId('wr-list')).toContainText(w.T);
   await expect((await menu(page)).locator('a[href="/payroll/wage-runs"]')).toHaveCount(1);
+  if (await page.locator('.sh-drawer[open]').isVisible()) await page.keyboard.press('Escape');
   // the steps of the list page are a list, not tabs that do nothing
   await expect(page.getByTestId('wr-page').getByRole('tab')).toHaveCount(0);
   // nothing chosen: the summary takes the focus and names the site and the contractor
@@ -163,6 +164,7 @@ test('P694 statutory calendar: the year and the column kept and checked; the ECR
   const { page, context } = await as(browser, info, w, 'PAY', '/payroll/compliance');
   const item = page.getByTestId(`st-item-ECR-${w.last}`); await expect(item).toBeVisible();
   await expect((await menu(page)).locator('a[href="/payroll/compliance"]')).toHaveCount(1);
+  if (await page.locator('.sh-drawer[open]').isVisible()) await page.keyboard.press('Escape');
   // a year that is not one: said at its field, the board kept
   await page.getByTestId('st-fy').fill('20'); await expect(page.getByTestId('st-fy')).toHaveAttribute('aria-invalid', 'true'); await expect(item).toBeVisible();
   await page.getByTestId('st-fy').fill(fy); await expect(page.getByTestId('st-fy')).not.toHaveAttribute('aria-invalid', 'true');
@@ -220,6 +222,7 @@ test('P695 registers: the year and the tab kept and checked; a site register che
   const w = await worldOf(request, info); const fy = fyNow();
   const { page, context } = await as(browser, info, w, 'PAY', '/payroll/registers');
   await expect((await menu(page)).locator('a[href="/payroll/registers"]')).toHaveCount(1);
+  if (await page.locator('.sh-drawer[open]').isVisible()) await page.keyboard.press('Escape');
   // a year that is not one, then one after this year: said at the field
   await page.getByTestId('rg-fy').fill('2026'); await expect(page.getByTestId('rg-fy')).toHaveAttribute('aria-invalid', 'true');
   await page.getByTestId('rg-fy').fill('2099-00'); await expect(page.getByTestId('rg-fy')).toHaveAttribute('aria-invalid', 'true');

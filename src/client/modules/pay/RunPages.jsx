@@ -1,3 +1,4 @@
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -41,7 +42,7 @@ function LineCard({ l, t, x, run, busy, asking, setAsking }) {
   const [open, setOpen] = useState(false); const ask = asking === l.id;
   return (<li className="mdm-panel pay-card" data-testid={`pr-line-${l.employeeId}`} data-hold={l.hold ? '1' : '0'}>
     <button type="button" className="pay-open" aria-expanded={open} onClick={() => setOpen(!open)}>
-      <span className="pay-row"><strong>{l.employee}</strong><span className="num">{amt(l.net, t)}</span></span>
+      <span className="pay-row"><strong><Truncate text={l.employee} /></strong><span className="num">{amt(l.net, t)}</span></span>
       <span className="small">{t('pr.daysLine', { payable: l.payableDays, days: l.daysInMonth, lop: l.lopDays, ot: l.otHours })}{l.hold ? ` · ${t('pr.held')}: ${l.holdReason}` : ''}</span>
       {l.flags.filter((f) => f.severity !== 'INFO').map((f) => <span key={f.code} className={f.severity === 'BLOCK' ? 'small pay-neg' : 'small'}>{f.severity === 'BLOCK' ? t('pr.blocks') : t('pr.warns')} {f.text}</span>)}</button>
     {open && l.components && <div><ul className="lp-list small">{l.components.map((c) => <li key={c.code} className="pay-line"><span>{c.code} · {c.name}</span><span className="num">{c.type === 'DEDUCTION' ? '−' : ''}{money(c.amount)}</span></li>)}</ul>
@@ -54,7 +55,7 @@ function LineCard({ l, t, x, run, busy, asking, setAsking }) {
 function Run({ id }) {
   const t = useT('pr'); const may = usePerms(); const f = useFile(); const q = useQuery({ queryKey: ['gl', 'pay-run', id], queryFn: () => runs.get(id), retry: false, refetchInterval: (qq) => (qq.state.data?.computing ? 2000 : false) }); const { error, note, busy, run } = useGlRunner(); const [step, setStep] = useState(null); const [asking, setAsking] = useState(null); usePageTitle(t('pr.title'));
   const g = guardOf(q, t('pr.title'), 'pay.run.view', { title: t('pr.notFound'), body: t('pr.notFoundBody'), to: '/payroll/runs', back: t('pr.backList') }); if (g) return g; const x = q.data; const c = x.can; const cur = step ?? (x.status === 'SUBMITTED' || x.status === 'APPROVED' ? 'approve' : 'review');
-  return (<section aria-labelledby="pr-h" data-testid="pr-run" data-status={x.status} className="fin-page fin-masters"><PageHeader id="pr-h" title={`${x.docNo} · ${x.period}`} subtitle={`${t(`pr.type.${x.type}`)} · ${t('pr.employeesN', { n: x.employees })}`} meta={<StatusBadge status={TONE[x.status] ?? 'CANCELLED'} label={x.lockedAt ? t('pr.locked') : t(`pr.st.${x.status}`)} />} />
+  return (<section aria-labelledby="pr-h" data-testid="pr-run" data-status={x.status} className="fin-page fin-masters pay-page"><PageHeader id="pr-h" title={`${x.docNo} · ${x.period}`} subtitle={`${t(`pr.type.${x.type}`)} · ${t('pr.employeesN', { n: x.employees })}`} meta={<StatusBadge status={TONE[x.status] ?? 'CANCELLED'} label={x.lockedAt ? t('pr.locked') : t(`pr.st.${x.status}`)} />} />
     <p className="actions-row"><Link to="/payroll/runs">{t('pr.back')}</Link><Link to={`/payroll/register?run=${x.id}`}>{t('rg.title')}</Link></p><GlError error={error} />{note && <p className="mdm-banner" role="status" data-testid="pr-note">{note}</p>}
     {x.computing && <p className="mdm-banner" role="status" data-testid="pr-computing">{t('pr.computing', { p: x.job.progress ?? 0, msg: x.job.message ?? '' })}</p>}{x.job?.status === 'FAILED' && <p className="field-error" role="alert">{t('pr.computeFailed', { e: x.job.error ?? '' })}</p>}
     {x.masked && <p className="muted small" data-testid="pr-masked">{t('pr.maskedNote')}</p>}
@@ -68,7 +69,7 @@ function Run({ id }) {
       {x.lines.length === 0 ? <EmptyState compact title={t('pr.noLines')} message={t('pr.noLinesBody')} /> : <ul className="lp-list" data-testid="pr-lines">{x.lines.map((l) => <LineCard key={l.id} l={l} t={t} x={x} run={run} busy={busy} asking={asking} setAsking={setAsking} />)}</ul>}</>}
     {cur === 'approve' && <><Decide x={x} run={run} busy={busy} t={t} p="pr" testid="pr-decide" />{x.history?.approvals?.length > 0 ? <div className="mdm-panel"><h2>{t('pr.history')}</h2><ul className="lp-list">{x.history.approvals.map((h, i) => <li key={i} className="pay-line">{String(h.at).slice(0, 16).replace('T', ' ')} · {h.event}{h.step_code ? ` (${h.step_code})` : ''} · {h.actor}</li>)}</ul></div> : <p className="muted small">{t('pr.notSent')}</p>}</>}
     </div>
-    <div className="actions-row ff-actionbar pay-unpin">
+    <div className="actions-row ff-actionbar">
       <span className="num small">{t('pr.net')} {amt(x.net, t)}</span>
       {c.submit && <button type="button" className="btn btn-primary" disabled={busy || x.computing || x.blocking > 0} aria-busy={busy || undefined} onClick={() => run(() => runs.act(x.id, 'submit'), t('pr.sent'))} data-testid="pr-submit">{t('pr.submit')}</button>}
       {!x.masked && may('pay.run.print') && <FileButton f={f} path={`/runs/${x.id}/print`} name={`${x.docNo.replaceAll('/', '-')}.pdf`} label={t('pr.print')} testid="pr-print" />}
@@ -80,9 +81,9 @@ export function RunsPage() {
   const t = useT('pr'); usePageTitle(t('pr.title')); const sp = useSearch(); const id = Number(sp.get('id')) || null; const period = useKept(sp, 'period', lastMonth, monthOk); const { error, note, busy, run } = useGlRunner();
   const lq = useQuery({ queryKey: ['gl', 'pay-runs'], queryFn: () => runs.list({ pageSize: 25 }), retry: false, enabled: !id });
   if (id) return <Run id={id} />;
-  return (<section aria-labelledby="prl-h" data-testid="pr-page" className="fin-page fin-masters"><PageHeader id="prl-h" title={t('pr.title')} subtitle={t('pr.intro')} meta={<Link to="/payroll/register">{t('rg.title')}</Link>} />
+  return (<section aria-labelledby="prl-h" data-testid="pr-page" className="fin-page fin-masters pay-page"><PageHeader id="prl-h" title={t('pr.title')} subtitle={t('pr.intro')} meta={<Link to="/payroll/register">{t('rg.title')}</Link>} />
     <GlError error={error} />{note && <p className="mdm-banner" role="status">{note}</p>}
-    <ol className="pay-steps" aria-label={t('pr.steps')}>{STEPS.map((k, i) => <li key={k} aria-current={i === 0 ? 'step' : undefined}>{`${i + 1}. ${t(`pr.step.${k}`)}`}</li>)}</ol>
+    <ol className="pay-steps" aria-label={t('pr.steps')}>{STEPS.map((k, i) => <li key={k} aria-current={i === 0 ? 'step' : undefined}><Truncate text={`${i + 1}. ${t(`pr.step.${k}`)}`} /></li>)}</ol>
     <div className="form-grid"><Field label={t('pr.period')} name="period" error={period.valid ? null : { fields: { period: t('pr.v.period') } }} hint={t('pr.u.period')}><input type="month" name="period" max={istToday().slice(0, 7)} value={period.typed} onChange={(e) => period.setTyped(e.target.value)} data-testid="pr-period" /></Field></div>
     <Readiness t={t} period={period.value} busy={busy} onCreate={() => run(() => runs.create({ period: period.value }), t('pr.created')).then((r) => r && navigateTo(`/payroll/runs?id=${r.id}`))} />
     <h2 className="small pay-section">{t('pr.runs')}</h2>
@@ -98,7 +99,7 @@ export function RegisterPage() {
   const x = q.data; const codes = x && !x.masked ? [...new Set(x.lines.flatMap((l) => l.components.map((c) => c.code)))] : [];
   const missing = { title: t('pr.notFound'), body: t('pr.notFoundBody'), action: <button type="button" className="btn" onClick={() => runId.setTyped('')}>{t('rg.latest')}</button> };
   const listed = lq.data?.some((r) => String(r.id) === String(rid));
-  return (<section aria-labelledby="rg-h" data-testid="rg-page" className="fin-page fin-masters"><PageHeader id="rg-h" title={t('rg.title')} subtitle={t('rg.intro')} meta={<Link to="/payroll/runs">{t('pr.title')}</Link>} />
+  return (<section aria-labelledby="rg-h" data-testid="rg-page" className="fin-page fin-masters pay-page"><PageHeader id="rg-h" title={t('rg.title')} subtitle={t('rg.intro')} meta={<Link to="/payroll/runs">{t('pr.title')}</Link>} />
     {guardOf(lq, t('rg.title'), 'pay.run.view') ?? (lq.data.length === 0 ? <EmptyState compact title={t('pr.none')} message={t('pr.noneBody')} /> : <>
       <div className="form-grid"><Field label={t('rg.run')} name="run" error={null}><select name="run" value={String(rid ?? '')} onChange={(e) => runId.setTyped(e.target.value === String(lq.data[0].id) ? '' : e.target.value)} data-testid="rg-run">{!listed && rid && <option value={String(rid)}>{`#${rid}`}</option>}{lq.data.map((r) => <option key={r.id} value={String(r.id)}>{r.docNo} · {r.period} · {r.lockedAt ? t('pr.locked') : t(`pr.st.${r.status}`)}</option>)}</select></Field></div>
       {x && <p className="small" role="status" data-testid="rg-scope">{t('rg.scope', { doc: x.docNo, period: x.period, n: x.employees, status: x.lockedAt ? t('pr.locked') : t(`pr.st.${x.status}`) })}</p>}
@@ -109,11 +110,11 @@ export function RegisterPage() {
         {!x.masked && codes.length > 0 && <div className="mdm-panel"><Chart type="bar" data={{ categories: codes, series: [{ name: t('rg.total'), values: codes.map((k) => Math.round(x.lines.reduce((a, l) => a + (l.components.find((c) => c.code === k)?.amount ?? 0), 0))) }], unit: '₹' }} title={t('rg.byComponent')} exportName={`payroll-${x.period}`} tableSwitch /></div>}
         <KpiRow label={t('pr.totals')}><KpiTile label={t('pr.net')} value={amt(x.net, t)} amount={x.net ?? 0} kind="money" valueTestid="rg-net" /><KpiTile label={t('pr.gross')} value={amt(x.gross, t)} amount={x.gross ?? 0} kind="money" /><KpiTile label={t('runPages.tds')} value={amt(x.tds, t)} amount={x.tds ?? 0} kind="money" /><KpiTile label={t('pr.employer')} value={amt(x.employer, t)} amount={x.employer ?? 0} kind="money" /></KpiRow>
         {x.held > 0 && <p className="small" data-testid="rg-held">{t('rg.heldNote', { n: x.held })}</p>}
-        {x.lines.length === 0 ? <EmptyState compact title={t('pr.noLines')} message={t('pr.noLinesBody')} /> : <ul className="lp-list" data-testid="rg-lines">{x.lines.map((l) => <li key={l.id} className="mdm-panel pay-card"><div className="pay-row"><strong>{l.employee}</strong><span className="num">{amt(l.net, t)}</span></div><span className="small">{t('pr.gross')} {amt(l.gross, t)} · {t('pr.deductions')} {amt(l.deductions, t)} · {t('pr.daysLine', { payable: l.payableDays, days: l.daysInMonth, lop: l.lopDays, ot: l.otHours })}{l.hold ? ` · ${t('pr.held')}` : ''}</span></li>)}
+        {x.lines.length === 0 ? <EmptyState compact title={t('pr.noLines')} message={t('pr.noLinesBody')} /> : <ul className="lp-list" data-testid="rg-lines">{x.lines.map((l) => <li key={l.id} className="mdm-panel pay-card"><div className="pay-row"><strong><Truncate text={l.employee} /></strong><span className="num">{amt(l.net, t)}</span></div><span className="small">{t('pr.gross')} {amt(l.gross, t)} · {t('pr.deductions')} {amt(l.deductions, t)} · {t('pr.daysLine', { payable: l.payableDays, days: l.daysInMonth, lop: l.lopDays, ot: l.otHours })}{l.hold ? ` · ${t('pr.held')}` : ''}</span></li>)}
           <li className="mdm-panel pay-card pay-row pay-total" data-testid="rg-total"><span>{t('rg.total')}</span><span className="num">{amt(x.net, t)}</span></li></ul>}
         {!x.masked && (may('pay.run.export') || may('pay.run.print')) && <div className="actions-row">{may('pay.run.export') && <FileButton f={f} path={`/runs/${x.id}/export`} name={`payroll-${x.period}.csv`} label={t('rg.export')} testid="rg-export" />}{may('pay.run.print') && <FileButton f={f} path={`/runs/${x.id}/print`} name={`payroll-${x.period}.pdf`} label={t('pr.print')} testid="rg-print" />}</div>}<FileError f={f} testid="rg-file-error" /></>
         : guardOf(vq, t('rg.variance'), 'pay.run.view', missing) ?? <div data-testid="rg-variance"><p className="muted small">{vq.data.previous ? t('rg.against', { doc: vq.data.previous.docNo, pct: vq.data.thresholdPct }) : t('rg.noPrevious')} · {t('rg.joinedLeft', { j: vq.data.joined, l: vq.data.left })}</p>
-          {vq.data.rows.length === 0 ? <EmptyState compact title={t('pr.noLines')} message={t('pr.noLinesBody')} /> : <ul className="lp-list">{vq.data.rows.map((r) => <li key={r.employeeId} className="mdm-panel pay-card" data-testid={`rg-var-${r.employeeId}`} data-beyond={r.beyond ? '1' : '0'}><div className="pay-row"><strong>{r.employee}</strong><span className={r.beyond ? 'num pay-neg' : 'num'}>{r.isNew ? t('rg.new') : `${r.changePct ?? 0} %`}{r.beyond && <span className="sr-only"> {t('rg.beyond')}</span>}</span></div><span className="small">{amt(r.net, t)}{r.previousNet != null ? ` · ${t('rg.was')} ${amt(r.previousNet, t)}` : ''}</span></li>)}</ul>}</div>)}
+          {vq.data.rows.length === 0 ? <EmptyState compact title={t('pr.noLines')} message={t('pr.noLinesBody')} /> : <ul className="lp-list">{vq.data.rows.map((r) => <li key={r.employeeId} className="mdm-panel pay-card" data-testid={`rg-var-${r.employeeId}`} data-beyond={r.beyond ? '1' : '0'}><div className="pay-row"><strong><Truncate text={r.employee} /></strong><span className={r.beyond ? 'num pay-neg' : 'num'}>{r.isNew ? t('rg.new') : `${r.changePct ?? 0} %`}{r.beyond && <span className="sr-only"> {t('rg.beyond')}</span>}</span></div><span className="small">{amt(r.net, t)}{r.previousNet != null ? ` · ${t('rg.was')} ${amt(r.previousNet, t)}` : ''}</span></li>)}</ul>}</div>)}
       </div></>)}
   </section>);
 }
@@ -154,7 +155,7 @@ function MyDeclaration({ fy, t }) {
         {form.regime === 'NEW' ? <p className="small muted" data-testid="dc-new-note">{t('dc.newNote')}</p>
           : <div className="form-grid">{SECTIONS.map(([k, l]) => <Field key={k} label={`${l} (${t('dc.upTo')} ${money(mq.data.caps[k])})`} name={k} error={shown} hint={t('dc.u.amount')}><input name={k} inputMode="decimal" value={form[k]} onChange={set(k)} data-testid={`dc-${k}`} /></Field>)}</div>}
       </div>
-      <div className="actions-row ff-actionbar pay-unpin"><button type="submit" className="btn" data-submit="0" disabled={busy} aria-busy={busy || undefined} data-testid="dc-save">{busy ? t('dc.saving') : t('dc.save')}</button><button type="submit" className="btn btn-primary" data-submit="1" disabled={busy} data-testid="dc-submit">{t('dc.submit')}</button></div></>}
+      <div className="actions-row ff-actionbar"><button type="submit" className="btn" data-submit="0" disabled={busy} aria-busy={busy || undefined} data-testid="dc-save">{busy ? t('dc.saving') : t('dc.save')}</button><button type="submit" className="btn btn-primary" data-submit="1" disabled={busy} data-testid="dc-submit">{t('dc.submit')}</button></div></>}
   </form>);
 }
 
@@ -166,7 +167,7 @@ function ToVerify({ fy, t }) {
     <GlError error={asking ? null : error} id="dc-all-error" />{note && <p className="mdm-banner" role="status" data-testid="dc-all-note">{note}</p>}
     {!verifier && <p className="small muted" data-testid="dc-who-verifies">{t('dc.whoVerifies')}</p>}
     {aq.data.length === 0 ? <p className="muted">{t('dc.noneYet')}</p> : <ul className="lp-list">{aq.data.map((x) => <li key={x.id} className="pay-card pay-divided" data-testid={`dc-row-${x.id}`} data-status={x.status}>
-      <span className="pay-row"><strong>{x.employee}</strong><StatusBadge status={DC_TONE[x.status] ?? 'DRAFT'} label={`${x.regime === 'OLD' ? t('dc.old') : t('dc.new')} · ${t(`dc.st.${x.status}`)}`} /></span>
+      <span className="pay-row"><strong><Truncate text={x.employee} /></strong><StatusBadge status={DC_TONE[x.status] ?? 'DRAFT'} label={`${x.regime === 'OLD' ? t('dc.old') : t('dc.new')} · ${t(`dc.st.${x.status}`)}`} /></span>
       <span className="small">{Object.entries(x.declarations).map(([k, v]) => `${secLabel(t, k)} ${money(v)}`).join(' · ') || t('dc.nothing')}{x.note ? ` · ${x.note}` : ''}</span>
       {verifier && x.status === 'SUBMITTED' && asking !== x.id && <div className="actions-row"><button type="button" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} onClick={() => run(() => runs.verify(x.id, { action: 'verify' }), t('dc.verified'))} data-testid={`dc-verify-${x.id}`}>{t('dc.verify')}</button><button type="button" className="btn" disabled={busy} onClick={() => setAsking(x.id)} data-testid={`dc-return-${x.id}`}>{t('dc.return')}</button></div>}
       {asking === x.id && <AskPanel title={t('dc.returnOf', { e: x.employee })} question={t('dc.whyReturn')} needReason reasonError={t('dc.v.note')} reasonMax={300} confirm={t('dc.return')} busy={busy} serverError={error} testid="dc-return-ask" onClose={() => setAsking(null)} onConfirm={({ reason }) => run(() => runs.verify(x.id, { action: 'return', note: reason }), t('dc.returned')).then((r) => r && setAsking(null))} />}
@@ -176,7 +177,7 @@ function ToVerify({ fy, t }) {
 export function DeclarationsPage() {
   useT('fin'); // the forms and the return question read the finance texts: loaded with the page
   const t = useT('pr'); usePageTitle(t('dc.title')); const sp = useSearch(); const fy = useKept(sp, 'fy', fyNow, dcFyOk);
-  return (<section aria-labelledby="dc-h" data-testid="dc-page" className="fin-page fin-masters"><PageHeader id="dc-h" title={t('dc.title')} subtitle={t('dc.intro')} />
+  return (<section aria-labelledby="dc-h" data-testid="dc-page" className="fin-page fin-masters pay-page"><PageHeader id="dc-h" title={t('dc.title')} subtitle={t('dc.intro')} />
     <div className="form-grid"><Field label={t('dc.fy')} name="fy" error={fy.valid ? null : { fields: { fy: t('dc.v.fy', { fy: fy.value }) } }} hint={t('dc.u.fy')}><input name="fy" value={fy.typed} maxLength={7} onChange={(e) => fy.setTyped(e.target.value.trim())} inputMode="numeric" data-testid="dc-fy" /></Field></div>
     <p className="small" role="status" data-testid="dc-scope">{t('dc.scope', { fy: fy.value })}</p>
     <MyDeclaration key={fy.value} fy={fy.value} t={t} />

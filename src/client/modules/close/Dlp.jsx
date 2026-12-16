@@ -1,4 +1,6 @@
-import { useRef, useState } from 'react';
+import { CloseTable, statusColumn } from './CloseTable.jsx';
+import Truncate from '../../platform/design/Truncate.jsx';
+import { useMemo, useRef, useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { authHeaders } from '../../platform/api/index.js';
 import { Card } from '../../platform/design/Card.jsx';
@@ -88,29 +90,37 @@ export function DlpOverview() {
           <caption className="sr-only">{t('dl.periods')}</caption>
           <thead><tr><th scope="col">{t('f.docNo')}</th><th scope="col">{t('f.project')}</th><th scope="col">{t('dl.f.area')}</th><th scope="col">{t('dl.f.handover')}</th><th scope="col">{t('dl.f.starts')}</th><th scope="col">{t('dl.f.ends')}</th><th scope="col">{t('f.status')}</th><th scope="col" className="num">{t('dl.f.open')}</th><th scope="col" className="num">{t('dl.f.overdue')}</th></tr></thead>
           <tbody>{rows.map((p) => <tr key={p.id} data-testid="dl-row" data-status={p.status}>
-            <td><Link to={`/close/dlp/period?id=${p.id}`}>{p.docNo}</Link></td><td>{p.project}</td><td>{p.area}</td>
-            <td>{seesHandovers ? <Link to={`/close/handover?id=${p.handoverId}`}>{p.handover}</Link> : p.handover}</td><td>{p.startsOn}</td>
-            <td>{p.endsOn}{p.status === 'ACTIVE' && <span className="small muted" data-testid="dl-days"> · {p.daysLeft >= 0 ? t('dl.daysLeft', { n: p.daysLeft }) : t('dl.endedAgo', { n: -p.daysLeft })}</span>}</td>
-            <td><Badge t={t} status={p.status} /></td><td className="num">{p.complaints.open}</td><td className="num">{p.complaints.overdue}</td>
+            <td data-label={t('f.docNo')}><Link to={`/close/dlp/period?id=${p.id}`}>{p.docNo}</Link></td><td data-label={t('f.project')}>{p.project}</td><td data-label={t('dl.f.area')}>{p.area}</td>
+            <td data-label={t('dl.f.handover')}>{seesHandovers ? <Link to={`/close/handover?id=${p.handoverId}`}>{p.handover}</Link> : p.handover}</td><td data-label={t('dl.f.starts')}>{p.startsOn}</td>
+            <td data-label={t('dl.f.ends')}>{p.endsOn}{p.status === 'ACTIVE' && <span className="small muted" data-testid="dl-days"> · {p.daysLeft >= 0 ? t('dl.daysLeft', { n: p.daysLeft }) : t('dl.endedAgo', { n: -p.daysLeft })}</span>}</td>
+            <td data-label={t('f.status')}><Badge t={t} status={p.status} /></td><td data-label={t('dl.f.open')} className="num">{p.complaints.open}</td><td data-label={t('dl.f.overdue')} className="num">{p.complaints.overdue}</td>
           </tr>)}</tbody>
-          <tfoot><tr data-testid="dl-total"><th scope="row" colSpan={7}>{t('dl.total', { n: rows.length })}</th><td className="num">{sum('open')}</td><td className="num">{sum('overdue')}</td></tr></tfoot>
+          <tfoot><tr data-testid="dl-total"><th scope="row" colSpan={7}>{t('dl.total', { n: rows.length })}</th><td data-label={t('dl.f.open')} className="num">{sum('open')}</td><td data-label={t('dl.f.overdue')} className="num">{sum('overdue')}</td></tr></tfoot>
         </table></Scroll></Card>}
     </section>;
   }}</Guard>;
 }
 
 function ComplaintTable({ t, rows, actions, links = false, current = '' }) {
-  return <Scroll label={t('dl.complaints')}><table className="data-table" data-testid="dc-table">
-    <caption className="sr-only">{t('dl.complaints')}</caption>
-    <thead><tr><th scope="col">{t('f.docNo')}</th>{links && <th scope="col">{t('dl.f.period')}</th>}<th scope="col">{t('dl.f.reported')}</th><th scope="col">{t('f.description')}</th><th scope="col">{t('dl.f.severity')}</th><th scope="col">{t('dl.f.dueIst')}</th><th scope="col">{t('dl.f.party')}</th><th scope="col">{t('f.status')}</th>{actions && <th scope="col">{t('f.actions')}</th>}</tr></thead>
-    <tbody>{rows.map((c) => <tr key={c.id} data-testid="dc-row" data-status={c.status} data-overdue={c.overdue ? 'yes' : 'no'} aria-current={String(c.id) === current ? 'true' : undefined} className={String(c.id) === current ? 'dc-current' : undefined}>
-      <td>{links ? <Link to={`/close/dlp/period?id=${c.periodId}`}>{c.docNo}</Link> : c.docNo}</td>{links && <td>{c.period}</td>}
-      <td>{c.reportedOn} · {c.reportedBy}</td><td>{c.description}{c.location ? <span className="small muted"> · {c.location}</span> : null}{c.asset ? <span className="small muted"> · {c.asset}</span> : null}</td>
-      <td><Badge t={t} status={c.severity} /></td><td>{istTime(c.dueAt)}{c.overdue && <> <StatusBadge status="REJECTED" label={t('dl.overdue')} size="sm" /></>}</td>
-      <td>{c.responsibleType ? `${t(`dl.party.${c.responsibleType}`)}${c.partner ? ` · ${c.partner}` : ''}` : ''}</td><td><Badge t={t} status={c.status} /></td>
-      {actions && <td>{actions(c)}</td>}
-    </tr>)}</tbody>
-  </table></Scroll>;
+  const columns = useMemo(() => [
+    { key: 'docNo', label: t('f.docNo') },
+    ...(links ? [{ key: 'period', label: t('dl.f.period') }] : []),
+    { key: 'reportedOn', label: t('dl.f.reported'), type: 'date' },
+    { key: 'description', label: t('f.description'), value: c => [c.description, c.location, c.asset].filter(Boolean).join(' · ') },
+    { key: 'severity', label: t('dl.f.severity'), value: c => t(`dl.st.${c.severity}`) },
+    { key: 'dueAt', label: t('dl.f.dueIst'), type: 'date' },
+    { key: 'partner', label: t('dl.f.party'), value: c => c.responsibleType ? [t(`dl.party.${c.responsibleType}`), c.partner].filter(Boolean).join(' · ') : '' },
+    statusColumn(t, 'dl.st.', ['OPEN', 'ASSIGNED', 'RECTIFIED', 'CLOSED', 'REJECTED']),
+  ], [links, t]);
+  return <CloseTable testid="dc-table" title={t('dl.complaints')} rows={rows} columns={columns} complete={!links} actions={actions && t('f.actions')}>
+    {c => <tr key={c.id} data-testid="dc-row" data-status={c.status} data-overdue={c.overdue ? 'yes' : 'no'} aria-current={String(c.id) === current ? 'true' : undefined} className={String(c.id) === current ? 'dc-current' : undefined}>
+      <td data-label={t('f.docNo')}>{links ? <Link to={`/close/dlp/period?id=${c.periodId}`}>{c.docNo}</Link> : c.docNo}</td>{links && <td data-label={t('dl.f.period')}>{c.period}</td>}
+      <td data-label={t('dl.f.reported')}>{c.reportedOn} · {c.reportedBy}</td><td data-label={t('f.description')}><Truncate text={c.description} lines={2} />{c.location ? <span className="small muted"> · {c.location}</span> : null}{c.asset ? <span className="small muted"> · {c.asset}</span> : null}</td>
+      <td data-label={t('dl.f.severity')}><Badge t={t} status={c.severity} /></td><td data-label={t('dl.f.dueIst')}>{istTime(c.dueAt)}{c.overdue && <> <StatusBadge status="REJECTED" label={t('dl.overdue')} size="sm" /></>}</td>
+      <td data-label={t('dl.f.party')}>{c.responsibleType ? `${t(`dl.party.${c.responsibleType}`)}${c.partner ? ` · ${c.partner}` : ''}` : ''}</td><td data-label={t('f.status')}><Badge t={t} status={c.status} /></td>
+      {actions && <td data-label={t('f.actions')}>{actions(c)}</td>}
+    </tr>}
+  </CloseTable>;
 }
 
 export function DlpPeriod() {
@@ -199,7 +209,7 @@ function Complaints({ t, p }) {
       <Field name="location" label={t('ca.f.location')} error={add.error}><input id="dc-loc" name="location" maxLength={200} autoComplete="off" value={v.location} onChange={(e) => setV({ ...v, location: e.target.value })} data-testid="dc-loc" /></Field>
       <Field name="description" label={t('f.description')} error={add.error} hint={t('dl.u.description')}><input id="dc-desc" name="description" maxLength={1000} autoComplete="off" value={v.description} onChange={(e) => setV({ ...v, description: e.target.value })} data-testid="dc-desc" /></Field>
       <Field name="severity" label={t('dl.f.severity')} error={add.error} hint={t('dl.u.severity')}><select id="dc-sev" name="severity" value={v.severity} onChange={(e) => setV({ ...v, severity: e.target.value })} data-testid="dc-sev">{['CRITICAL', 'MAJOR', 'MINOR'].map((x) => <option key={x} value={x}>{t(`dl.st.${x}`)}</option>)}</select></Field>
-      <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={add.busy} aria-busy={add.busy || undefined} data-testid="dc-add">{add.busy ? t('saving') : t('dl.addComplaint')}</button></div>
+      <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary" disabled={add.busy} aria-busy={add.busy || undefined} data-testid="dc-add">{add.busy ? t('saving') : t('dl.addComplaint')}</button></div>
     </form>}
     {p.can.report && p.status !== 'ACTIVE' && <p className="muted small" data-testid="dp-no-report">{t('dl.reportActive')}</p>}
   </Card>;
@@ -250,7 +260,7 @@ function ComplaintAct({ t, p, c, kind, onClose, onDone }) {
     {kind === 'verify' && c.rectification && <p className="small" data-testid={`dc-rectified-${c.id}`}>{t('dl.rectifiedBy', { who: c.rectifiedBy, note: c.rectification })}</p>}
     {kind !== 'assign' && <Field name="note" label={t('f.note')} error={act.error} hint={kind === 'rectify' ? t('dl.u.rectifyNote') : t('dl.u.verifyNote')}><input id={`nt-${c.id}`} name="note" maxLength={1000} autoComplete="off" value={v.note} onChange={(e) => set('note', e.target.value)} data-testid={`dc-note-${c.id}`} /></Field>}
     {phase && <p role="status" className="muted" data-testid="dc-phase">{phase === 'upload' ? t('sign.uploading') : t('saving')}</p>}
-    <div className="actions-row">
+    <div className="actions-row ff-actionbar">
       {kind === 'verify' ? <>
         <button type="submit" className="btn btn-primary" disabled={act.busy} aria-busy={act.busy || undefined} data-testid={`dc-close-${c.id}`}>{t('dl.close')}</button>
         <button type="button" className="btn" disabled={act.busy} onClick={() => run(false)} data-testid={`dc-back-${c.id}`}>{t('dl.sendBack')}</button>
@@ -295,7 +305,7 @@ function Claims({ t, p }) {
       <Field name="assetId" label={t('ca.f.tagNo')} error={add.error}><select id="wc-asset" name="assetId" value={v.assetId} onChange={(e) => setV({ ...v, assetId: e.target.value })} data-testid="wc-asset"><option value="">{t('f.choose')}</option>{p.assets.map((a) => <option key={a.id} value={a.id}>{a.tagNo} {a.description}{a.warrantyUntil ? ` · ${t('dl.warrantyTo', { on: a.warrantyUntil })}` : ''}</option>)}</select></Field>
       <Field name="claimedOn" label={t('dl.f.claimedOn')} error={add.error} hint={asset?.warrantyUntil ? t('dl.u.claimedTo', { on: asset.warrantyUntil < today ? asset.warrantyUntil : today }) : t('dl.u.claimedOn', { today })}><input id="wc-on" name="claimedOn" type="date" max={asset?.warrantyUntil && asset.warrantyUntil < today ? asset.warrantyUntil : today} value={v.claimedOn} onChange={(e) => setV({ ...v, claimedOn: e.target.value })} data-testid="wc-on" /></Field>
       <Field name="description" label={t('f.description')} error={add.error} hint={t('dl.u.description')}><input id="wc-desc" name="description" maxLength={1000} autoComplete="off" value={v.description} onChange={(e) => setV({ ...v, description: e.target.value })} data-testid="wc-desc" /></Field>
-      <div className="actions-row"><button type="submit" className="btn" disabled={add.busy} aria-busy={add.busy || undefined} data-testid="wc-add">{add.busy ? t('saving') : t('dl.addClaim')}</button></div>
+      <div className="actions-row ff-actionbar"><button type="submit" className="btn" disabled={add.busy} aria-busy={add.busy || undefined} data-testid="wc-add">{add.busy ? t('saving') : t('dl.addClaim')}</button></div>
     </form>}
     {p.can.manage && !p.assets.length && <p className="muted small" data-testid="wc-no-assets">{t('dl.noAssets')}</p>}
   </Card>;

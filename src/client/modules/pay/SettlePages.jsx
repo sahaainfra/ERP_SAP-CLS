@@ -1,3 +1,4 @@
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT, translate } from '../../platform/i18n/index.js';
@@ -73,14 +74,14 @@ function TransferLines({ tr, t, said }) {
     <FormErrors error={shown} labels={{ ...labels, [`lines${tr.id}`]: t('pp.lines') }} testid={`pp-confirm-errors-${tr.id}`} />
     <ul className="lp-list" id={`lines${tr.id}`}>{items.map((l) => { const r = rows[l.id] ?? {}; const st = r.status ?? 'PAID'; const open = tr.can.confirm && l.status === 'INCLUDED';
       return (<li key={l.id} className="pay-card pay-divided" data-testid={`pp-line-${l.id}`}>
-        <div className="pay-row"><span>{l.employee}</span><span className="num">{amt(l.amount, t)}</span></div><span className="small">{l.bank} · {t(`pp.ls.${l.status}`)}{l.utr ? ` · UTR ${l.utr}` : ''}{l.reason ? ` · ${l.reason}` : ''}{l.paidOn ? ` · ${l.paidOn}` : ''}</span>
+        <div className="pay-row"><span><Truncate text={l.employee} /></span><span className="num">{amt(l.amount, t)}</span></div><span className="small">{l.bank} · {t(`pp.ls.${l.status}`)}{l.utr ? ` · UTR ${l.utr}` : ''}{l.reason ? ` · ${l.reason}` : ''}{l.paidOn ? ` · ${l.paidOn}` : ''}</span>
         {open && <div className="form-grid">
           <Field label={t('pp.outcome')} name={`st${l.id}`} error={shown}><select name={`st${l.id}`} value={st} onChange={(e) => set(l.id, 'status', e.target.value)} data-testid={`pp-outcome-${l.id}`}><option value="PAID">{t('pp.ls.PAID')}</option><option value="FAILED">{t('pp.ls.FAILED')}</option></select></Field>
           {st === 'PAID' ? <Field label={tt('settlePages.utr')} name={`utr${l.id}`} error={shown} hint={t('pp.u.utr')}><input name={`utr${l.id}`} value={r.utr ?? ''} maxLength={22} onChange={(e) => set(l.id, 'utr', e.target.value.toUpperCase())} autoCapitalize="characters" inputMode="text" data-testid={`pp-utr-${l.id}`} /></Field>
             : <Field label={t('pp.returnReason')} name={`rs${l.id}`} error={shown}><input name={`rs${l.id}`} value={r.reason ?? ''} maxLength={200} onChange={(e) => set(l.id, 'reason', e.target.value)} data-testid={`pp-reason-${l.id}`} /></Field>}
           <Field label={t('pp.paidOn')} name={`pd${l.id}`} error={shown} hint={t('pp.u.paidOn', { d: tr.payDate })}><input type="date" name={`pd${l.id}`} min={tr.payDate} value={r.paidOn ?? istToday()} onChange={(e) => set(l.id, 'paidOn', e.target.value)} data-testid={`pp-paidon-${l.id}`} /></Field></div>}
       </li>); })}</ul>
-    {tr.can.confirm && items.some((l) => l.status === 'INCLUDED') && <div className="actions-row ff-actionbar pay-unpin"><button type="submit" className="btn btn-primary pay-full" disabled={busy} aria-busy={busy || undefined} data-testid={`pp-confirm-${tr.id}`}>{busy ? t('pp.saving') : t('pp.confirmN', { n: touched.length })}</button></div>}
+    {tr.can.confirm && items.some((l) => l.status === 'INCLUDED') && <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary pay-full" disabled={busy} aria-busy={busy || undefined} data-testid={`pp-confirm-${tr.id}`}>{busy ? t('pp.saving') : t('pp.confirmN', { n: touched.length })}</button></div>}
   </form>);
 }
 
@@ -130,7 +131,7 @@ function NewTransfer({ x, t, ready, said }) {
       <Field label={`${t('pp.bank')} *`} name="bankAccountId" error={shown}><select name="bankAccountId" value={bank} onChange={(e) => setF({ ...f, bankAccountId: e.target.value })} data-testid="pp-bank">{bq.data.map((b) => <option key={b.id} value={b.id}>{b.name} {b.account}</option>)}</select></Field>
       <Field label={`${t('pp.payDate')} *`} name="payDate" error={shown} hint={t('pp.u.payDate')}><input type="date" name="payDate" value={f.payDate} min={istToday()} onChange={(e) => setF({ ...f, payDate: e.target.value })} data-testid="pp-paydate" /></Field>
       <Field label={t('pp.mode')} name="mode" error={shown} hint={t('pp.u.mode')}><select name="mode" value={f.mode} onChange={(e) => setF({ ...f, mode: e.target.value })} data-testid="pp-mode"><option value="NEFT">{tt('settlePages.neft')}</option><option value="RTGS">{tt('settlePages.rtgs')}</option><option value="IMPS">{tt('settlePages.imps')}</option></select></Field></div>
-    <div className="actions-row ff-actionbar pay-unpin"><button type="submit" className="btn btn-primary pay-full" disabled={busy} aria-busy={busy || undefined} data-testid="pp-prepare">{busy ? t('pp.preparing') : t('pp.prepare', { n: ready.length })}</button></div>
+    <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary pay-full" disabled={busy} aria-busy={busy || undefined} data-testid="pp-prepare">{busy ? t('pp.preparing') : t('pp.prepare', { n: ready.length })}</button></div>
     {left?.length > 0 && <div className="mdm-banner" role="status" data-testid="pp-left"><p>{t('pp.leftOut', { n: left.length })}</p><ul>{left.map((l) => <li key={l.employee}>{l.employee}: {l.reason}</li>)}</ul></div>}
   </form>);
 }
@@ -158,9 +159,9 @@ function Payslips({ x, t, said }) {
   return (<div data-testid="pp-slips"><KpiRow label={t('pp.distribution')}><KpiTile label={t('pp.generated')} value={`${s.counts.generated} / ${s.run.employees}`} valueTestid="pp-generated" /><KpiTile label={t('pp.emailed')} value={String(s.counts.emailed)} valueTestid="pp-emailed" /><KpiTile label={t('pp.noAddress')} value={String(s.counts.noAddress)} /><KpiTile label={t('pp.viewed')} value={String(s.counts.viewed)} /></KpiRow>
     <p className="small muted">{t('pp.passwordRule')}</p><GlError error={error} id="pp-slips-error" />
     {failed.length > 0 && <div className="field-error" role="alert" data-testid="pp-slips-failed"><p>{t('pp.slipsFailed', { n: failed.length })}</p><ul>{failed.map((f) => <li key={f.employee}>{f.employee}: {f.message}</li>)}</ul></div>}
-    {s.rows.length === 0 ? <EmptyState compact title={t('pp.noSlips')} message={t('pp.noSlipsBody')} /> : <ul className="lp-list" data-testid="pp-slip-list">{s.rows.map((p) => <li key={p.id} className="mdm-panel pay-card" data-testid={`pp-slip-${p.employeeId}`}><div className="pay-row"><strong>{p.employee}</strong><span className="num">{amt(p.net, t)}</span></div>
+    {s.rows.length === 0 ? <EmptyState compact title={t('pp.noSlips')} message={t('pp.noSlipsBody')} /> : <ul className="lp-list" data-testid="pp-slip-list">{s.rows.map((p) => <li key={p.id} className="mdm-panel pay-card" data-testid={`pp-slip-${p.employeeId}`}><div className="pay-row"><strong><Truncate text={p.employee} /></strong><span className="num">{amt(p.net, t)}</span></div>
       <span className="small">{p.lang === 'hi' ? 'हिन्दी' : translate('pp', 'settlePages.english')} · {t(`pp.es.${p.email}`)}{p.emailTo ? ` · ${p.emailTo}` : ''}{p.emailError ? ` · ${p.emailError}` : ''}{p.viewedAt ? ` · ${t('pp.viewedOn', { d: p.viewedAt.slice(0, 10) })}` : ''}</span></li>)}</ul>}
-    {(x.can.payslips || x.can.email) && <div className="actions-row ff-actionbar pay-unpin">
+    {(x.can.payslips || x.can.email) && <div className="actions-row ff-actionbar">
       {x.can.payslips && <button type="button" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} onClick={generate} data-testid="pp-generate">{busy ? t('pp.working') : s.counts.generated ? t('pp.regenerate') : t('pp.generate')}</button>}
       {x.can.email && s.counts.generated > 0 && <button type="button" className="btn" disabled={busy} onClick={email} data-testid="pp-email">{t('pp.email')}</button>}
     </div>}</div>);
@@ -174,7 +175,7 @@ function RunWizard({ id, initial }) {
   const g = unavailableOf(q, t('pp.notApproved'), { to: '/payroll/posting', label: t('pp.back') }) ?? guardOf(q, t('pp.title'), 'pay.posting.view', missingOf(t, 'pp')); if (g) return g;
   const x = q.data; const c = x.can; const cur = step.value || (x.posting?.status === 'POSTED' ? 'pay' : 'post'); const go = (k) => { setNote(null); step.setTyped(k); };
   const acts = c.post || c.transfer || c.release || c.confirm || c.hold || c.payslips || c.email;
-  return (<section aria-labelledby="pp-h" data-testid="pp-run" className="fin-page fin-masters"><PageHeader id="pp-h" title={`${x.run.docNo} · ${x.run.period}`} subtitle={t('pp.runLine', { n: x.run.employees, held: x.run.held })} meta={<PostingChip p={x.posting} t={t} />} />
+  return (<section aria-labelledby="pp-h" data-testid="pp-run" className="fin-page fin-masters pay-page"><PageHeader id="pp-h" title={`${x.run.docNo} · ${x.run.period}`} subtitle={t('pp.runLine', { n: x.run.employees, held: x.run.held })} meta={<PostingChip p={x.posting} t={t} />} />
     <p className="actions-row"><Link to="/payroll/posting">{t('pp.back')}</Link></p><GlError error={error} />{note && <p className="mdm-banner" role="status" data-testid="pp-note">{note}</p>}
     {!acts && <p className="muted small" data-testid="pp-readonly">{t('pp.readOnly')}</p>}
     <Tabs tabs={STEPS.map((k, i) => [k, `${i + 1}. ${t(`pp.step.${k}`)}`])} tab={cur} setTab={go} label={t('pp.steps')} prefix="pp-step" />
@@ -187,7 +188,7 @@ function RunWizard({ id, initial }) {
       {x.preview.length > 0 && <div className="mdm-panel"><h2>{t('pp.journal')}</h2><ul className="lp-list small" data-testid="pp-preview">{x.preview.map((l, i) => <li key={i} className="pay-line"><span>{l.side === 'DR' ? t('pp.dr') : t('pp.cr')} {l.account} {l.name}{l.dims ? ` · ${l.dims}` : ''}</span><span className="num">{money(l.amount)}</span></li>)}</ul>
         <Rows rows={[[t('pp.debits'), money(x.totals.debit)], [t('pp.credits'), money(x.totals.credit)]]} /></div>}
       {x.posting?.status !== 'POSTED' && !c.post && <p className="small muted" data-testid="pp-who-posts">{t('pp.whoPosts')}</p>}
-      <div className="actions-row ff-actionbar pay-unpin">{c.post && x.posting?.status !== 'POSTED' && <button type="button" className="btn btn-primary pay-full" disabled={busy} aria-busy={busy || undefined} onClick={() => { step.setTyped('post'); run(() => settle.post(x.run.id), t('pp.postedNote')); }} data-testid="pp-post-btn">{busy ? t('pp.posting') : t('pp.post')}</button>}
+      <div className="actions-row ff-actionbar">{c.post && x.posting?.status !== 'POSTED' && <button type="button" className="btn btn-primary pay-full" disabled={busy} aria-busy={busy || undefined} onClick={() => { step.setTyped('post'); run(() => settle.post(x.run.id), t('pp.postedNote')); }} data-testid="pp-post-btn">{busy ? t('pp.posting') : t('pp.post')}</button>}
         {x.posting?.status === 'POSTED' && <button type="button" className="btn btn-primary pay-full" onClick={() => go('pay')} data-testid="pp-next-pay">{t('pp.next')}</button>}</div></div>}
     {cur === 'pay' && <Pay x={x} t={t} said={setNote} />}
     {cur === 'payslips' && <Payslips x={x} t={t} said={setNote} />}
@@ -218,7 +219,7 @@ export function PostingPage() {
   const lq = useQuery({ queryKey: ['gl', 'pp-runs'], queryFn: () => settle.runs({}), retry: false, enabled: !id && !tid });
   if (id) return <RunWizard id={id} />;
   if (tid) return <TransferLink id={tid} />;
-  return (<section aria-labelledby="ppl-h" data-testid="pp-page" className="fin-page fin-masters"><PageHeader id="ppl-h" title={t('pp.title')} subtitle={t('pp.intro')} meta={<Link to="/payroll/fnf">{t('ff.title')}</Link>} />
+  return (<section aria-labelledby="ppl-h" data-testid="pp-page" className="fin-page fin-masters pay-page"><PageHeader id="ppl-h" title={t('pp.title')} subtitle={t('pp.intro')} meta={<Link to="/payroll/fnf">{t('ff.title')}</Link>} />
     <Tabs tabs={[['staff', t('pp.staff')], ['wage', t('pp.wageRuns')]]} tab={tab.value} setTab={tab.setTyped} label={t('pp.title')} prefix="pp-tab" />
     <div id="pp-tab-panel" role="tabpanel" aria-labelledby={`pp-tab-${tab.value}`}>
     {tab.value === 'wage' ? <WageRuns t={t} /> : (guardOf(lq, t('pp.runs'), 'pay.posting.view') ?? (lq.data.length === 0 ? <EmptyState compact title={t('pp.noRuns')} message={t('pp.noRunsBody')} action={<Link to="/payroll/runs">{t('pp.toRuns')}</Link>} /> : <>
@@ -232,7 +233,7 @@ export function PostingPage() {
 
 // ================================================================ Full & Final Settlement
 /** One component of the settlement with its working. */
-const Comp = ({ k }) => <li className="pay-divided" data-testid={`ff-c-${k.code}`}><div className="pay-row"><span>{k.label}</span><span className="num">{k.type === 'DEDUCTION' ? '−' : ''}{money(k.amount)}</span></div><span className="small muted">{k.working}</span></li>;
+const Comp = ({ k }) => <li className="pay-divided" data-testid={`ff-c-${k.code}`}><div className="pay-row"><span><Truncate text={k.label} /></span><span className="num">{k.type === 'DEDUCTION' ? '−' : ''}{money(k.amount)}</span></div><span className="small muted">{k.working}</span></li>;
 
 function FnfObject({ id }) {
   // the tabs' forms read the finance and payroll-file texts: loaded with the page, so a first tab change does not suspend it and lose the focus
@@ -242,7 +243,7 @@ function FnfObject({ id }) {
   const g = guardOf(q, t('ff.title'), 'pay.fnf.view', missingOf(t, 'ff')); if (g) return g; const x = q.data; const c = x.can;
   const earn = x.components.filter((k) => k.type === 'EARNING'); const ded = x.components.filter((k) => k.type === 'DEDUCTION'); const info = x.components.filter((k) => k.type === 'EMPLOYER' || k.type === 'INFO');
   const acts = c.compute || c.submit || c.amend || c.pay || c.print || c.relieving || (c.approve && c.taskId);
-  return (<section aria-labelledby="ff-h" data-testid="ff-object" data-status={x.status} className="fin-page fin-masters">
+  return (<section aria-labelledby="ff-h" data-testid="ff-object" data-status={x.status} className="fin-page fin-masters pay-page">
     <PageHeader id="ff-h" title={`${x.docNo} · ${x.employee}`} subtitle={[x.designation, x.department].filter(Boolean).join(' · ')} meta={<><StatusBadge status={TONE[x.status] ?? 'CANCELLED'} label={x.statusLabel} /> <StatusBadge status={x.payStatus === 'PAID' ? 'APPROVED' : 'DRAFT'} label={`${x.payStatusLabel}${x.late ? ` · ${t('ff.late')}` : ''}`} /></>} />
     <p className="actions-row"><Link to="/payroll/fnf">{t('ff.back')}</Link></p><GlError error={asking ? null : error} />{note && <p className="mdm-banner" role="status" data-testid="ff-note">{note}</p>}
     {!acts && <p className="muted small" data-testid="ff-readonly">{t(x.status === 'SUBMITTED' ? 'ff.readOnlyWaiting' : 'ff.readOnly')}</p>}
@@ -268,7 +269,7 @@ function FnfObject({ id }) {
       <div className="actions-row">{c.relieving && <button type="button" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} onClick={() => run(() => settle.letter(x.separationId), t('ff.letterIssued'))} data-testid="ff-relieving">{t('ff.issueRelieving')}</button>}<Link to={`/exit/separation?id=${x.separationId}`}>{t('ff.openSeparation')}</Link></div></div>}
     </div>
     {asking && <AskPanel title={t('ff.amendOf', { doc: x.docNo })} question={t('ff.whyAmend')} needReason reasonError={t('ff.vReason')} reasonMax={500} confirm={t('ff.amend')} busy={busy} serverError={error} testid="ff-amend-ask" onClose={() => setAsking(false)} onConfirm={({ reason }) => run(() => settle.fnfAct(x.id, 'amend', { reason }), t('ff.amended')).then((y) => y && navigateTo(`/payroll/fnf?id=${y.id}`))} />}
-    {(c.compute || c.submit || c.amend || c.print) && <div className="actions-row ff-actionbar pay-unpin">
+    {(c.compute || c.submit || c.amend || c.print) && <div className="actions-row ff-actionbar">
       {c.compute && <button type="button" className="btn" disabled={busy} aria-busy={busy || undefined} onClick={() => run(() => settle.fnfAct(x.id, 'compute'), t('ff.recomputed'))} data-testid="ff-compute">{t('ff.compute')}</button>}
       {c.submit && <button type="button" className="btn btn-primary" disabled={busy || x.blockers.length > 0} aria-describedby={x.blockers.length ? 'ff-submit-why' : undefined} onClick={() => run(() => settle.fnfAct(x.id, 'submit'), t('ff.sent'))} data-testid="ff-submit">{t('ff.submit')}</button>}
       {c.amend && !asking && <button type="button" className="btn" disabled={busy} onClick={() => setAsking(true)} data-testid="ff-amend">{t('ff.amend')}</button>}
@@ -303,7 +304,7 @@ const Adjustments = function Adjustments({ x, t, onReload, said }) {
       <Field label={`${t('ff.amount')} (₹) *`} name={`a${i}`} error={shown}><input name={`a${i}`} inputMode="decimal" value={a.amount} onChange={edit(i, 'amount')} data-testid={`ff-amount-${i}`} /></Field>
       <Field label={`${t('ff.reason')} *`} name={`r${i}`} error={shown} hint={t('ff.uReason')}><input name={`r${i}`} value={a.reason} maxLength={500} onChange={edit(i, 'reason')} data-testid={`ff-reason-${i}`} /></Field></div>
       <button type="button" className="btn" onClick={() => setAdj(list.filter((_, k) => k !== i))} aria-label={t('ff.removeN', { n: i + 1 })} data-testid={`ff-remove-${i}`}>{t('ff.remove')}</button></fieldset>)}
-    <div className="actions-row"><button type="button" className="btn" onClick={() => setAdj([...list, { label: '', type: 'EARNING', amount: '', reason: '' }])} data-testid="ff-add">{t('ff.add')}</button>
+    <div className="actions-row ff-actionbar"><button type="button" className="btn" onClick={() => setAdj([...list, { label: '', type: 'EARNING', amount: '', reason: '' }])} data-testid="ff-add">{t('ff.add')}</button>
       <button type="submit" className="btn btn-primary" disabled={busy || !adj} aria-busy={busy || undefined} data-testid="ff-save">{busy ? t('ff.saving') : t('ff.saveAdj')}</button></div></form>);
 };
 
@@ -323,7 +324,7 @@ const FnfPay = function FnfPay({ x, t, said }) {
     <div className="form-grid">
       <Field label={`${t('pp.bank')} *`} name="bankAccountId" error={shown}><select name="bankAccountId" value={bank} onChange={(e) => setPay({ ...pay, bankAccountId: e.target.value })} data-testid="ff-bank">{bq.data.map((b) => <option key={b.id} value={b.id}>{b.name} {b.account}</option>)}</select></Field>
       <Field label={`${t('pp.payDate')} *`} name="payDate" error={shown} hint={t('ff.uPayDate', { d: x.dueDate ?? '—' })}><input type="date" name="payDate" min={istToday()} value={pay.payDate} onChange={(e) => setPay({ ...pay, payDate: e.target.value })} data-testid="ff-paydate" /></Field></div>
-    <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="ff-pay">{busy ? t('pp.preparing') : t('ff.pay', { a: money(x.payable ?? 0) })}</button></div></form>);
+    <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="ff-pay">{busy ? t('pp.preparing') : t('ff.pay', { a: money(x.payable ?? 0) })}</button></div></form>);
 };
 
 export function FnfPage() {
@@ -331,13 +332,13 @@ export function FnfPage() {
   const cq = useQuery({ queryKey: ['gl', 'ff-cand'], queryFn: () => settle.candidates(), retry: false, enabled: !id }); const lq = useQuery({ queryKey: ['gl', 'ff-list'], queryFn: () => settle.fnfList({ pageSize: 50 }), retry: false, enabled: !id });
   if (id) return <FnfObject id={id} />;
   const g = guardOf(lq, t('ff.title'), 'pay.fnf.view'); const rows = lq.data?.data ?? []; const maker = may('pay.fnf.create');
-  return (<section aria-labelledby="ffl-h" data-testid="ff-page" className="fin-page fin-masters"><PageHeader id="ffl-h" title={t('ff.title')} subtitle={t('ff.intro')} meta={<Link to="/payroll/posting">{t('pp.title')}</Link>} />
+  return (<section aria-labelledby="ffl-h" data-testid="ff-page" className="fin-page fin-masters pay-page"><PageHeader id="ffl-h" title={t('ff.title')} subtitle={t('ff.intro')} meta={<Link to="/payroll/posting">{t('pp.title')}</Link>} />
     <GlError error={error} />{note && <p className="mdm-banner" role="status">{note}</p>}
     {g ?? <>{(cq.data ?? []).length > 0 && <div className="mdm-panel" data-testid="ff-candidates"><h2>{t('ff.candidates')}</h2>{!maker && <p className="small muted" data-testid="ff-who-prepares">{t('ff.whoPrepares')}</p>}<ul className="lp-list">{cq.data.map((s) => <li key={s.separationId} className="pay-line"><span className="pay-grow">{s.employee}<br /><span className="small">{s.separation} · {t('ff.lwd')} {s.lastWorkingDay}</span></span>
         {maker && <button type="button" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} onClick={() => run(() => settle.createFnf({ separationId: s.separationId }), t('ff.drafted')).then((r) => r && navigateTo(`/payroll/fnf?id=${r.id}`))} aria-label={t('ff.startOf', { e: s.employee })} data-testid={`ff-start-${s.separationId}`}>{t('ff.start')}</button>}</li>)}</ul></div>}
       <KpiRow label={t('ff.summary')}><KpiTile label={t('ff.open')} value={String(rows.filter((r) => ['DRAFT', 'RETURNED', 'SUBMITTED'].includes(r.status)).length)} /><KpiTile label={t('ff.toPayN')} value={String(rows.filter((r) => r.status === 'APPROVED' && ['UNPAID', 'IN_TRANSFER'].includes(r.payStatus)).length)} /><KpiTile label={t('ff.lateN')} value={String(rows.filter((r) => r.late).length)} /></KpiRow>
       {rows.length === 0 ? <EmptyState compact title={t('ff.none')} message={t('ff.noneBody')} /> : <ul className="lp-list" data-testid="ff-list">{rows.map((f) => <li key={f.id} className="mdm-panel pay-card"><Link to={`/payroll/fnf?id=${f.id}`} className="pay-open" data-testid={`ff-row-${f.id}`}>
-        <span className="pay-row"><strong>{f.docNo} · {f.employee}</strong><StatusBadge status={TONE[f.status] ?? 'CANCELLED'} label={f.statusLabel} /></span><span className="small">{t('ff.lwd')} {f.lastWorkingDay} · {t('ff.payBy')} {f.dueDate ?? '—'} · {f.payStatusLabel}{f.late ? ` · ${t('ff.late')}` : ''} · {amt(f.net, t)}</span></Link></li>)}</ul>}
+        <span className="pay-row"><strong>{f.docNo} · <Truncate text={f.employee} /></strong><StatusBadge status={TONE[f.status] ?? 'CANCELLED'} label={f.statusLabel} /></span><span className="small">{t('ff.lwd')} {f.lastWorkingDay} · {t('ff.payBy')} {f.dueDate ?? '—'} · {f.payStatusLabel}{f.late ? ` · ${t('ff.late')}` : ''} · {amt(f.net, t)}</span></Link></li>)}</ul>}
       {rows.length > 0 && may('pay.fnf.export') && <div className="actions-row"><FileButton f={fl} path="/fnf/export" name="full-and-final.csv" label={t('ff.export')} testid="ff-export" /></div>}<FileError f={fl} testid="ff-file-error" /></>}
   </section>);
 }
@@ -349,7 +350,7 @@ export function MyPayslipsPage() {
   const g = unavailableOf(q, t('my.unlinked')) ?? guardOf(q, t('my.title'), 'pay.payslip.own');
   const all = q.data?.rows ?? []; const years = [...new Set(all.map((p) => fyOfPeriod(p.period)))]; const rows = fy.value ? all.filter((p) => fyOfPeriod(p.period) === fy.value) : all;
   const total = Math.round(rows.reduce((a, p) => a + Math.round(Number(p.net) * 100), 0)) / 100;
-  return (<section aria-labelledby="my-h" data-testid="my-slips" className="fin-page fin-masters"><PageHeader id="my-h" title={t('my.title')} subtitle={q.data?.employee ?? ''} />
+  return (<section aria-labelledby="my-h" data-testid="my-slips" className="fin-page fin-masters pay-page"><PageHeader id="my-h" title={t('my.title')} subtitle={q.data?.employee ?? ''} />
     {g ?? <><p className="mdm-banner" role="note" data-testid="my-hint">{t('my.hint')}</p>
       {all.length === 0 ? <EmptyState compact title={t('my.none')} message={t('my.noneBody')} /> : <>
         <div className="form-grid"><label className="field"><span>{t('my.year')}</span><select name="fy" aria-describedby="my-fy-hint" value={fy.value} onChange={(e) => fy.setTyped(e.target.value)} data-testid="my-fy"><option value="">{t('my.allYears')}</option>{[...new Set([...years, ...(fy.value && !years.includes(fy.value) ? [fy.value] : [])])].map((y) => <option key={y} value={y}>{t('my.fyLabel', { fy: y })}</option>)}</select><span className="muted small" id="my-fy-hint">{t('my.u.year')}</span></label></div>

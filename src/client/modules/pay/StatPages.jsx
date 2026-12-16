@@ -1,3 +1,4 @@
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -61,7 +62,7 @@ function Challan({ f, t, onClose }) {
       <Field label={labels.challanDate} name="challanDate" error={error}><input type="date" name="challanDate" max={istToday()} value={ch.challanDate} onChange={set('challanDate')} data-testid="st-challan-date" /></Field>
       <Field label={labels.paidOn} name="paidOn" error={error} hint={t('st.u.paidOn')}><input type="date" name="paidOn" max={istToday()} value={ch.paidOn} onChange={set('paidOn')} data-testid="st-challan-paid" /></Field>
       <Field label={labels.paymentRef} name="paymentRef" error={error}><input name="paymentRef" value={ch.paymentRef} maxLength={80} onChange={set('paymentRef')} /></Field></div>
-    <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="st-challan-save">{busy ? t('st.saving') : t('st.saveChallan')}</button><button type="button" className="btn" disabled={busy} onClick={() => onClose(null)}>{t('st.cancel')}</button></div></form>);
+    <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="st-challan-save">{busy ? t('st.saving') : t('st.saveChallan')}</button><button type="button" className="btn" disabled={busy} onClick={() => onClose(null)}>{t('st.cancel')}</button></div></form>);
 }
 
 function Item({ it, t, busy, run, focused }) {
@@ -117,7 +118,7 @@ function Files({ t, fy }) {
         {quarter ? <Field label={labels.quarter} name="quarter" error={error}><select name="quarter" value={f.quarter} onChange={(e) => setF({ ...f, quarter: e.target.value })} data-testid="st-quarter">{['Q1', 'Q2', 'Q3', 'Q4'].map((k) => <option key={k} value={`${k} ${fy}`}>{`${k} ${fy}`}</option>)}</select></Field>
           : <Field label={labels.period} name="period" error={error} hint={t('st.u.month')}><input type="month" name="period" max={istToday().slice(0, 7)} value={f.period} onChange={(e) => setF({ ...f, period: e.target.value })} data-testid="st-period" /></Field>}
         {byState && <Field label={labels.state} name="state" error={error} hint={t('st.u.state')}><input name="state" value={f.state} maxLength={2} onChange={(e) => setF({ ...f, state: e.target.value.toUpperCase() })} data-testid="st-state" /></Field>}</div>
-      <div className="actions-row"><button type="submit" className="btn btn-primary pay-full" disabled={busy} aria-busy={busy || undefined} data-testid="st-generate">{busy ? t('st.generating') : t('st.generate')}</button></div></form>
+      <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary pay-full" disabled={busy} aria-busy={busy || undefined} data-testid="st-generate">{busy ? t('st.generating') : t('st.generate')}</button></div></form>
       : <p className="muted small" data-testid="st-files-readonly">{t('st.filesReadOnly')}</p>}
     <h2 className="small pay-section">{t('st.files')}</h2>
     {guardOf(lq, t('st.files'), 'pay.stat.register.view') ?? (lq.data.length === 0 ? <EmptyState compact title={t('st.noFiles')} message={t('st.noFilesBody')} /> : <ul className="lp-list" data-testid="st-file-list">{lq.data.map((r) => <li key={r.id} className="mdm-panel pay-card"><div className="pay-row"><strong>{r.typeLabel}</strong><span className="small">{r.period}{r.state ? ` · ${r.state}` : ''}</span></div><span className="small">{t('st.rows', { n: r.rows })} · {r.fileName} · {String(r.generatedAt).slice(0, 16).replace('T', ' ')}</span>
@@ -147,7 +148,7 @@ function Bocw({ t, fy }) {
           : <input name="projectId" inputMode="numeric" value={f.projectId} onChange={(e) => setF({ ...f, projectId: e.target.value })} data-testid="st-bocw-project" />}</Field>
         <Field label={`${labels.constructionCost} *`} name="constructionCost" error={error}><input name="constructionCost" inputMode="decimal" value={f.constructionCost} onChange={(e) => setF({ ...f, constructionCost: e.target.value })} data-testid="st-bocw-cost" /></Field>
         <Field label={`${labels.source} *`} name="source" error={error} hint={t('st.costSourceHint')}><input name="source" value={f.source} maxLength={300} onChange={(e) => setF({ ...f, source: e.target.value })} data-testid="st-bocw-source" /></Field></div>
-      <div className="actions-row"><button type="submit" className="btn btn-primary pay-full" disabled={busy} aria-busy={busy || undefined} data-testid="st-bocw-save">{busy ? t('st.saving') : t('st.saveCost')}</button></div></form>
+      <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary pay-full" disabled={busy} aria-busy={busy || undefined} data-testid="st-bocw-save">{busy ? t('st.saving') : t('st.saveCost')}</button></div></form>
       : <p className="muted small" data-testid="st-bocw-readonly">{t('st.bocwReadOnly')}</p>}
     {(lq.data ?? []).length === 0 ? <EmptyState compact title={t('st.noBocw')} message={t('st.noBocwBody')} /> : <ul className="lp-list" data-testid="st-bocw-list">{lq.data.map((b) => <li key={b.id} className="mdm-panel pay-card"><div className="pay-row"><strong>{b.project}</strong><span className="num">{b.cess == null ? t('st.masked') : money(b.cess)}</span></div><span className="small">{t('st.costOf', { c: b.cost == null ? t('st.masked') : money(b.cost), r: b.rateBp / 100 })} · {b.costSource} · {t(`st.cs.${b.status}`)}</span></li>)}</ul>}
   </div>);
@@ -176,7 +177,7 @@ function Rules({ t }) {
         <Field label={labels.day} name="day" error={shown}><input name="day" inputMode="numeric" value={f.day} onChange={set('day')} data-testid="st-rule-day" /></Field>
         <Field label={labels.effectiveFrom} name="effectiveFrom" error={shown}><input type="date" name="effectiveFrom" value={f.effectiveFrom} onChange={set('effectiveFrom')} /></Field>
         <Field label={`${labels.legalRef} *`} name="legalRef" error={shown} hint={t('st.u.legalRef')}><input name="legalRef" value={f.legalRef} maxLength={600} onChange={set('legalRef')} data-testid="st-rule-ref" /></Field></div>
-      <div className="actions-row"><button type="submit" className="btn btn-primary pay-full" disabled={busy} aria-busy={busy || undefined} data-testid="st-rule-save">{busy ? t('st.saving') : t('st.saveRule')}</button></div></form>
+      <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary pay-full" disabled={busy} aria-busy={busy || undefined} data-testid="st-rule-save">{busy ? t('st.saving') : t('st.saveRule')}</button></div></form>
       : <p className="muted small" data-testid="st-rules-readonly">{t('st.rulesReadOnly')}</p>}
   </div>);
 }
@@ -187,7 +188,7 @@ export function ComplianceBoardPage() {
   const fq = useQuery({ queryKey: ['gl', 'st-filing', focus], queryFn: () => stat.filing(focus), retry: false, enabled: Boolean(focus) });
   // a filing opened from its notification shows its year on the board
   useEffect(() => { if (fq.data?.period && MONTH.test(fq.data.period)) { fy.setTyped(fyOf(fq.data.period)); tab.setTyped('board'); } }, [fq.data?.id]);
-  return (<section aria-labelledby="st-h" data-testid="st-page" className="fin-page fin-masters"><PageHeader id="st-h" title={t('st.title')} subtitle={t('st.intro')} meta={<Link to="/payroll/registers">{t('st.toRegisters')}</Link>} />
+  return (<section aria-labelledby="st-h" data-testid="st-page" className="fin-page fin-masters pay-page"><PageHeader id="st-h" title={t('st.title')} subtitle={t('st.intro')} meta={<Link to="/payroll/registers">{t('st.toRegisters')}</Link>} />
     <div className="form-grid"><Field label={t('st.fy')} name="fy" error={{ fields: { fy: fy.valid ? null : t('st.v.fy') } }} hint={t('st.u.fy')}><input name="fy" value={fy.typed} maxLength={7} onChange={(e) => fy.setTyped(e.target.value.trim())} data-testid="st-fy" /></Field></div>
     {focus && fq.data && <p className="small" role="status" data-testid="st-focus">{t('st.focus', { doc: fq.data.docNo, type: fq.data.typeLabel, period: fq.data.period, status: fq.data.statusLabel })}</p>}
     {focus && fq.error && <p className="small" role="status" data-testid="st-focus-missing">{fq.error.status === 404 ? t('st.focusMissing') : t('st.focusFailed')}</p>}
@@ -215,7 +216,7 @@ function Labour({ t }) {
         <Field label={`${labels.siteId} *`} name="siteId" error={error} hint={sites ? null : t('rg.u.siteId')}>{sites ? <select name="siteId" value={site.siteId} onChange={(e) => setSite({ ...site, siteId: e.target.value })} data-testid="rg-site"><option value="">{t('st.choose')}</option>{sites.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select>
           : <input name="siteId" inputMode="numeric" value={site.siteId} onChange={(e) => setSite({ ...site, siteId: e.target.value })} data-testid="rg-site" />}</Field>
         <Field label={labels.period} name="period" error={error}><input type="month" name="period" max={istToday().slice(0, 7)} value={site.period} onChange={(e) => setSite({ ...site, period: e.target.value })} data-testid="rg-period" /></Field></div>
-      <div className="actions-row"><button type="submit" className="btn btn-primary pay-full" disabled={busy} aria-busy={busy || undefined} data-testid="rg-generate">{busy ? t('st.generating') : t('rg.generateBtn')}</button></div></form>
+      <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary pay-full" disabled={busy} aria-busy={busy || undefined} data-testid="rg-generate">{busy ? t('st.generating') : t('rg.generateBtn')}</button></div></form>
       : <p className="muted small" data-testid="rg-readonly">{t('rg.readOnly')}</p>}
     {guardOf(lq, t('rg.title'), 'pay.stat.register.view') ?? (list.length === 0 ? <EmptyState compact title={t('st.noFiles')} message={t('rg.noRegisters')} /> : <ul className="lp-list" data-testid="rg-list">{list.map((r) => <li key={r.id} className="mdm-panel pay-card"><div className="pay-row"><strong>{r.typeLabel}</strong><span className="small">{r.period} · {t('st.rows', { n: r.rows })}</span></div>{may('pay.stat.register.export') && <div className="actions-row"><FileButton f={fl} path={`/stat/registers/${r.id}/download`} name={r.fileName} label={t('st.download')} testid={`rg-download-${r.id}`} /></div>}</li>)}</ul>)}
     <FileError f={fl} testid="rg-file-error" />
@@ -237,7 +238,7 @@ function Bonus({ t, fy }) {
   const server = queryField(bq, 'pct'); const err = { fields: { pct: (!ok && t('rg.v.pct')) || (good === pct && server) || null } };
   return (<div data-testid="rg-bonus"><div className="form-grid"><Field label={t('rg.pct')} name="pct" error={err} hint={t('rg.pctHint')}><input name="pct" inputMode="decimal" value={pct} onChange={(e) => setPct(e.target.value.trim())} data-testid="rg-pct" /></Field></div>
     {bq.error?.status === 400 ? null : guardOf(bq, t('rg.bonus'), 'pay.stat.register.view') ?? (<><KpiRow label={t('rg.bonus')}><KpiTile label={t('rg.eligible')} value={String(bq.data.totals.eligible)} valueTestid="rg-eligible" /><KpiTile label={t('rg.bonusTotal')} value={money(bq.data.totals.bonus)} amount={bq.data.totals.bonus} kind="money" /></KpiRow>
-      {bq.data.rows.length === 0 ? <EmptyState compact title={t('rg.noBonus')} message={t('rg.noBonusBody')} /> : <ul className="lp-list" data-testid="rg-bonus-rows">{bq.data.rows.map((r) => <li key={r.employee} className="mdm-panel pay-card"><div className="pay-row"><strong>{r.employee}</strong><span className="num">{r.eligible ? money(r.bonus) : t('rg.notEligible')}</span></div><span className="small">{t('rg.months', { n: r.months })} · {t('rg.base', { b: money(r.bonusBase) })}</span></li>)}</ul>}</>)}</div>);
+      {bq.data.rows.length === 0 ? <EmptyState compact title={t('rg.noBonus')} message={t('rg.noBonusBody')} /> : <ul className="lp-list" data-testid="rg-bonus-rows">{bq.data.rows.map((r) => <li key={r.employee} className="mdm-panel pay-card"><div className="pay-row"><strong><Truncate text={r.employee} /></strong><span className="num">{r.eligible ? money(r.bonus) : t('rg.notEligible')}</span></div><span className="small">{t('rg.months', { n: r.months })} · {t('rg.base', { b: money(r.bonusBase) })}</span></li>)}</ul>}</>)}</div>);
 }
 
 function GratuityResult({ t, gr }) {
@@ -267,7 +268,7 @@ function Gratuity({ t, fy }) {
 export function RegistersPage() {
   const t = useT('st'); usePageTitle(t('rg.title')); const sp = useSearch();
   const fy = useKept(sp, 'fy', fyNow, fyOk); const tab = useKept(sp, 'tab', () => 'labour', (v) => RTABS.includes(v));
-  return (<section aria-labelledby="rg-h" data-testid="rg-page" className="fin-page fin-masters"><PageHeader id="rg-h" title={t('rg.title')} subtitle={t('rg.intro')} meta={<Link to="/payroll/compliance">{t('st.title')}</Link>} />
+  return (<section aria-labelledby="rg-h" data-testid="rg-page" className="fin-page fin-masters pay-page"><PageHeader id="rg-h" title={t('rg.title')} subtitle={t('rg.intro')} meta={<Link to="/payroll/compliance">{t('st.title')}</Link>} />
     <div className="form-grid"><Field label={t('st.fy')} name="fy" error={{ fields: { fy: fy.valid ? null : t('rg.v.fy') } }} hint={t('st.u.fy')}><input name="fy" value={fy.typed} maxLength={7} onChange={(e) => fy.setTyped(e.target.value.trim())} data-testid="rg-fy" /></Field></div>
     <Tabs tabs={[['labour', t('rg.tabLabour')], ['form16', t('rg.tabForm16')], ['bonus', t('rg.tabBonus')], ['gratuity', t('rg.tabGratuity')]]} tab={tab.value} setTab={tab.setTyped} label={t('rg.title')} prefix="rg-tab2" />
     <div id="rg-tab2-panel" role="tabpanel" aria-labelledby={`rg-tab2-${tab.value}`}>

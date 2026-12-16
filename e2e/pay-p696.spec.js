@@ -27,6 +27,7 @@ test('P696 posting and payment: posted from the page; the transfer form checked 
   const { page, context } = await as(browser, info, w, 'PAY', '/payroll/posting');
   await expect(page.getByTestId(`pp-runrow-${w.oct}`)).toBeVisible(); await expect(page.getByTestId('pp-scope')).toContainText('3 approved run');
   await expect((await menu(page)).locator('a[href="/payroll/posting"]')).toHaveCount(1);
+  if (await page.locator('.sh-drawer[open]').isVisible()) await page.keyboard.press('Escape');
   // keyboard: the tabs move with the arrow keys and the tab is kept in the address
   await page.getByTestId('pp-tab-staff').focus(); await page.keyboard.press('ArrowRight');
   await expect(page.getByTestId('pp-tab-wage')).toHaveAttribute('aria-selected', 'true'); await expect(page.getByTestId('pp-tab-wage')).toBeFocused();
@@ -193,6 +194,7 @@ test('P700 portal users: the search in the address; Manage opens the account and
   const { page, context } = await as(browser, info, w, 'SYSADM', `/admin/portal-users?q=${encodeURIComponent(active)}`);
   await expect(page.getByTestId('pu-page')).toContainText(active); await expect(page.getByTestId('pu-page')).not.toContainText(invited);
   await expect((await menu(page)).locator('a[href="/admin/portal-users"]')).toHaveCount(1);
+  if (await page.locator('.sh-drawer[open]').isVisible()) await page.keyboard.press('Escape');
   const manage = async (account) => {
     await page.locator(`[aria-label="Actions for ${account}"]`).filter({ visible: true }).first().click();
     await page.getByRole('menuitem', { name: 'Manage account' }).or(page.getByRole('button', { name: 'Manage account' })).filter({ visible: true }).first().click();

@@ -200,6 +200,7 @@ test('P708 client asset register: server filters, counts, pages and the export i
   } else { await expect(page.getByTestId('ca-filters')).toBeHidden(); await page.getByTestId('ca-project').selectOption(String(w.projectB)); }
   await expect(rows).toHaveCount(1); await expect(rows).toContainText('PMP-01'); expect(new URL(page.url()).searchParams.get('projectId')).toBe(String(w.projectB));
   await expect(page.getByTestId('ca-scope')).toContainText('1 asset(s) · Project: '); await expect(page.getByTestId('ca-scope')).toContainText('Pump house B');
+  await openSecondaryActions(page);
   const csv = await download(page, 'ca-export'); expect(csv).toContain('PMP-01'); expect(csv).not.toContain('DG-01');
   await expect(page.getByTestId('ca-exported')).toContainText('1 asset(s) were exported');
   // open the record and come back: the filter and its rows are kept
@@ -223,7 +224,7 @@ test('P708 client asset register: server filters, counts, pages and the export i
   await expect((await menu(page)).locator('a[href="/close/client-assets"]')).toHaveCount(1); await context.close();
   // the QA/QC engineer reads the register without the export, and the server agrees
   { const r = await as(browser, info, w, 'QCE', '/close/client-assets');
-    await expect(r.page.getByTestId('ca-scope')).toContainText('28 asset(s)'); await expect(r.page.getByTestId('ca-export')).toHaveCount(0); await r.context.close(); }
+    await expect(r.page.getByTestId('ca-scope')).toContainText('28 asset(s)'); await openSecondaryActions(r.page); await expect(r.page.getByTestId('ca-export')).toHaveCount(0); await r.context.close(); }
   expect((await call(request, w, 'QCE', 'get', '/close/client-assets/export')).status()).toBe(403);
   await denied(browser, info, w, 'X-CLI', '/close/client-assets');
 });

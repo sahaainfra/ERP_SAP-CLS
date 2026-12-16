@@ -1,3 +1,4 @@
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -62,7 +63,7 @@ function ComponentForm({ c, t, names, onDone, onClose }) {
       <Field label={t('ps.wageClass')} name="wageClass" error={error}><select name="wageClass" value={f.wageClass} onChange={set('wageClass')}>{['WAGES', 'EXCLUDED', 'NOT_REMUNERATION'].map((x) => <option key={x} value={x}>{t(`ps.wc.${x}`)}</option>)}</select></Field></div>
     <fieldset className="actions-row"><legend className="small">{t('ps.appliesTo')}</legend>{[['taxable', t('ps.taxable')], ['pf', 'PF'], ['esi', 'ESI'], ['pt', 'PT']].map(([k, l]) => <label key={k} className="check"><input type="checkbox" checked={f[k]} onChange={set(k)} />{l}</label>)}</fieldset>
     {test && <p className="small" data-testid="ps-formula-test" role="status">{test.ok ? t('ps.testResult', { amount: money(test.amount) }) : test.problems.join(' ')}</p>}
-    <div className="actions-row">
+    <div className="actions-row ff-actionbar">
       {f.method === 'FORMULA' && <button type="button" className="btn" disabled={busy} onClick={() => { if (!check(setError, { formula: !f.formula.trim() && t('ps.v.formula') }, summary(tf))) return; run(() => setup.testFormula({ code: CODE.test(code) ? code : 'NEW_COMPONENT', formula: f.formula.trim(), values: { BASIC: 30000, DA: 0 } })).then((r) => r && setTest(r)); }} data-testid="ps-formula-test-btn">{t('ps.testFormula')}</button>}
       <button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="ps-comp-save">{busy ? t('ps.saving') : t('ps.save')}</button>
       <button type="button" className="btn" disabled={busy} onClick={onClose} data-testid="ps-comp-cancel">{t('ps.cancel')}</button></div></form>);
@@ -90,7 +91,7 @@ function StructureForm({ t, comps, onDone, onClose }) {
     <fieldset id="components" tabIndex={-1}><legend>{t('ps.componentsOf')}</legend>{shown?.fields?.components && <p className="field-error">{shown.fields.components}</p>}
       <ul className="lp-list">{usable.map((c) => { const on = nf.codes.includes(c.code); const k = `value-${c.code}`; return <li key={c.code} className="pay-line"><label className="check"><input type="checkbox" checked={on} onChange={(e) => setNf({ ...nf, codes: e.target.checked ? [...nf.codes, c.code] : nf.codes.filter((x) => x !== c.code) })} />{c.code} · {c.name}</label>
         {c.method === 'FIXED' && on && <span><input name={k} id={k} inputMode="decimal" aria-label={`${c.code} ${t('ps.monthly')} (₹)`} aria-invalid={shown?.fields?.[k] ? true : undefined} value={nf.values[c.code] ?? ''} onChange={(e) => setNf({ ...nf, values: { ...nf.values, [c.code]: e.target.value } })} className="pay-amount" />{shown?.fields?.[k] && <span className="field-error">{shown.fields[k]}</span>}</span>}</li>; })}</ul></fieldset>
-    <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="ps-struct-save">{busy ? t('ps.saving') : t('ps.save')}</button><button type="button" className="btn" disabled={busy} onClick={onClose}>{t('ps.cancel')}</button></div></form>);
+    <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="ps-struct-save">{busy ? t('ps.saving') : t('ps.save')}</button><button type="button" className="btn" disabled={busy} onClick={onClose}>{t('ps.cancel')}</button></div></form>);
 }
 
 function Preview({ s, t }) {
@@ -99,7 +100,7 @@ function Preview({ s, t }) {
   return (<form className="mdm-panel" onSubmit={go} noValidate aria-labelledby="ps-preview-h" data-testid="ps-preview"><h2 id="ps-preview-h">{t('ps.previewOf', { code: s.code })}</h2><p className="small">{s.components.map((c) => `${c.code}${c.value != null ? ` ${money(c.value)}` : ''}`).join(' · ')}</p>
     <FormErrors error={error} labels={{ ctcAnnual: t('ps.ctcAnnual'), ptState: t('ps.ptState') }} testid="ps-preview-errors" />
     <div className="form-grid"><Field label={t('ps.ctcAnnual')} name="ctcAnnual" error={error}><input name="ctcAnnual" inputMode="decimal" value={ctc} onChange={(e) => setCtc(e.target.value)} data-testid="ps-preview-ctc" /></Field><Field label={t('ps.ptState')} name="ptState" error={error} hint={t('ps.u.state')}><input name="ptState" value={pt} maxLength={2} onChange={(e) => setPt(e.target.value.toUpperCase())} /></Field></div>
-    <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="ps-preview-btn">{t('ps.preview')}</button></div>
+    <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="ps-preview-btn">{t('ps.preview')}</button></div>
     {pv && <Breakup b={pv} t={t} />}</form>);
 }
 
@@ -110,7 +111,7 @@ function Structures({ t, canConfigure, comps }) {
     {note && <p className="mdm-banner" role="status" data-testid="ps-struct-note">{note}</p>}
     {canConfigure && !nf && <button type="button" className="btn btn-primary pay-full" onClick={() => { setNf(true); setNote(null); }} data-testid="ps-struct-new">{t('ps.newStructure')}</button>}
     {nf && <StructureForm t={t} comps={comps} onClose={() => setNf(false)} onDone={(r) => { setNf(false); setSel(r.id); setNote(t('ps.savedCode', { code: r.code })); }} />}
-    {q.data.length === 0 ? <EmptyState compact title={t('ps.noStructures')} message={canConfigure ? t('ps.noStructuresBody') : t('ps.readOnly')} /> : <ul className="lp-list">{q.data.map((x) => <li key={x.id} className="mdm-panel pay-card"><button type="button" className="pay-open" aria-pressed={sel === x.id} onClick={() => setSel(sel === x.id ? null : x.id)} data-testid={`ps-struct-${x.code}`}><span className="pay-row"><strong>{x.code} · {x.name}</strong><span>{x.grade ?? '—'}{x.senior ? ` · ${t('ps.seniorShort')}` : ''} · v{x.versionNo}</span></span></button></li>)}</ul>}
+    {q.data.length === 0 ? <EmptyState compact title={t('ps.noStructures')} message={canConfigure ? t('ps.noStructuresBody') : t('ps.readOnly')} /> : <ul className="lp-list">{q.data.map((x) => <li key={x.id} className="mdm-panel pay-card"><button type="button" className="pay-open" aria-pressed={sel === x.id} onClick={() => setSel(sel === x.id ? null : x.id)} data-testid={`ps-struct-${x.code}`}><span className="pay-row"><strong>{x.code} · <Truncate text={x.name} /></strong><span>{x.grade ?? '—'}{x.senior ? ` · ${t('ps.seniorShort')}` : ''} · v{x.versionNo}</span></span></button></li>)}</ul>}
     {s && <Preview key={s.id} s={s} t={t} />}
   </div>);
 }
@@ -121,7 +122,7 @@ export function ComponentsPage() {
   const q = useQuery({ queryKey: ['gl', 'pay-comps'], queryFn: setup.components, retry: false });
   const g = guardOf(q, t('ps.componentsTitle'), 'pay.component.view'); if (g) return g; const x = q.data;
   const done = (msg) => { setEdit(null); setNote(msg); };
-  return (<section aria-labelledby="psc-h" data-testid="ps-components-page" className="fin-page fin-masters"><PageHeader id="psc-h" title={t('ps.componentsTitle')} subtitle={t('ps.componentsIntro')} meta={<Link to="/payroll/assignments">{t('ps.assignmentsTitle')}</Link>} />
+  return (<section aria-labelledby="psc-h" data-testid="ps-components-page" className="fin-page fin-masters pay-page"><PageHeader id="psc-h" title={t('ps.componentsTitle')} subtitle={t('ps.componentsIntro')} meta={<Link to="/payroll/assignments">{t('ps.assignmentsTitle')}</Link>} />
     {!x.canConfigure && <p className="muted small" data-testid="ps-readonly">{t('ps.readOnly')}</p>}
     <Tabs tabs={[['components', t('ps.components')], ['structures', t('ps.structures')]]} tab={tab.value} setTab={(k) => { tab.setTyped(k); setNote(null); }} label={t('ps.componentsTitle')} prefix="ps-tab" />
     <div id="ps-tab-panel" role="tabpanel" aria-labelledby={`ps-tab-${tab.value}`}>
@@ -129,7 +130,7 @@ export function ComponentsPage() {
       {note && <p className="mdm-banner" role="status" data-testid="ps-comp-note">{note}</p>}
       {x.canConfigure && edit !== 'new' && <button type="button" className="btn btn-primary pay-full" onClick={() => { setEdit('new'); setNote(null); }} data-testid="ps-comp-new">{t('ps.newComponent')}</button>}
       {edit === 'new' && <ComponentForm t={t} names={[...x.names, ...x.components.filter((c) => c.type === 'EARNING').map((c) => c.code)]} onDone={done} onClose={() => setEdit(null)} />}
-      {TYPES.map((ty) => <div key={ty}><h2 className="small pay-section">{t(`ps.type.${ty}`)}</h2><ul className="lp-list" data-testid={`ps-list-${ty}`}>{x.components.filter((c) => c.type === ty).map((c) => { const what = <><span className="pay-row"><strong>{c.code} · {c.name}</strong><span className="small">{t(`ps.m.${c.method}`)}</span></span>
+      {TYPES.map((ty) => <div key={ty}><h2 className="small pay-section">{t(`ps.type.${ty}`)}</h2><ul className="lp-list" data-testid={`ps-list-${ty}`}>{x.components.filter((c) => c.type === ty).map((c) => { const what = <><span className="pay-row"><strong>{c.code} · <Truncate text={c.name} /></strong><span className="small">{t(`ps.m.${c.method}`)}</span></span>
         <span className="muted small">{c.method === 'FORMULA' ? c.formula : c.method === 'PERCENT' ? `${c.percent} % × ${c.baseCodes.join(' + ')}` : c.statutoryCode ?? ''} · {t(`ps.wc.${c.wageClass}`)}{c.pf ? ` ${t('setupPages.pf')}` : ''}{c.esi ? ` ${t('setupPages.esi')}` : ''}{c.taxable ? '' : ` · ${t('ps.notTaxable')}`}{c.status === 'INACTIVE' ? ` · ${t('ps.inactive')}` : ''}</span></>;
         return <li key={c.id} className="mdm-panel pay-card">{x.canConfigure ? <button type="button" className="pay-open" aria-expanded={edit === c.id} onClick={() => { setEdit(edit === c.id ? null : c.id); setNote(null); }} data-testid={`ps-comp-${c.code}`}>{what}</button> : <div className="pay-open">{what}</div>}
           {edit === c.id && <ComponentForm key={c.version} c={c} t={t} names={[...x.names, ...x.components.filter((y) => y.type === 'EARNING' && y.sequence < c.sequence).map((y) => y.code)]} onDone={done} onClose={() => { setEdit(null); q.refetch(); }} />}</li>; })}</ul></div>)}</>}
@@ -141,7 +142,7 @@ export function ComponentsPage() {
 function Assignment({ id }) {
   const t = useT('ps'); const may = usePerms(); const q = useQuery({ queryKey: ['gl', 'pay-asg', id], queryFn: () => setup.assignment(id), retry: false }); const { error, note, busy, run } = useGlRunner(); const [ask, setAsk] = useState(false); const f = useFile(); usePageTitle(t('ps.assignmentsTitle'));
   const g = guardOf(q, t('ps.assignmentsTitle'), 'pay.assignment.view', missingOf(t, '/payroll/assignments', t('ps.backList'))); if (g) return g; const x = q.data; const c = x.can;
-  return (<section aria-labelledby="psa-h" data-testid="ps-assignment" data-status={x.status} className="fin-page fin-masters"><PageHeader id="psa-h" title={`${x.docNo} · ${x.employee}`} subtitle={`${t(`ps.kind.${x.kind}`)} · ${t('ps.fromDate', { date: x.effectiveFrom })}${x.effectiveTo ? ` – ${x.effectiveTo}` : ''}`} meta={status(x, t)} />
+  return (<section aria-labelledby="psa-h" data-testid="ps-assignment" data-status={x.status} className="fin-page fin-masters pay-page"><PageHeader id="psa-h" title={`${x.docNo} · ${x.employee}`} subtitle={`${t(`ps.kind.${x.kind}`)} · ${t('ps.fromDate', { date: x.effectiveFrom })}${x.effectiveTo ? ` – ${x.effectiveTo}` : ''}`} meta={status(x, t)} />
     <p><Link to="/payroll/assignments">{t('ps.back')}</Link></p><GlError error={error} />{note && <p className="mdm-banner" role="status" data-testid="ps-asg-note">{note}</p>}
     <KpiRow label={t('ps.assignment')}><KpiTile label={t('ps.ctcAnnual')} value={amt(x.ctcAnnual, t)} amount={x.ctcAnnual ?? 0} kind="money" valueTestid="ps-asg-ctc" /><KpiTile label={t('ps.gross')} value={amt(x.grossMonthly, t)} amount={x.grossMonthly ?? 0} kind="money" /><KpiTile label={t('ps.increment')} value={x.incrementPct == null ? '—' : `${x.incrementPct} %`} /><KpiTile label={t('ps.arrears')} value={amt(x.arrears, t)} amount={x.arrears ?? 0} kind="money" valueTestid="ps-asg-arrears" /></KpiRow>
     <div className="mdm-panel"><Rows rows={[[t('ps.structure'), `${x.structure}${x.grade ? ` · ${x.grade}` : ''}${x.senior ? ` · ${t('ps.seniorShort')}` : ''}`], [t('ps.reason'), x.reason], [t('ps.rating'), x.rating], [t('ps.previous'), x.previous ? `${x.previous.docNo} · ${amt(x.previous.ctcAnnual, t)} ${t('ps.fromDate', { date: x.previous.effectiveFrom })}` : null]]} /></div>
@@ -178,7 +179,7 @@ function NewAssignment({ t, preset, onClose }) {
       <Field label={t('ps.reason')} name="reason" error={error}><input name="reason" value={f.reason} maxLength={500} onChange={set('reason')} data-testid="ps-asg-reason" /></Field></div>
     {emp?.current && <p className="muted small" data-testid="ps-asg-current">{t('ps.currentPay', { doc: emp.current.docNo, ctc: amt(emp.current.ctcAnnual, t), from: emp.current.from })} {t('ps.isRevision')}</p>}
     {pv && <Breakup b={pv} t={t} testid="ps-asg-preview" />}
-    <div className="actions-row"><button type="button" className="btn" disabled={busy} onClick={preview} data-testid="ps-asg-preview-btn">{t('ps.preview')}</button>
+    <div className="actions-row ff-actionbar"><button type="button" className="btn" disabled={busy} onClick={preview} data-testid="ps-asg-preview-btn">{t('ps.preview')}</button>
       <button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="ps-asg-save">{busy ? t('ps.saving') : t('ps.saveDraft')}</button>
       <button type="button" className="btn" disabled={busy} onClick={onClose}>{t('ps.cancel')}</button></div></form>);
 }
@@ -190,7 +191,7 @@ export function AssignmentsPage() {
   const q = useQuery({ queryKey: ['gl', 'pay-asgs', st.value], queryFn: () => setup.assignments({ pageSize: 50, ...(st.value ? { 'filter[status]': st.value } : {}) }), retry: false, enabled: !id });
   if (id) return <Assignment id={id} />;
   const g = guardOf(q, t('ps.assignmentsTitle'), 'pay.assignment.view'); if (g) return g; const creates = may('pay.assignment.create');
-  return (<section aria-labelledby="psl-h" data-testid="ps-assignments-page" className="fin-page fin-masters"><PageHeader id="psl-h" title={t('ps.assignmentsTitle')} subtitle={t('ps.assignmentsIntro')} meta={<span className="actions-row"><Link to="/payroll/statutory">{t('ps.statutoryTitle')}</Link><Link to="/payroll/calendar">{t('ps.calendarTitle')}</Link></span>} />
+  return (<section aria-labelledby="psl-h" data-testid="ps-assignments-page" className="fin-page fin-masters pay-page"><PageHeader id="psl-h" title={t('ps.assignmentsTitle')} subtitle={t('ps.assignmentsIntro')} meta={<span className="actions-row"><Link to="/payroll/statutory">{t('ps.statutoryTitle')}</Link><Link to="/payroll/calendar">{t('ps.calendarTitle')}</Link></span>} />
     {!creates && <p className="muted small" data-testid="ps-readonly">{t('ps.readOnlyAsg')}</p>}
     {creates && !open && <button type="button" className="btn btn-primary pay-full" onClick={() => setOpen(true)} data-testid="ps-asg-new-btn">{t('ps.newAssignment')}</button>}
     {creates && open && <NewAssignment t={t} preset={sp.get('employeeId')} onClose={() => setOpen(false)} />}
@@ -207,7 +208,7 @@ export function AssignmentsPage() {
 function ParamDetail({ id, t }) {
   const q = useQuery({ queryKey: ['gl', 'pay-param', id], queryFn: () => setup.param(id), retry: false }); const { error, note, busy, run } = useGlRunner();
   const g = guardOf(q, t('ps.statutoryTitle'), 'pay.statutory.view', missingOf(t, '/payroll/statutory', t('ps.backParamsList'))); if (g) return g; const x = q.data; const c = x.can;
-  return (<section aria-labelledby="psp-h" data-testid="ps-param" data-status={x.status} className="fin-page fin-masters"><PageHeader id="psp-h" title={`${x.code} · ${x.state}`} subtitle={`${x.docNo ?? t('ps.system')} · ${t('ps.fromDate', { date: x.effectiveFrom })}${x.effectiveTo ? ` – ${x.effectiveTo}` : ''}`} meta={status(x, t)} />
+  return (<section aria-labelledby="psp-h" data-testid="ps-param" data-status={x.status} className="fin-page fin-masters pay-page"><PageHeader id="psp-h" title={`${x.code} · ${x.state}`} subtitle={`${x.docNo ?? t('ps.system')} · ${t('ps.fromDate', { date: x.effectiveFrom })}${x.effectiveTo ? ` – ${x.effectiveTo}` : ''}`} meta={status(x, t)} />
     <p><Link to="/payroll/statutory">{t('ps.backParams')}</Link></p><GlError error={error} />{note && <p className="mdm-banner" role="status" data-testid="ps-param-note">{note}</p>}
     <div className="mdm-panel"><Rows rows={[[t('ps.legalRef'), x.legalRef], [t('ps.requestedBy'), x.requestedBy], [t('ps.approvedBy'), x.approvedBy]]} /><pre className="small pay-pre" data-testid="ps-param-values">{JSON.stringify(x.params, null, 1)}</pre></div>
     {x.system && <p className="muted small">{t('ps.systemNote')}</p>}
@@ -233,7 +234,7 @@ function NewParam({ t, codes, onClose }) {
       <Field label={t('ps.effectiveFrom')} name="effectiveFrom" error={shown} hint={t('ps.u.paramFrom')}><input type="date" name="effectiveFrom" value={nf.effectiveFrom} onChange={set('effectiveFrom')} data-testid="ps-param-from" /></Field>
       <Field label={t('ps.legalRef')} name="legalRef" error={shown} hint={t('ps.u.legalRef')}><input name="legalRef" value={nf.legalRef} maxLength={500} onChange={set('legalRef')} data-testid="ps-param-ref" /></Field></div>
     <Field label={t('ps.values')} name="params" error={shown} hint={t('ps.u.values')}><textarea name="params" value={nf.params} onChange={set('params')} rows={6} className="pay-mono pay-full" spellCheck={false} data-testid="ps-param-values-in" /></Field>
-    <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="ps-param-save">{busy ? t('ps.saving') : t('ps.saveDraft')}</button><button type="button" className="btn" disabled={busy} onClick={onClose}>{t('ps.cancel')}</button></div></form>);
+    <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="ps-param-save">{busy ? t('ps.saving') : t('ps.saveDraft')}</button><button type="button" className="btn" disabled={busy} onClick={onClose}>{t('ps.cancel')}</button></div></form>);
 }
 
 export function StatutoryPage() {
@@ -242,7 +243,7 @@ export function StatutoryPage() {
   const q = useQuery({ queryKey: ['gl', 'pay-params', code.value], queryFn: () => setup.params(code.value ? { code: code.value } : {}), retry: false, enabled: !id });
   if (id) return <ParamDetail id={id} t={t} />;
   const g = guardOf(q, t('ps.statutoryTitle'), 'pay.statutory.view'); if (g) return g; const x = q.data;
-  return (<section aria-labelledby="pss-h" data-testid="ps-statutory-page" className="fin-page fin-masters"><PageHeader id="pss-h" title={t('ps.statutoryTitle')} subtitle={t('ps.statutoryIntro')} meta={<Link to="/payroll/assignments">{t('ps.assignmentsTitle')}</Link>} />
+  return (<section aria-labelledby="pss-h" data-testid="ps-statutory-page" className="fin-page fin-masters pay-page"><PageHeader id="pss-h" title={t('ps.statutoryTitle')} subtitle={t('ps.statutoryIntro')} meta={<Link to="/payroll/assignments">{t('ps.assignmentsTitle')}</Link>} />
     {!x.canCreate && <p className="muted small" data-testid="ps-readonly">{t('ps.readOnlyStat')}</p>}
     {x.canCreate && !nf && <button type="button" className="btn btn-primary pay-full" onClick={() => setNf(true)} data-testid="ps-param-new">{t('ps.proposeChange')}</button>}
     {nf && <NewParam t={t} codes={x.codes} onClose={() => setNf(false)} />}
@@ -266,14 +267,14 @@ export function CalendarPage() {
   // a refusal reads the periods again: after a conflict (someone changed the period) the next try is made on the current version
   const change = (r) => ({ date }) => { setAskErr(null); if (date < r.from) { setAskErr({ form: summary(tf)(1), fields: { date: t('ps.v.payDate', { from: r.from }) } }); return; } run(() => setup.updatePeriod(r.id, { payDate: date, version: r.version }), t('ps.payDateSaved', { period: r.period, date })).then((ok) => { if (ok) setAsk(null); else q.refetch(); }); };
   const askError = askErr ?? (ask && error ? fold(error, (k) => (k === 'payDate' ? 'date' : k)) : null);
-  return (<section aria-labelledby="psk-h" data-testid="ps-calendar-page" className="fin-page fin-masters"><PageHeader id="psk-h" title={t('ps.calendarTitle')} subtitle={t('ps.calendarIntro')} meta={<Link to="/payroll/assignments">{t('ps.assignmentsTitle')}</Link>} />
+  return (<section aria-labelledby="psk-h" data-testid="ps-calendar-page" className="fin-page fin-masters pay-page"><PageHeader id="psk-h" title={t('ps.calendarTitle')} subtitle={t('ps.calendarIntro')} meta={<Link to="/payroll/assignments">{t('ps.assignmentsTitle')}</Link>} />
     {!x.canConfigure && <p className="muted small" data-testid="ps-readonly">{t('ps.readOnlyCal')}</p>}
     {note && <p className="mdm-banner" role="status" data-testid="ps-cal-note">{note}</p>}
     <div className="form-grid"><Field label={t('ps.fy')} name="fy" error={fy.valid ? null : { fields: { fy: t('ps.v.fy') } }} hint={t('ps.u.fy', { from: `${fy.value}-04`, to: `${Number(fy.value) + 1}-03` })}><input name="fy" inputMode="numeric" maxLength={4} value={fy.typed} onChange={(e) => fy.setTyped(e.target.value)} data-testid="ps-cal-fy" /></Field></div>
     {x.canConfigure && !ask && <form className="mdm-panel" onSubmit={generate} noValidate aria-labelledby="ps-cal-gen-h" data-testid="ps-cal-gen"><h2 id="ps-cal-gen-h" className="small">{t('ps.generateOf', { fy: `${fy.value}-${String((Number(fy.value) + 1) % 100).padStart(2, '0')}` })}</h2>
       <FormErrors error={error} labels={{ payDay: t('ps.payDay'), fyStart: t('ps.fy') }} testid="ps-cal-errors" />
       <div className="form-grid"><Field label={t('ps.payDay')} name="payDay" error={error} hint={t('ps.u.payDay')}><input name="payDay" inputMode="numeric" maxLength={2} value={payDay} onChange={(e) => setPayDay(e.target.value)} data-testid="ps-cal-payday" /></Field></div>
-      <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={busy || !fy.valid} aria-busy={busy || undefined} data-testid="ps-cal-generate">{t('ps.generate')}</button></div></form>}
+      <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary" disabled={busy || !fy.valid} aria-busy={busy || undefined} data-testid="ps-cal-generate">{t('ps.generate')}</button></div></form>}
     {x.rows.length === 0 ? <EmptyState compact title={t('ps.noPeriods')} message={x.canConfigure ? t('ps.noPeriodsBody') : t('ps.readOnlyCal')} /> : <ul className="lp-list" data-testid="ps-cal-list">{x.rows.map((r) => <li key={r.id} className="mdm-panel pay-card" data-testid={`ps-cal-${r.period}`} data-status={r.status}><div className="pay-row"><strong>{r.period}</strong><span>{t(`ps.cs.${r.status}`)}</span></div><span className="small">{t('ps.cutoffs', { att: r.attendanceCutoff, inp: r.inputsCutoff, pay: r.payDate })}</span>
       {ask === r.id && <AskPanel title={t('ps.changePayDateOf', { period: r.period })} question={t('ps.changePayDateQ', { date: r.payDate })} dateLabel={t('ps.newPayDate')} dateDefault={r.payDate} confirm={t('ps.save')} busy={busy} serverError={askError} testid="ps-cal-ask" onClose={() => { setAsk(null); setAskErr(null); setError(null); }} onConfirm={change(r)} />}
       {x.canConfigure && r.status === 'OPEN' && ask !== r.id && <div className="actions-row"><button type="button" className="btn" disabled={busy} onClick={() => { setAsk(r.id); setAskErr(null); setError(null); }} data-testid={`ps-cal-change-${r.period}`}>{t('ps.changePayDate')}</button></div>}</li>)}</ul>}

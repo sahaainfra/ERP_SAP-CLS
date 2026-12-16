@@ -1,4 +1,6 @@
-import { useRef, useState } from 'react';
+import { ChecklistTable, CloseTable, Progress } from './CloseTable.jsx';
+import Truncate from '../../platform/design/Truncate.jsx';
+import { useMemo, useRef, useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { api, authHeaders } from '../../platform/api/index.js';
 import { Card } from '../../platform/design/Card.jsx';
@@ -75,7 +77,7 @@ export function Closures() {
       {projects.length > 0 ? <Card title={t('cl.start')} testid="cl-start-card"><form className="form-grid" onSubmit={begin} noValidate aria-label={t('cl.start')} data-testid="cl-start-form">
         <FormErrors error={start.error} labels={{ projectId: t('f.project') }} testid="cl-start-errors" />
         <Field name="projectId" label={t('f.project')} error={start.error} hint={t('cl.u.project')}><select id="cl-project" name="projectId" value={projectId} onChange={(e) => setProjectId(e.target.value)} data-testid="cl-project"><option value="">{t('f.choose')}</option>{projects.map((p) => { const has = existing(p.id); return <option key={p.id} value={p.id}>{p.code} {p.name}{has ? ` · ${t('cl.hasOne', { doc: has.docNo })}` : ''}</option>; })}</select></Field>
-        <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={start.busy} aria-busy={start.busy || undefined} data-testid="cl-start">{start.busy ? t('cl.starting') : t('cl.start')}</button></div>
+        <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary" disabled={start.busy} aria-busy={start.busy || undefined} data-testid="cl-start">{start.busy ? t('cl.starting') : t('cl.start')}</button></div>
       </form></Card> : opts.isSuccess && <p className="muted" role="note" data-testid="cl-who-starts">{t('cl.whoStarts')}</p>}
       <p className="muted" data-testid="cl-scope">{t('cl.scope', { n: rows.length })}</p>
       <KpiRow testid="cl-tiles" label={t('cl.kLabel')}>
@@ -86,8 +88,8 @@ export function Closures() {
           <caption className="sr-only">{t('cl.title')}</caption>
           <thead><tr><th scope="col">{t('f.docNo')}</th><th scope="col">{t('f.project')}</th><th scope="col">{t('f.status')}</th><th scope="col" className="num">{t('cl.f.finalAccount')}</th><th scope="col" className="num">{t('cl.f.marginPct')}</th><th scope="col">{t('cl.f.ready')}</th></tr></thead>
           <tbody>{rows.map((c) => <tr key={c.id} data-testid="cl-row" data-status={c.status}>
-            <td><Link to={`/close/closure?id=${c.id}`}>{c.docNo}</Link></td><td>{c.project?.code} {c.project?.name}</td><td><Badge t={t} status={c.status} /></td>
-            <td className="num">{rs(c.finalAccount)}</td><td className="num">{c.marginPct == null ? '—' : `${c.marginPct} %`}</td><td>{c.readiness.ready ? t('sys.ready') : t('cl.openItems', { n: c.readiness.blockers.length })}</td>
+            <td data-label={t('f.docNo')}><Link to={`/close/closure?id=${c.id}`}>{c.docNo}</Link></td><td data-label={t('f.project')}>{c.project?.code} {c.project?.name}</td><td data-label={t('f.status')}><Badge t={t} status={c.status} /></td>
+            <td data-label={t('cl.f.finalAccount')} className="num">{rs(c.finalAccount)}</td><td data-label={t('cl.f.marginPct')} className="num">{c.marginPct == null ? '—' : `${c.marginPct} %`}</td><td data-label={t('cl.f.ready')}>{c.readiness.ready ? t('sys.ready') : t('cl.openItems', { n: c.readiness.blockers.length })}</td>
           </tr>)}</tbody>
         </table></Scroll></Card>}
     </section>;
@@ -179,13 +181,21 @@ function FinancialLinks({ t, id, rs }) {
       </dl>}</div>
     </div>
     <div data-testid="fl-retention"><h3>{t('fl.retention')}</h3>{f.retention.hidden ? hidden : <>
-      {f.retention.rows.length === 0 ? <p className="muted small">{t('fl.noRetention')}</p> : <div className="table-scroll"><table className="data-table"><caption className="sr-only">{t('fl.retention')}</caption>
-        <thead><tr><th scope="col">{t('fl.party')}</th><th scope="col">{t('fl.kind')}</th><th scope="col" className="num">{t('fl.deducted')}</th><th scope="col" className="num">{t('fl.released')}</th><th scope="col" className="num">{t('fl.balance')}</th></tr></thead>
-        <tbody>{f.retention.rows.map((r) => <tr key={`${r.partyType}-${r.kind}`} data-testid="fl-ret-row"><td>{t(`fl.party.${r.partyType}`)}</td><td>{t(`fl.kind.${r.kind}`)}</td><td className="num">{rs(r.deducted)}</td><td className="num">{rs(r.released)}</td><td className="num">{rs(r.balance)}</td></tr>)}</tbody>
-      </table></div>}
+      {f.retention.rows.length === 0 ? <p className="muted small">{t('fl.noRetention')}</p> : <RetentionTable t={t} rs={rs} rows={f.retention.rows} />}
       <p className="small">{t('fl.releases', { n: f.retention.releasesInProgress })}</p>
     </>}</div>
   </Card>;
+}
+
+function RetentionTable({ t, rs, rows }) {
+  const columns = useMemo(() => [
+    { key: 'partyType', label: t('fl.party'), value: r => t(`fl.party.${r.partyType}`) },
+    { key: 'kind', label: t('fl.kind'), value: r => t(`fl.kind.${r.kind}`) },
+    ...['deducted', 'released', 'balance'].map(key => ({ key, label: t(`fl.${key}`), type: 'money' })),
+  ], [t]);
+  return <CloseTable complete title={t('fl.retention')} rows={rows} columns={columns}>
+    {r => <tr key={`${r.partyType}-${r.kind}`} data-testid="fl-ret-row"><td data-label={t('fl.party')}>{t(`fl.party.${r.partyType}`)}</td><td data-label={t('fl.kind')}>{t(`fl.kind.${r.kind}`)}</td><td data-label={t('fl.deducted')} className="num">{rs(r.deducted)}</td><td data-label={t('fl.released')} className="num">{rs(r.released)}</td><td data-label={t('fl.balance')} className="num">{rs(r.balance)}</td></tr>}
+  </CloseTable>;
 }
 
 function Checklist({ t, c, editable, memo }) {
@@ -193,16 +203,12 @@ function Checklist({ t, c, editable, memo }) {
   const open = editable ? c.checklist.find((i) => i.id != null && i.id === edit) : null;
   const met = c.checklist.filter((i) => i.status === 'DONE').length; const mandatoryOpen = c.checklist.filter((i) => i.mandatory && i.status !== 'DONE').length;
   return <Card title={t('cl.checklist')} subtitle={t('cl.checklistBody')} testid="cs-checklist">
+    <Progress label={t('cl.checklist')} done={met} total={c.checklist.length} />
     <p className="muted small" data-testid="cs-items-count">{t('cl.itemsLine', { met, total: c.checklist.length, open: mandatoryOpen })}</p>
     {recorded && <p role="status" data-testid="ci-recorded">{t('cl.recorded', { item: recorded.title, status: t(`cl.st.${recorded.status}`) })}</p>}
-    <Scroll label={t('cl.checklist')}><table className="data-table" data-testid="cs-items">
-      <caption className="sr-only">{t('cl.checklist')}</caption>
-      <thead><tr><th scope="col">{t('ho.f.item')}</th><th scope="col">{t('cl.f.kind')}</th><th scope="col">{t('f.status')}</th><th scope="col">{t('f.note')}</th>{editable && <th scope="col">{t('f.actions')}</th>}</tr></thead>
-      <tbody>{c.checklist.map((i) => <tr key={i.code} data-testid="cs-item" data-code={i.code} data-status={i.status}>
-        <td>{i.title}{i.mandatory ? <span title={t('ho.mandatory')}> *<span className="sr-only">{t('ho.mandatory')}</span></span> : ''}</td><td>{t(`cl.kind.${i.kind}`)}</td><td><Badge t={t} status={i.status} /></td><td className="small">{i.note ?? ''}</td>
-        {editable && <td>{i.kind === 'MANUAL' ? <button type="button" className="btn btn-small" aria-expanded={edit === i.id} aria-controls={edit === i.id ? 'ci-form' : undefined} aria-label={t('ho.recordOf', { item: i.title })} onClick={() => { setRecorded(null); setEdit(edit === i.id ? null : i.id); }} data-testid={`ci-edit-${i.code}`}>{t('f.record')}</button> : <span className="small muted">{t('cl.auto')}</span>}</td>}
-      </tr>)}</tbody>
-    </table></Scroll>
+    <ChecklistTable t={t} rows={c.checklist} editable={editable} Badge={Badge}>
+      {i => i.kind === 'MANUAL' ? <button type="button" className="btn btn-small" aria-expanded={edit === i.id} aria-controls={edit === i.id ? 'ci-form' : undefined} aria-label={t('ho.recordOf', { item: i.title })} onClick={() => { setRecorded(null); setEdit(edit === i.id ? null : i.id); }} data-testid={`ci-edit-${i.code}`}>{t('f.record')}</button> : <span className="small muted">{t('cl.auto')}</span>}
+    </ChecklistTable>
     {open && <ItemRecord key={`${open.id}-${open.version}`} t={t} c={c} i={open} memo={memo} onClose={() => setEdit(null)} onDone={(status) => { setEdit(null); setRecorded({ title: open.title, status }); }} />}
   </Card>;
 }
@@ -234,7 +240,7 @@ function ItemRecord({ t, c, i, memo, onClose, onDone }) {
     <FormErrors error={act.error} labels={labels} testid="ci-errors" action={act.error?.status === 409 ? <button type="button" className="btn" onClick={() => { act.reload(); onClose(); }} data-testid="ci-reload">{t('cl.reload')}</button> : null} />
     <Field name="evidence" label={t('ho.f.evidence')} error={act.error} hint={v.file ? t('sign.u.chosen', { name: v.file.name }) : t('cl.u.evidence')}><input id={`ci-f-${i.id}`} name="evidence" type="file" accept=".pdf,image/*" onChange={(e) => set('file', e.target.files?.[0] ?? null)} data-testid={`ci-file-${i.code}`} /></Field>
     <Field name="note" label={t('f.note')} error={act.error} hint={i.mandatory ? t('cl.u.note') : t('cl.u.noteNa')}><input id={`ci-n-${i.id}`} name="note" maxLength={1000} autoComplete="off" value={v.note} onChange={(e) => set('note', e.target.value)} data-testid={`ci-note-${i.code}`} /></Field>
-    <div className="actions-row">
+    <div className="actions-row ff-actionbar">
       <button type="submit" className="btn btn-primary" disabled={act.busy} aria-busy={act.busy || undefined} data-testid={`ci-done-${i.code}`}>{act.busy ? t('saving') : t('ho.done')}</button>
       {!i.mandatory && <button type="button" className="btn" disabled={act.busy} onClick={() => record('NOT_APPLICABLE')} data-testid={`ci-na-${i.code}`}>{t('ho.na')}</button>}
       {i.status !== 'OPEN' && <button type="button" className="btn" disabled={act.busy} onClick={() => record('OPEN')} data-testid={`ci-open-${i.code}`}>{t('ho.reopen')}</button>}
@@ -283,7 +289,7 @@ function FinalAccount({ t, c, rs, memo }) {
       <Field name="file" label={t('f.signedCopy')} error={act.error} hint={v.file ? t('sign.u.chosen', { name: v.file.name }) : c.finalAccountFileId ? t('cl.u.copyKept') : t('sign.u.file')}><input id="fa-file" name="file" type="file" accept=".pdf,image/*" onChange={(e) => set('file', e.target.files?.[0] ?? null)} data-testid="fa-file" /></Field>
       <Field name="snapshotId" label={t('cl.f.snapshot')} error={act.error} hint={c.snapshots.length ? t('cl.f.snapshotHint') : t('cl.u.noSnapshots')}><select id="fa-snap" name="snapshotId" value={v.snapshotId} onChange={(e) => set('snapshotId', e.target.value)} data-testid="fa-snap"><option value="">{t('f.choose')}</option>{c.snapshots.map((x) => <option key={x.id} value={x.id}>{x.period} {x.docNo}</option>)}</select></Field>
       <Field name="summary" label={t('cl.f.summary')} error={act.error} hint={t('cl.u.summary')}><textarea id="fa-sum" name="summary" rows={3} maxLength={4000} value={v.summary} onChange={(e) => set('summary', e.target.value)} data-testid="fa-sum" /></Field>
-      <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={act.busy} aria-busy={act.busy || undefined} data-testid="fa-save">{act.busy ? t('saving') : t('save')}</button></div>
+      <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary" disabled={act.busy} aria-busy={act.busy || undefined} data-testid="fa-save">{act.busy ? t('saving') : t('save')}</button></div>
     </form>
   </Card>;
 }
@@ -386,7 +392,7 @@ function NewLesson({ t, onClose }) {
       <Field name="whatHappened" label={t('ll.f.what')} error={error} hint={t('ll.u.text')}><textarea id="ll-what" name="whatHappened" rows={3} maxLength={4000} value={v.whatHappened} onChange={(e) => set('whatHappened', e.target.value)} data-testid="ll-what" /></Field>
       <Field name="recommendation" label={t('ll.f.recommendation')} error={error} hint={t('ll.u.text')}><textarea id="ll-rec" name="recommendation" rows={3} maxLength={4000} value={v.recommendation} onChange={(e) => set('recommendation', e.target.value)} data-testid="ll-rec" /></Field>
       <Field name="tags" label={t('ll.f.tags')} error={error} hint={t('ll.u.tags')}><input id="ll-tags" name="tags" maxLength={200} autoComplete="off" value={v.tags} onChange={(e) => set('tags', e.target.value)} data-testid="ll-tags" /></Field>
-      <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="ll-save">{busy ? t('saving') : t('save')}</button><button type="button" className="btn" onClick={onClose} data-testid="ll-cancel">{t('cancel')}</button></div>
+      <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="ll-save">{busy ? t('saving') : t('save')}</button><button type="button" className="btn" onClick={onClose} data-testid="ll-cancel">{t('cancel')}</button></div>
     </form>
   </Card>;
 }
@@ -417,10 +423,10 @@ export function BenchmarkReport() {
           <caption className="sr-only">{t('bm.title')}</caption>
           <thead><tr><th scope="col">{t('bm.f.metric')}</th><th scope="col">{t('bm.f.unit')}</th><th scope="col" className="num">{t('bm.f.projects')}</th><th scope="col" className="num">{t('bm.f.min')}</th><th scope="col" className="num">{t('bm.f.median')}</th><th scope="col" className="num">{t('bm.f.max')}</th></tr></thead>
           <tbody>{rows.map((m) => <tr key={m.metricCode} data-testid="bm-row" data-code={m.metricCode}>
-            <td><details className="bm-values"><summary data-testid={`bm-open-${m.metricCode}`}>{m.label}</summary><ul className="small" aria-label={t('bm.valuesOf', { label: m.label })}>{m.values.map((x) => <li key={`${x.project}-${x.approvedAt}`} data-testid="bm-value">{x.project}: {fmt(x.value)} {m.unit} · {t('bm.approvedOn', { d: (x.approvedAt ?? '').slice(0, 10) })}</li>)}</ul></details></td>
-            <td>{m.unit}</td><td className="num">{m.count}</td><td className="num">{fmt(m.min)}</td><td className="num">{fmt(m.median)}</td><td className="num">{fmt(m.max)}</td>
+            <td data-label={t('bm.f.metric')}><details className="bm-values"><summary data-testid={`bm-open-${m.metricCode}`}><Truncate text={m.label} /></summary><ul className="small" aria-label={t('bm.valuesOf', { label: m.label })}>{m.values.map((x) => <li key={`${x.project}-${x.approvedAt}`} data-testid="bm-value">{x.project}: {fmt(x.value)} {m.unit} · {t('bm.approvedOn', { d: (x.approvedAt ?? '').slice(0, 10) })}</li>)}</ul></details></td>
+            <td data-label={t('bm.f.unit')}>{m.unit}</td><td data-label={t('bm.f.projects')} className="num">{m.count}</td><td data-label={t('bm.f.min')} className="num">{fmt(m.min)}</td><td data-label={t('bm.f.median')} className="num">{fmt(m.median)}</td><td data-label={t('bm.f.max')} className="num">{fmt(m.max)}</td>
           </tr>)}</tbody>
-          <tfoot><tr data-testid="bm-total"><th scope="row" colSpan={2}>{t('bm.total', { n: rows.length })}</th><td className="num">{projects.size}</td><td colSpan={3} className="small muted">{t('bm.totalBody')}</td></tr></tfoot>
+          <tfoot><tr data-testid="bm-total"><th scope="row" colSpan={2}>{t('bm.total', { n: rows.length })}</th><td data-label={t('bm.f.projects')} className="num">{projects.size}</td><td colSpan={3} className="small muted">{t('bm.totalBody')}</td></tr></tfoot>
         </table></Scroll></Card>}
     </section>;
   }}</Guard>;
