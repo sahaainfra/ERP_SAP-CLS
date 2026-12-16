@@ -181,7 +181,13 @@ test('AC-06 file settings: SYSADM asks, ITADM approves, and the limit changes; P
 
   const it = await page.context().newPage();
   await open(it, 'ITADM', '/admin/file-storage', companyId, 'e2e-it');
-  await it.getByRole('button', { name: /^Approve request/ }).first().click();
+  // Check the decision itself before checking the refreshed settings and notice.
+  const [approval] = await Promise.all([
+    it.waitForResponse(response => response.request().method() === 'POST'
+      && /^\/api\/v1\/core\/change-requests\/\d+\/act$/.test(new URL(response.url()).pathname)),
+    it.getByRole('button', { name: /^Approve request/ }).first().click(),
+  ]);
+  expect(approval.ok(), await approval.text()).toBeTruthy();
   await expect(it.getByText(/approved and applied/)).toBeVisible();
   await expect(it.getByTestId('setting-document')).toContainText('77');
   await expect(it.getByTestId('current-settings')).toContainText('90 seconds');
