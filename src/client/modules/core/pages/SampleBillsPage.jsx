@@ -72,7 +72,7 @@ export default function SampleBillsPage() {
     try {
       const bill = editing ? await update.mutateAsync({ id: editing.id, version: editing.version, ...body }) : await create.mutateAsync(body);
       formDialog.current?.close();
-      setNotice(t('notice.calculatedBill', { name: bill.title }));
+      setNotice(t('sampleBills.savedNotice', { title: bill.title }));
     } catch (err) {
       setError(errorInfo(err));
     }
@@ -115,8 +115,8 @@ export default function SampleBillsPage() {
                     <td data-label={t('sampleBills.status')}><span className={`chip ${b.status === 'DRAFT' ? 'chip-off' : 'chip-on'}`}>{b.status}</span></td>
                     <td data-label={t('sampleDocuments.actions')}>
                       {b.status === 'DRAFT' && <button type="button" className="link" onClick={() => openForm(b)} aria-label={`Edit ${b.title}`}><Truncate text={t('sampleBills.edit')} /></button>}
-                      <button type="button" className="link" disabled={recalc.isPending || submit.isPending} onClick={() => act(() => recalc.mutateAsync(b.id), t('sampleBills.recalculating'), (o) => (o.recalculation.usedPinnedVersions ? 'Calculated again with the versions this bill was calculated with: the amounts are unchanged.' : o.recalculation.changed ? 'Calculated again with the formula versions in force today: the amounts changed.' : 'Calculated again: nothing changed.'))} aria-label={`Recalculate ${b.title}`}><Truncate text={t('sampleBills.recalculate')} /></button>
-                      {b.status === 'DRAFT' && <button type="button" className="link" disabled={recalc.isPending || submit.isPending} onClick={() => act(() => submit.mutateAsync({ id: b.id, version: b.version }), t('sampleBills.submitting'), `${b.title} submitted. Its amounts and formula versions are now fixed.`)} aria-label={`Submit ${b.title}`}><Truncate text={t('sampleBills.submit')} /></button>}
+                      <button type="button" className="link" disabled={recalc.isPending || submit.isPending} onClick={() => act(() => recalc.mutateAsync(b.id), t('sampleBills.recalculating'), (o) => (o.recalculation.usedPinnedVersions ? t('sampleBills.pinned') : o.recalculation.changed ? t('sampleBills.changed') : t('sampleBills.unchanged')))} aria-label={`Recalculate ${b.title}`}><Truncate text={t('sampleBills.recalculate')} /></button>
+                      {b.status === 'DRAFT' && <button type="button" className="link" disabled={recalc.isPending || submit.isPending} onClick={() => act(() => submit.mutateAsync({ id: b.id, version: b.version }), t('sampleBills.submitting'), t('sampleBills.submittedNotice', { title: b.title }))} aria-label={`Submit ${b.title}`}><Truncate text={t('sampleBills.submit')} /></button>}
                     </td>
                   </tr>
                 ))}

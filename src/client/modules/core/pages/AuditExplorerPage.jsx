@@ -58,7 +58,7 @@ export default function AuditExplorerPage({ session }) {
           {v?.last && !v.last.ok && <span className="field-error" role="alert">{v.last.problem}</span>}
         </div>
         <div className="tile"><span>{t('auditExplorer.sealedMonths')}</span><strong>{segments.data?.segments.length ?? 0}</strong><span className="muted small">{t('auditExplorer.keptFor')}{' '}{segments.data?.retentionMonths ?? 84}{' '}{t('auditExplorer.months')}</span></div>
-        {can(session, 'core.audit.verify') && <button type="button" className="btn btn-primary" disabled={verify.isPending} onClick={async () => { setNotice(''); try { const r = await verify.mutateAsync(); setNotice(r.ok ? `The chain is intact: ${r.checked} entries checked.` : `The chain is BROKEN at entry ${r.brokenSeq}: ${r.problem}`); } catch (err) { setNotice(errorInfo(err).form); } }}>{verify.isPending ? t('auditExplorer.checking') : t('auditExplorer.verifyNow')}</button>}
+        {can(session, 'core.audit.verify') && <button type="button" className="btn btn-primary" disabled={verify.isPending} onClick={async () => { setNotice(''); try { const r = await verify.mutateAsync(); setNotice(r.ok ? t('auditExplorer.intactNotice', { count: r.checked }) : t('auditExplorer.brokenNotice', { entry: r.brokenSeq, problem: r.problem })); } catch (err) { setNotice(errorInfo(err).form); } }}>{verify.isPending ? t('auditExplorer.checking') : t('auditExplorer.verifyNow')}</button>}
       </KpiRow>
       <div className="toolbar">
         <label className="field field-inline"><span className="sr-only">{t('auditExplorer.searchTheAuditTrail')}</span><input type="search" placeholder={t('auditExplorer.searchPersonRecordAction')} value={q} onChange={(e) => set('q', e.target.value)} /></label>

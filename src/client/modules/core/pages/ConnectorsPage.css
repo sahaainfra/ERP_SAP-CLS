@@ -15,3 +15,15 @@
     min-width: 56rem;
   }
 }
+
+/* Preserve the desktop toolbar height when the shared button and setup
+   rules load in different orders. Touch layouts use the standard target. */
+.connectors-list .toolbar .btn {
+  min-block-size: var(--erp-target-min);
+}
+
+@media (width >= 1200px) and (pointer: fine) {
+  .connectors-list .toolbar .btn {
+    min-block-size: var(--erp-target-large);
+  }
+}

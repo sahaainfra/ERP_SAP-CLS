@@ -42,7 +42,7 @@ export default function SampleDocumentsPage() {
       const doc = await create.mutateAsync({ title: String(f.get('title')), docDate: String(f.get('docDate')) });
       dialog.current?.close();
       changeView({ entry: doc.id, sort: '', 'filter[status]': '' });
-      setNotice(t('notice.createdDocument', { name: doc.docNo ?? doc.title }));
+      setNotice(t('sampleDocuments.createdNotice', { name: doc.docNo ?? doc.title }));
     } catch (err) {
       setError(errorInfo(err));
     }
@@ -51,7 +51,7 @@ export default function SampleDocumentsPage() {
     setNotice('');
     try {
       await submit.mutateAsync({ id: d.id, version: d.version });
-      setNotice(t('notice.lockedDocument', { name: d.docNo ?? d.title }));
+      setNotice(t('sampleDocuments.submittedNotice', { name: d.docNo ?? d.title }));
     } catch (err) {
       setNotice(err.message);
     }

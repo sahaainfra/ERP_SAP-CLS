@@ -43,11 +43,9 @@
 }
 
 @media (width < 600px) {
-  /* Keep focus from zooming the phone viewport, including in filter bars and dialogs. */
-  [data-setup-page] :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  /* Keep native fields readable on focus, including filters outside a form grid. */
+  [data-setup-page] :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) {
     font-size: var(--erp-font-size-body-lg);
-    min-inline-size: 0;
-    max-inline-size: 100%;
   }
 
   [data-setup-page] .ff-actionbar .actions { inline-size: 100%; gap: var(--erp-space-2); }

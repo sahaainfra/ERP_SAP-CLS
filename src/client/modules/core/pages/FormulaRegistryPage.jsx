@@ -168,7 +168,7 @@ function Units({ canManage }) {
     try {
       await create.mutateAsync({ from: String(f.get('from')), to: String(f.get('to')), factor: String(f.get('factor')), itemCode: String(f.get('itemCode')) || undefined, reason: String(f.get('reason')) });
       dialog.current?.close();
-      setNotice(t('notice.conversion'));
+      setNotice(t('formulaRegistry.conversionSaved'));
     } catch (err) {
       setAddError(errorInfo(err));
     }
@@ -271,7 +271,7 @@ export default function FormulaRegistryPage({ session }) {
       formDialog.current?.close();
       setCode(out.code);
       setVersionNo(out.version);
-      setNotice(t('notice.draft', { version: out.version, code: out.code }));
+      setNotice(t('formulaRegistry.draftSaved', { version: out.version, code: out.code }));
     } catch (err) {
       const failure = errorInfo(err);
       // The engine reports expression problems under "formula" and schema errors under nested JSON paths.
@@ -298,9 +298,7 @@ export default function FormulaRegistryPage({ session }) {
       else await requestActivation.mutateAsync({ code, version: selected.version, reason });
       reasonDialog.current?.close();
       setNotice(
-        reasonAction === 'shadow' ? t('notice.shadowStarted', { version: selected.version })
-          : reasonAction === 'stop' ? t('notice.shadowStopped')
-            : t('notice.activation', { chain: detail.data.approvalChain.join(t('notice.then')) }),
+        reasonAction === 'shadow' ? t('formulaRegistry.shadowStarted', { version: selected.version }) : reasonAction === 'stop' ? t('formulaRegistry.shadowStopped') : t('formulaRegistry.activationSent', { chain: detail.data.approvalChain.join(t('formulaRegistry.approverSeparator')) }),
       );
     } catch (err) {
       setError(errorInfo(err));

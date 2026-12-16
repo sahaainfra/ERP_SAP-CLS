@@ -34,7 +34,7 @@ function Requests({ session }) {
     setMessage('');
     try {
       await act.mutateAsync({ id: r.id, action, comment: action === 'reject' ? 'Not approved' : 'Approved', version: r.version });
-      setMessage(action === 'approve' ? t('notice.applied', { id: r.id }) : t('notice.rejected', { id: r.id }));
+      setMessage(action === 'approve' ? t('approvals.appliedNotice', { id: r.id }) : t('approvals.rejectedNotice', { id: r.id }));
     } catch (err) {
       setMessage(errorInfo(err).form);
     }
@@ -117,7 +117,7 @@ export default function FileSettingsPage({ session }) {
     try {
       await request.mutateAsync({ changes, reason: String(f.get('reason')) });
       dialog.current?.close();
-      setNotice(tt('notice.fileChange'));
+      setNotice(tt('fileSettings.submitted'));
     } catch (err) {
       setError(errorInfo(err));
     }
@@ -127,7 +127,7 @@ export default function FileSettingsPage({ session }) {
     setNotice(tt('fileSettings.queueingScan'));
     try {
       await rescan.mutateAsync(id);
-      setNotice(tt('notice.fileQueued'));
+      setNotice(tt('fileSettings.queued'));
     } catch (err) {
       setNotice(err.message);
     }

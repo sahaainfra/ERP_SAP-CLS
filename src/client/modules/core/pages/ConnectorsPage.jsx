@@ -49,7 +49,8 @@ export default function ConnectorsPage({ session }) {
     setNotice(tt('connectors.testingConnection', { code: c.code }));
     try {
       const out = await test.mutateAsync(c.id);
-      setNotice(`${c.code}: ${out.status === 'ok' ? 'connection works' : 'connection failed'} - ${out.message} (${out.durationMs} ms)`);
+      const result = { code: c.code, message: out.message, ms: out.durationMs };
+      setNotice(out.status === 'ok' ? tt('connectors.worksNotice', result) : tt('connectors.failedNotice', result));
     } catch (err) {
       setNotice(`${c.code}: ${errorInfo(err).form}`);
     }
@@ -60,7 +61,7 @@ export default function ConnectorsPage({ session }) {
     try {
       await disable.mutateAsync({ id: target.id, reason: String(f.get('reason')) });
       dialog.current?.close();
-      setNotice(tt('notice.disabledCode', { code: target.code }));
+      setNotice(tt('connectors.switchedOff', { code: target.code }));
     } catch (err) {
       setError(errorInfo(err));
     }

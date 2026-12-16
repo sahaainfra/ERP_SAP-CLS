@@ -29,7 +29,7 @@ function RequestsPanel({ session }) {
     setMessage('');
     try {
       await act.mutateAsync({ id: r.id, action: decision, comment: decision === 'reject' ? 'Not approved' : 'Approved', version: r.version });
-      setMessage(decision === 'approve' ? t('notice.approved', { id: r.id }) : t('notice.rejected', { id: r.id }));
+      setMessage(decision === 'approve' ? t('approvals.approvedNotice', { id: r.id }) : t('approvals.rejectedNotice', { id: r.id }));
     } catch (err) {
       setMessage(errorInfo(err).form);
     }
@@ -163,24 +163,24 @@ export default function FinancialYearsPage({ session }) {
       <RequestsPanel session={session} />
 
       <FormDialog dialogRef={createDialog} title={tt('financialYears.createFinancialYear')} error={error} busy={create.isPending} submitLabel={tt('ui.create')}
-        onSubmit={(f) => run(() => create.mutateAsync({ startDate: String(f.get('startDate')), reason: String(f.get('reason')) }), createDialog, 'Financial year created with twelve open periods.')}>
+        onSubmit={(f) => run(() => create.mutateAsync({ startDate: String(f.get('startDate')), reason: String(f.get('reason')) }), createDialog, tt('financialYears.created'))}>
         <Field label={tt('financialYears.startDate')} name="startDate" error={error} hint={tt('ui.chooseTheFirstDayOfThe')}><input name="startDate" type="date" required /></Field>
       </FormDialog>
 
       <FormDialog dialogRef={statusDialog} title={target ? `${target.module}: ${target.period.name}` : ''} error={error} busy={setStatus.isPending} submitLabel={tt('ui.changeStatus')}
-        onSubmit={(f) => run(() => setStatus.mutateAsync({ id: target.period.id, module: target.module, status: String(f.get('status')), reason: String(f.get('reason')), version: target.period.version }), statusDialog, 'Period status changed.')}>
+        onSubmit={(f) => run(() => setStatus.mutateAsync({ id: target.period.id, module: target.module, status: String(f.get('status')), reason: String(f.get('reason')), version: target.period.version }), statusDialog, tt('financialYears.statusSaved'))}>
         <Field label={tt('financialYears.newStatus')} name="status" error={error}>
           <select key={target ? `${target.period.id}-${target.module}-${target.status}` : "none"} name="status" defaultValue={target?.status}>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select>
         </Field>
       </FormDialog>
 
       <FormDialog dialogRef={closeDialog} title={fy ? tt('financialYears.closeYear', { code: fy.code }) : ''} error={error} busy={closeFy.isPending} submitLabel={tt('ui.closeYear')}
-        onSubmit={(f) => run(() => closeFy.mutateAsync({ id: fy.id, reason: String(f.get('reason')), version: fy.version }), closeDialog, 'Financial year closed.')}>
+        onSubmit={(f) => run(() => closeFy.mutateAsync({ id: fy.id, reason: String(f.get('reason')), version: fy.version }), closeDialog, tt('financialYears.yearClosed'))}>
         <p>{tt('financialYears.everyModuleMustBe')}</p>
       </FormDialog>
 
       <FormDialog dialogRef={reopenDialog} title={target ? tt('financialYears.reopenModule', { module: target.module, period: target.period.name }) : ''} error={error} busy={reopen.isPending} submitLabel={tt('ui.sendRequest')}
-        onSubmit={(f) => run(() => reopen.mutateAsync({ periodId: target.period.id, module: target.module, targetStatus: String(f.get('targetStatus')), reason: String(f.get('reason')) }), reopenDialog, 'Reopen request sent for approval by the Accounts Manager, then the CFO.')}>
+        onSubmit={(f) => run(() => reopen.mutateAsync({ periodId: target.period.id, module: target.module, targetStatus: String(f.get('targetStatus')), reason: String(f.get('reason')) }), reopenDialog, tt('financialYears.reopenSent'))}>
         <Field label={tt('financialYears.reopenTo')} name="targetStatus" error={error}>
           <select name="targetStatus" defaultValue="Soft-closed"><option value="Soft-closed">{tt('financialYears.softClosed')}</option><option value="Open">{tt('financialYears.open')}</option></select>
         </Field>

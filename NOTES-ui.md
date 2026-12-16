@@ -581,3 +581,74 @@ On a busy runner after progressive guide rendering, cold Fast 3G at 360 × 740 g
 ### Carry over
 
 Restart the incomplete suites from the new checkpoint using HANDOFF.md. Recheck the 39 native controls with larger labels and 149 text input font advisories. Review any repeat contrast or offline delivery failures, record final coverage, repeat speed checks and obtain independent baseline approval. Keep Prompt 18 on hold.
+
+### Resumed verification · 16 December 2026 UTC
+
+Started from the verified GitHub checkpoint `dac34c74b0934e12bb6e89450200922eef39cd5e`. The prior implementation, [PNG inventory](docs/erp/COMPLETION/UI-LIGHT-17-images.csv) and all 792 proposals are unchanged. See [the review record](docs/erp/COMPLETION/UI-LIGHT-17.md). Second-person review remains open.
+
+- Under `src/client/modules/core/pages/`, `setup.css` applies the 16 px body token to phone text fields and selectors. `SchedulesPage.css` and `architecture-page.css` let the browser defer offscreen layout on screen. Print remains expanded. A phone deep link to 8. Health and repeated jumps to middle, last and first sections and scheduled jobs landed on visible targets. All 124 job rows remained available.
+- Moved feedback text into 62 additional keys in each of `src/shared/i18n/locales/{en,hi,te}/core.js`. Changed the corresponding core Page.jsx files for Approvals, AuditExplorer, CompanySettings, ConnectorConfig, Connectors, DeadLetters, FileSettings, FinancialYears, Flags, FormulaRegistry, Jobs, Numbering, OperationsHealth, Operations, Parameters, RouteRegistry, SampleBills, SampleDocuments and Schedules. The catalogue check rendered all 186 strings with substitutions and confirmed all prior entries unchanged. Native-language editorial review is still advisable.
+- CSS candidate layout probe at 360 and 820 px in English, Hindi and Telugu passed 264/264 after one Telugu Sample Documents timeout was rerun. No horizontal page overflow, unresolved small targets, phone text fields below 16 px, clipped controls or bottom-bar collisions were detected in these states. All 39 small native controls in the English phone sweep had linked labels measuring at least 44 × 44 px. This probe counted the labels separately without changing the repository's audit.
+- Lint, typecheck, secret scan, 5,333-route check, both i18n checks, UI audit, production build and bundle budget passed on the updated source. Initial download was 226.2 KB gzip, largest script 171.7 KB. The checkpoint passed the four GitHub unit shards and merged unit/API/static job. Its local tablet comparisons passed all 396 references. Desktop functional results were 161 passed, one skipped and one connection reset in the Licence Register flag fixture. A short diagnostic screenshot run also timed out on Security Routes. Use the official visual run for the verdict.
+
+#### Fast 3G and load smoke
+
+Cold Chromium, 360 × 740, 150 ms latency, 1.6 Mbps down, 750 kbps up, disabled cache and service workers. Each number is a median of three independent navigations in milliseconds, including application boot. Ready means a table is mounted and the main busy state and skeleton have cleared. It does not imply every offscreen item has been painted. Longest task covers the observed window and includes shared shell work.
+
+| Page and build | Boot shell | Skeleton | Heading | First table | Ready | Longest task |
+|---|---:|---:|---:|---:|---:|---:|
+| Architecture · checkpoint | 1110 | 2239 | 3217 | 4829 | 6732 | 228 |
+| Architecture · updated | 992 | 2342 | 3341 | 4887 | 5208 | 101 |
+| Scheduled Jobs · checkpoint | 987 | 2154 | 3288 | 3778 | 3778 | 121 |
+| Scheduled Jobs · updated | 974 | 2182 | 3160 | 3670 | 3670 | 64 |
+
+The guide became ready earlier, though its skeleton and first table were slightly later. The schedule improvement was modest. All twelve visits returned without observed API or page errors. Long tasks over 50 ms persisted. This sample cannot establish a freeze-free experience.
+
+The local CI smoke profile had no journey errors but missed p95 for navigation (928.11 ms against 300) and punch-in (994.30 ms against 800). A separate run on main at `36aba2fc2` missed seven targets including navigation (1022.14 ms). These are API load tests, separate from the browser measurements. GitHub's checkpoint smoke verdict also failed. Its artifact download returned 403, so the individual CI measurements are unknown. No budgets, validation, server logic, data or baselines were changed.
+
+### Carry over
+
+Finish device suites, page and accessibility checks, visual comparisons, before/after inspection and coverage. Investigate the clock and E2E failures on GitHub and recheck the smoke verdict. Obtain independent visual approval and record it before merge. Prompt 18 remains on hold.
+
+### Visual and functional verification · 04:34 UTC
+
+- The high-contrast desktop Connectors mismatch reproduced twice at 1280 px. The shared toolbar value of 48 px and setup minimum of 44 px conflicted. `src/client/modules/core/pages/ConnectorsPage.css` now uses the large target token on wide screens with a fine pointer and the standard target on touch layouts. Both device profiles passed focused comparisons at all three widths. The complete updated build then passed **396 desktop and 396 tablet comparisons** in 20.5 and 20.7 minutes respectively. The mobile project skips the three scenarios by design. The spec itself uses 360, 768 and 1280 px. No masks, test assertions, tolerances, PNGs or CSV rows changed.
+- The initial unmasked after run captured all 132 pages. Chromium left distant deferred sections blank in the full-page guide. Eagerly drawing the whole guide in a single bitmap timed out. `e2e/ui-shots.spec.js` now saves the normal Architecture viewport plus overlapping sections at the original width under `admin-architecture/`, checking that scrolling advances. For Scheduled Jobs it expands the deferred cards during the full-page capture. The updated tool passed all nine reruns of Architecture, Scheduled Jobs and Connectors. The guide reached the bottom in 24 desktop, 29 tablet and 57 phone sections.
+- Rebuilt `36aba2fc2` for the before images. The original helper captured 127 pages. Recovered all three guide screens and the desktop and tablet Parameters screens using normal viewports and overlapping sections after five timeouts. Reviewed the 132 before/after pairs as contact sheets at 1280, 820 and 360 px. The three guide first screens matched. Other pairs included differences in tables, section links, actions, empty states and live counts. Compared the code and inspected the contact sheets for all 792 reference proposals. Independent 100% review remains mandatory.
+- All 44 routes passed the desktop and tablet checklist projects and manual screen capture. Axe at 360 px returned 44 headings, zero violations, zero horizontal overflow and zero inputs below 16 px. The 39 raw native target advisories match the labelled controls measured earlier. The 149 input advisories are gone.
+- The combined functional groups reported 161 passed, one skipped and one timeout on tablet, 144 passed, 18 skipped and one timeout on mobile. The Route Registry self-test calls thousands of API routes. It passed unchanged on both profiles in separate runs after reducing competing workload. The phone needed a second retry. The original 60-second assertion remains. Final static checks passed again.
+
+### Carry over
+
+Finish the 755-route crawl and desktop rerun. Check the latest PR jobs and the full run. GitHub reports that dependency review is unsupported. Both fixed-clock jobs, performance smoke and E2E shards 1, 4, 6 and 7 also failed on main. Do not assume identical root causes without logs. Keep the independent visual review and merge on hold until their requirements are met.
+
+### Browser follow-up · 05:24 UTC
+
+The phone crawl passed all 755 registered pages in 29.2 minutes with no reported findings. The desktop repeat passed Licence Register. The only failure among 163 desktop cases was an ambiguous locator when the Data Health skeleton and the result were both live status regions (161 passed, one skipped). In `e2e/data-health.spec.js`, the run assertions now identify the status with the existing notice class. This preserves the pending, completion and integrity assertions. All 12 Data Health cases passed separately on each device profile with fresh fixtures, 36 total. A combined desktop repeat is running.
+
+The updated PR jobs at `497fbb348` passed 11 checks, including security and verify. Dependency review failed again. Full CI on this revision is separate and still in progress. The checkpoint run finished with 14 passes, 8 failures including verify, 4 cancellations and 3 skips, matching the main run counts. Individual failure logs are not available here.
+
+### Carry over
+
+Check the last desktop repeat and newest CI results. Keep Prompt 18 blocked until the regression gates and second-person visual review are complete.
+
+### Prompt 17 checkpoint · 16 December 2026 · 05:40 UTC
+
+The [PR](https://github.com/sahaainfra/ERP_SAP-CLS/pull/168) contains the source and test changes described above through `73479349e4b6eea5edafacc821306989676f2062`. Branch `checkpoint/ui-light-17-20261216-0533` adds the final local results to HANDOFF.md, NOTES-ui.md and [UI-LIGHT-17.md](docs/erp/COMPLETION/UI-LIGHT-17.md). All 44 Prompt 17 routes are checked in the ignored coverage report. No baseline, inventory, workflow, API, validation, schema, server or dependency changes were made in this resumption.
+
+| Functional group | Passed | Skipped | Failed in group | Subsequent evidence |
+|---|---:|---:|---:|---|
+| Desktop after locator fix | 162 | 1 | 0 | All 12 Data Health cases passed in this run |
+| Tablet before locator fix | 161 | 1 | 1 | Route Registry passed separately |
+| Phone before locator fix | 144 | 18 | 1 | Route Registry passed on the second isolated repeat |
+
+The two isolated passes used the same 60-second assertion. All 36 Data Health tests passed separately on the fixed spec. These results span distinct runs. Of 46 mapped specs, 41 were in the functional group. The other five covered page checks, manual captures, axe, the mobile crawl and visual comparisons. The local Chromium setup allowed 180 seconds for startup and general tests, 40 seconds for actions and 45 seconds for generic expectations. The optional screenshot cases were enabled. The normal CI unit shards passed on the application revision. A clean final local monolithic Node pass is unconfirmed. The fixed-date jobs ran `npm test` and failed.
+
+- [PR checks at `73479349e`](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49726134752) · 9 passed, 1 failed, 7 skipped, 1 running. GitHub reports that dependency review is unsupported. The two earlier PR runs [49710527923](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49710527923) and [49719440785](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49719440785) each passed 11 jobs, including verify, with the same failed dependency check and nine skips.
+- [Full CI at `497fbb348`](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49719472827) · 14 passed, 6 failed, 1 skipped, 5 running. This run includes the final application source and predates the Data Health locator fix. All four normal unit shards and the aggregate unit/API/static job passed. Performance smoke, the 2026-11-15 and 2027-03-31 unit runs and E2E shards 1, 4 and 7 failed. The original [checkpoint](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49705973054) and [main](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49693745327) each had 14 passes, eight failures including verify, four cancellations and three skips. Both failed the two fixed dates, smoke and shards 1, 4, 6 and 7. Log and artifact downloads returned HTTP 403. Similar outcomes alone do not establish the same root cause.
+
+### Carry over
+
+1. Inspect the linked runs again. Any active GitHub jobs can finish independently. Obtain access to the failed job logs and artifacts, compare failures on main and the PR, and reproduce them on isolated fixtures. The repository administrator needs to check [Dependency graph and eligibility](https://github.com/sahaainfra/ERP_SAP-CLS/settings/security_analysis). Keep required checks enabled.
+2. Follow the [setup commands in HANDOFF.md](HANDOFF.md#setup-and-next-steps) in a clean worktree. Repeat the UI suites after changes and run full CI on the final head, including fixed dates and load smoke. Do not change server logic, budgets or visual masks to obtain a pass.
+3. Have a second person review all 792 proposals at 100% and approve the reviewed commit on GitHub. Record the review URL, reviewer and commit in the review record. Only merge when the required checks and independent approval are in place. Keep Prompt 18 on hold.

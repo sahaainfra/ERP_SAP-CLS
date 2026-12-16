@@ -200,7 +200,7 @@ function ViewConnector({ id, session }) {
       setNotice(await fn());
     } catch (err) {
       const info = errorInfo(err);
-      setNotice(`${label} failed: ${info.form}${info.correlationId ? ` (Correlation ID ${info.correlationId})` : ''}`);
+      setNotice(tt('connectorConfig.failedNotice', { label, error: info.form, reference: info.correlationId ? tt('connectorConfig.errorReference', { id: info.correlationId }) : '' }));
     }
   };
 
@@ -228,7 +228,7 @@ function ViewConnector({ id, session }) {
     }
     try {
       await change.mutateAsync({ id, changes, secrets, secretExpiry, reason: String(f.get('reason')) });
-      setNotice(tt('notice.connectorRequested'));
+      setNotice(tt('connectorConfig.requestSent'));
       // the requested values stay on screen while the change waits for approval; only the secret and the reason are cleared
       setCredentialRevision((revision) => revision + 1);
       formEl.elements.namedItem('reason').value = '';
@@ -252,8 +252,8 @@ function ViewConnector({ id, session }) {
             <div className="tile tile-neutral"><span className="tile-value">{c.callsLastMinute} / {c.rateLimitPerMinute}</span><span className="tile-label">{tt('connectorConfig.callsInTheLast')}</span></div>
           </KpiRow>
           <div className="actions">
-            <button type="button" className="btn" disabled={!canConfigure || c.status === 'PENDING' || test.isPending} onClick={() => run('Test', async () => { const o = await test.mutateAsync(id); return `Test connection: ${o.status === 'ok' ? 'works' : 'failed'} - ${o.message} (${o.durationMs} ms)`; })}><Truncate text={tt('connectorConfig.testConnection')} /></button>
-            {c.providerInfo?.canSample && <button type="button" className="btn" disabled={!canConfigure || c.status !== 'ENABLED' || sample.isPending} onClick={() => run('Sample', async () => { const o = await sample.mutateAsync(id); return `Sample message sent through the connector (${o.durationMs} ms, ${o.attempts} attempt). See the integration log.`; })}><Truncate text={tt('connectorConfig.sendSampleMessage')} /></button>}
+            <button type="button" className="btn" disabled={!canConfigure || c.status === 'PENDING' || test.isPending} onClick={() => run(tt('connectorConfig.testLabel'), async () => { const o = await test.mutateAsync(id); const result = { message: o.message, ms: o.durationMs }; return o.status === 'ok' ? tt('connectorConfig.testOk', result) : tt('connectorConfig.testFailed', result); })}><Truncate text={tt('connectorConfig.testConnection')} /></button>
+            {c.providerInfo?.canSample && <button type="button" className="btn" disabled={!canConfigure || c.status !== 'ENABLED' || sample.isPending} onClick={() => run(tt('connectorConfig.sampleLabel'), async () => { const o = await sample.mutateAsync(id); return tt('connectorConfig.sampleSent', { ms: o.durationMs, count: o.attempts }); })}><Truncate text={tt('connectorConfig.sendSampleMessage')} /></button>}
             <button type="button" className="btn" disabled={!canConfigure || c.status !== 'ENABLED'} onClick={() => { setDisableError(null); dialog.current?.showModal(); }}><Truncate text={tt('connectorConfig.switchOffNow')} /></button>
           </div>
           {c.openRequest && <p className="state state-warn" role="status">{tt('connectorConfig.aChangeRequestFor')}{' '}<Link to="/admin/approvals">{tt('connectorConfig.openApprovals')}</Link>{c.pendingSecrets.length ? ` (new credential: ${c.pendingSecrets.join(', ')})` : ''}</p>}
@@ -308,7 +308,7 @@ function ViewConnector({ id, session }) {
           ) : !canConfigure && <p className="muted">{tt('connectorConfig.onlyTheItAdministrator')}</p>}
 
           <FormDialog dialogRef={dialog} title={tt('connectorConfig.switchOffCode', { code: c.code })} error={disableError} busy={disable.isPending} submitLabel={tt('connectors.switchOff')}
-            onSubmit={async (f) => { setDisableError(null); try { await disable.mutateAsync({ id, reason: String(f.get('reason')) }); dialog.current?.close(); setNotice(tt('notice.disabled')); } catch (err) { setDisableError(errorInfo(err)); } }}>
+            onSubmit={async (f) => { setDisableError(null); try { await disable.mutateAsync({ id, reason: String(f.get('reason')) }); dialog.current?.close(); setNotice(tt('connectorConfig.switchedOff')); } catch (err) { setDisableError(errorInfo(err)); } }}>
             <p className="muted">{tt('connectorConfig.modulesThatUseIt')}</p>
           </FormDialog>
         </>

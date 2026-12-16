@@ -22,7 +22,7 @@ function Pending({ session }) {
     setMessage('');
     try {
       await act.mutateAsync({ id: r.id, action, comment: action === 'reject' ? 'Not approved' : 'Approved', version: r.version });
-      setMessage(action === 'approve' ? t('notice.applied', { id: r.id }) : t('notice.rejected', { id: r.id }));
+      setMessage(action === 'approve' ? t('approvals.appliedNotice', { id: r.id }) : t('approvals.rejectedNotice', { id: r.id }));
     } catch (err) {
       setMessage(errorInfo(err).form);
     }
@@ -111,7 +111,7 @@ export default function SchedulesPage({ session }) {
     try {
       await requestChange.mutateAsync({ id: target.id, changes, reason: String(f.get('reason')) });
       dialog.current?.close();
-      setNotice(tt('notice.scheduleSent', { code: target.code }));
+      setNotice(tt('schedules.submitted', { code: target.code }));
     } catch (err) {
       setError(errorInfo(err));
     }
@@ -134,7 +134,7 @@ export default function SchedulesPage({ session }) {
               <td data-label={tt('schedules.status')}><span className={`chip ${s.enabled ? 'chip-on' : 'chip-off'}`}>{s.enabled ? tt('schedules.enabled') : tt('schedules.disabled')}</span></td>
               <td data-label={tt('schedules.lastRunIst')}>{s.lastRunAt ? formatDateTime(s.lastRunAt) : tt('schedules.never')}</td>
               <td data-label={tt('schedules.nextRunIst')}>{s.enabled && s.nextRunAt ? formatDateTime(s.nextRunAt) : '-'}</td>
-              <td>{canManage && <button type="button" className="link" aria-label={tt('notice.requestSchedule', { code: s.code })} onClick={() => open(s)}><Truncate text={tt('schedules.requestChange')} /></button>}</td>
+              <td>{canManage && <button type="button" className="link" aria-label={tt('schedules.requestFor', { code: s.code })} onClick={() => open(s)}><Truncate text={tt('schedules.requestChange')} /></button>}</td>
             </tr>
           )}
         </PlainTable>
@@ -142,7 +142,7 @@ export default function SchedulesPage({ session }) {
 
       {can(session, 'core.requests.view') && <Pending session={session} />}
 
-      <FormDialog dialogRef={dialog} title={target ? tt('notice.changeSchedule', { code: target.code }) : ''} error={error} busy={requestChange.isPending} submitLabel={tt('securitySettings.sendForApproval')} onSubmit={submit}>
+      <FormDialog dialogRef={dialog} title={target ? tt('schedules.changeTitle', { code: target.code }) : ''} error={error} busy={requestChange.isPending} submitLabel={tt('securitySettings.sendForApproval')} onSubmit={submit}>
         {target && (
           <>
             <Field label={tt('schedules.cronExpression')} name="changes.cron" error={error} hint={tt('ui.minuteHourDayOfMonthMonth')}>

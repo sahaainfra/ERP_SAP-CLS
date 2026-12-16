@@ -28,10 +28,10 @@ function exportScope(row) {
 }
 
 function scopeText(row, t) {
-  if (row.level === 'project') return t('notice.project', { company: row.companyId, project: row.projectId });
-  if (row.level === 'company') return t('notice.company', { company: row.companyId });
+  if (row.level === 'project') return t('flags.scopeProject', { company: row.companyId, project: row.projectId });
+  if (row.level === 'company') return t('flags.scopeCompany', { company: row.companyId });
   if (row.level === 'environment') return row.environment;
-  return t('notice.allEnvironments');
+  return t('flags.scopeAllEnvironments');
 }
 
 function ErrorBox({ error, onRetry }) {
@@ -81,8 +81,8 @@ function ReasonDialog({ dialogRef, title, children, onSubmit, error, busy, submi
   );
 }
 
-function dialogError(err) {
-  if (!(err instanceof ApiError)) return { form: 'Something went wrong. Try again.' };
+function dialogError(err, t) {
+  if (!(err instanceof ApiError)) return { form: t('flags.tryAgainNotice') };
   const fieldMsg = (name) => err.details.find((d) => d.field === name)?.message;
   return {
     reason: fieldMsg('reason'),
@@ -105,9 +105,9 @@ function PendingChanges({ session }) {
   const run = async (row, action, decision) => {
     setError(null);
     let note; let reason;
-    if (decision === 'REJECT') { note = window.prompt(`Why is ${row.docNo} rejected?`) ?? ''; if (note.trim().length < 5) { setError('Say in a few words why the change is rejected.'); return; } }
-    if (action === 'cancel') { reason = window.prompt(`Why is ${row.docNo} cancelled?`) ?? ''; if (reason.trim().length < 5) { setError('Say in a few words why the request is cancelled.'); return; } }
-    try { await act.mutateAsync({ id: row.id, action, decision, note, reason }); } catch (err) { setError(err?.message ?? 'The change could not be saved.'); }
+    if (decision === 'REJECT') { note = window.prompt(t('flags.rejectPrompt', { number: row.docNo })) ?? ''; if (note.trim().length < 5) { setError(t('flags.rejectReason')); return; } }
+    if (action === 'cancel') { reason = window.prompt(t('flags.cancelPrompt', { number: row.docNo })) ?? ''; if (reason.trim().length < 5) { setError(t('flags.cancelReason')); return; } }
+    try { await act.mutateAsync({ id: row.id, action, decision, note, reason }); } catch (err) { setError(err?.message ?? t('flags.saveFailed')); }
   };
   return (
     <section aria-labelledby="flag-changes-title" className="card" data-testid="flag-changes">
@@ -208,11 +208,11 @@ export default function FlagsPage({ session }) {
       const out = await setFlag.mutateAsync({ key, scope, enabled, reason: String(form.get('reason') ?? ''), version });
       dialog.current?.close();
       // staging and production: a second person approves the change first (audit AUD-DEF-009); it waits in their approvals
-      const values = { key, state: enabled ? t('flags.on') : t('flags.off'), scope: scopeText(scope, t) };
-      if (out?.data?.pending) setNotice(t('notice.flagRequest', { ...values, number: out.data.request.docNo }));
-      else setNotice(t('notice.flagSaved', values));
+      const change = { key, state: enabled ? t('flags.on') : t('flags.off'), scope: scopeText(scope, t) };
+      if (out?.data?.pending) setNotice(t('flags.requestSubmitted', { ...change, number: out.data.request.docNo }));
+      else setNotice(t('flags.savedNotice', change));
     } catch (err) {
-      setFormError(dialogError(err));
+      setFormError(dialogError(err, t));
     }
   };
 

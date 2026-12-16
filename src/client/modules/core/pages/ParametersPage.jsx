@@ -100,7 +100,7 @@ export default function ParametersPage({ session }) {
         reason: String(f.get('reason')),
       });
       submittedDialog.close();
-      setNotice(t('notice.parameterSaved', { key: target.key, date: formatDate(String(f.get('effectiveFrom'))) }));
+      setNotice(t('parameters.valueSaved', { key: target.key, date: formatDate(String(f.get('effectiveFrom'))) }));
     } catch (err) {
       if (submittedDialog.open && submittedDialog === dialog.current) setError(errorInfo(err));
     }

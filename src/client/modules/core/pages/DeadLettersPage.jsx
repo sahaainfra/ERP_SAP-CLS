@@ -50,7 +50,7 @@ export default function DeadLettersPage({ session }) {
     try {
       await mutation.mutateAsync({ id: target.id, reason: String(f.get('reason')) });
       dialog.current?.close();
-      setNotice(action === 'redrive' ? t('notice.eventQueued', { name: target.consumer }) : t('notice.eventDiscarded', { name: target.consumer }));
+      setNotice(action === 'redrive' ? t('deadLetters.requeued', { consumer: target.consumer }) : t('deadLetters.discardedNotice', { consumer: target.consumer }));
     } catch (err) {
       setError(errorInfo(err));
     }

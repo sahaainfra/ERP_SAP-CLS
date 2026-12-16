@@ -7,6 +7,9 @@ import { menu, setTheme } from './shell-helpers.js';
 // the worker and page.route no longer sees them, so whether a test passed depended on when the worker took over: block it for this file.
 test.use({ serviceWorkers: 'block' });
 
+// The loading skeleton and history can announce their own status while a run finishes.
+const runNotice = (page) => page.getByRole('status').and(page.locator('.notice'));
+
 async function open(page, roles, path = '/admin/data-health', company = '1', user = 'e2e-health') {
   await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company });
   const errors = [];
@@ -37,7 +40,7 @@ test('before any run the page lists every check as "not run yet" and offers to r
 test('ITADM runs the checks: the summary updates, nothing fails, tables with nothing to check say so', async ({ page }) => {
   const errors = await open(page, 'ITADM');
   await page.getByRole('button', { name: 'Run checks now' }).first().click();
-  await expect(page.getByRole('status')).toContainText('Checks finished');
+  await expect(runNotice(page)).toContainText('Checks finished');
   await expect(page.getByTestId('count-fail')).toHaveText('0');
   await expect(page.getByTestId('last-run')).toContainText('Last run');
   await expect(page.getByTestId('last-run')).toContainText('e2e-health');
@@ -50,7 +53,7 @@ test('ITADM runs the checks: the summary updates, nothing fails, tables with not
 test('drill-down: a check\'s history shows its earlier results', async ({ page }) => {
   await open(page, 'ITADM');
   await page.getByRole('button', { name: 'Run checks now' }).first().click();
-  await expect(page.getByRole('status')).toContainText('Checks finished');
+  await expect(runNotice(page)).toContainText('Checks finished');
   const row = page.getByTestId('check-orphan_foreign_keys');
   await row.getByRole('button', { name: 'History' }).click();
   const history = row.locator('table'); // the nested history table (its header row is hidden in the phone card layout)
@@ -134,11 +137,11 @@ test('a failing run is reported when the server cannot complete it', async ({ pa
   await page.getByRole('button', { name: 'Run checks now' }).click();
   try {
     await expect(page.getByRole('button', { name: 'Running...' })).toBeDisabled();
-    await expect(page.getByRole('status')).toContainText('Running...');
+    await expect(runNotice(page)).toContainText('Running...');
   } finally {
     resume();
   }
-  await expect(page.getByRole('status')).toContainText('Checks finished');
+  await expect(runNotice(page)).toContainText('Checks finished');
 });
 
 test('no horizontal scroll with wide fonts, in every theme', async ({ page }) => {
