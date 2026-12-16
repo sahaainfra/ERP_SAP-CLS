@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { H, api, company, noOverflow, open, worker, world } from './hse-helpers.js';
+import { H, api, company, hseViewport, noOverflow, open, worker, world } from './hse-helpers.js';
 import { menu } from './shell-helpers.js';
 import { evidence } from './output.js';
 
@@ -7,8 +7,8 @@ for (const tablet of [false, true]) {
   test('P561 PPE register by person' + (tablet ? ' on tablet' : ''), async ({ browser, request }, info) => {
     test.setTimeout(90_000);
     test.skip(tablet && info.project.name === 'mobile');
-    const device = tablet ? 'tablet' : info.project.name;
-    const c = await company(request, 'P561' + device[0].toUpperCase());
+    const { device, companySuffix } = hseViewport(info, tablet);
+    const c = await company(request, 'P561' + companySuffix);
     const s = world(c, device, [['engineer', 'HSEE'], ['supervisor', 'CSUP'], ['officer', 'HSEO']]);
     const engineer = s.u('engineer');
     const helmet = await api(request, c, 'HSEO', s.u('officer'), 'post', '/hse/ppe-items', { code: 'HELMET', name: 'Safety helmet', replaceDays: 365 });

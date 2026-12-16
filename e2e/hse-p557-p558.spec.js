@@ -1,13 +1,13 @@
 import { expect, test } from '@playwright/test';
-import { api, company, db, fill, H, jpeg, noOverflow, open, world } from './hse-helpers.js';
+import { api, company, hseViewport, db, fill, H, jpeg, noOverflow, open, world } from './hse-helpers.js';
 import { evidence } from './output.js';
 import { menu } from './shell-helpers.js';
 
 for (const tablet of [false, true]) {
   test('P557 and P558 scoped HSE routes' + (tablet ? ' on tablet' : ''), async ({ browser, request }, info) => {
     test.skip(tablet && info.project.name === 'mobile');
-    const device = tablet ? 'tablet' : info.project.name;
-    const c = await company(request, 'H558' + device[0].toUpperCase());
+    const { device, companySuffix } = hseViewport(info, tablet);
+    const c = await company(request, 'H558' + companySuffix);
     const s = world(c, device, [['se', 'SE'], ['he', 'HSEE'], ['gu', 'GUARD']]);
     const { page, context } = await open(browser, info, c, 'SE', s.u('se'), '/hse/lessons');
     if (tablet) await page.setViewportSize({ width: 768, height: 1024 });
@@ -102,7 +102,7 @@ for (const tablet of [false, true]) {
     const record = await api(request, c, 'SE', s.u('se'), 'get', '/hse/observations/' + records[0].id);
     expect(record.photos).toHaveLength(1);
 
-    const other = await company(request, 'ISO' + device[0].toUpperCase());
+    const other = await company(request, 'ISO' + companySuffix);
     const inaccessible = await request.get('/api/v1/hse/lessons', { headers: H('SE', other, 'outsider') });
     expect(inaccessible.ok()).toBe(true);
     expect((await inaccessible.json()).data).toEqual([]);
