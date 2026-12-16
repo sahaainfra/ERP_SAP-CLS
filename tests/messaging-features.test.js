@@ -257,7 +257,7 @@ test('FR-08 BR-02 calls: ringing, joining, signalling between the two, decline, 
   const { api, call, group, events, setConfig, msgs, say } = await setup();
   // Freeze this fixture so the TURN response can be checked against an
   // independent known answer, including the exact one-hour expiry.
-  if (!Date.__erpTestClock) useSqliteClock(api.db);
+  if (!Object.hasOwn(Date, '__erpTestClock')) useSqliteClock(api.db);
   t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 10, 15, 6) });
   const dm = (await call(pd, 'POST', '/conversations', { type: 'DIRECT', members: ['pm1'] })).json.data.id;
   const started = await call(pd, 'POST', `/conversations/${dm}/calls`, { type: 'VIDEO' });

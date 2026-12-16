@@ -12,7 +12,7 @@ export function testConfig(overrides = {}) {
 export function memoryDb() {
   const db = new DatabaseSync(':memory:');
   db.exec('PRAGMA foreign_keys = ON;');
-  if (Date.__erpTestClock) useSqliteClock(db);
+  if (Object.hasOwn(Date, '__erpTestClock')) useSqliteClock(db);
   migrateUp(db);
   return db;
 }
