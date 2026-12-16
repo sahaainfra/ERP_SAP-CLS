@@ -1336,4 +1336,13 @@ export default {
   "operationsHealth.resolvedAt": "{date}న పరిష్కరించబడింది",
   "operationsHealth.recordedAt": "({date}న నమోదు చేయబడింది)",
   "operationsHealth.failedCalls": "{count} కాల్‌లు విఫలమయ్యాయి",
+  "holidays.calendarCreated": "క్యాలెండర్ జోడించబడింది.",
+  "holidays.holidayCreated": "సెలవు జోడించబడింది.",
+  "holidays.holidayDeleted": "{name} తొలగించబడింది.",
+  "holidays.importSummary": "దిగుమతి పూర్తయింది. {added} జోడించారు, {updated} మార్చారు, {unchanged} మారలేదు.",
+  "holidays.type.national": "జాతీయ",
+  "holidays.type.state": "రాష్ట్ర",
+  "holidays.type.company": "కంపెనీ",
+  "holidays.type.site": "సైట్",
+  "holidays.type.optional": "ఐచ్ఛికం",
 };

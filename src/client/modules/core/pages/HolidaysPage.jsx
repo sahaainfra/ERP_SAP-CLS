@@ -24,7 +24,7 @@ const isoDate = (v) => {
 const calHolidaysFields = [
   { key: 'date', label: 'holidays.date', type: 'date' },
   { key: 'name', label: 'holidays.holiday' },
-  { key: 'type', label: 'holidays.type', type: 'status' },
+  { key: 'type', label: 'holidays.type', type: 'status', labelKeys: Object.fromEntries(TYPES.map(type => [type, `holidays.type.${type}`])) },
 ];
 
 /** Read an .xlsx with columns Date, Name, Type (first row is the heading) into the rows the import API takes. */
@@ -86,7 +86,7 @@ export default function HolidaysPage({ session }) {
     try {
       rows = await rowsFromWorkbook(file);
       const out = await importRows.mutateAsync({ calendarId: current, rows });
-      setNotice(`Imported: ${out.added} added, ${out.updated} updated, ${out.unchanged} unchanged.`);
+      setNotice(tt('holidays.importSummary', { added: out.added, updated: out.updated, unchanged: out.unchanged }));
     } catch (err) {
       if (!rows) {
         setProblems([tt('holidays.workbookUnreadable')]);
@@ -140,8 +140,8 @@ export default function HolidaysPage({ session }) {
               fields={calHolidaysFields} actions={tt('ui.actions')}>
               {(h) => (
                   <tr key={h.id} data-testid={`holiday-${h.date}`}>
-                    <td data-label={tt('holidays.date')}>{formatDate(h.date)}</td><td data-label={tt('holidays.holiday')}><Truncate text={h.name} /></td><td data-label={tt('holidays.type')}>{h.type}</td>
-                    <td>{canEdit && <button type="button" className="link" disabled={busy} aria-label={`Delete ${h.name}`} onClick={() => run(() => deleteHoliday.mutateAsync(h.id), null, `${h.name} deleted.`)}><Truncate text={tt('holidays.delete')} /></button>}</td>
+                    <td data-label={tt('holidays.date')}>{formatDate(h.date)}</td><td data-label={tt('holidays.holiday')}><Truncate text={h.name} /></td><td data-label={tt('holidays.type')}>{tt(`holidays.type.${h.type}`)}</td>
+                    <td>{canEdit && <button type="button" className="link" disabled={busy} aria-label={`Delete ${h.name}`} onClick={() => run(() => deleteHoliday.mutateAsync(h.id), null, tt('holidays.holidayDeleted', { name: h.name }))}><Truncate text={tt('holidays.delete')} /></button>}</td>
                   </tr>
                 )}
             </CollectionTable>
@@ -150,7 +150,7 @@ export default function HolidaysPage({ session }) {
       )}
 
       <FormDialog dialogRef={calDialog} title={tt('holidays.addHolidayCalendar')} reason error={error} busy={createCal.isPending}
-        onSubmit={(f) => run(() => createCal.mutateAsync({ code: String(f.get('code')), name: String(f.get('name')), stateCode: String(f.get('stateCode')) || null, siteId: f.get('siteId') ? Number(f.get('siteId')) : null, reason: String(f.get('reason')) }), calDialog, 'Calendar added.')}>
+        onSubmit={(f) => run(() => createCal.mutateAsync({ code: String(f.get('code')), name: String(f.get('name')), stateCode: String(f.get('stateCode')) || null, siteId: f.get('siteId') ? Number(f.get('siteId')) : null, reason: String(f.get('reason')) }), calDialog, tt('holidays.calendarCreated'))}>
         <Field label={tt('holidays.code')} name="code" error={error}><input name="code" minLength={2} maxLength={20} required /></Field>
         <Field label={tt('holidays.name')} name="name" error={error}><input name="name" minLength={2} maxLength={120} required /></Field>
         <Field label={tt('holidays.stateLeaveEmptyFor')} name="stateCode" error={error}>
@@ -160,10 +160,10 @@ export default function HolidaysPage({ session }) {
       </FormDialog>
 
       <FormDialog dialogRef={holDialog} title={tt('holidays.addHoliday')} reason={false} error={error} busy={addHoliday.isPending}
-        onSubmit={(f) => run(() => addHoliday.mutateAsync({ calendarId: current, date: String(f.get('date')), name: String(f.get('name')), type: String(f.get('type')) }), holDialog, 'Holiday added.')}>
+        onSubmit={(f) => run(() => addHoliday.mutateAsync({ calendarId: current, date: String(f.get('date')), name: String(f.get('name')), type: String(f.get('type')) }), holDialog, tt('holidays.holidayCreated'))}>
         <Field label={tt('holidays.date')} name="date" error={error}><input name="date" type="date" required /></Field>
         <Field label={tt('holidays.name')} name="name" error={error}><input name="name" minLength={2} maxLength={120} required /></Field>
-        <Field label={tt('holidays.type')} name="type" error={error}><select name="type" defaultValue="company">{TYPES.map((t) => <option key={t}>{t}</option>)}</select></Field>
+        <Field label={tt('holidays.type')} name="type" error={error}><select name="type" defaultValue="company">{TYPES.map((t) => <option key={t} value={t}>{tt(`holidays.type.${t}`)}</option>)}</select></Field>
       </FormDialog>
     </section>
   );

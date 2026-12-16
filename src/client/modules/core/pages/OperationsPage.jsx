@@ -26,10 +26,6 @@ const consumersFields = [
   { key: 'processed', label: 'operations.processed', type: 'number' },
   { key: 'dead', label: 'operations.dead', type: 'number' },
 ];
-const eventsByTypeFields = [
-  { key: 'type', label: 'operations.eventType' },
-  { key: 'n', label: 'operations.events', type: 'number' },
-];
 
 const lagStatus = (s) => (s > 300 ? 'error' : s > 60 ? 'warn' : 'ok');
 const seconds = (s) => (s < 120 ? `${s} s` : `${Math.round(s / 60)} min`);
@@ -166,10 +162,18 @@ export default function OperationsPage({ session }) {
 
           <h2>{tt('operations.busiestEventTypesLast')}</h2>
           {m.events.byType.length === 0 ? <p className="muted">{tt('operations.noEventsInThe')}</p> : (
-            <CollectionTable t={tt} title={tt('operations.busiestEventTypesLast')} rows={m.events.byType}
-              fields={eventsByTypeFields}>
-              {(t) => <tr key={t.type}><td data-label={tt('operations.eventType')}><code>{t.type}</code></td><td data-label={tt('operations.events')} className="num">{t.n}</td></tr>}
-            </CollectionTable>
+            <div className="table-wrap">
+              {/* The service returns only its ten busiest types, already ranked. */}
+              <table aria-label={tt('operations.busiestEventTypesLast')}>
+                <thead><tr><th scope="col">{tt('operations.eventType')}</th><th scope="col" className="num">{tt('operations.events')}</th></tr></thead>
+                <tbody>{m.events.byType.map((event) => (
+                  <tr key={event.type}>
+                    <td data-label={tt('operations.eventType')}><code>{event.type}</code></td>
+                    <td data-label={tt('operations.events')} className="num">{event.n}</td>
+                  </tr>
+                ))}</tbody>
+              </table>
+            </div>
           )}
           <p className="muted small">{tt('operations.generated', { generatedAt: formatDateTime(m.generatedAt) })}.</p>
         </>

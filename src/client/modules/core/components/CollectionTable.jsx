@@ -6,8 +6,9 @@ import { useTableControls } from '../../../platform/list/useTableControls.js';
 // with their original accessible names while sharing the list controls.
 export default function CollectionTable({ rows, fields, t, title, actions, className = 'grid',
   wrapClass = '', labelledBy, testId, children }) {
-  const columns = useMemo(() => fields.map(({ label, ...field }) => ({
+  const columns = useMemo(() => fields.map(({ label, labelKeys, ...field }) => ({
     ...field, label: t(label),
+    ...(labelKeys && { labels: Object.fromEntries(Object.entries(labelKeys).map(([value, key]) => [value, t(key)])) }),
   })), [fields, t]);
   const controls = useTableControls(rows, columns);
   return <TableTools controls={controls} title={title}>

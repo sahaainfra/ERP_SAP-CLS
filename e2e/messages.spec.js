@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 
 // Development-header mode (port 3100). Part 05.01: the Messages app: a direct conversation started from the New page, messages with a file and a record card, the other person's list with an unread count, a reply
-// that arrives without a reload, the three-pane layout on a computer and the single pane on a phone, the pop-out window and the dock over another page.
+// that arrives without a reload, the two panes on a computer or tablet and the single pane on a phone, the pop-out window and the dock over another page.
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
 function watch(page) {
   const errors = [];
@@ -47,6 +47,7 @@ test('AC-01 AC-02 FR-02 FR-03 FR-04 FR-07 one Messages app: a direct conversatio
   test.setTimeout(120_000);
   const tag = info.project.name === 'mobile' ? 'M' : 'D';
   const phone = info.project.name === 'mobile';
+  const tablet = info.project.name === 'tablet';
   const c = await company(request, `MSG${tag}`);
   const project = await api(request, c, 'PM', 'e2e-pm', 'post', '/iam/org/projects', { code: `MS${tag}1`, name: 'Ring Road', type: 'ROAD' });
   await api(request, c, 'PD', 'e2e-pd', 'post', '/eng/sample-docs', { title: 'Shuttering for the bridge', amount: '12000.00', projectId: project.id });
@@ -57,7 +58,7 @@ test('AC-01 AC-02 FR-02 FR-03 FR-04 FR-07 one Messages app: a direct conversatio
   const a = await open(browser, info, c, 'PD', pd, '/collab/messages');
   const errors = watch(a.page);
   await expect(a.page.getByRole('heading', { name: 'Messages', level: 1 })).toBeVisible();
-  await expect(a.page.getByTestId('messages')).toHaveAttribute('data-layout', phone ? 'phone' : 'desktop');
+  await expect(a.page.getByTestId('messages')).toHaveAttribute('data-layout', phone ? 'phone' : tablet ? 'tablet' : 'desktop');
   await expect(a.page.getByText('No conversations yet')).toBeVisible();
   // a new conversation with a person
   await a.page.getByTestId('msg-new').click();
@@ -83,7 +84,23 @@ test('AC-01 AC-02 FR-02 FR-03 FR-04 FR-07 one Messages app: a direct conversatio
   await expect(card).toContainText('Shuttering for the bridge');
   await expect(card).toHaveAttribute('data-restricted', 'false');
   await expect(a.page.getByTestId('msg-thread').getByTestId('msg-file')).toContainText('site.png');
-  if (!phone) await expect(a.page.getByTestId('msg-details-panel')).toBeVisible(); else await expect(a.page.getByTestId('msg-details-panel')).toHaveCount(0);
+  const details = a.page.getByTestId('msg-details-panel');
+  if (phone) {
+    await expect(a.page.getByTestId('msg-list')).toHaveCount(0);
+    await expect(details).toHaveCount(0);
+  } else {
+    await expect(a.page.getByTestId('msg-list')).toBeVisible();
+    await expect(a.page.locator('.msg-panes > .msg-pane')).toHaveCount(2);
+    if (tablet) {
+      await expect(details).toHaveCount(0);
+      await a.page.getByTestId('msg-details').click();
+      await expect(details).toBeVisible();
+      await details.getByRole('button', { name: 'Close the details' }).click();
+      await expect(details).toHaveCount(0);
+    } else {
+      await expect(a.page.locator('.msg-pane-conv').getByTestId('msg-details-panel')).toBeVisible();
+    }
+  }
   await noOverflow(a.page);
 
   // the other person: an unread count, the messages, a reply
@@ -116,6 +133,9 @@ test('AC-01 AC-02 FR-02 FR-03 FR-04 FR-07 one Messages app: a direct conversatio
     await expect(a.page.getByTestId('msg-list')).toBeVisible();
     await expect(a.page.getByTestId('msg-conversation')).toHaveCount(0);
     await noOverflow(a.page);
+  } else if (tablet) {
+    await expect(a.page.getByTestId('msg-popout')).toHaveCount(0);
+    await expect(a.page.getByTestId('msg-conversation')).toBeVisible();
   } else {
     // the small window and the dock over another page
     await a.page.getByTestId('msg-popout').click();
@@ -124,6 +144,11 @@ test('AC-01 AC-02 FR-02 FR-03 FR-04 FR-07 one Messages app: a direct conversatio
     await a.page.getByTestId('minichat').getByTestId('compose-input').fill('From the small window');
     await a.page.getByTestId('minichat').getByTestId('compose-send').click();
     await expect(b.page.getByTestId('msg').filter({ hasText: 'From the small window' })).toBeVisible({ timeout: 20_000 });
+    // The header shows one Messages shortcut. The dock button returns when the last floating chat closes.
+    await expect(a.page.getByTestId('dock-open')).toBeHidden();
+    await expect(a.page.locator('.sh-header .sh-messages')).toBeVisible();
+    await a.page.getByTestId('minichat').getByRole('button', { name: 'Close this window' }).click();
+    await expect(a.page.getByTestId('minichat')).toHaveCount(0);
     await expect(a.page.getByTestId('dock-open')).toBeVisible();
   }
   expect(errors).toEqual([]);

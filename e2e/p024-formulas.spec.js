@@ -17,7 +17,7 @@ test('P024 conversion result retains its calculated unit', async ({ page }, info
   await open(page, fixture);
   await expect(page.getByTestId('formula-tax.gst_split')).toBeVisible();
   await page.screenshot({ path: evidence('docs/erp/screenshots/p024/registry-' + info.project.name + '.png') });
-  await page.getByTestId('units-panel').locator('summary').click();
+  await page.getByTestId('units-panel').locator(':scope > summary').click();
   await page.getByTestId('conv-from').selectOption('MT');
   await page.getByTestId('conv-to').selectOption('KG');
   await page.getByRole('button', { name: 'Convert', exact: true }).click();
@@ -60,7 +60,7 @@ test('P024 draft validation, retry, export and concurrent edit', async ({ page, 
   await save.click();
   await expect(dialog).toBeHidden();
   await expect(page.getByTestId('formula-detail')).toContainText(code);
-  const search = page.getByRole('searchbox');
+  const search = page.getByRole('searchbox', { name: 'Search formulas', exact: true });
   await search.fill('p024_no_matches');
   await expect(page.getByRole('heading', { name: /no formulas match/i })).toBeVisible();
   await search.fill(code);
@@ -113,7 +113,7 @@ test('P024 item conversion factor can be added, rejects duplicates, and retries 
   const item = 'P024_' + info.project.name;
   await open(page, fixture);
   const panel = page.getByTestId('units-panel');
-  await panel.locator('summary').click();
+  await panel.locator(':scope > summary').click();
   const dialog = page.getByRole('dialog', { name: 'Add a conversion factor' });
   const add = async () => {
     await panel.getByRole('button', { name: 'Add conversion' }).click();

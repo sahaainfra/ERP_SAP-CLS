@@ -8,17 +8,17 @@ import { EmptyState, ErrorState, Skeleton } from '../../platform/feedback/states
 import { formatDate, formatDateTime } from '../../platform/format.js';
 import { fetchFileUrl } from '../core/api/index.js';
 import { errorInfo, usePageTitle } from '../core/pages/ui.jsx';
-import { keyMaker, pol } from './api.js';
+import { CATEGORIES, keyMaker, pol } from './api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { useT } from '../../platform/i18n/index.js';
 import './MyPoliciesPage.css';
 
 const rowsFields = [
   { key: 'title', label: 'myPolicies.policy', value: row => [row.policyNo, row.title].join(' ') },
-  { key: 'category', label: 'myPolicies.category', type: 'status' },
+  { key: 'category', label: 'myPolicies.category', type: 'status', labelKeys: Object.fromEntries(CATEGORIES.map(([key]) => [key, `policyArea.${key}`])) },
   { key: 'version', label: 'myPolicies.version2', type: 'number' },
   { key: 'dueAt', label: 'myPolicies.dueIst', type: 'date' },
-  { key: 'status', label: 'myPolicies.status', type: 'status' },
+  { key: 'status', label: 'myPolicies.status', type: 'status', labelKeys: Object.fromEntries(['TO_ACKNOWLEDGE', 'OVERDUE', 'ACKNOWLEDGED'].map(key => [key, `policyState.${key}`])) },
 ];
 
 

@@ -544,3 +544,22 @@ The [current PR](https://github.com/sahaainfra/ERP_SAP-CLS/pull/167) points to `
 - PR #167 remains open with zero submitted reviews. GitHub lists only the PR author as a collaborator and CODEOWNER. A second design or module owner needs to approve the three image sets and the approved commit must be recorded under the project’s visual review procedure. Preserve the existing verification thresholds.
 - The repository owner needs to restore Dependency graph indexing and rerun the failed GitHub check. Confirm all required checks and the independent approval on the current head before merging. The previous 360 px Authentication Policy navigation observation remains documented above.
 - Prompt 17 is preserved in the parent checkpoint, including the unresolved Holidays field scope issue. Resume only after the Prompt 16 merge is verified. Recover the two missing briefs and follow the remaining verification steps in HANDOFF.md. Prompt 18 is queued.
+
+## Prompt 17 · Company set-up, messages and policies · 16 December 2026
+
+The Prompt 16 merge was verified on GitHub at `36aba2fc20739cf9463409962118a8a307de8dbc`. The user approved two exceptions on PR #167 only. The 44 Prompt 17 routes and 46 mapped specs come from reports/ui-coverage.md. Work resumed on `resume/ui-light-17-post167` with the existing shared controls and all partial changes from the checkpoint.
+
+### Tables that need server sort
+
+Leave pages and capped subsets in server order unless their endpoint already supports sort or search. This includes the audit trail, security events, financial years, jobs, event log, integration log, dead letters, file records, sample documents, sample bills, formula register, announcement and instruction lists, pending acknowledgements, policy register and drafts. Keep history limits, ranked summaries, calculations, trace order and editable controls intact. The event bus returns only the ten busiest types, so their server ranking is preserved. The separate full catalogue contains 929 entries in the fixture. Search and sort apply to the entire catalogue before the shared 100-row window.
+
+### Checks in progress
+
+- The first build passed lint, type checking, secret scan, both i18n checks, production build and bundle budget. The initial download was 226.2 KB gzip against 350 KB. The generated UI page audit matched.
+- Reviewed 44 routes at each of 1280, 820 and 360 px from the main tree. The second responsive sweep checked 264 combinations of 44 routes, three languages and two widths. All opened with the requested language and a heading, without page errors or horizontal page overflow. The automated probe found no remaining undersized visible controls or overflowing labels in the states tested. It checks the enclosing label for labelled inputs. A native-language editorial review is still advisable.
+- A shared E2E run recorded a Data Health failure on synthetic cross-company references. All 12 cases passed separately on each of three clean fixture databases. A desktop timeout with an expanded record picker led to a scrollable conversation above the details panel. The new table tools required exact locators for sort menus, catalogue search and the formula register. The revised Messages, offline queue, operation catalogue and two holiday scenarios passed on desktop, tablet and phone. All nine desktop formula and operations cases passed. The Safety Number, new conversation and policy editor target-size regressions passed their focused reruns.
+- Initial Fast 3G tests used a cold 360 × 740 Chromium context, cache and service workers disabled, 150 ms latency, 1.6 Mbps down and 750 kbps up. Architecture and Scheduled Jobs had the highest DOM counts. On a busy runner the skeleton / first table times were 2.30 / 5.97 s and 2.20 / 3.88 s respectively. A 993 ms long task on Architecture prompted rendering the guide in sections. These measurements include shell boot.
+
+### Carry over
+
+Complete the Node suite, remaining responsive scenarios and sweeps, after images, repeat speed measurements and final checks. Review every affected baseline and preserve original tolerances. Obtain independent visual review before merge. Do not begin Prompt 18 until Prompt 17 is verified.

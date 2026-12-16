@@ -15,6 +15,8 @@
 
 .msg-app .msg-panes { min-inline-size: 0; }
 .msg-app .msg-pane-conv > .msg-conv { min-block-size: 16rem; }
+/* A tall attachment or record picker must stay usable above the details panel. */
+.msg-app.msg-desktop .msg-pane-conv > .msg-conv { overflow: auto; }
 .msg-app .msg-pane-conv > .msg-details {
   flex: none;
   max-block-size: 22dvh;

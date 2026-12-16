@@ -3,8 +3,14 @@
   overflow-wrap: anywhere;
 }
 
-[data-setup-page] :is(.form-grid, .table-wrap, .actions, .field, fieldset, legend, .toolbar > *, .btn) {
+[data-setup-page] :is(.form-grid, .table-wrap, .actions, .field, fieldset, legend, .toolbar > *) {
   min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+[data-setup-page] :is(.btn, .link, .link-button) {
+  min-inline-size: var(--erp-target-min);
+  min-block-size: var(--erp-target-min);
   max-inline-size: 100%;
 }
 
@@ -15,11 +21,21 @@
 [data-setup-page] .ff-actionbar:has(> .actions:empty) { display: none; }
 
 @media (width < 1200px) {
-  [data-setup-page] :is(.field input:not([type="checkbox"], [type="radio"]), .field select, .link, .link-button, .btn) {
+  [data-setup-page] :is(.field input:not([type="checkbox"], [type="radio"]), .field select) {
     min-block-size: var(--erp-target-min);
   }
 
-  [data-setup-page] :is(.link, .link-button) {
+  [data-setup-page] :is(button, a[href], summary, .na-check) {
+    min-block-size: var(--erp-target-min);
+    min-inline-size: var(--erp-target-min);
+  }
+
+  [data-setup-page] summary {
+    align-content: center;
+    cursor: pointer;
+  }
+
+  [data-setup-page] :is(.link, .link-button, a[href]:not(.btn)) {
     display: inline-flex;
     align-items: center;
     max-inline-size: 100%;

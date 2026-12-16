@@ -1337,4 +1337,13 @@ export default {
   "operationsHealth.resolvedAt": "Resolved {date}",
   "operationsHealth.recordedAt": "(recorded {date})",
   "operationsHealth.failedCalls": "{count} failed calls",
+  "holidays.calendarCreated": "Calendar added.",
+  "holidays.holidayCreated": "Holiday added.",
+  "holidays.holidayDeleted": "{name} deleted.",
+  "holidays.importSummary": "Imported: {added} added, {updated} updated, {unchanged} unchanged.",
+  "holidays.type.national": "national",
+  "holidays.type.state": "state",
+  "holidays.type.company": "company",
+  "holidays.type.site": "site",
+  "holidays.type.optional": "optional",
 };

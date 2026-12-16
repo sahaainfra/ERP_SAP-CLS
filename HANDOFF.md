@@ -1,3 +1,22 @@
+# Prompt 17 in progress · 16 December 2026 UTC
+
+[Prompt 16 PR #167](https://github.com/sahaainfra/ERP_SAP-CLS/pull/167) was merged with the user's explicit exceptions for independent review and dependency review. Verified the remote main commit `36aba2fc20739cf9463409962118a8a307de8dbc` has exactly the tested Prompt 16 tree. The post-merge [main CI run](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49693745327) reported a perf-smoke failure. This is separate from the Prompt 17 browser measurements.
+
+Verified the saved `checkpoint/ui-light-17-20261216-0124` at `bb18cb721a1168f84101da0da664de9052b486c6` and integrated main on `resume/ui-light-17-post167`. Both original checkpoints remain intact. The user supplied the Prompt 17 brief again and requested that work resume. The branch includes the earlier partial work in full. Prompt 18 is on hold.
+
+## Current work
+
+- Recreated and inspected overview sheets for the 132 before images from the Prompt 16 tree. The exceptionally long Architecture guide required tiled Chromium capture with the same identity and viewports.
+- Moved the Holidays field descriptors out of the workbook importer. Updated multilingual labels, table filters, message layout, accessible controls and document titles. Restored the server-defined order of the ten busiest event types. The full event catalogue supports local controls and windowing.
+- Updated UI scenarios to search the full event catalogue, select the intended formula controls, verify tablet conversation details and check the dock shortcut after closing a floating chat. The application still uses the same permissions, field values, navigation and endpoints.
+- The first pushed milestone was `9b0cad59774c7ee450cc66e22532a89d7532d98b`. See the latest Prompt 17 entry in NOTES-ui.md for test results, remaining work and exceptions. Do not merge or accept baselines while checks or the review are outstanding.
+
+## Reproduce
+
+Use Node 24, npm 11, Linux and Chromium. Run `npm ci --no-audit --no-fund`, then `npm run dev` or `NODE_ENV=production npm run build && npm start`. No external credentials or production database are needed for the checks. Use the command block in the historical Prompt 17 checkpoint below. Run the Node suite in its own checkout without dist. Use fresh fixture databases per Playwright project and for the Data Health spec. Other specs deliberately create synthetic references to companies that do not exist. Use separate projects for visual checks because the company codes are shared. Do not commit local test data, generated logs or environment settings.
+
+---
+
 # Resume point · Prompt 16 awaiting GitHub approval
 
 **16 December 2026 UTC** · The latest request requires completing and merging Prompt 16 before resuming Prompt 17. Prompt 18 follows full verification of Prompt 17. The handoffs below describe earlier sessions. Use this section for current sequencing.

@@ -1337,4 +1337,13 @@ export default {
   "operationsHealth.resolvedAt": "{date} को हल हुआ",
   "operationsHealth.recordedAt": "({date} को दर्ज किया गया)",
   "operationsHealth.failedCalls": "{count} कॉल विफल",
+  "holidays.calendarCreated": "कैलेंडर जोड़ा गया।",
+  "holidays.holidayCreated": "छुट्टी जोड़ी गई।",
+  "holidays.holidayDeleted": "{name} हटाया गया।",
+  "holidays.importSummary": "आयात पूरा हुआ। {added} जोड़े गए, {updated} अपडेट हुए, {unchanged} अपरिवर्तित रहे।",
+  "holidays.type.national": "राष्ट्रीय",
+  "holidays.type.state": "राज्य",
+  "holidays.type.company": "कंपनी",
+  "holidays.type.site": "साइट",
+  "holidays.type.optional": "वैकल्पिक",
 };

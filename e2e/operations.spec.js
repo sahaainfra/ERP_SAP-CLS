@@ -37,6 +37,10 @@ test('AC-02 Monitor: key figures, consumers, the event log with masked data, and
   await row.getByText('Show').click();
   await expect(row.locator('pre')).toContainText('currency');
   await page.getByText('Event catalogue').click();
+  // The complete catalogue has more than 300 entries. Search across every window.
+  const search = page.getByRole('searchbox', { name: /Registered event types/i });
+  await search.fill('core.job.failed');
+  await search.press('Enter');
   await expect(page.getByRole('cell', { name: 'core.job.failed' }).first()).toBeVisible();
   await noOverflow(page);
   expect(errors).toEqual([]);
