@@ -28,4 +28,7 @@ test('SQLite timestamp defaults track the test clock and retain native formattin
   assert.equal(insert.get().created_at, '2027-03-31T19:00:01.125Z');
   assert.equal(db.prepare("SELECT strftime('%Y-%m', 'now') AS month").get().month, '2027-03');
   assert.equal(db.prepare("SELECT strftime('%Y-%m', '2026-11-15') AS month").get().month, '2026-11');
+  assert.equal(db.prepare("SELECT date('now', '+330 minutes') AS day").get().day, '2027-04-01');
+  assert.equal(db.prepare("SELECT date('now', '+5 hours', '+30 minutes') AS day").get().day, '2027-04-01');
+  assert.equal(db.prepare("SELECT date('2026-11-15', '+1 day') AS day").get().day, '2026-11-16');
 });
