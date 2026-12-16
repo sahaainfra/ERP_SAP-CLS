@@ -13,3 +13,54 @@ A second person must compare each image at 100% in the pull request, including t
 ## Developer verification
 
 [Draft PR #168](https://github.com/sahaainfra/ERP_SAP-CLS/pull/168) names all 792 files. After resolving the desktop Connectors toolbar height, all 396 desktop and 396 tablet comparisons passed against the unchanged proposal. The separate unmasked review covered 132 before/after route pairs. See NOTES-ui.md for captures, timeouts and retries. Independent approval is still pending.
+
+## Local coverage · 16 December 2026
+
+The tick records that a route was opened and checked locally. Each row covers three unmasked before/after pairs, six combinations of locale and width, 18 automated comparisons and a 360 px accessibility scan. The number of mapped specs includes shared suites. The 44 routes map to 46 distinct specs. Profile skips and separate Route Registry retries are detailed in [the handoff](../../../HANDOFF.md). The generated coverage report is ignored by Git. These results do not grant visual approval or clear CI.
+
+| Module | Route | Local UI checks | Mapped specs |
+|---|---|:---:|---:|
+| core | `/admin/feature-flags` | ✓ | 10 |
+| core | `/admin/audit` | ✓ | 7 |
+| core | `/admin/security-events` | ✓ | 7 |
+| core | `/admin/security/routes` | ✓ | 8 |
+| core | `/admin/security/settings` | ✓ | 8 |
+| core | `/admin/about` | ✓ | 17 |
+| core | `/admin/data-health` | ✓ | 7 |
+| core | `/admin/architecture` | ✓ | 7 |
+| core | `/admin/company-settings` | ✓ | 7 |
+| core | `/admin/financial-years` | ✓ | 7 |
+| core | `/admin/numbering` | ✓ | 8 |
+| core | `/admin/parameters` | ✓ | 7 |
+| core | `/admin/holidays` | ✓ | 8 |
+| core | `/admin/operations` | ✓ | 8 |
+| core | `/admin/operations/health` | ✓ | 7 |
+| core | `/admin/integrations` | ✓ | 8 |
+| core | `/admin/integrations/connector` | ✓ | 7 |
+| core | `/admin/integrations/log` | ✓ | 7 |
+| core | `/admin/operations/dead-letters` | ✓ | 7 |
+| core | `/admin/operations/jobs` | ✓ | 6 |
+| core | `/admin/operations/schedules` | ✓ | 7 |
+| core | `/admin/file-storage` | ✓ | 8 |
+| core | `/admin/sample-documents` | ✓ | 8 |
+| core | `/admin/formulas` | ✓ | 8 |
+| core | `/admin/formulas/shadow` | ✓ | 7 |
+| core | `/admin/sample-bills` | ✓ | 9 |
+| core | `/admin/approvals` | ✓ | 9 |
+| msg | `/collab/messages` | ✓ | 17 |
+| msg | `/collab/call` | ✓ | 8 |
+| msg | `/admin/messaging` | ✓ | 9 |
+| msg | `/collab/safety-number` | ✓ | 9 |
+| msg | `/admin/secure-messaging` | ✓ | 9 |
+| msg | `/admin/licences` | ✓ | 9 |
+| msg | `/collab/center` | ✓ | 9 |
+| msg | `/collab/acknowledgements` | ✓ | 8 |
+| msg | `/collab/instructions` | ✓ | 9 |
+| msg | `/collab/announcements` | ✓ | 9 |
+| msg | `/collab/announcements/new` | ✓ | 9 |
+| msg | `/admin/auto-groups` | ✓ | 9 |
+| msg | `/collab/messages/new` | ✓ | 9 |
+| pol | `/collab/policies` | ✓ | 9 |
+| pol | `/collab/policies/edit` | ✓ | 9 |
+| pol | `/collab/my-policies` | ✓ | 9 |
+| pol | `/admin/policy-drafts` | ✓ | 9 |

@@ -631,3 +631,24 @@ The updated PR jobs at `497fbb348` passed 11 checks, including security and veri
 ### Carry over
 
 Check the last desktop repeat and newest CI results. Keep Prompt 18 blocked until the regression gates and second-person visual review are complete.
+
+### Prompt 17 checkpoint · 16 December 2026 · 05:40 UTC
+
+The [PR](https://github.com/sahaainfra/ERP_SAP-CLS/pull/168) contains the source and test changes described above through `73479349e4b6eea5edafacc821306989676f2062`. Branch `checkpoint/ui-light-17-20261216-0533` adds the final local results to HANDOFF.md, NOTES-ui.md and [UI-LIGHT-17.md](docs/erp/COMPLETION/UI-LIGHT-17.md). All 44 Prompt 17 routes are checked in the ignored coverage report. No baseline, inventory, workflow, API, validation, schema, server or dependency changes were made in this resumption.
+
+| Functional group | Passed | Skipped | Failed in group | Subsequent evidence |
+|---|---:|---:|---:|---|
+| Desktop after locator fix | 162 | 1 | 0 | All 12 Data Health cases passed in this run |
+| Tablet before locator fix | 161 | 1 | 1 | Route Registry passed separately |
+| Phone before locator fix | 144 | 18 | 1 | Route Registry passed on the second isolated repeat |
+
+The two isolated passes used the same 60-second assertion. All 36 Data Health tests passed separately on the fixed spec. These results span distinct runs. Of 46 mapped specs, 41 were in the functional group. The other five covered page checks, manual captures, axe, the mobile crawl and visual comparisons. The local Chromium setup allowed 180 seconds for startup and general tests, 40 seconds for actions and 45 seconds for generic expectations. The optional screenshot cases were enabled. The normal CI unit shards passed on the application revision. A clean final local monolithic Node pass is unconfirmed. The fixed-date jobs ran `npm test` and failed.
+
+- [PR checks at `73479349e`](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49726134752) · 9 passed, 1 failed, 7 skipped, 1 running. GitHub reports that dependency review is unsupported. The two earlier PR runs [49710527923](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49710527923) and [49719440785](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49719440785) each passed 11 jobs, including verify, with the same failed dependency check and nine skips.
+- [Full CI at `497fbb348`](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49719472827) · 14 passed, 6 failed, 1 skipped, 5 running. This run includes the final application source and predates the Data Health locator fix. All four normal unit shards and the aggregate unit/API/static job passed. Performance smoke, the 2026-11-15 and 2027-03-31 unit runs and E2E shards 1, 4 and 7 failed. The original [checkpoint](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49705973054) and [main](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49693745327) each had 14 passes, eight failures including verify, four cancellations and three skips. Both failed the two fixed dates, smoke and shards 1, 4, 6 and 7. Log and artifact downloads returned HTTP 403. Similar outcomes alone do not establish the same root cause.
+
+### Carry over
+
+1. Inspect the linked runs again. Any active GitHub jobs can finish independently. Obtain access to the failed job logs and artifacts, compare failures on main and the PR, and reproduce them on isolated fixtures. The repository administrator needs to check [Dependency graph and eligibility](https://github.com/sahaainfra/ERP_SAP-CLS/settings/security_analysis). Keep required checks enabled.
+2. Follow the [setup commands in HANDOFF.md](HANDOFF.md#setup-and-next-steps) in a clean worktree. Repeat the UI suites after changes and run full CI on the final head, including fixed dates and load smoke. Do not change server logic, budgets or visual masks to obtain a pass.
+3. Have a second person review all 792 proposals at 100% and approve the reviewed commit on GitHub. Record the review URL, reviewer and commit in the review record. Only merge when the required checks and independent approval are in place. Keep Prompt 18 on hold.
