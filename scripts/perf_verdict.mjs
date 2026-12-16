@@ -9,7 +9,29 @@ const file = process.argv[2];
 if (!file) { console.error('usage: node scripts/perf_verdict.mjs <report.json>'); process.exit(2); }
 const report = JSON.parse(readFileSync(file, 'utf8'));
 const { judged, mem, result } = judgeRun(report);
-for (const x of judged) console.log(`${x.status === 'PASS' ? 'PASS' : 'FAIL'}  ${x.model.padEnd(12)} ${x.journey.padEnd(54)} p95 ${String(x.p95).padStart(8)} ms / ${x.sloMs} ms  errors ${x.errors}${x.targetRps ? `  rate ${x.throughputRps}/s of ${x.targetRps}/s` : ''}`);
+// Show the failing measurement in GitHub checks even when the artifact isn't available.
+function failure(message) {
+  if (process.env.GITHUB_ACTIONS === 'true') {
+    const escaped = message.replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A');
+    console.log(`::error title=Performance check::${escaped}`);
+  }
+}
+for (const x of judged) {
+  const line = `${x.status}  ${x.model.padEnd(12)} ${x.journey.padEnd(54)} p95 ${String(x.p95).padStart(8)} ms / ${x.sloMs} ms  errors ${x.errors}${x.targetRps ? `  rate ${x.throughputRps}/s of ${x.targetRps}/s` : ''}`;
+  console.log(line.replace(/[\r\n]/g, ' '));
+  if (x.status === 'FAIL') failure(line);
+}
+// The Node smoke profile exercises all four month-end reports as well as posting.
+const required = ['Attendance register of the month', 'Event log (last 100)', 'Trial balance', 'Daily attendance summary'];
+const missing = report.tool === 'NODE' && report.profile === 'SMOKE'
+  ? required.filter((name) => !judged.some((x) => x.model === 'MONTH_END' && x.journey === name && x.requests > 0))
+  : [];
+for (const name of missing) {
+  const message = `Missing month-end measurement for ${name}`;
+  console.error(message);
+  failure(message);
+}
 if (mem) console.log(`memory ${report.memory.startMb} → ${report.memory.endMb} MB (max ${report.memory.maxMb}); growth after warm-up ${mem.growthPct ?? '—'} %, ${mem.slopeMbPerHour ?? '—'} MB/h`);
-console.log(`${report.profile}: ${result}`);
-process.exit(result === 'PASS' ? 0 : 1);
+const verdict = missing.length ? 'FAIL' : result;
+console.log(`${report.profile}: ${verdict}`);
+process.exit(verdict === 'PASS' ? 0 : 1);
