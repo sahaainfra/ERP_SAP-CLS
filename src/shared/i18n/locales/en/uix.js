@@ -1,5 +1,6 @@
 // English text of the area `uix` (audit AUD-DEF-016: the uix screens).
 export default {
+  "sampleRequests.or": "or",
   "sampleRequests.version": "Version",
   "myExports.scope": "Your 50 most recent export jobs in this company, newest first.",
   "myExports.refresh": "Refresh exports",

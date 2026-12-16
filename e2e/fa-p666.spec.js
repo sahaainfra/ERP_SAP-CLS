@@ -18,9 +18,8 @@ const csvOf = async (page, root) => {
   if (!(await exports.getByRole('button', { name: 'CSV' }).isVisible())) await exports.locator('summary').click();
   const { text } = await download(page, exports.getByRole('button', { name: 'CSV' })); await page.keyboard.press('Escape'); return text;
 };
-const esc = (s) => s.replace(/[/.\-()]/g, '\\$&');
 // an asset: its number in the table; on a phone the card begins with it
-const asset = (root, x) => root.getByRole('link', { name: new RegExp(`^${esc(x.docNo)}(?![0-9_/-])`) });
+const asset = (root, x) => root.getByRole('link', { name: new RegExp(`^${RegExp.escape(x.docNo)}(?![0-9_/-])`) });
 const as = (browser, info, w, role, path) => open(browser, info, w.c, role, userOf(w, role), path);
 const later = () => { const d = new Date(`${iso(0).slice(0, 7)}-01T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() + 2); return d.toISOString().slice(0, 7); };
 

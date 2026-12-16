@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 import { evidence } from './output.js';
 import { buildExifSegment, readExif } from '../src/client/platform/device/exif.js';
@@ -168,7 +169,7 @@ test('FR-04 the scanner takes a typed number to the record, tells a wrong code f
   await page.getByRole('button', { name: 'Look it up' }).click();
   await expect(page.getByTestId('scan-message')).toContainText('Type or scan a code first');
   // the recent scans of this session
-  await expect(page.getByRole('list', { name: 'Recent scans' }).getByRole('button', { name: new RegExp(w.request.docNo.replace(/\//g, '\\/')) })).toBeVisible();
+  await expect(page.getByRole('list', { name: 'Recent scans' }).getByRole('button', { name: new RegExp(RegExp.escape(w.request.docNo)) })).toBeVisible();
   // by camera: the fake camera shows a picture, the reader stand-in finds the code in it, the phone vibrates and the record opens
   await page.getByTestId('scan-camera').click();
   await expect(page.getByTestId('scan-video')).toBeVisible();
@@ -381,8 +382,11 @@ test('FR-04 P057 a photo lookup can be retried after reconnecting', async ({ bro
   } });
   await expect(page.getByTestId('no-scans')).toBeVisible();
   await page.evaluate(code => { window.photoCode = code; }, w.request.docNo);
+  await expect(page.getByTestId('scan-camera')).toBeVisible();
+  // The detector is stubbed. Use a local, decodable image so the offline
+  // lookup does not depend on the browser finishing a screenshot.
+  const png = await readFile(new URL('../public/icons/icon-192.png', import.meta.url));
   await page.context().setOffline(true);
-  const png = await page.getByTestId('scan-camera').screenshot();
   await page.locator('.code-scanner input[type=file]').setInputFiles({ name: 'sample-code.png', mimeType: 'image/png', buffer: png });
   await expect(page.getByTestId('scan-error')).toContainText('Reconnect to look up this code.');
   const retry = page.getByRole('button', { name: 'Retry lookup' });

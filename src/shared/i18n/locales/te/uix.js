@@ -1,4 +1,5 @@
 export default {
+  "sampleRequests.or": "లేదా",
   "migrationTracker.pages2": "పేజీలు",
   "migrationTracker.page": "పేజీ",
   "migrationTracker.module": "మాడ్యూల్",

@@ -93,6 +93,9 @@ test('application links keep local paths, filters and fragments and refuse non-l
   for (const path of ['/', '/admin/approvals', '/collab/messages?q=A%20B#latest']) {
     assert.equal(appLinkPath(path, current), path);
   }
+  const encoded = '/admin/audit?q=%3C%22%3E%20%252F&name=%E0%A4%95#latest';
+  assert.equal(appLinkPath('/admin/audit?q=<"> %252F&name=क#latest', current), encoded);
+  assert.equal(appLinkPath(encoded, current), encoded);
   assert.equal(appLinkPath('?page=2', current), '/admin/security/settings?page=2');
   assert.equal(appLinkPath('https://erp.example/admin/audit', current), '/admin/audit');
   for (const other of [null, '', 'https://other.example/', '//other.example', 'data:text/plain,notice', 'https://erp.example//notes', 'http://erp.example/']) {
