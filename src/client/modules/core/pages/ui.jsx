@@ -1,3 +1,4 @@
+import { appLinkPath } from './app-link.js';
 import Truncate from '../../../platform/design/Truncate.jsx';
 import { KpiTile } from '../../../platform/design/Kpi.jsx';
 import { cloneElement, isValidElement, useCallback, useEffect, useId, useRef, useState } from 'react';
@@ -179,9 +180,11 @@ export function navigateTo(path, { force = false, state = null } = {}) {
   return true;
 }
 
-export const Link = ({ to, children, onClick, ...rest }) => (
-  <a {...rest} href={to} onClick={(e) => { onClick?.(e); e.preventDefault(); navigateTo(to); }}>{children}</a>
-);
+export function Link({ to, children, onClick, ...rest }) {
+  const path = appLinkPath(to, window.location);
+  if (path === null) return <span {...rest} aria-disabled="true">{children}</span>;
+  return <a {...rest} href={path} onClick={(e) => { onClick?.(e); e.preventDefault(); navigateTo(path); }}>{children}</a>;
+}
 
 /** A KPI tile: value, caption and a status colour; becomes a link when `to` is given (drill-down). Since part 166.2 it is the shared KpiTile
  * (platform/design/Kpi.jsx), so the older pages get the UI v3 tile with no change of their own; `kind` and `icon` pick the icon. */

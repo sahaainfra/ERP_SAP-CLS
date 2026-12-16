@@ -116,7 +116,7 @@ export default function SecuritySettingsPage() {
       <QueryState query={q} what={t('ui.theSecuritySettings')} permission="core.routes.view" />
       {d && form && (
         <>
-          {d.pending && <p className="notice" role="status" data-testid="pending-change">{t('securitySettings.changeRequest', { id: d.pending.id ?? '' })} ({d.pending.title}{t('securitySettings.is')}{' '}{d.pending.status.toLowerCase()}{t('securitySettings.itNeeds')}{' '}{d.pending.chain[d.pending.currentStep - 1]?.replace('|', ' or ')}{t('securitySettings.see')}{' '}<Link to="/admin/approvals">{t('securitySettings.approvals')}</Link>.</p>}
+          {d.pending && <p className="notice" role="status" data-testid="pending-change">{t('securitySettings.changeRequest', { id: d.pending.id ?? '' })} ({d.pending.title}{t('securitySettings.is')}{' '}{d.pending.status.toLowerCase()}{t('securitySettings.itNeeds')}{' '}{d.pending.chain[d.pending.currentStep - 1]?.split('|').join(` ${t('securitySettings.or')} `)}{t('securitySettings.see')}{' '}<Link to="/admin/approvals">{t('securitySettings.approvals')}</Link>.</p>}
           <p className="muted small">{t('securitySettings.version', { version: d.version ?? '' })}{d.updatedAt ? `, changed ${formatDateTime(d.updatedAt)} by ${d.updatedBy}` : t('securitySettings.theBuiltInValues')}. {d.customised ? t('securitySettings.someValuesDifferFrom') : t('securitySettings.noValueHasBeen')}</p>
           <form className="card" aria-labelledby="settings-title" onSubmit={submit} noValidate aria-busy={busy}>
             <SectionNav />

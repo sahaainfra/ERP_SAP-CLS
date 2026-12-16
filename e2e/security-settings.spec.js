@@ -98,6 +98,22 @@ test('P005 preserves drafts, validates import, and recovers a failed approval re
   expect(pending.settings).toEqual(start.settings);
   expect(pending.pending.status).toBe('SUBMITTED');
   await page.screenshot({ path: evidence(`docs/erp/screenshots/p005/${info.project.name}-pending.png`) });
+
+  // Exercise a longer list without changing the actual approval workflow.
+  await page.route('**' + endpoint, async route => {
+    const response = await route.fetch();
+    const json = await response.json();
+    const change = json.data.pending;
+    change.chain[change.currentStep - 1] = 'SYSADM|DIR|ITADM';
+    await route.fulfill({ response, json });
+  });
+  await page.reload();
+  const notice = page.getByTestId('pending-change');
+  await expect(notice).toContainText('SYSADM or DIR or ITADM');
+  const approvals = notice.getByRole('link', { name: 'Approvals' });
+  await expect(approvals).toHaveAttribute('href', '/admin/approvals');
+  await approvals.click();
+  await expect(page).toHaveURL(/\/admin\/approvals$/);
 });
 
 test('P005 checks console access, direct access, and the feature flag', async ({ page, request, browser }, info) => {

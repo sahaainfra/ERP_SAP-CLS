@@ -1169,6 +1169,7 @@ export default {
   "securitySettings.administrationSecuritySettings": "Administration › Security › Settings",
   "securitySettings.changeRequest": "Change request {id}",
   "securitySettings.is": ") is",
+  "securitySettings.or": "or",
   "securitySettings.itNeeds": ": it needs",
   "securitySettings.see": ". See",
   "securitySettings.approvals": "Approvals",

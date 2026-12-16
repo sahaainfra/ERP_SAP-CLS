@@ -5,6 +5,7 @@ import { execSync } from 'node:child_process';
 import { Linter } from 'eslint';
 import kpi from '../eslint-rules/kpi-in-form-grid.js';
 import ph from '../eslint-rules/page-header-required.js';
+import { appLinkPath } from '../src/client/modules/core/pages/app-link.js';
 import { abbreviateINR, exactINR, toAmount, trendOf } from '../src/client/platform/design/kpi-format.js';
 import { isEmptyChart, seriesColour, formatCount } from '../src/client/platform/charts/theme.js';
 
@@ -85,4 +86,16 @@ test('U-03 "View all" of a dashboard card keeps the dashboard\'s project and sit
   assert.equal(withDashFilters('/bill/client-bills', { projectId: 4, siteId: 9 }), '/bill/client-bills?projectId=4&siteId=9');
   assert.equal(withDashFilters('/bill/client-bills?status=SENT&projectId=2', { projectId: 4 }), '/bill/client-bills?status=SENT&projectId=2', 'the widget\'s own project wins');
   assert.equal(withDashFilters('/approvals', {}), '/approvals');
+});
+
+test('application links keep local paths, filters and fragments and refuse non-local destinations', () => {
+  const current = new URL('https://erp.example/admin/security/settings');
+  for (const path of ['/', '/admin/approvals', '/collab/messages?q=A%20B#latest']) {
+    assert.equal(appLinkPath(path, current), path);
+  }
+  assert.equal(appLinkPath('?page=2', current), '/admin/security/settings?page=2');
+  assert.equal(appLinkPath('https://erp.example/admin/audit', current), '/admin/audit');
+  for (const other of [null, '', 'https://other.example/', '//other.example', 'data:text/plain,notice', 'https://erp.example//notes', 'http://erp.example/']) {
+    assert.equal(appLinkPath(other, current), null);
+  }
 });

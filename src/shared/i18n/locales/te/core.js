@@ -1169,6 +1169,7 @@ export default {
   "securitySettings.administrationSecuritySettings": "నిర్వహణ › భద్రత › సెట్టింగ్‌లు",
   "securitySettings.changeRequest": "మార్పు అభ్యర్థన {id}",
   "securitySettings.is": ") స్థితి",
+  "securitySettings.or": "లేదా",
   "securitySettings.itNeeds": ": అవసరమైనది",
   "securitySettings.see": ". చూడండి",
   "securitySettings.approvals": "ఆమోదాలు",

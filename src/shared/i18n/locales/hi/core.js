@@ -1169,6 +1169,7 @@ export default {
   "securitySettings.administrationSecuritySettings": "प्रशासन › सुरक्षा › सेटिंग्स",
   "securitySettings.changeRequest": "बदलाव अनुरोध {id}",
   "securitySettings.is": ") है",
+  "securitySettings.or": "या",
   "securitySettings.itNeeds": ": इसके लिए चाहिए",
   "securitySettings.see": "। देखें",
   "securitySettings.approvals": "स्वीकृतियाँ",
