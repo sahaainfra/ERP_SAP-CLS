@@ -116,7 +116,11 @@ test('P667 asset accounting: steps by grant and in the address; capitalising che
   await expect(page).not.toHaveURL(new RegExp(`period=${later()}`));
   await page.getByTestId('fa-period').fill(w.period);
   // posting is asked on the page; Not now gives the focus back and posts nothing
-  await page.getByTestId('fa-dep-run').click();
+  const run = page.getByTestId('fa-dep-run');
+  await expect(run).toContainText(w.period);
+  await run.focus();
+  await expect(run).toBeFocused();
+  await run.click();
   await expect(page.getByTestId('fa-ask').getByRole('heading')).toBeFocused();
   await page.getByTestId('fa-ask-cancel').click();
   await expect(page.getByTestId('fa-dep-run')).toBeFocused();

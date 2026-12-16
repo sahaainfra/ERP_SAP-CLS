@@ -388,9 +388,15 @@ test('FR-04 P057 a photo lookup can be retried after reconnecting', async ({ bro
   const retry = page.getByRole('button', { name: 'Retry lookup' });
   await expect(retry).toBeDisabled();
   await page.context().setOffline(false);
+  await expect(retry).toBeEnabled();
   await retry.focus();
   await expect(retry).toBeFocused();
+  const resolved = page.waitForResponse(response => {
+    const url = new URL(response.url());
+    return url.pathname.endsWith('/ui/qr/resolve') && url.searchParams.get('code') === w.request.docNo;
+  });
   await retry.press('Enter');
+  expect((await resolved).ok()).toBeTruthy();
   await expect(page.getByRole('heading', { name: w.request.docNo })).toBeVisible();
 
   await page.goBack();
