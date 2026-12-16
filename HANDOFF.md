@@ -1,3 +1,40 @@
+# Prompt 17 paused by request · 16 December 2026 · 05:50 UTC
+
+**Stop here. No merge. Prompt 18 remains on hold.** The goal is to finish and verify the approved light UI for all 44 company setup, messaging and policy routes while preserving the API, database and business rules. This checkpoint on `checkpoint/ui-light-17-20261216-0550` descends from `be66583b450e565c91b96b8603ecb176db5391f7`. It preserves the completed implementation, 792 unchanged proposals, review inventory and earlier results. Verify the new branch against the SHA in the checkpoint report before creating a fresh working branch. The earlier checkpoint and [main](https://github.com/sahaainfra/ERP_SAP-CLS/tree/main) were left intact.
+
+## Changes and results since the preceding checkpoint
+
+- No application or test code changed. This commit records the pause in HANDOFF.md and retains the [partial browser test mapping](docs/erp/COMPLETION/UI-LIGHT-17-shard-coverage.csv). The prior section below contains measurements, setup and the original verification history. The latest information here supersedes its PR status.
+- [PR #168](https://github.com/sahaainfra/ERP_SAP-CLS/pull/168) is ready for review at `73479349e4b6eea5edafacc821306989676f2062` on `resume/ui-light-17-dac34c74`. Its description retains all 792 image names and links the evidence. There were zero reviews. No independent approval has been recorded.
+- [Quick CI](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49726134752) finished with 11 passes, nine skips and one failure. GitHub reports that dependency review is unsupported. The dependency comparison API returned HTTP 403. The dependency manifests, lockfiles, workflow definitions, server, migrations and Node tests are unchanged against main at `36aba2fc20739cf9463409962118a8a307de8dbc`. This comparison cannot replace the required check.
+- The focused clock, date, translation, UI, architecture and CI gate tests passed 37 of 37 on each CI date. The next local module run was deliberately interrupted at the pause. The 2026-11-15 process reported 13 passes, zero failures and six cancellations, exit 143. The 2027-03-31 module run never started. No complete fixed-date pass is established.
+- Playwright discovery only mapped 114 changed-spec cases across shards 1, 4, 6 and 7. Of those, 112 matched prior local passes. Two mobile cases share line 79 in `p011-numbering.spec.js` and remain ambiguous in the CSV. Its local run column uses the same labels as the validation package. Compare the full test titles next time. These are local matches across multiple runs, not GitHub verdicts. The updated Data Health spec appears on shards 1, 4 and 7. No cause of the CI failures is confirmed.
+
+## Job state and blockers at the pause
+
+- The PR's `full-ci` label started [full CI on the current head](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49729620026). At the last observation 15 jobs were running and ten queued. The [older full run](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49719472827) at `497fbb348` had 14 passes, one skip, five running and six failures in smoke, both date jobs and E2E shards 1, 4 and 7. Both runs continue on GitHub independently. Check their final status before rerunning anything.
+- No local task remains running from this verification. Local tests must restart from the beginning. Four detached, idle test servers from Prompts 14 and 15 on ports 3415, 3426, 3503 and 3504 were stopped to prevent further automatic snapshots. Their data and backups were retained. Only about 260 MB was free. Restore disk capacity before large runs. The saved review archive was checked byte for byte before clearing duplicate temporary PNGs. Browser compilation cache created during discovery was cleared.
+- The Cloud network policy blocks GitHub Actions downloads from `productionresultssa13.blob.core.windows.net`, including outside the command sandbox. Enable that host in the running environment or supply the failed job logs and artifacts. Never commit signed URLs, private data or credentials. No production credentials were required for local verification.
+
+## Restart instructions
+
+Use Node 24, npm 11 and Chromium. After checking available disk, run `npm ci --no-audit --no-fund` and `npm run dev` for the API on 3000 and Vite on 5173. For the production build use `NODE_ENV=production npm run build` then `npm start`. Use isolated synthetic SQLite test fixtures. See [Setup and next steps](#setup-and-next-steps) below for the browser runs. To resume the interrupted local diagnostics from the repository root, run these groups separately with Bash.
+
+```bash
+for day in 2026-11-15 2027-03-31; do
+  (
+    export TZ=Asia/Kolkata ERP_TEST_NOW="${day}T06:00:00Z" ERP_TEST_TIME_FACTOR=3
+    export NODE_OPTIONS=--import=./tests/helpers/test_clock.mjs
+    node --test --test-reporter=spec --test-concurrency=1 tests/{clock,dates-format,i18n-lint,i18n-words,ui-breakpoints,ui-v3,architecture,ci-gate}.test.js
+    node --test --test-reporter=spec --test-concurrency=1 tests/{admin-connectors,connectors-api,i18n-api,messages-scope,messages,policies,ui-api}.test.js
+  )
+done
+```
+
+**Next step when authorized to resume** — Read the two full GitHub runs and restore log access. Have a repository administrator verify [Dependency graph and eligibility](https://github.com/sahaainfra/ERP_SAP-CLS/settings/security_analysis). Reproduce remaining failures, finish the interrupted tests and obtain an independent GitHub review of the three themes at 100% under [E2E evidence §3](docs/erp/E2E_EVIDENCE.md). Record the reviewer, URL and reviewed commit in [the visual record](docs/erp/COMPLETION/UI-LIGHT-17.md). Keep the checks and approval requirement intact. No authorization to merge while paused.
+
+---
+
 # Prompt 17 checkpoint · 16 December 2026 · 05:40 UTC
 
 **Paused before the time limit. Prompt 17 remains open. Do not merge or begin Prompt 18.** The new branch is `checkpoint/ui-light-17-20261216-0533`. Its parent `73479349e4b6eea5edafacc821306989676f2062` is the code and test revision on `resume/ui-light-17-dac34c74` in [draft PR #168](https://github.com/sahaainfra/ERP_SAP-CLS/pull/168). This checkpoint adds the handoff, notes and route record. The earlier checkpoint and main remain unchanged. Use the commit ID in the checkpoint report to verify the remote branch before creating another working branch.
