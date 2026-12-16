@@ -1,3 +1,4 @@
+import { auditEvidence } from './output.js';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { axeScan, bigEnough, loadAxe } from './cls-page-helpers.js';
@@ -11,7 +12,7 @@ import { ctrPvcWorld } from './ctr-fixture.js';
 //   failed print is said in the page; Back from a record returns to the list as it was.
 // P612 LD exposure: the project comes from the address (the LD alert links with ?projectId=) and stays on reload; the CSV keeps the project;
 //   a deduction is checked field by field, a refusal keeps the values; a project manager sees the exposure without the deduction form.
-const dir = 'audit-reports/p610-p615/result'; mkdirSync(dir, { recursive: true });
+const dir = auditEvidence('p610-p615/result'); mkdirSync(dir, { recursive: true });
 const shot = async (page, name, info) => { await page.waitForTimeout(300); await page.screenshot({ path: `${dir}/${info.project.name}-${name}.png`, fullPage: true }); };
 const noDialogs = (page) => page.on('dialog', (d) => { throw new Error(`a browser dialog opened: ${d.message()}`); });
 const worlds = {};

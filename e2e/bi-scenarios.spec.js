@@ -23,7 +23,7 @@ async function checkAppearance(page) {
 
 test('Scenario Builder: drivers, live impact, save and compare without touching live data', async ({ page, request }, info) => {
   const phone = info.project.name === 'mobile';
-  const suffix = phone ? 'm' : 'd';
+  const suffix = info.project.name[0];
   const cfo = `scn-cfo-${suffix}`;
   const headers = (roles, company, user = cfo) => ({ 'x-erp-roles': roles, 'x-erp-company': String(company), 'x-erp-user': user, 'idempotency-key': randomUUID() });
   const created = await request.post('/api/v1/iam/org/companies', { headers: headers('SYSADM', 1), data: { code: `SCN-${suffix.toUpperCase()}`, legalName: 'Scenario Demo Infrastructure', shortName: 'Scenario Demo' } });
@@ -65,8 +65,8 @@ test('Scenario Builder: drivers, live impact, save and compare without touching 
   await page.goto('/bi/scenarios');
   await expect(page.getByRole('heading', { name: 'Scenario Builder', level: 1 })).toBeVisible();
   // step 1: scope
-  await page.getByLabel('Scenario name *').fill('Steel up 10 %');
-  await page.getByLabel('Project *').selectOption(String(project));
+  await page.getByRole('textbox', { name: /^Scenario name/ }).fill('Steel up 10 %');
+  await page.getByRole('combobox', { name: /^Project/ }).selectOption(String(project));
   // the default driver is steel +10 %: 150 t to go × ₹60,000 × 10 % = ₹9,00,000
   await expect(page.getByTestId('scn-sticky').getByTestId('scn-eac')).toContainText('9,00,000');
   // PACK-W0-01: the calendar days a 10-working-day delay adds depend on the weekday of the finish (one or two Sundays crossed), and the
@@ -81,12 +81,12 @@ test('Scenario Builder: drivers, live impact, save and compare without touching 
   await page.getByTestId('scn-add').click();
   const second = page.getByTestId('scn-driver').nth(1);
   await second.getByLabel('Activity code').fill('P20');
-  await second.getByLabel('Days *').fill('10');
+  await second.getByLabel(/^Days\b/).fill('10');
   await expect(page.getByTestId('scn-sticky').getByTestId('scn-finish')).toContainText(`${calendarDays} days later`); // 10 working days of a six-day week
   await page.getByTestId('scn-drivers').getByRole('button', { name: 'Next' }).click();
   await expect(page.getByTestId('scn-lines')).toContainText('Reinforcement steel');
   await noOverflow();
-  await page.screenshot({ path: evidence(`docs/erp/screenshots/27.11/${phone ? 'mobile' : 'desktop'}-scenario-builder.png`), fullPage: true });
+  await page.screenshot({ path: evidence(`docs/erp/screenshots/27.11/${info.project.name}-scenario-builder.png`), fullPage: true });
   await checkAppearance(page);
   await page.getByTestId('scn-save').click();
   await expect(page.getByTestId('scn-record')).toContainText('Steel up 10 %');
@@ -100,7 +100,7 @@ test('Scenario Builder: drivers, live impact, save and compare without touching 
   await expect(page.getByRole('heading', { name: 'Scenario Comparison', level: 1 })).toBeVisible();
   await expect(page.getByTestId('scn-compare-table')).toContainText('Wages and late collections');
   await noOverflow();
-  if (!phone) await page.screenshot({ path: evidence('docs/erp/screenshots/27.11/desktop-scenario-comparison.png'), fullPage: true });
+  if (!phone) await page.screenshot({ path: evidence(`docs/erp/screenshots/27.11/${info.project.name}-scenario-comparison.png`), fullPage: true });
   // BR-01: the live forecast is unchanged
   const check = new DatabaseSync('data/e2e.sqlite');
   try { expect(check.prepare('SELECT eac_total_paise AS v FROM fc_forecasts WHERE org_project_id = ?').get(project).v).toBe(forecastEac); } finally { check.close(); }

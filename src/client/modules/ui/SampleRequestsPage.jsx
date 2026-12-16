@@ -25,7 +25,7 @@ import { useT } from '../../platform/i18n/index.js';
 // lookups, conditional fields, the line grid with paste from Excel, server drafts, the duplicate warning, "create from" and server
 // errors placed on their fields. The layout comes from the form definition the server holds (FR-10).
 
-function RowFilesDialog({ row, disabled, canEdit, onDismiss }) {
+function RowFilesDialog({ row, opener, disabled, canEdit, onDismiss }) {
   const t = useT('uix');
   const ref = useRef(null);
   useEffect(() => {
@@ -33,8 +33,16 @@ function RowFilesDialog({ row, disabled, canEdit, onDismiss }) {
     dialog.showModal();
     return () => dialog.close();
   }, []);
+  const close = (event) => {
+    if (event.currentTarget.open) return;
+    onDismiss();
+    // Wait for the modal to leave the top layer. Preserve any newer focus.
+    requestAnimationFrame(() => {
+      if (opener.isConnected && document.activeElement === document.body) opener.focus({ preventScroll: true });
+    });
+  };
   return (
-    <dialog ref={ref} className="dialog" aria-labelledby="row-files-title" onClose={(e) => { if (!e.currentTarget.open) onDismiss(); }}>
+    <dialog ref={ref} className="dialog" aria-labelledby="row-files-title" onClose={close}>
       <h2 id="row-files-title">{t('sampleRequests.filesOfRow')} {row.description}</h2>
       <FileUploader entity="sample_request_line" entityId={row.id} disabled={disabled} />
       <AttachmentList entity="sample_request_line" entityId={row.id} canEdit={canEdit} />
@@ -189,7 +197,7 @@ function RequestForm({ def, id, onDone, initialNotice = '' }) {
             <section key={s.id} className="ff-section" aria-labelledby={`${s.id}-title`}>
               <h2 className="ff-section-title" id={`${s.id}-title`}>{s.title}</h2>
               <LineGrid id="lines" label={def.grids.lines.label} columns={columns.map((c) => (c.type === 'lookup' ? { ...c, valueKey: 'code' } : c))} rows={values.lines} onChange={(rows) => set('lines', rows)} errors={errors} maxRows={def.grids.lines.maxRows} readOnly={readOnly} onBlur={draft.onBlur}
-                rowExtra={rec ? (row) => (row.id ? <button type="button" className="btn btn-small" onClick={() => setRowFiles(row)} aria-label={`Files of row ${row.description}`}><Icon name="erp.action.attach" size={16} />{t('sampleRequests.files')}</button> : <span className="muted small">{t('sampleRequests.saveFirst')}</span>) : undefined} />
+                rowExtra={rec ? (row) => (row.id ? <button type="button" className="btn btn-small" onClick={(e) => setRowFiles({ row, opener: e.currentTarget })} aria-label={`Files of row ${row.description}`}><Icon name="erp.action.attach" size={16} />{t('sampleRequests.files')}</button> : <span className="muted small">{t('sampleRequests.saveFirst')}</span>) : undefined} />
               {!readOnly && itemsOn && <p><button type="button" className="btn btn-small" onClick={() => setPicking(true)} data-testid="lines-from-catalogue"><Icon name="erp.action.search" size={16} />{' '}{t('sampleRequests.addItemsFromThe')}</button></p>}
               {itemsOn && <ItemSelector open={picking} onClose={() => setPicking(false)} types={['MATERIAL', 'CONSUMABLE', 'SPARE', 'TOOL', 'RETURNABLE']}
                 onPick={(list) => set('lines', [...values.lines.filter((l) => Object.entries(l).some(([k, x]) => !['_k', 'id'].includes(k) && x !== '' && x != null)), ...list.map((it) => newRow({ description: `${it.code} ${it.name}`.slice(0, 200), uom: it.uom, quantity: '', unitRate: it.standardRate ?? '', neededOn: '', comment: '' }))])} />}
@@ -205,7 +213,7 @@ function RequestForm({ def, id, onDone, initialNotice = '' }) {
         </ActionBar>
       </form>
       <p className="muted small">{t('sampleRequests.documentsPhotosAndDrawings')}</p>
-      {rowFiles && <RowFilesDialog row={rowFiles} disabled={readOnly && rec?.status === 'CANCELLED'} canEdit={!readOnly} onDismiss={() => setRowFiles(null)} />}
+      {rowFiles && <RowFilesDialog row={rowFiles.row} opener={rowFiles.opener} disabled={readOnly && rec?.status === 'CANCELLED'} canEdit={!readOnly} onDismiss={() => setRowFiles(null)} />}
     </section>
   );
 }
@@ -249,14 +257,14 @@ function RequestObject({ def, id, notice, onEdit, onBack }) {
   const lines = (r) => (
     <div data-testid="request-lines">
       <LineGrid id="lines" label={def.grids.lines.label} columns={columns} rows={r.lines.map((l) => ({ _k: l.id, id: l.id, description: l.description, uom: l.uom, quantity: l.quantity, unitRate: l.unitRate, amount: l.amount, neededOn: l.neededOn ?? '', comment: l.comment ?? '' }))} onChange={() => {}} readOnly maxRows={def.grids.lines.maxRows}
-        rowExtra={(row) => (row.id ? <button type="button" className="btn btn-small" onClick={() => setRowFiles(row)} aria-label={`Files of row ${row.description}`}><Icon name="erp.action.attach" size={16} />{t('sampleRequests.files')}</button> : null)} />
-      {rowFiles && <RowFilesDialog row={rowFiles} disabled={rec?.status === 'CANCELLED'} canEdit={rec?.status !== 'CANCELLED'} onDismiss={() => setRowFiles(null)} />}
+        rowExtra={(row) => (row.id ? <button type="button" className="btn btn-small" onClick={(e) => setRowFiles({ row, opener: e.currentTarget })} aria-label={`Files of row ${row.description}`}><Icon name="erp.action.attach" size={16} />{t('sampleRequests.files')}</button> : null)} />
+      {rowFiles && <RowFilesDialog row={rowFiles.row} opener={rowFiles.opener} disabled={rec?.status === 'CANCELLED'} canEdit={rec?.status !== 'CANCELLED'} onDismiss={() => setRowFiles(null)} />}
     </div>
   );
   return (
     <ObjectPage type="sample_request" id={id} query={query} title={t('sampleRequests.request')} section="Administration &rsaquo; Reference" listLabel="Sample Material Requests" listPath="/admin/sample-requests"
       heading={(r) => r.docNo ?? `Draft request #${r.id}`} subtitle={(r) => r.title}
-      chips={(r) => [{ status: r.status, label: r.status === 'DRAFT' ? 'Draft' : r.status === 'SUBMITTED' ? 'Submitted' : 'Cancelled' }, ...(r.approval && r.status !== 'CANCELLED' ? [r.approval.status === 'SUBMITTED' ? { status: 'IN_REVIEW', label: `Awaiting ${r.approval.chain[r.approval.currentStep - 1].replace('|', ' or ')}` } : { status: r.approval.status === 'CANCELLED' ? 'CANCELLED' : r.approval.status, label: APPROVAL_LABEL[r.approval.status] }] : [])]}
+      chips={(r) => [{ status: r.status, label: r.status === 'DRAFT' ? 'Draft' : r.status === 'SUBMITTED' ? 'Submitted' : 'Cancelled' }, ...(r.approval && r.status !== 'CANCELLED' ? [r.approval.status === 'SUBMITTED' ? { status: 'IN_REVIEW', label: `Awaiting ${r.approval.chain[r.approval.currentStep - 1].split('|').join(' ' + t('sampleRequests.or') + ' ')}` } : { status: r.approval.status === 'CANCELLED' ? 'CANCELLED' : r.approval.status, label: APPROVAL_LABEL[r.approval.status] }] : [])]}
       figures={(r) => [{ label: 'Total (₹)', value: showMoney(r.total) }, { label: 'Items', value: r.lineCount }, { label: 'Required by', value: formatBusinessDate(r.requiredBy) }, { label: 'Project / site', value: `${r.projectCode}${r.siteCode ? ` / ${r.siteCode}` : ''}` }]}
       meta={(r) => [{ label: t('sampleRequests.version'), value: r.version }, { label: 'Requested by', value: r.requestedBy }, { label: 'Request date', value: formatBusinessDate(r.docDate) }, { label: 'Created', value: formatDateTime(r.createdAt) }, ...(r.submittedAt ? [{ label: 'Submitted', value: formatDateTime(r.submittedAt) }] : []), { label: 'Priority', value: r.priority === 'URGENT' ? 'Urgent' : 'Normal' }]}
       renderDetails={details} renderLines={lines} attachmentEntity="sample_request" onAction={onAction} onEdit={onEdit} onBack={onBack} navigate={navigateTo} />

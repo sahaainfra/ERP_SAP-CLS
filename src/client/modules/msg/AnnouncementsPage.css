@@ -63,7 +63,7 @@
   white-space: pre-wrap;
 }
 
-@media (max-width: 37.5rem) {
+@media (width < 600px) {
   [data-testid="announcements"] .an-filters .field,
   [data-testid="announcements"] .an-filters :is(select, button) {
     flex: 1 1 100%;

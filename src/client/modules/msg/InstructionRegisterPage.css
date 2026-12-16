@@ -29,7 +29,7 @@
   gap: .5rem 1.5rem;
 }
 
-@media (max-width: 37.5rem) {
+@media (width < 600px) {
   [data-testid="instruction-register"] .ir-filters .field {
     flex: 1 1 100%;
   }

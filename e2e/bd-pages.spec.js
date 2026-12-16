@@ -154,7 +154,7 @@ test('FR-103 P263 business development: the figures the server\'s, the filters i
   await expect(page.getByTestId('tile-open')).toHaveText(String(d.tiles.openCount));
   // the drill-down: the list of the stage
   await page.getByTestId('bd-by-stage').locator('[data-stage="PRE_BID"] a').click();
-  await expect(page).toHaveURL(/\/bd\/opportunities\?.*filter\[stage\]=PRE_BID/);
+  await expect(page).toHaveURL(url => url.pathname === '/bd/opportunities' && url.searchParams.get('filter[stage]') === 'PRE_BID');
   await expect(listRows(page, 'opportunities')).toHaveCount(1);
   await denied(browser, info, g.c, 'EMP', `${g.u.bd1}-e`, '/bd', 'bd.forecast.view');
   expect(errors).toEqual([]);

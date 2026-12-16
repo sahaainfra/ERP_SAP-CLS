@@ -195,4 +195,8 @@ export default {
     "formDialog.cancel": "రద్దు చేయండి",
     "formDialog.reasonRequiredMin5": "కారణం (తప్పనిసరి, కనీసం 5 అక్షరాలు)",
     "formDialog.saving": "సేవ్ చేస్తోంది...",
+    "ui.pageTitle": "{title} - నిర్వహణ - ERP",
+    "ui.genericFailure": "ఏదో తప్పు జరిగింది. మళ్లీ ప్రయత్నించండి.",
+    "ui.correctFields": "దయచేసి గుర్తించిన ఫీల్డ్‌లను సరిచేయండి.",
+    "ui.loading": "{what} లోడ్ అవుతోంది",
 };

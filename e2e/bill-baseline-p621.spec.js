@@ -1,3 +1,4 @@
+import { auditEvidence } from './output.js';
 import { test, expect } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { open } from './hse-helpers.js';
@@ -5,8 +6,8 @@ import { certWorld } from './ctr-fixture.js';
 
 // Parts 22.04 and 22.03: the baseline of P621–P625.
 
-// One-off capture of P621–P625 as they stood before the page work, kept for the audit report (not in a config's testMatch).
-const dir = 'audit-reports/p621-p625/baseline';
+// Keep the original audit captures unchanged when this spec runs in CI.
+const dir = auditEvidence('p621-p625/baseline');
 const small = (page) => page.evaluate(() => [...document.querySelectorAll('main a, main button, main input, main select, main summary')].filter((e) => e.getClientRects().length).map((e) => { const b = e.getBoundingClientRect(); return [b.width, b.height]; }).filter(([wd, h]) => wd < 44 || h < 44).length);
 const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const log = (info, s) => console.log(`${info.project.name} ${s}`);

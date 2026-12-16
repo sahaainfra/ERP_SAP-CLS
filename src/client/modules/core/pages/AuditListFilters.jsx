@@ -1,3 +1,4 @@
+import Truncate from '../../../platform/design/Truncate.jsx';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useT } from '../../../platform/i18n/index.js';
 import './AuditListFilters.css';
@@ -15,11 +16,11 @@ export default function AuditListFilters({ children }) {
   }, []);
   if (!phone) return children;
   return <>
-    <button type="button" className="btn" aria-haspopup="dialog" onClick={() => sheet.current.showModal()}>{t('listReport.filters')}</button>
+    <button type="button" className="btn" aria-haspopup="dialog" onClick={() => sheet.current.showModal()}><Truncate text={t('listReport.filters')} /></button>
     <dialog className="dialog audit-filter-sheet" ref={sheet} aria-labelledby={title}>
       <h2 id={title}>{t('listReport.filters')}</h2>
       {children}
-      <form method="dialog"><button className="btn btn-primary">{t('listReport.done')}</button></form>
+      <form method="dialog"><button className="btn btn-primary"><Truncate text={t('listReport.done')} /></button></form>
     </dialog>
   </>;
 }

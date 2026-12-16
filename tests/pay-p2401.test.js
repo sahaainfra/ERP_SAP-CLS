@@ -63,8 +63,11 @@ test('AC-01 components, structures, statutory parameters and assignments configu
   const a2 = await call(U.pay, 'POST', '/assignments', { employeeId: e1, structureId: sid, ctcAnnual: 720000, effectiveFrom: '2026-08-01', reason: 'Annual increment' }); assert.equal(a2.status, 201, JSON.stringify(a2.json)); assert.equal(a2.json.data.kind, 'REVISION'); assert.equal(a2.json.data.incrementPct, 20);
   const g2 = a2.json.data.breakup.fullGross; assert.equal((await call(U.pay, 'POST', `/assignments/${a2.json.data.id}/submit`)).status, 202); inst = r.wf('pay_assignments', a2.json.data.id);
   assert.equal((await call(U.pay, 'GET', `/assignments/${a2.json.data.id}`)).json.data.can.approve, false, 'the maker does not approve'); assert.equal((await r.act(U.hr, inst)).status, 200); assert.equal((await r.act(U.cfo, inst)).status, 200);
-  const x2 = (await call(U.pay, 'GET', `/assignments/${a2.json.data.id}`)).json.data; const months = []; for (let m = '2026-08'; m < todayIST().slice(0, 7); m = `${m.slice(0, 4)}-${String(Number(m.slice(5)) + 1).padStart(2, '0')}`) months.push(m);
-  assert.equal(new Set(x2.arrearLines.map((l) => l.month)).size, months.length); assert.ok(Math.abs(x2.arrears - Math.round((g2 - g1) * months.length * 100) / 100) <= months.length, `arrears ${x2.arrears} for ${months.length} month(s) of ${g2 - g1}`);
+  const x2 = (await call(U.pay, 'GET', `/assignments/${a2.json.data.id}`)).json.data;
+  // Count full months since the August revision, including year rollovers.
+  const [year, month] = todayIST().split('-').map(Number);
+  const months = Math.max(0, (year - 2026) * 12 + month - 8);
+  assert.equal(new Set(x2.arrearLines.map((l) => l.month)).size, months); assert.ok(Math.abs(x2.arrears - Math.round((g2 - g1) * months * 100) / 100) <= months, `arrears ${x2.arrears} for ${months} month(s) of ${g2 - g1}`);
   assert.equal((await call(U.pay, 'GET', `/assignments/${a1.json.data.id}`)).json.data.effectiveTo, '2026-07-31'); assert.equal(r.events('pay.assignment.approved').at(-1).arrears, x2.arrears);
   const ar = (await call(U.pay, 'GET', `/arrears?employeeId=${e1}`)).json.data; assert.equal(ar.length, x2.arrearLines.length);
   // a senior grade goes to the director as well

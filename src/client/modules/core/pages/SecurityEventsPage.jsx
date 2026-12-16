@@ -1,3 +1,6 @@
+import { EmptyState } from '../../../platform/feedback/states.jsx';
+import './setup.css';
+import Truncate from '../../../platform/design/Truncate.jsx';
 import AuditListFilters from './AuditListFilters.jsx';
 import { useAuditListLocation, useAuditPageBounds } from './useAuditListLocation.js';
 import { formatDateTime, toCsv } from '../../../platform/format.js';
@@ -28,7 +31,7 @@ export default function SecurityEventsPage() {
     downloadCsv('security-events.csv', toCsv(headers, values), undefined, values.length);
   };
   return (
-    <section className="audit-list" aria-labelledby="page-title">
+    <section data-setup-page="" className="audit-list" aria-labelledby="page-title">
       <nav aria-label={tt('securityEvents.breadcrumb')} className="breadcrumb">{tt('securityEvents.administrationSecurityEvents')}</nav>
       <PageHeader id="page-title" title={tt('securityEvents.securityEvents2')} subtitle={tt('securityEvents.whatHappenedThatMatters')} />
       {s && (
@@ -53,11 +56,11 @@ export default function SecurityEventsPage() {
           <label className="field field-inline"><span>{tt('securityEvents.from')}</span><input type="date" aria-label={tt('securityEvents.fromDate')} value={from} onChange={(e) => set('from', e.target.value)} /></label>
           <label className="field field-inline"><span>{tt('securityEvents.to')}</span><input type="date" aria-label={tt('securityEvents.toDate')} value={to} onChange={(e) => set('to', e.target.value)} /></label>
         </AuditListFilters>
-        <button type="button" className="btn" disabled={rows.length === 0} onClick={exportPage}>{tt('securityEvents.exportCsv')}</button>
+        <button type="button" className="btn" disabled={rows.length === 0} onClick={exportPage}><Truncate text={tt('securityEvents.exportCsv')} /></button>
       </div>
       {list.isPlaceholderData && <p role="status">{common('loading')}</p>}
-      <QueryState query={list} what="the security events" permission="core.security.view" />
-      {list.data && !list.isPlaceholderData && rows.length === 0 && <div className="state"><h2>{tt('securityEvents.noEvents')}</h2><p>{tt('securityEvents.nothingMatchesThoseFilters')}</p></div>}
+      <QueryState query={list} what={tt('ui.theSecurityEvents')} permission="core.security.view" />
+      {list.data && !list.isPlaceholderData && rows.length === 0 && <EmptyState title={tt('securityEvents.noEvents')} message={tt('securityEvents.nothingMatchesThoseFilters')} />}
       {rows.length > 0 && (
         <>
           <div className="table-wrap" role="region" aria-label={tt('securityEvents.securityEvents')} tabIndex={0}>
@@ -67,12 +70,12 @@ export default function SecurityEventsPage() {
               <tbody>
                 {rows.map((e) => (
                   <tr key={e.id} data-testid={`security-${e.id}`}>
-                    <td data-label="When">{formatDateTime(e.at)}</td>
-                    <td data-label="Severity"><span className={`chip ${SEVERITY[e.severity][0]}`}>{SEVERITY[e.severity][1]}</span></td>
-                    <td data-label="Type"><code>{e.type}</code></td>
-                    <td data-label="Person">{e.username ?? ''}</td>
-                    <td data-label="Address">{e.ip ?? ''}</td>
-                    <td data-label="Details">{detailText(e.details)}{e.correlationId ? <> <span className="muted small">({e.correlationId.slice(0, 8)})</span></> : null}</td>
+                    <td data-label={tt('securityEvents.when')}>{formatDateTime(e.at)}</td>
+                    <td data-label={tt('securityEvents.severity')}><span className={`chip ${SEVERITY[e.severity][0]}`}>{SEVERITY[e.severity][1]}</span></td>
+                    <td data-label={tt('securityEvents.type')}><code>{e.type}</code></td>
+                    <td data-label={tt('securityEvents.person')}>{e.username ?? ''}</td>
+                    <td data-label={tt('securityEvents.address')}>{e.ip ?? ''}</td>
+                    <td data-label={tt('securityEvents.details')}>{detailText(e.details)}{e.correlationId ? <> <span className="muted small">({e.correlationId.slice(0, 8)})</span></> : null}</td>
                   </tr>
                 ))}
               </tbody>

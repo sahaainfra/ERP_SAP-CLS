@@ -48,7 +48,7 @@ async function world(request, code) {
 
 test('AC-01 receivables with ageing; a receipt with deductions set against the oldest invoices; the collections worklist and a follow-up with a promise', async ({ browser, request }, info) => {
   test.setTimeout(240_000);
-  const phone = info.project.name === 'mobile'; const w = await world(request, phone ? 'ARM' : 'ARD');
+  const phone = info.project.name === 'mobile'; const w = await world(request, `AR${info.project.name[0].toUpperCase()}`);
   const fin = await as(browser, info, { user: w.fin, roles: 'FINEX', company: w.company });
   await fin.page.goto('/finance/receivables');
   await expect(fin.page.getByTestId('ar-total-open')).toContainText('2,00,600');
@@ -81,9 +81,10 @@ test('AC-01 receivables with ageing; a receipt with deductions set against the o
   await shot(pm.page, info, 'collections-follow-up');
   await pm.page.getByTestId(`ar-follow-${w.inv[1]}`).click();
   await pm.page.getByTestId('ar-fu-notes').fill('Spoke to the Executive Engineer; the balance is in the next cheque run');
-  await pm.page.getByTestId('ar-fu-promise').fill('2026-12-15');
+  const promiseDate = new Date(Date.now() + 86_400_000 + 5.5 * 3_600_000).toISOString().slice(0, 10);
+  await pm.page.getByTestId('ar-fu-promise').fill(promiseDate);
   await pm.page.getByTestId('ar-fu-save').click();
-  await expect(pm.page.getByTestId('ar-followups')).toContainText('2026-12-15');
+  await expect(pm.page.getByTestId('ar-followups')).toContainText(promiseDate);
   if (phone) await noOverflow(pm.page);
   await pm.page.goto('/finance/collections?tab=ageing');
   await expect(pm.page.getByTestId('ar-ageing-row').first()).toBeVisible();

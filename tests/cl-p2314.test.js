@@ -1,5 +1,6 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { todayIST } from '../src/shared/dates.js';
 import { ready as qaReady, as, fill, key, U as QU } from './qa-helpers.js';
 import { glOf } from '../src/server/modules/fin/index.js';
 import { cashFlowOf, frameOf } from '../src/server/modules/fin/periodclose.js';
@@ -45,7 +46,7 @@ test('AC-01 statements tied to the ledger; the month closed through its checklis
   const ytd = (await w.call(U.cfo, 'GET', '/statements?period=2026-10&basis=YTD&statement=CF')).json.data; assert.equal(ytd.cashFlow.net, 1150000); assert.equal(ytd.cashFlow.reconciled, true);
   assert.equal((await w.call(U.se, 'GET', '/statements?period=2026-10')).status, 403);
   // the close of October: started by the accounts manager; T-01 a mandatory task open blocks it
-  assert.equal((await w.call(U.acc, 'POST', '/periods', { period: '2026-12' })).status, 400, 'a month not ended');
+  assert.equal((await w.call(U.acc, 'POST', '/periods', { period: todayIST().slice(0, 7) })).status, 400, 'a month not ended');
   const c = await w.call(U.acc, 'POST', '/periods', { period: '2026-10' }); assert.equal(c.status, 201, JSON.stringify(c.json)); let cl = c.json.data; assert.equal(cl.tasks.length, 10);
   assert.equal((await w.call(U.acc, 'POST', '/periods', { period: '2026-10' })).status, 409);
   const sub = await w.call(U.acc, 'POST', `/periods/${cl.id}/submit`); assert.equal(sub.status, 422, 'T-01: mandatory tasks open'); assert.match(sub.json.error.message, /mandatory tasks are open/);

@@ -445,9 +445,13 @@ test('FR-06 a change takes effect at once on the instance that made it and withi
 });
 
 /** A calendar day in India, n days from today: the test is about dates, so it must not depend on the day it is run. */
-const day = (n) => new Date(Date.now() + 5.5 * 3_600_000 + n * 86_400_000).toISOString().slice(0, 10);
 test('FR-03 an assignment can be dated: it applies from its start date and not after its end date', async () => {
   const app = await boot();
+  // Start the identity clock on the same day as the assignment fixture.
+  // Jumping from October to the March CI date also ages the new password.
+  const start = Date.now();
+  app.clock.t = start;
+  const day = (n) => new Date(start + 5.5 * 3_600_000 + n * 86_400_000).toISOString().slice(0, 10);
   const sys = await app.as('sysadmin', ['SYSADM']);
   const it = await app.as('indu', ['ITADM']);
   const dir = await app.as('dina', ['DIR']);

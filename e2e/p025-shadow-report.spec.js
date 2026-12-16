@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { isolatedCompany } from './fixtures.js';
 import { evidence } from './output.js';
-import { menu } from './shell-helpers.js';
+import { menu, openSecondaryActions } from './shell-helpers.js';
 import { readFile } from 'node:fs/promises';
 
 const path = '/admin/formulas/shadow';
@@ -37,7 +37,9 @@ test('P025 invalid cases stay in the draft and mark the field', async ({ page, r
   const cases = page.getByTestId('cmp-cases');
   const submit = page.getByRole('button', { name: 'Compare', exact: true });
   await expect(submit).toBeEnabled();
+  await openSecondaryActions(page);
   expect((await page.getByRole('link', { name: 'Back to the registry' }).boundingBox()).height).toBeGreaterThanOrEqual(44);
+  if (page.viewportSize().width < 600) await page.keyboard.press('Escape');
   await expect(page.getByTestId('live-empty')).toBeVisible();
   await page.screenshot({ path: evidence('docs/erp/screenshots/p025/form-' + info.project.name + '.png') });
   await cases.fill('[null]');
@@ -105,6 +107,7 @@ test('P025 formula versions, direct links and navigation follow role and flag', 
       await expect(tab.getByTestId('cmp-candidate').locator('option[value="1"]')).toHaveCount(1);
       await tab.getByTestId('cmp-candidate').selectOption('1');
       await expect(tab.getByTestId('live-empty')).toBeVisible();
+      await openSecondaryActions(tab);
       await expect(tab.getByRole('link', { name: 'Back to the registry' })).toHaveAttribute('href', '/admin/formulas');
     }
     await expect((await menu(tab)).locator('a[href="' + path + '"]')).toHaveCount(role === 'PM' ? 0 : 1);

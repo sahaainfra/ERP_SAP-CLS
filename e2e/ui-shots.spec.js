@@ -29,7 +29,9 @@ for (const route of routes) {
   slugs.add(slug);
 
   test(`capture ${route}`, async ({ page }, info) => {
-    test.setTimeout(90_000);
+    // The complete guide is over 90,000 pixels tall on desktop.
+    const guide = route === '/admin/architecture';
+    test.setTimeout(guide ? 180_000 : 90_000);
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.addInitScript((user) => {
@@ -39,11 +41,37 @@ for (const route of routes) {
     const settled = trackPageRequests(page);
     await page.goto(route);
     await expect.poll(settled, { timeout: 30_000 }).toEqual([]);
+    // The guide appends sections over several frames after its last request.
+    if (guide) {
+      await expect(page.locator('.architecture-report [aria-busy="true"]')).toHaveCount(0, { timeout: 30_000 });
+    }
+    // For full-page capture, include phone cards that Chromium would leave unpainted.
+    if (route === '/admin/operations/schedules') {
+      await page.addStyleTag({ content: '.schedule-page .plain-grid tbody tr { content-visibility: visible; }' });
+    }
     await page.evaluate(() => document.fonts.ready);
-    await page.screenshot({
-      path: join('reports', 'ui-shots', tag, info.project.name, `${slug}.png`),
-      fullPage: true, animations: 'disabled', caret: 'hide',
-    });
+    const folder = join('reports', 'ui-shots', tag, info.project.name);
+    const options = { animations: 'disabled', caret: 'hide' };
+    await page.screenshot({ ...options, path: join(folder, `${slug}.png`), fullPage: !guide });
+    if (guide) {
+      // A single bitmap leaves deferred sections blank. Keep the original
+      // viewport above, then scroll through the whole document at the same
+      // width. Overlap captures so fixed navigation never conceals a line.
+      const height = 4500;
+      await page.setViewportSize({ width: page.viewportSize().width, height });
+      let previous = -1;
+      for (let part = 1; ; part++) {
+        const { top, end } = await page.evaluate(async () => {
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+          return { top: scrollY, end: scrollY + innerHeight >= document.documentElement.scrollHeight - 1 };
+        });
+        expect(top, 'The guide must advance between captures').toBeGreaterThan(previous);
+        await page.screenshot({ ...options, path: join(folder, slug, `part-${String(part).padStart(3, '0')}.png`) });
+        if (end) break;
+        previous = top;
+        await page.evaluate(step => scrollBy({ top: step, behavior: 'instant' }), height - 750);
+      }
+    }
     expect(errors).toEqual([]);
     await expect(page.locator('[data-testid="page-crashed"], [data-testid="page-load-failed"]')).toHaveCount(0);
   });

@@ -1,3 +1,7 @@
+import { Skeleton } from '../../../platform/feedback/states.jsx';
+import CollectionTable from '../components/CollectionTable.jsx';
+import './setup.css';
+import Truncate from '../../../platform/design/Truncate.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useArchitecture } from '../api/index.js';
 import Markdown from '../../../platform/Markdown.jsx';
@@ -8,7 +12,56 @@ import { useT } from '../../../platform/i18n/index.js';
 
 import './architecture-page.css';
 
-const SKELETON = [0, 1, 2, 3, 4];
+const modulesFields = [
+  { key: 'code', label: 'architecture.module' },
+  { key: 'name', label: 'architecture.name' },
+  { key: 'routePrefix', label: 'architecture.apiPrefix' },
+  { key: 'resources', label: 'architecture.resources' },
+  { key: 'tables', label: 'architecture.tables' },
+  { key: 'status', label: 'architecture.status', type: 'status' },
+];
+const codesFields = [
+  { key: 'code', label: 'architecture.code' },
+  { key: 'status', label: 'architecture.http', type: 'number' },
+  { key: 'meaning', label: 'architecture.meaning' },
+  { key: 'action', label: 'architecture.whatToDo' },
+];
+
+// Keep the browser responsive while laying out the long guide. Split only at
+// section boundaries outside fenced code, preserving the shared Markdown parser.
+function Guide({ source, children }) {
+  const t = useT('core');
+  const parts = useMemo(() => {
+    const result = [];
+    let start = 0;
+    let fenced = false;
+    for (const match of source.matchAll(/^```|^## /gm)) {
+      if (match[0] === '```') fenced = !fenced;
+      else if (!fenced && match.index - start >= 16000) {
+        result.push(<Markdown key={start} source={source.slice(start, match.index)} />);
+        start = match.index;
+      }
+    }
+    result.push(<Markdown key={start} source={source.slice(start)} />);
+    return result;
+  }, [source]);
+  const [count, setCount] = useState(1);
+  const ready = count >= parts.length;
+  useEffect(() => {
+    if (ready) {
+      // A link may have been followed before its section was mounted.
+      const id = window.location.hash.slice(1);
+      if (id) document.getElementById(id)?.scrollIntoView();
+      return undefined;
+    }
+    const frame = requestAnimationFrame(() => setCount(n => n + 1));
+    return () => cancelAnimationFrame(frame);
+  }, [count, ready]);
+  return <>
+    {parts.slice(0, count)}
+    {ready ? children : <Skeleton rows={3} label={t('architecture.loadingTheArchitectureGuide')} />}
+  </>;
+}
 
 function Problem({ title, children, error, onRetry }) {
   const t = useT('core');
@@ -17,7 +70,7 @@ function Problem({ title, children, error, onRetry }) {
       <h2>{title}</h2>
       {children}
       {error?.correlationId && <p className="muted">{t('architecture.correlationId')}{' '}<code>{error.correlationId}</code></p>}
-      {onRetry && <button type="button" className="btn" onClick={onRetry}>{t('architecture.tryAgain')}</button>}
+      {onRetry && <button type="button" className="btn" onClick={onRetry}><Truncate text={t('architecture.tryAgain')} /></button>}
     </div>
   );
 }
@@ -44,8 +97,8 @@ export default function ArchitecturePage() {
   };
 
   useEffect(() => {
-    document.title = 'Architecture & API Conventions - Technical Console - ERP';
-  }, []);
+    document.title = t('architecture.pageTitle');
+  }, [t]);
 
   const contents = useMemo(
     () => (d ? parseMarkdown(d.markdown).filter((b) => b.t === 'heading' && b.level === 2).map((b) => ({ text: headingText(b), id: slug(headingText(b)) })) : []),
@@ -87,9 +140,7 @@ export default function ArchitecturePage() {
     }
   } else if (!d) {
     body = (
-      <div className="skeleton" role="status" aria-busy="true" aria-label={t('architecture.loadingTheArchitectureGuide')}>
-        {SKELETON.map((i) => <div key={i} className="skeleton-row" />)}
-      </div>
+      <Skeleton rows={5} label={t('architecture.loadingTheArchitectureGuide')} />
     );
   } else {
     body = (
@@ -104,70 +155,62 @@ export default function ArchitecturePage() {
           </ul>
         </nav>
 
-        <Markdown source={d.markdown} />
-
-        <h2 id="modules-in-this-installation">{t('architecture.modulesInThisInstallation')}</h2>
-        <p>{t('architecture.moduleCount', { count: d.modules.length })}</p>
-        {d.modules.length > 0 && <div className="table-wrap">
-          <table aria-labelledby="modules-in-this-installation" data-testid="modules-table">
-            <thead><tr><th>{t('architecture.module')}</th><th>{t('architecture.name')}</th><th>{t('architecture.apiPrefix')}</th><th>{t('architecture.resources')}</th><th>{t('architecture.tables')}</th><th>{t('architecture.status')}</th></tr></thead>
-            <tbody>
-              {d.modules.map((m) => (
+        <Guide source={d.markdown}>
+          <h2 id="modules-in-this-installation">{t('architecture.modulesInThisInstallation')}</h2>
+          <p>{t('architecture.moduleCount', { count: d.modules.length })}</p>
+          {d.modules.length > 0 && <CollectionTable t={t} title={t('architecture.modulesInThisInstallation')} rows={d.modules}
+            fields={modulesFields} labelledBy="modules-in-this-installation" testId="modules-table">
+            {(m) => (
                 <tr key={m.code}>
-                  <td data-label="Module"><code>{m.code}</code></td>
-                  <td data-label="Name">{m.name}</td>
-                  <td data-label="API prefix"><code>{m.routePrefix}</code></td>
-                  <td data-label="Resources">{m.resources.join(', ')}</td>
-                  <td data-label="Tables">{m.tables.join(', ')}</td>
-                  <td data-label="Status">{m.status}</td>
+                  <td data-label={t('architecture.module')}><code>{m.code}</code></td>
+                  <td data-label={t('architecture.name')}><Truncate text={m.name} /></td>
+                  <td data-label={t('architecture.apiPrefix')}><code>{m.routePrefix}</code></td>
+                  <td data-label={t('architecture.resources')}>{m.resources.join(', ')}</td>
+                  <td data-label={t('architecture.tables')}>{m.tables.join(', ')}</td>
+                  <td data-label={t('architecture.status')}>{m.status}</td>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>}
+              )}
+          </CollectionTable>}
 
-        <h2 id="error-codes">{t('architecture.errorCodes')}</h2>
-        <div className="toolbar">
-          <label className="field field-inline">
-            <span>{t('architecture.filterErrorCodes')}</span>
-            <input ref={search} type="search" placeholder={t('architecture.filterByCodeStatus')} value={filter} onChange={(e) => setFilter(e.target.value)} />
-          </label>
-          <button type="button" className="btn" onClick={exportCodes} disabled={codes.length === 0}>{t('architecture.exportCsv')}</button>
-        </div>
-        <p role="status" aria-atomic="true">{t('architecture.codeCount', { shown: codes.length, total: d.errorCodes.length })}</p>
-        {codes.length === 0 ? (
-          <div className="state">
-            <h3>{t(d.errorCodes.length ? 'architecture.noErrorCodeMatches' : 'architecture.emptyCatalog')}</h3>
-            {d.errorCodes.length > 0 && <button type="button" className="btn" onClick={() => { setFilter(''); search.current?.focus(); }}>{t('architecture.clearFilter')}</button>}
+          <h2 id="error-codes">{t('architecture.errorCodes')}</h2>
+          <div className="toolbar">
+            <label className="field field-inline">
+              <span>{t('architecture.filterErrorCodes')}</span>
+              <input ref={search} type="search" placeholder={t('architecture.filterByCodeStatus')} value={filter} onChange={(e) => setFilter(e.target.value)} />
+            </label>
+            <button type="button" className="btn" onClick={exportCodes} disabled={codes.length === 0}><Truncate text={t('architecture.exportCsv')} /></button>
           </div>
-        ) : (
-          <div className="table-wrap">
-            <table aria-labelledby="error-codes" data-testid="error-codes-table">
-              <thead><tr><th>{t('architecture.code')}</th><th>{t('architecture.http')}</th><th>{t('architecture.meaning')}</th><th>{t('architecture.whatToDo')}</th></tr></thead>
-              <tbody>
-                {codes.map((e) => (
+          <p role="status" aria-atomic="true">{t('architecture.codeCount', { shown: codes.length, total: d.errorCodes.length })}</p>
+          {codes.length === 0 ? (
+            <div className="state">
+              <h3>{t(d.errorCodes.length ? 'architecture.noErrorCodeMatches' : 'architecture.emptyCatalog')}</h3>
+              {d.errorCodes.length > 0 && <button type="button" className="btn" onClick={() => { setFilter(''); search.current?.focus(); }}><Truncate text={t('architecture.clearFilter')} /></button>}
+            </div>
+          ) : (
+            <CollectionTable t={t} title={t('architecture.errorCodes')} rows={codes}
+              fields={codesFields} labelledBy="error-codes" testId="error-codes-table">
+              {(e) => (
                   <tr key={e.code}>
-                    <td data-label="Code"><code>{e.code}</code></td>
-                    <td data-label="HTTP">{e.status}</td>
-                    <td data-label="Meaning">{e.meaning}</td>
-                    <td data-label="What to do">{e.action}</td>
+                    <td data-label={t('architecture.code')}><code>{e.code}</code></td>
+                    <td data-label={t('architecture.http')}>{e.status}</td>
+                    <td data-label={t('architecture.meaning')}><Truncate text={e.meaning} lines={2} /></td>
+                    <td data-label={t('architecture.whatToDo')}><Truncate text={e.action} lines={2} /></td>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                )}
+            </CollectionTable>
+          )}
 
-        <h2 id="pagination-contract">{t('architecture.paginationContract')}</h2>
-        <p>{t('architecture.maximumPageSize')}{' '}<strong>{d.pagination.limits.maxPageSize}</strong>{t('architecture.defaultQueryParameters', { defaultPageSize: d.pagination.limits.defaultPageSize ?? '' })}</p>
-        <ul>{d.pagination.request.map((r) => <li key={r}>{r}</li>)}</ul>
-        <p>{t('architecture.response')}{' '}<code>{d.pagination.response}</code></p>
+          <h2 id="pagination-contract">{t('architecture.paginationContract')}</h2>
+          <p>{t('architecture.maximumPageSize')}{' '}<strong>{d.pagination.limits.maxPageSize}</strong>{t('architecture.defaultQueryParameters', { defaultPageSize: d.pagination.limits.defaultPageSize ?? '' })}</p>
+          <ul>{d.pagination.request.map((r) => <li key={r}>{r}</li>)}</ul>
+          <p>{t('architecture.response')}{' '}<code>{d.pagination.response}</code></p>
+        </Guide>
       </>
     );
   }
 
   return (
-    <section className="architecture-report" aria-labelledby="page-title">
+    <section data-setup-page="" className="architecture-report" aria-labelledby="page-title">
       <nav aria-label={t('architecture.breadcrumb')} className="breadcrumb">{t('architecture.administrationTechnicalConsoleArchitecture')}</nav>
       <PageHeader titleProps={{ ref: title, tabIndex: -1 }} id="page-title" title={t('architecture.architectureApiConventionsGuide')} subtitle={t('architecture.forDevelopersAndAdministrators')} />
       {body}

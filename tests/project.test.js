@@ -1,3 +1,4 @@
+import { scenarioDay } from './helpers/scenario_day.mjs';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import '../src/server/modules/registry.js';
@@ -943,7 +944,8 @@ test('AC-01 the activation by the project director and the director; the lifecyc
   const h = (await t.call(pcm, 'GET', `/projects/${p.id}/history`)).json.data; assert.ok(h.approvals.length > 6 && h.audit.length > 6);
 });
 
-test('BR-02 the contract terms of a live project change only by an approved amendment; milestones and health; roles, isolation, another company, the flag', async () => {
+test('BR-02 the contract terms of a live project change only by an approved amendment; milestones and health; roles, isolation, another company, the flag', async (ctx) => {
+  scenarioDay(ctx, '2026-11-25');
   const t = await setup();
   const p0 = (await t.call(pcm, 'POST', '/projects', t.wizard())).json.data; const p = await activate(t, pcm, p0.id);
   // a draft is edited freely; a live project keeps its contract terms

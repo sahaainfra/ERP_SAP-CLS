@@ -1,7 +1,8 @@
+import '../core/pages/setup.css';
 import { useEffect, useState } from 'react';
 import Icon from '../../platform/design/Icon.jsx';
 import { EmptyState } from '../../platform/feedback/states.jsx';
-import { useLayout } from '../../platform/device/layout.js';
+import { useMedia } from '../../platform/list/Toolbar.jsx';
 import { ConversationList, ConversationView, Details, VIEWS, chatWindows } from '../../platform/messages/Chat.jsx';
 import { navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
@@ -9,7 +10,7 @@ import { useT } from '../../platform/i18n/index.js';
 import './MessagesPage.css';
 
 // Messages (part 05.01, section 7.1): one list of conversations (direct, group, department, project, site, team, record-linked and the external threads of the gateway), one conversation with its composer and its details.
-// Three panes on a computer (list, conversation, details), two on a tablet (details open over the conversation), one on a phone (the list, then the conversation with a back button).
+// Details live below the desktop conversation or open over smaller screens.
 const fromUrl = () => Number(new URLSearchParams(window.location.search).get('c')) || null;
 // the chosen view (All, Unread, Teams...) is part of the address with the conversation, so a reload, a shared link or Back keeps it
 const VIEW_KEYS = VIEWS.map(([k]) => k);
@@ -27,7 +28,9 @@ const messageFromUrl = () => Number(new URLSearchParams(window.location.search).
 export default function MessagesPage({ session }) {
   const t = useT('msg');
   usePageTitle(t('messages.messages'));
-  const layout = useLayout();
+  const compact = useMedia('(width < 600px)');
+  const wide = useMedia('(width >= 1200px)');
+  const layout = compact ? 'phone' : wide ? 'desktop' : 'tablet';
   const [active, setActive] = useState(fromUrl);
   const [around, setAround] = useState(messageFromUrl);
   const [details, setDetails] = useState(null); // null: the default for the width (open on a computer, closed on a tablet and a phone)
@@ -44,18 +47,20 @@ export default function MessagesPage({ session }) {
   const showConv = !phone || Boolean(active);
   const detailsOpen = details ?? layout === 'desktop';
   const showDetails = Boolean(active) && detailsOpen;
+  const panel = showDetails && <Details id={active} session={session} onClose={() => setDetails(false)} onLeft={() => open(null)} />;
   return (
-    <section aria-labelledby="msg-title" className={`msg-app msg-${layout}`} data-testid="messages" data-layout={layout}>
+    <section data-setup-page="" aria-labelledby="msg-title" className={`msg-app msg-${layout}`} data-testid="messages" data-layout={layout}>
       <PageHeader id="msg-title" title={t('messages.messages')} actions={<><button type="button" className="btn btn-primary" onClick={() => navigateTo('/collab/messages/new')} data-testid="msg-new"><Icon name="erp.action.create" size={18} />{' '}{t('messages.new')}</button></>} />
       <div className="msg-panes">
         {showList && <div className="msg-pane msg-pane-list"><ConversationList activeId={active} onOpen={open} filters={filters} setFilters={changeFilters} session={session} /></div>}
         {showConv && (
           <div className="msg-pane msg-pane-conv">
             {active ? <ConversationView id={active} around={around} session={session} onBack={phone ? () => open(null) : undefined} onDetails={() => setDetails(!detailsOpen)} onPopOut={layout === 'desktop' ? () => { chatWindows.open(active); open(null); } : undefined} />
-              : <EmptyState title={t('messages.chooseAConversation')} message="Pick one from the list, or start a new one." action={{ label: 'New conversation', onClick: () => navigateTo('/collab/messages/new') }} />}
+              : <EmptyState title={t('messages.chooseAConversation')} message={t('ui.pickOneFromTheListOr')} action={{ label: t('ui.newConversation'), onClick: () => navigateTo('/collab/messages/new') }} />}
+            {layout === 'desktop' && panel}
           </div>
         )}
-        {showDetails && active && <div className={`msg-pane msg-pane-details${layout === 'desktop' ? '' : ' is-overlay'}`}><Details id={active} session={session} onClose={() => setDetails(false)} onLeft={() => open(null)} /></div>}
+        {showDetails && layout !== 'desktop' && <div className="msg-pane msg-pane-details is-overlay">{panel}</div>}
       </div>
     </section>
   );

@@ -35,7 +35,7 @@
   background: var(--erp-color-bg-surface-sunken);
 }
 
-@media (max-width: 37.5rem) {
+@media (width < 600px) {
   [data-testid="licence-register"] .lr-filters .field {
     flex: 1 1 100%;
   }

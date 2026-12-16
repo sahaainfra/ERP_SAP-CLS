@@ -1,4 +1,5 @@
 import { DatabaseSync } from 'node:sqlite';
+import { useSqliteClock } from './helpers/sqlite_clock.mjs';
 import { loadConfig } from '../src/server/platform/config/index.js';
 import { migrateUp } from '../src/server/platform/db/index.js';
 import { createApp } from '../src/server/app.js';
@@ -11,6 +12,7 @@ export function testConfig(overrides = {}) {
 export function memoryDb() {
   const db = new DatabaseSync(':memory:');
   db.exec('PRAGMA foreign_keys = ON;');
+  if (Object.hasOwn(Date, '__erpTestClock')) useSqliteClock(db);
   migrateUp(db);
   return db;
 }

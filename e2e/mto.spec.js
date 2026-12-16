@@ -122,7 +122,9 @@ test('AC-01 take-off and BBS sheets give quantities with revisions and deltas; t
   await qs.page.waitForURL((u) => Number(u.searchParams.get('id')) !== id);
   await expect(qs.page.getByTestId('takeoff')).toHaveAttribute('data-status', 'DRAFT');
   await qs.page.getByTestId('to-nos-1').fill('8'); await qs.page.getByTestId('to-save').click(); await expect(qs.page.getByTestId('to-note')).toBeVisible();
+  const delta = qs.page.waitForResponse(r => /\/est\/takeoffs\/\d+\/delta$/.test(new URL(r.url()).pathname));
   await qs.page.getByTestId('to-delta').click();
+  expect((await delta).ok()).toBe(true);
   await expect(qs.page.getByTestId('delta-row-B.1')).toHaveAttribute('data-change', 'CHANGED'); await expect(qs.page.getByTestId('delta-d-B.1')).toHaveText('+1.35');
   if (phone) await noOverflow(qs.page);
   await shot(qs.page, '03-revision-delta');

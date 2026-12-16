@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { isolatedCompany } from './fixtures.js';
-import { menu } from './shell-helpers.js';
+import { menu, openSecondaryActions } from './shell-helpers.js';
 import { DatabaseSync } from 'node:sqlite';
 
 test.use({ serviceWorkers: 'block' });
@@ -61,11 +61,15 @@ test('Operations Health: figures, objectives, alert rules, baseline; a forced er
   await expect(found).toContainText('core.ops.diagnostic');
   await expect(page.getByTestId('waterfall')).toBeVisible();
   const traceId = await page.getByTestId('waterfall').locator('p code').textContent();
-  const otlp = await page.request.get('/api/v1/core/ops/traces/' + traceId + '/otlp', { headers: headers('ITADM', companyId, 'e2e-health') });
-  expect(otlp.ok()).toBeTruthy();
+  // The background consumer can append spans at any time. Check the exact
+  // response used for the download, including the selected trace ID.
+  const path = '/api/v1/core/ops/traces/' + traceId + '/otlp';
+  const exporting = page.waitForResponse(response =>
+    response.request().method() === 'GET' && new URL(response.url()).pathname === path);
   const downloading = page.waitForEvent('download');
   await page.getByRole('button', { name: 'OTLP JSON' }).click();
-  const download = await downloading;
+  const [download, otlp] = await Promise.all([downloading, exporting]);
+  expect(otlp.ok()).toBeTruthy();
   expect(JSON.parse(await readFile(await download.path(), 'utf8'))).toEqual(await otlp.json());
   await noOverflow(page);
   expect(errors.filter((e) => !/500|Failed to load resource/.test(e))).toEqual([]);
@@ -95,6 +99,7 @@ test('Operations Health: SYSADM views but cannot act; a project manager has no a
   await open(page, 'SYSADM', '/admin/operations/health', companyId, 'e2e-sys');
   await expect(page.getByRole('heading', { name: 'Operations Health' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Force a test error' })).toBeDisabled();
+  await openSecondaryActions(page);
   await expect(page.getByRole('button', { name: 'Check alerts now' })).toBeDisabled();
 
   const pm = await context.newPage();
@@ -193,9 +198,11 @@ test('P015 ITADM can retry an alert check and acknowledge an open incident', asy
   });
   await open(page, 'ITADM', '/admin/operations/health', String(fixture.id));
   const check = page.getByRole('button', { name: 'Check alerts now' });
+  await openSecondaryActions(page);
   await check.click();
   await expect(page.locator('.ops-health > [role=alert]')).toBeVisible();
   fail = false;
+  await openSecondaryActions(page);
   await check.click();
   await expect(page.getByText('Alert check complete.')).toBeVisible();
   const row = page.getByTestId('alert-7001');

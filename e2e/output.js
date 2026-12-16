@@ -9,3 +9,7 @@ export const EVIDENCE_ROOT = process.env.ERP_E2E_OUT ?? 'reports/e2e-evidence';
 
 /** The path to write the evidence of a tracked docs/erp path to. */
 export const evidence = (trackedPath) => (process.env.ERP_E2E_WRITE_DOCS === '1' || !String(trackedPath).startsWith('docs/erp/') ? trackedPath : join(EVIDENCE_ROOT, String(trackedPath).slice('docs/erp/'.length)));
+
+// Billing and contracts audits also run inside CI. Keep the reviewed
+// baseline and result directories untouched during normal test runs.
+export const auditEvidence = (subdir) => join(EVIDENCE_ROOT, 'audit-reports', subdir);

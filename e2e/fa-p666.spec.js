@@ -18,9 +18,8 @@ const csvOf = async (page, root) => {
   if (!(await exports.getByRole('button', { name: 'CSV' }).isVisible())) await exports.locator('summary').click();
   const { text } = await download(page, exports.getByRole('button', { name: 'CSV' })); await page.keyboard.press('Escape'); return text;
 };
-const esc = (s) => s.replace(/[/.\-()]/g, '\\$&');
 // an asset: its number in the table; on a phone the card begins with it
-const asset = (root, x) => root.getByRole('link', { name: new RegExp(`^${esc(x.docNo)}(?![0-9_/-])`) });
+const asset = (root, x) => root.getByRole('link', { name: new RegExp(`^${RegExp.escape(x.docNo)}(?![0-9_/-])`) });
 const as = (browser, info, w, role, path) => open(browser, info, w.c, role, userOf(w, role), path);
 const later = () => { const d = new Date(`${iso(0).slice(0, 7)}-01T00:00:00Z`); d.setUTCMonth(d.getUTCMonth() + 2); return d.toISOString().slice(0, 7); };
 
@@ -116,7 +115,11 @@ test('P667 asset accounting: steps by grant and in the address; capitalising che
   await expect(page).not.toHaveURL(new RegExp(`period=${later()}`));
   await page.getByTestId('fa-period').fill(w.period);
   // posting is asked on the page; Not now gives the focus back and posts nothing
-  await page.getByTestId('fa-dep-run').click();
+  const run = page.getByTestId('fa-dep-run');
+  await expect(run).toContainText(w.period);
+  await run.focus();
+  await expect(run).toBeFocused();
+  await run.click();
   await expect(page.getByTestId('fa-ask').getByRole('heading')).toBeFocused();
   await page.getByTestId('fa-ask-cancel').click();
   await expect(page.getByTestId('fa-dep-run')).toBeFocused();

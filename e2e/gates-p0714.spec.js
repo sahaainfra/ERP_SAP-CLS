@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { evidence } from './output.js';
+import { openSecondaryActions } from './shell-helpers.js';
 
 // Development-header mode (port 3100). Part 07.14 (built in 166.6, ff.hr.p0714 ON in test): the workforce dashboard (the site cards first), the
 // programme gates, a gate's criteria reviewed on its page with their evidence, sign-off refused while a criterion is open, the PDF report, and a
@@ -75,6 +76,7 @@ test('T-G2 a gate page: evidence opens, a criterion is met or not met with a rea
   await expect(page.getByTestId('gate-blocked')).toContainText('still to do');
   if (info.project.name === 'mobile') expect(await noSidewaysScroll(page)).toBe(true);
   await shot(page, info, 'gate-g2-review', false);
+  await openSecondaryActions(page);
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('gate-report').click()]);
   expect(download.suggestedFilename()).toBe('gate-G2-report.pdf');
   expect(errors).toEqual([]);

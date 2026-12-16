@@ -1,3 +1,6 @@
+import { EmptyState } from '../../../platform/feedback/states.jsx';
+import './setup.css';
+import Truncate from '../../../platform/design/Truncate.jsx';
 import PlainTable from '../../../platform/list/TableTools.jsx';
 import { useEffect, useRef, useMemo, useState } from 'react';
 import { useActOnRequest, useChangeRequests, useCronPreview, useRequestScheduleChange, useSchedules } from '../api/index.js';
@@ -19,12 +22,12 @@ function Pending({ session }) {
     setMessage('');
     try {
       await act.mutateAsync({ id: r.id, action, comment: action === 'reject' ? 'Not approved' : 'Approved', version: r.version });
-      setMessage(`Request ${r.id} ${action === 'approve' ? 'approved and applied' : 'rejected'}.`);
+      setMessage(action === 'approve' ? t('approvals.appliedNotice', { id: r.id }) : t('approvals.rejectedNotice', { id: r.id }));
     } catch (err) {
       setMessage(errorInfo(err).form);
     }
   };
-  if (requests.isError) return <QueryState query={requests} what="pending schedule changes" permission="core.requests.view" />;
+  if (requests.isError) return <QueryState query={requests} what={t('ui.pendingScheduleChanges')} permission="core.requests.view" />;
   if (rows.length === 0 && !message) return null;
   return (
     <section aria-labelledby="pending-title" className="card">
@@ -39,8 +42,8 @@ function Pending({ session }) {
               <div className="muted small">{t('schedules.requestedByWaitingFor', { reason: r.reason ?? '', requestedBy: r.requestedBy ?? '', step: step ?? '' })}</div>
               {mine && (
                 <div className="actions">
-                  <button type="button" className="btn btn-primary" disabled={act.isPending} onClick={() => decide(r, 'approve')}>{t('schedules.approve')}</button>
-                  <button type="button" className="btn" disabled={act.isPending} onClick={() => decide(r, 'reject')}>{t('schedules.reject')}</button>
+                  <button type="button" className="btn btn-primary" disabled={act.isPending} onClick={() => decide(r, 'approve')}><Truncate text={t('schedules.approve')} /></button>
+                  <button type="button" className="btn" disabled={act.isPending} onClick={() => decide(r, 'reject')}><Truncate text={t('schedules.reject')} /></button>
                 </div>
               )}
             </li>
@@ -108,19 +111,19 @@ export default function SchedulesPage({ session }) {
     try {
       await requestChange.mutateAsync({ id: target.id, changes, reason: String(f.get('reason')) });
       dialog.current?.close();
-      setNotice(`Change to ${target.code} sent for approval by the System Administrator. It takes effect when approved.`);
+      setNotice(tt('schedules.submitted', { code: target.code }));
     } catch (err) {
       setError(errorInfo(err));
     }
   };
 
   return (
-    <section className="schedule-page" aria-labelledby="page-title">
+    <section data-setup-page="" className="schedule-page" aria-labelledby="page-title">
       <nav aria-label={tt('schedules.breadcrumb')} className="breadcrumb">{tt('schedules.administrationOperationsScheduledJobs')}</nav>
       <PageHeader id="page-title" title={tt('schedules.scheduledJobs2')} subtitle={<>{tt('schedules.timesAreIndianStandard')}{' '}<Link to="/admin/operations/jobs">{tt('schedules.seeTheJobsThey')}</Link></>} />
       <p role="status" className="notice">{notice}</p>
-      <QueryState query={schedules} what="schedules" permission="core.schedule.view" />
-      {schedules.data?.length === 0 && <div className="state"><h2>{tt('schedules.noSchedules')}</h2><p>{tt('schedules.noModuleHasRegistered')}</p></div>}
+      <QueryState query={schedules} what={tt('ui.schedules')} permission="core.schedule.view" />
+      {schedules.data?.length === 0 && <EmptyState title={tt('schedules.noSchedules')} message={tt('schedules.noModuleHasRegistered')} />}
       {schedules.data?.length > 0 && (
         <PlainTable title={tt('schedules.scheduledJobs')} rows={schedules.data} columns={columns} actions={tt('schedules.requestChange')}>
           {(s) => (
@@ -131,7 +134,7 @@ export default function SchedulesPage({ session }) {
               <td data-label={tt('schedules.status')}><span className={`chip ${s.enabled ? 'chip-on' : 'chip-off'}`}>{s.enabled ? tt('schedules.enabled') : tt('schedules.disabled')}</span></td>
               <td data-label={tt('schedules.lastRunIst')}>{s.lastRunAt ? formatDateTime(s.lastRunAt) : tt('schedules.never')}</td>
               <td data-label={tt('schedules.nextRunIst')}>{s.enabled && s.nextRunAt ? formatDateTime(s.nextRunAt) : '-'}</td>
-              <td>{canManage && <button type="button" className="link" aria-label={`Request a change to ${s.code}`} onClick={() => open(s)}>{tt('schedules.requestChange')}</button>}</td>
+              <td>{canManage && <button type="button" className="link" aria-label={tt('schedules.requestFor', { code: s.code })} onClick={() => open(s)}><Truncate text={tt('schedules.requestChange')} /></button>}</td>
             </tr>
           )}
         </PlainTable>
@@ -139,10 +142,10 @@ export default function SchedulesPage({ session }) {
 
       {can(session, 'core.requests.view') && <Pending session={session} />}
 
-      <FormDialog dialogRef={dialog} title={target ? `Change ${target.code}` : ''} error={error} busy={requestChange.isPending} submitLabel="Send for approval" onSubmit={submit}>
+      <FormDialog dialogRef={dialog} title={target ? tt('schedules.changeTitle', { code: target.code }) : ''} error={error} busy={requestChange.isPending} submitLabel={tt('securitySettings.sendForApproval')} onSubmit={submit}>
         {target && (
           <>
-            <Field label={tt('schedules.cronExpression')} name="changes.cron" error={error} hint="minute hour day-of-month month day-of-week, for example 30 1 * * *">
+            <Field label={tt('schedules.cronExpression')} name="changes.cron" error={error} hint={tt('ui.minuteHourDayOfMonthMonth')}>
               <input ref={cronInput} key={target.id} name="changes.cron" defaultValue={target.cron} onChange={(e) => { setCron(e.target.value); setError(null); }} required />
             </Field>
             <div id="cron-preview" className="preview" aria-live="polite" data-testid="cron-preview">

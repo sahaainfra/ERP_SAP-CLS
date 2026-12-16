@@ -49,10 +49,11 @@ test('PACK-09 a draft of pasted BOQ rows survives a reload, is offered back and 
   await expect(page.getByTestId('imp-text')).toHaveValue(ROWS);
   await expect(page.getByTestId('imp-count')).toContainText('2');
 
+  // An estimator can always return to Estimates. Import Center requires a separate grant.
   // the rows are not added yet: going to another page asks first; staying keeps the page and its rows
   let asked = '';
   page.once('dialog', async (d) => { asked = d.message(); await d.dismiss(); });
-  await page.getByRole('link', { name: /Import Center/i }).click();
+  await page.getByTestId('imp-links').getByRole('link', { name: 'Estimates', exact: true }).click();
   await expect.poll(() => asked).toContain('not saved');
   await expect(page).toHaveURL(/\/est\/import/);
   await expect(page.getByTestId('imp-text')).toHaveValue(ROWS);
@@ -88,8 +89,8 @@ test('PACK-09 with the flag off the page keeps no draft and asks nothing (no cha
   expect(drafts).toEqual([]);
   let asked = false;
   page.once('dialog', async (d) => { asked = true; await d.accept(); });
-  await page.getByRole('link', { name: /Import Center/i }).click();
-  await expect(page).toHaveURL(/\/import/);
+  await page.getByTestId('imp-links').getByRole('link', { name: 'Estimates', exact: true }).click();
+  await expect(page).toHaveURL(/\/est\/estimates$/);
   expect(asked).toBe(false);
 });
 

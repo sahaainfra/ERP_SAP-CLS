@@ -65,7 +65,7 @@
   width: 100%;
 }
 
-@media (max-width: 37.5rem) {
+@media (width < 600px) {
   [data-testid="policy-register"] .pr-filters > * {
     flex: 1 1 100%;
   }
@@ -73,4 +73,9 @@
   [data-testid="policy-register"] .actions .btn {
     flex: 1 1 100%;
   }
+}
+
+[data-testid="policy-register"] :is(.diff-same, .diff-add, .diff-remove, .diff-change) {
+  max-inline-size: 72ch;
+  line-height: 1.6;
 }

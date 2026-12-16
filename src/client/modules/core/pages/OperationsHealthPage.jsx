@@ -1,3 +1,6 @@
+import CollectionTable from '../components/CollectionTable.jsx';
+import './setup.css';
+import Truncate from '../../../platform/design/Truncate.jsx';
 import { useRef, useState } from 'react';
 import {
   useOpsAcknowledge, useOpsAlertRules, useOpsBaseline, useOpsChangeRequest, useOpsEvaluate, useOpsExportTrace, useOpsFollow, useOpsForceError, useOpsSlos, useOpsSummary, useOpsTrace, useOpsTraces,
@@ -8,6 +11,33 @@ import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { KpiRow } from '../../../platform/design/Kpi.jsx';
 import { useT } from '../../../platform/i18n/index.js';
 import './OperationsHealthPage.css';
+
+const summarySlosFields = [
+  { key: 'label', label: 'operationsHealth.journey' },
+  { key: 'status', label: 'operationsHealth.status', type: 'status' },
+  { key: 'requests', label: 'operationsHealth.requests', type: 'number' },
+  { key: 'availabilityPct', label: 'operationsHealth.availability', type: 'number' },
+  { key: 'latencyMs', label: 'operationsHealth.latency', type: 'number' },
+  { key: 'usedPct', label: 'operationsHealth.errorBudgetUsed', type: 'number', value: row => row.errorBudget?.usedPct },
+  { key: 'burnRate1h', label: 'operationsHealth.burn1H', type: 'number' },
+];
+const rulesDataFields = [
+  { key: 'code', label: 'operationsHealth.rule', value: row => [row.code, row.description].join(' ') },
+  { key: 'threshold', label: 'operationsHealth.threshold', type: 'number' },
+  { key: 'windowMinutes', label: 'operationsHealth.window', type: 'number' },
+  { key: 'severity', label: 'operationsHealth.severity', type: 'status' },
+  { key: 'channels', label: 'operationsHealth.channels' },
+  { key: 'enabled', label: 'operationsHealth.on', type: 'boolean' },
+];
+const bDataJourneysFields = [
+  { key: 'label', label: 'operationsHealth.journey' },
+  { key: 'requestsPerSecond', label: 'operationsHealth.reqS', type: 'number' },
+  { key: 'p50Ms', label: 'ui.p50', type: 'number' },
+  { key: 'p95Ms', label: 'ui.p95', type: 'number' },
+  { key: 'p99Ms', label: 'ui.p99', type: 'number' },
+  { key: 'standardMs', label: 'operationsHealth.standard', type: 'number' },
+  { key: 'meetsStandard', label: 'operationsHealth.result', type: 'boolean' },
+];
 
 const SLO_STATUS = { ok: ['chip-pass', 'Within objective'], at_risk: ['chip-never', 'At risk'], breached: ['chip-fail', 'Breached'], no_data: ['chip-not_applicable', 'No data yet'] };
 const tileStatus = (s) => (s === 'breached' ? 'error' : s === 'at_risk' ? 'warn' : s === 'ok' ? 'ok' : 'neutral');
@@ -22,30 +52,25 @@ function Sloes({ summary, canManage, onChange }) {
     <section aria-labelledby="slo-title">
       <h2 id="slo-title">{t('operationsHealth.serviceObjectivesForCritical')}</h2>
       <p className="muted small">{t('operationsHealth.availabilityCountsServerErrors')}</p>
-      <QueryState query={slos} what="the objective definitions" permission="core.ops.view" />
-      <div className="table-wrap">
-        <table>
-          <caption className="sr-only">{t('operationsHealth.serviceLevelObjectivesAnd')}</caption>
-          <thead><tr><th>{t('operationsHealth.journey')}</th><th>{t('operationsHealth.status')}</th><th className="num">{t('operationsHealth.requests')}</th><th className="num">{t('operationsHealth.availability')}</th><th className="num">{t('operationsHealth.latency')}</th><th>{t('operationsHealth.errorBudgetUsed')}</th><th className="num">{t('operationsHealth.burn1H')}</th><th /></tr></thead>
-          <tbody>
-            {summary.slos.map((s) => {
-              const [chip, label] = SLO_STATUS[s.status];
-              return (
-                <tr key={s.journey} data-testid={`slo-${s.journey}`}>
-                  <td data-label="Journey"><strong>{s.label}</strong><div className="muted small">{t('operationsHealth.days', { windowDays: s.windowDays ?? '' })}</div></td>
-                  <td data-label="Status"><span className={`chip ${chip}`}>{label}</span></td>
-                  <td data-label="Requests" className="num">{s.requests}</td>
-                  <td data-label="Availability" className="num">{pct(s.availabilityPct)}<div className="muted small">{t('operationsHealth.target', { targetAvailabilityPct: s.targetAvailabilityPct ?? '' })}%</div></td>
-                  <td data-label="Latency" className="num">{ms(s.latencyMs)}<div className="muted small">p{s.latencyPercentile}{' '}{t('operationsHealth.targetMs', { targetLatencyMs: s.targetLatencyMs ?? '' })}</div></td>
-                  <td data-label="Error budget used"><progress max="100" value={Math.min(100, s.errorBudget.usedPct)} aria-label={`${s.label} error budget used`} /> {s.errorBudget.usedPct}%</td>
-                  <td data-label="Burn" className="num">{s.burnRate1h}x</td>
-                  <td data-label="Change"><button type="button" className="btn btn-small" disabled={!canManage || !defs.get(s.journey)} title={canManage ? '' : t('operationsHealth.needsCoreOpsManage')} onClick={() => onChange('slo', defs.get(s.journey))}>{t('operationsHealth.requestChange')}</button></td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+      <QueryState query={slos} what={t('ui.theObjectiveDefinitions')} permission="core.ops.view" />
+      <CollectionTable t={t} title={t('operationsHealth.serviceLevelObjectivesAnd')} rows={summary.slos}
+        fields={summarySlosFields} actions={t('ui.actions')}>
+        {(s) => {
+            const [chip, label] = SLO_STATUS[s.status];
+            return (
+              <tr key={s.journey} data-testid={`slo-${s.journey}`}>
+                <td data-label={t('operationsHealth.journey')}><strong>{s.label}</strong><div className="muted small">{t('operationsHealth.days', { windowDays: s.windowDays ?? '' })}</div></td>
+                <td data-label={t('operationsHealth.status')}><span className={`chip ${chip}`}>{label}</span></td>
+                <td data-label={t('operationsHealth.requests')} className="num">{s.requests}</td>
+                <td data-label={t('operationsHealth.availability')} className="num">{pct(s.availabilityPct)}<div className="muted small">{t('operationsHealth.target', { targetAvailabilityPct: s.targetAvailabilityPct ?? '' })}%</div></td>
+                <td data-label={t('operationsHealth.latency')} className="num">{ms(s.latencyMs)}<div className="muted small">p{s.latencyPercentile}{' '}{t('operationsHealth.targetMs', { targetLatencyMs: s.targetLatencyMs ?? '' })}</div></td>
+                <td data-label={t('operationsHealth.errorBudgetUsed')}><progress max="100" value={Math.min(100, s.errorBudget.usedPct)} aria-label={`${s.label} error budget used`} /> {s.errorBudget.usedPct}%</td>
+                <td data-label={t('ui.burn')} className="num">{s.burnRate1h}x</td>
+                <td data-label={t('financialYears.change')}><button type="button" className="btn btn-small" disabled={!canManage || !defs.get(s.journey)} title={canManage ? '' : t('operationsHealth.needsCoreOpsManage')} onClick={() => onChange('slo', defs.get(s.journey))}><Truncate text={t('operationsHealth.requestChange')} /></button></td>
+              </tr>
+            );
+          }}
+      </CollectionTable>
     </section>
   );
 }
@@ -67,13 +92,13 @@ function Alerts({ summary, canManage }) {
             <tbody>
               {summary.alerts.recent.map((a) => (
                 <tr key={a.id} data-testid={`alert-${a.id}`} className={a.status === 'OPEN' && a.severity === 'critical' ? 'row-bad' : ''}>
-                  <td data-label="Fired">{formatDateTime(a.firedAt)}</td>
-                  <td data-label="Rule"><code>{a.rule}</code></td>
-                  <td data-label="Severity">{a.severity}</td>
-                  <td data-label="What happened">{a.message}</td>
-                  <td data-label="Told">{a.notified.length === 0 ? '-' : a.notified.map((n) => `${n.channel}: ${n.status.replace('_', ' ')}`).join(', ')}</td>
-                  <td data-label="State">{a.status === 'OPEN' ? (a.acknowledgedBy ? `Open, seen by ${a.acknowledgedBy}` : t('operationsHealth.open')) : `Resolved ${formatDateTime(a.resolvedAt)}`}</td>
-                  <td data-label="Acknowledge">{a.status === 'OPEN' && !a.acknowledgedBy && <button type="button" className="btn btn-small" aria-busy={ack.isPending && ack.variables === a.id} disabled={!canManage || ack.isPending} onClick={() => ack.mutate(a.id)}>{t('operationsHealth.acknowledge')}</button>}</td>
+                  <td data-label={t('operationsHealth.fired')}>{formatDateTime(a.firedAt)}</td>
+                  <td data-label={t('operationsHealth.rule')}><code>{a.rule}</code></td>
+                  <td data-label={t('operationsHealth.severity')}>{a.severity}</td>
+                  <td data-label={t('operationsHealth.whatHappened')}><Truncate text={a.message} lines={2} /></td>
+                  <td data-label={t('operationsHealth.told')}>{a.notified.length === 0 ? '-' : a.notified.map((n) => `${n.channel}: ${n.status.replace('_', ' ')}`).join(', ')}</td>
+                  <td data-label={t('operationsHealth.state')}>{a.status === 'OPEN' ? (a.acknowledgedBy ? t('operationsHealth.seenBy', { person: a.acknowledgedBy }) : t('operationsHealth.open')) : t('operationsHealth.resolvedAt', { date: formatDateTime(a.resolvedAt) })}</td>
+                  <td data-label={t('operationsHealth.acknowledge')}>{a.status === 'OPEN' && !a.acknowledgedBy && <button type="button" className="btn btn-small" aria-busy={ack.isPending && ack.variables === a.id} disabled={!canManage || ack.isPending} onClick={() => ack.mutate(a.id)}><Truncate text={t('operationsHealth.acknowledge')} /></button>}</td>
                 </tr>
               ))}
             </tbody>
@@ -91,27 +116,22 @@ function RuleList({ canManage, onChange }) {
     <details className="card">
       <summary><strong>{t('operationsHealth.alertRules')}</strong> {rules.data ? `(${rules.data.length})` : ''}</summary>
       <p className="muted small">{t('operationsHealth.alertsGoToThe')}</p>
-      <QueryState query={rules} what="the alert rules" permission="core.ops.view" />
+      <QueryState query={rules} what={t('ui.theAlertRules')} permission="core.ops.view" />
       {rules.data && (
-        <div className="table-wrap">
-          <table>
-            <caption className="sr-only">{t('operationsHealth.alertRules')}</caption>
-            <thead><tr><th>{t('operationsHealth.rule')}</th><th className="num">{t('operationsHealth.threshold')}</th><th className="num">{t('operationsHealth.window')}</th><th>{t('operationsHealth.severity')}</th><th>{t('operationsHealth.channels')}</th><th>{t('operationsHealth.on')}</th><th /></tr></thead>
-            <tbody>
-              {rules.data.map((r) => (
-                <tr key={r.code} data-testid={`rule-${r.code}`}>
-                  <td data-label="Rule"><code>{r.code}</code><div className="muted small">{r.description}</div></td>
-                  <td data-label="Threshold" className="num">{r.threshold} {r.unit}</td>
-                  <td data-label="Window" className="num">{t('operationsHealth.min', { windowMinutes: r.windowMinutes ?? '' })}</td>
-                  <td data-label="Severity">{r.severity}</td>
-                  <td data-label="Channels">{r.channels.join(', ') || t('operationsHealth.none')}</td>
-                  <td data-label="On">{r.enabled ? t('operationsHealth.yes') : t('operationsHealth.no')}</td>
-                  <td data-label="Change"><button type="button" className="btn btn-small" disabled={!canManage} onClick={() => onChange('alert_rule', r)}>{t('operationsHealth.requestChange')}</button></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <CollectionTable t={t} title={t('operationsHealth.alertRules')} rows={rules.data}
+          fields={rulesDataFields} actions={t('ui.actions')}>
+          {(r) => (
+              <tr key={r.code} data-testid={`rule-${r.code}`}>
+                <td data-label={t('operationsHealth.rule')}><code>{r.code}</code><div className="muted small">{r.description}</div></td>
+                <td data-label={t('operationsHealth.threshold')} className="num">{r.threshold} {r.unit}</td>
+                <td data-label={t('operationsHealth.window')} className="num">{t('operationsHealth.min', { windowMinutes: r.windowMinutes ?? '' })}</td>
+                <td data-label={t('operationsHealth.severity')}>{r.severity}</td>
+                <td data-label={t('operationsHealth.channels')}>{r.channels.join(', ') || t('operationsHealth.none')}</td>
+                <td data-label={t('operationsHealth.on')}>{r.enabled ? t('operationsHealth.yes') : t('operationsHealth.no')}</td>
+                <td data-label={t('financialYears.change')}><button type="button" className="btn btn-small" disabled={!canManage} onClick={() => onChange('alert_rule', r)}><Truncate text={t('operationsHealth.requestChange')} /></button></td>
+              </tr>
+            )}
+        </CollectionTable>
       )}
     </details>
   );
@@ -122,12 +142,12 @@ function Waterfall({ traceId }) {
   const trace = useOpsTrace(traceId);
   const download = useOpsExportTrace();
   if (trace.isPending) return <p className="muted">{tt('operationsHealth.loadingTrace')}</p>;
-  if (trace.isError) return <QueryState query={trace} what="the trace" permission="core.ops.view" />;
+  if (trace.isError) return <QueryState query={trace} what={tt('ui.theTrace')} permission="core.ops.view" />;
   const t = trace.data;
   const total = Math.max(1, t.durationMs);
   return (
     <div data-testid="waterfall">
-      <p className="muted small">{tt('operationsHealth.trace')}{' '}<code>{t.traceId}</code>, {t.spans.length}{' '}{tt('operationsHealth.spansMsExport', { durationMs: t.durationMs ?? '' })}{' '}<button type="button" className="btn" disabled={download.isPending} aria-busy={download.isPending} onClick={() => download.mutate(t.traceId)}>{tt('operationsHealth.otlpJson')}</button></p>
+      <p className="muted small">{tt('operationsHealth.trace')}{' '}<code>{t.traceId}</code>, {t.spans.length}{' '}{tt('operationsHealth.spansMsExport', { durationMs: t.durationMs ?? '' })}{' '}<button type="button" className="btn" disabled={download.isPending} aria-busy={download.isPending} onClick={() => download.mutate(t.traceId)}><Truncate text={tt('operationsHealth.otlpJson')} /></button></p>
       {download.isError && <p role="alert" className="field-error">{download.error.message}</p>}
       <div className="table-wrap">
         <table>
@@ -163,7 +183,7 @@ function Traces() {
       <label className="field field-inline"><span>{tt('operationsHealth.show')}</span>
         <select value={status} onChange={(e) => { setStatus(e.target.value); setOpen(''); }}><option value="">{tt('operationsHealth.allTraces')}</option><option value="error">{tt('operationsHealth.failedOnly')}</option></select>
       </label>
-      <QueryState query={traces} what="traces" permission="core.ops.view" />
+      <QueryState query={traces} what={tt('ui.traces')} permission="core.ops.view" />
       {traces.data?.length === 0 && <p className="muted">{tt('operationsHealth.noTracesHeldThey')}</p>}
       {traces.data?.length > 0 && (
         <div className="table-wrap">
@@ -173,9 +193,9 @@ function Traces() {
             <tbody>
               {traces.data.map((t) => (
                 <tr key={t.traceId}>
-                  <td data-label="Root">{t.name}</td><td data-label="Duration" className="num">{tt('operationsHealth.ms2', { durationMs: t.durationMs ?? '' })}</td><td data-label="Status">{t.status}</td>
-                  <td data-label="Correlation ID"><code>{t.correlationId}</code></td>
-                  <td data-label="Open"><button type="button" className="btn btn-small" onClick={() => setOpen(t.traceId)}>{tt('operationsHealth.waterfall')}</button></td>
+                  <td data-label={tt('operationsHealth.root')}><Truncate text={t.name} /></td><td data-label={tt('operationsHealth.duration')} className="num">{tt('operationsHealth.ms2', { durationMs: t.durationMs ?? '' })}</td><td data-label={tt('operationsHealth.status')}>{t.status}</td>
+                  <td data-label={tt('operationsHealth.correlationId')}><code>{t.correlationId}</code></td>
+                  <td data-label={tt('operationsHealth.open')}><button type="button" className="btn btn-small" onClick={() => setOpen(t.traceId)}><Truncate text={tt('operationsHealth.waterfall')} /></button></td>
                 </tr>
               ))}
             </tbody>
@@ -198,9 +218,9 @@ function Follow({ initial }) {
       <p className="muted small">{t('operationsHealth.everyErrorShownTo')}</p>
       <form className="row" onSubmit={(e) => { e.preventDefault(); setAsked(id.trim()); }}>
         <label className="field"><span>{t('operationsHealth.correlationId')}</span><input value={id} onChange={(e) => setId(e.target.value)} placeholder={t('operationsHealth.forExampleForcedError')} /></label>
-        <button type="submit" className="btn" disabled={id.trim().length < 8}>{t('operationsHealth.follow')}</button>
+        <button type="submit" className="btn" disabled={id.trim().length < 8}><Truncate text={t('operationsHealth.follow')} /></button>
       </form>
-      {asked && <QueryState query={f} what="that correlation ID" permission="core.ops.view" />}
+      {asked && <QueryState query={f} what={t('ui.thatCorrelationId')} permission="core.ops.view" />}
       {f.data && (
         <div data-testid="follow-result">
           <p>{t('operationsHealth.logLinesTraceS', { logsCount: f.data.logs.length ?? '', tracesCount: f.data.traces.length ?? '', eventsCount: f.data.events.length ?? '', jobsCount: f.data.jobs.length ?? '', clientReportsCount: f.data.clientReports.length ?? '' })}</p>
@@ -210,7 +230,7 @@ function Follow({ initial }) {
             <table>
               <caption className="sr-only">{t('operationsHealth.logLinesForThe')}</caption>
               <thead><tr><th>{t('operationsHealth.time')}</th><th>{t('operationsHealth.level')}</th><th>{t('operationsHealth.message')}</th></tr></thead>
-              <tbody>{f.data.logs.map((l, i) => <tr key={i}><td data-label="Time">{l.time}</td><td data-label="Level">{l.level}</td><td data-label="Message">{l.msg}{l.error ? ` - ${l.error}` : ''}</td></tr>)}</tbody>
+              <tbody>{f.data.logs.map((l, i) => <tr key={i}><td data-label={t('operationsHealth.time')}>{l.time}</td><td data-label={t('operationsHealth.level')}>{l.level}</td><td data-label={t('operationsHealth.message')}>{l.msg}{l.error ? ` - ${l.error}` : ''}</td></tr>)}</tbody>
             </table>
           </div>
           {f.data.traces[0] && <Waterfall key={f.data.traces[0].traceId} traceId={f.data.traces[0].traceId} />}
@@ -225,27 +245,22 @@ function Baseline() {
   const b = useOpsBaseline();
   return (
     <details className="card">
-      <summary><strong>{t('operationsHealth.performanceBaseline')}</strong> {b.data?.available ? `(recorded ${formatDateTime(b.data.generatedAt)})` : ''}</summary>
-      <QueryState query={b} what="the baseline" permission="core.ops.view" />
+      <summary><strong>{t('operationsHealth.performanceBaseline')}</strong> {b.data?.available ? t('operationsHealth.recordedAt', { date: formatDateTime(b.data.generatedAt) }) : ''}</summary>
+      <QueryState query={b} what={t('ui.theBaseline')} permission="core.ops.view" />
       {b.data && !b.data.available && <p className="muted">{t('operationsHealth.noBaselineIsStored')}{' '}<code>npm run erp:perf-baseline -- --save</code>.</p>}
       {b.data?.available && (
         <>
           <p className="muted small">{t('operationsHealth.recordedOnCpusNode', { cpus: b.data.environment.cpus ?? '' })}{' '}{b.data.environment.node}{t('operationsHealth.withEventsBillsDocuments', { events: b.data.dataset.events ?? '', bills: b.data.dataset.bills ?? '', documents: b.data.dataset.documents ?? '' })}</p>
-          <div className="table-wrap">
-            <table>
-              <caption className="sr-only">{t('operationsHealth.baselineLatencyByJourney')}</caption>
-              <thead><tr><th>{t('operationsHealth.journey')}</th><th className="num">{t('operationsHealth.reqS')}</th><th className="num">p50</th><th className="num">p95</th><th className="num">p99</th><th className="num">{t('operationsHealth.standard')}</th><th>{t('operationsHealth.result')}</th></tr></thead>
-              <tbody>
-                {b.data.journeys.map((j) => (
-                  <tr key={j.id} data-testid={`baseline-${j.id}`}>
-                    <td data-label="Journey">{j.label}</td><td data-label="Req/s" className="num">{j.requestsPerSecond}</td><td data-label="p50" className="num">{t('operationsHealth.ms3', { p50Ms: j.p50Ms ?? '' })}</td>
-                    <td data-label="p95" className="num">{t('operationsHealth.ms4', { p95Ms: j.p95Ms ?? '' })}</td><td data-label="p99" className="num">{t('operationsHealth.ms5', { p99Ms: j.p99Ms ?? '' })}</td><td data-label="Standard" className="num">{t('operationsHealth.ms6', { standardMs: j.standardMs ?? '' })}</td>
-                    <td data-label="Result"><span className={`chip ${j.meetsStandard ? 'chip-pass' : 'chip-fail'}`}>{j.meetsStandard ? t('operationsHealth.meets') : t('operationsHealth.misses')}</span></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <CollectionTable t={t} title={t('operationsHealth.baselineLatencyByJourney')} rows={b.data.journeys}
+            fields={bDataJourneysFields}>
+            {(j) => (
+                <tr key={j.id} data-testid={`baseline-${j.id}`}>
+                  <td data-label={t('operationsHealth.journey')}>{j.label}</td><td data-label={t('operationsHealth.reqS')} className="num">{j.requestsPerSecond}</td><td data-label={t('ui.p50')} className="num">{t('operationsHealth.ms3', { p50Ms: j.p50Ms ?? '' })}</td>
+                  <td data-label={t('ui.p95')} className="num">{t('operationsHealth.ms4', { p95Ms: j.p95Ms ?? '' })}</td><td data-label={t('ui.p99')} className="num">{t('operationsHealth.ms5', { p99Ms: j.p99Ms ?? '' })}</td><td data-label={t('operationsHealth.standard')} className="num">{t('operationsHealth.ms6', { standardMs: j.standardMs ?? '' })}</td>
+                  <td data-label={t('operationsHealth.result')}><span className={`chip ${j.meetsStandard ? 'chip-pass' : 'chip-fail'}`}>{j.meetsStandard ? t('operationsHealth.meets') : t('operationsHealth.misses')}</span></td>
+                </tr>
+              )}
+          </CollectionTable>
         </>
       )}
     </details>
@@ -283,7 +298,7 @@ export default function OperationsHealthPage({ session }) {
       const key = target.kind === 'alert_rule' ? target.item.code : target.item.journey;
       await change.mutateAsync({ kind: target.kind, key, changes: Object.fromEntries(Object.entries(changes).filter(([, v]) => v !== undefined && !Number.isNaN(v))), reason: String(f.get('reason')) });
       dialog.current?.close();
-      setNotice('Change requested. The System Administrator approves it under Approvals; nothing changes until then.');
+      setNotice(t('operationsHealth.requestSent'));
     } catch (err) {
       setError(errorInfo(err));
     }
@@ -300,13 +315,13 @@ export default function OperationsHealthPage({ session }) {
 
   const i = target?.item;
   return (
-    <section className="ops-health" aria-labelledby="page-title">
+    <section data-setup-page="" className="ops-health" aria-labelledby="page-title">
       <nav aria-label={t('operationsHealth.breadcrumb')} className="breadcrumb">{t('operationsHealth.administrationOperationsOperationsHealth')}</nav>
-      <PageHeader id="page-title" title={t('operationsHealth.operationsHealth')} actions={<><button type="button" className="btn" disabled={!canManage || evaluate.isPending} title={canManage ? '' : t('operationsHealth.needsCoreOpsManage')} onClick={() => evaluate.mutate()}>{t('operationsHealth.checkAlertsNow')}</button></>} subtitle={<>{t('operationsHealth.refreshesEvery10Seconds')}{' '}{can(session, 'core.events.view') && <Link to="/admin/operations">{t('operationsHealth.eventsJobsMonitor')}</Link>}</>} />
+      <PageHeader id="page-title" title={t('operationsHealth.operationsHealth')} actions={<><button type="button" className="btn" disabled={!canManage || evaluate.isPending} title={canManage ? '' : t('operationsHealth.needsCoreOpsManage')} onClick={() => evaluate.mutate()}><Truncate text={t('operationsHealth.checkAlertsNow')} /></button></>} subtitle={<>{t('operationsHealth.refreshesEvery10Seconds')}{' '}{can(session, 'core.events.view') && <Link to="/admin/operations">{t('operationsHealth.eventsJobsMonitor')}</Link>}</>} />
       {evaluate.isError && <p className="field-error" role="alert">{evaluate.error.message}</p>}
       <p role="status" className="notice">{evaluate.isPending ? t('operationsHealth.checking') : evaluate.isSuccess ? t('operationsHealth.checked') : ''}</p>
       <p role="status" className="notice">{notice}</p>
-      <QueryState query={summary} what="operations health" permission="core.ops.view" />
+      <QueryState query={summary} what={t('ui.operationsHealth')} permission="core.ops.view" />
       {s && (
         <>
 
@@ -320,7 +335,7 @@ export default function OperationsHealthPage({ session }) {
             <Tile label={t('operationsHealth.jobsQueuedRunning')} value={`${s.system.queues.jobsQueued} / ${s.system.queues.jobsRunning}`} hint={t('operationsHealth.jobScope')} to={can(session, 'core.jobs.view') ? '/admin/operations/jobs' : undefined} testId="tile-jobs" />
             <Tile label={t('operationsHealth.database')} value={`${s.system.database.sizeMb} MB`} hint={`${s.system.database.queries} queries, ${s.system.database.slowQueries} slow`} testId="tile-db" />
             <Tile label={t('operationsHealth.diskFree')} value={s.system.disk ? `${s.system.disk.freePct}%` : '-'} status={!s.system.disk ? 'neutral' : s.system.disk.freePct < 15 ? 'error' : 'ok'} testId="tile-disk" />
-            <Tile label={t('operationsHealth.browserErrors1H')} value={s.clientReports.lastHour.js_error ?? 0} status={(s.clientReports.lastHour.js_error ?? 0) > 0 ? 'warn' : 'ok'} hint={`${s.clientReports.lastHour.api_failure ?? 0} failed calls`} testId="tile-browser" />
+            <Tile label={t('operationsHealth.browserErrors1H')} value={s.clientReports.lastHour.js_error ?? 0} status={(s.clientReports.lastHour.js_error ?? 0) > 0 ? 'warn' : 'ok'} hint={t('operationsHealth.failedCalls', { count: s.clientReports.lastHour.api_failure ?? 0 })} testId="tile-browser" />
           </KpiRow>
           <p className="muted small">{t('operationsHealth.generatedUptime', { generatedAt: formatDateTime(s.generatedAt) })}{' '}{Math.round(s.process.uptimeSeconds / 60)}{' '}{t('operationsHealth.minMemoryMbEvent', { rssMb: s.process.rssMb ?? '', eventLoopLagMs: s.process.eventLoopLagMs ?? '' })}</p>
           <KpiRow role="group" aria-label={t('operationsHealth.objectivesAtAGlance')}>
@@ -336,7 +351,7 @@ export default function OperationsHealthPage({ session }) {
               <caption className="sr-only">{t('operationsHealth.routesByVolumeWith')}</caption>
               <thead><tr><th>{t('operationsHealth.route')}</th><th className="num">{t('operationsHealth.requests')}</th><th className="num">p50</th><th className="num">p95</th><th className="num">{t('operationsHealth.serverErrors')}</th></tr></thead>
               <tbody>
-                {s.http.topRoutes.map((r) => <tr key={r.route}><td data-label="Route"><code>{r.route}</code></td><td data-label="Requests" className="num">{r.requests}</td><td data-label="p50" className="num">{ms(r.p50)}</td><td data-label="p95" className="num">{ms(r.p95)}</td><td data-label="Server errors" className="num">{r.serverErrors}</td></tr>)}
+                {s.http.topRoutes.map((r) => <tr key={r.route}><td data-label={t('operationsHealth.route')}><code>{r.route}</code></td><td data-label={t('operationsHealth.requests')} className="num">{r.requests}</td><td data-label={t('ui.p50')} className="num">{ms(r.p50)}</td><td data-label={t('ui.p95')} className="num">{ms(r.p95)}</td><td data-label={t('operationsHealth.serverErrors')} className="num">{r.serverErrors}</td></tr>)}
               </tbody>
             </table>
           </div>
@@ -349,7 +364,7 @@ export default function OperationsHealthPage({ session }) {
                 <table>
                   <caption className="sr-only">{t('operationsHealth.slowQueries')}</caption>
                   <thead><tr><th>{t('operationsHealth.statementValuesRemoved')}</th><th className="num">{t('operationsHealth.took')}</th></tr></thead>
-                  <tbody>{s.slowQueries.map((q, n) => <tr key={n}><td data-label="Statement"><code>{q.sql}</code></td><td data-label="Took" className="num">{t('operationsHealth.ms7', { ms: q.ms ?? '' })}</td></tr>)}</tbody>
+                  <tbody>{s.slowQueries.map((q, n) => <tr key={n}><td data-label={t('ui.statement')}><code>{q.sql}</code></td><td data-label={t('operationsHealth.took')} className="num">{t('operationsHealth.ms7', { ms: q.ms ?? '' })}</td></tr>)}</tbody>
                 </table>
               </div>
             )}
@@ -363,7 +378,7 @@ export default function OperationsHealthPage({ session }) {
           <section aria-labelledby="diag-title" className="card">
             <h2 id="diag-title">{t('operationsHealth.testTheTrail')}</h2>
             <p className="muted small">{t('operationsHealth.failsOnPurposeWith')}</p>
-            <button type="button" className="btn" aria-busy={forceError.isPending} disabled={!canManage || forceError.isPending} title={canManage ? '' : t('operationsHealth.needsCoreOpsManage')} onClick={runForce}>{t('operationsHealth.forceATestError')}</button>
+            <button type="button" className="btn" aria-busy={forceError.isPending} disabled={!canManage || forceError.isPending} title={canManage ? '' : t('operationsHealth.needsCoreOpsManage')} onClick={runForce}><Truncate text={t('operationsHealth.forceATestError')} /></button>
             {forceError.isError && !forced && <p className="field-error" role="alert">{forceError.error.message}</p>}
             {forced && <p role="status" data-testid="forced-id">{t('operationsHealth.testErrorRaisedCorrelation')}{' '}<code>{forced}</code></p>}
           </section>
@@ -371,7 +386,7 @@ export default function OperationsHealthPage({ session }) {
         </>
       )}
 
-      <FormDialog dialogRef={dialog} title={target?.kind === 'alert_rule' ? `Request a change to ${i?.code}` : `Request a change to ${i?.label}`} error={error} busy={change.isPending} submitLabel="Request change" onSubmit={submitChange}>
+      <FormDialog dialogRef={dialog} title={target?.kind === 'alert_rule' ? `Request a change to ${i?.code}` : `Request a change to ${i?.label}`} error={error} busy={change.isPending} submitLabel={t('schedules.requestChange')} onSubmit={submitChange}>
         <div key={target?.item?.journey ?? target?.item?.code}>
           <p className="muted">{t('operationsHealth.theSystemAdministratorMust')}</p>
           {target?.kind === 'alert_rule' && i && (

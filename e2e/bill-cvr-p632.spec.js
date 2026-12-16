@@ -79,7 +79,7 @@ test('P632 CVR register, outputs and role access', async ({ browser, request }, 
   await expect(list.getByTestId('list-notice')).toContainText('saved');
   await search.fill('no-match');
   await expect(count).toContainText('(0)');
-  await expect(list.getByRole('heading', { name: /no .* match/i })).toBeVisible();
+  await expect(list.getByRole('heading', { name: 'No results for these filters' })).toBeVisible();
   const pattern = '**/api/v1/bill/reports?**';
   await page.route(pattern, route => route.abort());
   await page.goto(path);

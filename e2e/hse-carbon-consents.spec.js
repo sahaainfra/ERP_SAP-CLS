@@ -25,7 +25,7 @@ test('Carbon and consents in the engineer shell', async ({ browser, request }, i
 });
 
 test('Carbon periods, scoped downloads and recovery', async ({ browser, request }, info) => {
-  const c = await company(request, 'CR' + info.project.name[0].toUpperCase());
+  const c = await company(request, 'CARBON' + info.project.name[0].toUpperCase());
   const s = world(c, 'report', [['he', 'HSEE']]);
   const outside = world(c, 'outside', []);
   for (const [project, amount, date] of [[s, 1250, '2025-03-12'], [outside, 981, '2025-03-13'], [s, 632, '2025-02-10']]) {

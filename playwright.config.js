@@ -10,7 +10,8 @@ export default defineConfig({
   testDir: 'e2e',
   fullyParallel: false,
   workers: 1,
-  reporter: [['list']],
+  // Surface failures on the check even when the runner logs cannot be downloaded.
+  reporter: process.env.GITHUB_ACTIONS === 'true' ? [['list'], ['github']] : [['list']],
   // a fake camera and no permission prompts, so the camera and scanner flows (part 03.06) run without a device
   use: { baseURL: `http://localhost:${PORT}`, channel, trace: 'retain-on-failure', launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] } },
   projects: [

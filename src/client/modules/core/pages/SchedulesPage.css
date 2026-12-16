@@ -8,3 +8,12 @@
 .schedule-page td {
   overflow-wrap: anywhere;
 }
+
+/* The entire schedule remains searchable. Lay out distant phone cards as
+   they approach the viewport and remember their measured height. */
+@media screen and (width < 600px) {
+  .schedule-page .plain-grid tbody tr {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 24rem;
+  }
+}

@@ -1,3 +1,6 @@
+import { EmptyState } from '../../../platform/feedback/states.jsx';
+import './setup.css';
+import Truncate from '../../../platform/design/Truncate.jsx';
 import { useRef, useState } from 'react';
 import {
   useActOnRequest, useChangeRequests, useCloseFinancialYear, useCreateFinancialYear, useFinancialYear, useFinancialYears,
@@ -26,7 +29,7 @@ function RequestsPanel({ session }) {
     setMessage('');
     try {
       await act.mutateAsync({ id: r.id, action: decision, comment: decision === 'reject' ? 'Not approved' : 'Approved', version: r.version });
-      setMessage(`Request ${r.id} ${decision === 'approve' ? 'approved' : 'rejected'}.`);
+      setMessage(decision === 'approve' ? t('approvals.approvedNotice', { id: r.id }) : t('approvals.rejectedNotice', { id: r.id }));
     } catch (err) {
       setMessage(errorInfo(err).form);
     }
@@ -44,8 +47,8 @@ function RequestsPanel({ session }) {
               <div className="muted small">{t('financialYears.requestedByWaitingFor', { requestedBy: r.requestedBy ?? '' })}{' '}{step ?? t('financialYears.nobody')}{' '}{t('financialYears.stepOf', { currentStep: r.currentStep ?? '', chainCount: r.chain.length ?? '' })})</div>
               {mine && (
                 <div className="actions">
-                  <button type="button" className="btn btn-primary" onClick={() => decide(r, 'approve')} disabled={act.isPending}>{t('financialYears.approve')}</button>
-                  <button type="button" className="btn" onClick={() => decide(r, 'reject')} disabled={act.isPending}>{t('financialYears.reject')}</button>
+                  <button type="button" className="btn btn-primary" onClick={() => decide(r, 'approve')} disabled={act.isPending}><Truncate text={t('financialYears.approve')} /></button>
+                  <button type="button" className="btn" onClick={() => decide(r, 'reject')} disabled={act.isPending}><Truncate text={t('financialYears.reject')} /></button>
                 </div>
               )}
             </li>
@@ -102,14 +105,14 @@ export default function FinancialYearsPage({ session }) {
   const fyClosed = fy?.status === 'Closed';
 
   return (
-    <section className="financial-years-page" aria-labelledby="page-title">
+    <section data-setup-page="" className="financial-years-page" aria-labelledby="page-title">
       <nav aria-label={tt('financialYears.breadcrumb')} className="breadcrumb">{tt('financialYears.administrationConfigurationFinancialYears')}</nav>
-      <PageHeader id="page-title" title={tt('financialYears.financialYearsPeriods')} actions={<><button type="button" className="btn btn-primary" disabled={!canConfigure} title={canConfigure ? '' : tt('financialYears.needsCoreFyConfigure')} onClick={() => open(createDialog)}>{tt('financialYears.createFinancialYear')}</button></>} subtitle={tt('financialYears.eachMonthHasA')} />
+      <PageHeader id="page-title" title={tt('financialYears.financialYearsPeriods')} actions={<><button type="button" className="btn btn-primary" disabled={!canConfigure} title={canConfigure ? '' : tt('financialYears.needsCoreFyConfigure')} onClick={() => open(createDialog)}><Truncate text={tt('financialYears.createFinancialYear')} /></button></>} subtitle={tt('financialYears.eachMonthHasA')} />
       <p role="status" className="notice">{notice}</p>
-      <QueryState query={list} what="financial years" permission="core.fy.view" />
+      <QueryState query={list} what={tt('ui.financialYears')} permission="core.fy.view" />
 
       {list.data && years.length === 0 && (
-        <div className="state"><h2>{tt('financialYears.noFinancialYearYet')}</h2><p>{tt('financialYears.createTheFirstOne')}</p></div>
+        <EmptyState title={tt('financialYears.noFinancialYearYet')} message={tt('financialYears.createTheFirstOne')} />
       )}
 
       {years.length > 0 && (
@@ -122,9 +125,9 @@ export default function FinancialYearsPage({ session }) {
               </select>
             </label>
             {fy && <span className="muted">{tt('financialYears.to', { startDate: formatDate(fy.startDate), endDate: formatDate(fy.endDate) })}</span>}
-            <button type="button" className="btn" disabled={!canManage || !fy || fyClosed} onClick={() => open(closeDialog)}>{tt('financialYears.closeFinancialYear')}</button>
+            <button type="button" className="btn" disabled={!canManage || !fy || fyClosed} onClick={() => open(closeDialog)}><Truncate text={tt('financialYears.closeFinancialYear')} /></button>
           </div>
-          <QueryState query={detail} what="financial year periods" permission="core.fy.view" />
+          <QueryState query={detail} what={tt('ui.financialYearPeriods')} permission="core.fy.view" />
           {fy && (
             <div className="table-wrap">
               <table>
@@ -133,17 +136,17 @@ export default function FinancialYearsPage({ session }) {
                 <tbody>
                   {fy.periods.map((p) => (
                     <tr key={p.id} data-testid={`period-${p.periodNo}`}>
-                      <td data-label="Period">{p.name}</td>
+                      <td data-label={tt('financialYears.period')}><Truncate text={p.name} /></td>
                       {MODULES.map((m) => {
                         const status = p.statuses[m];
                         return (
                           <td key={m} data-label={m}>
                             <span className={`chip chip-status-${status.toLowerCase()}`}>{status}</span>
                             {canManage && !fyClosed && status !== 'Closed' && (
-                              <button type="button" className="link" aria-label={`Change ${m} status for ${p.name}`} onClick={() => open(statusDialog, { period: p, module: m, status })}>{tt('financialYears.change')}</button>
+                              <button type="button" className="link" aria-label={`Change ${m} status for ${p.name}`} onClick={() => open(statusDialog, { period: p, module: m, status })}><Truncate text={tt('financialYears.change')} /></button>
                             )}
                             {canReopen && status === 'Closed' && (
-                              <button type="button" className="link" aria-label={`Request reopening of ${m} for ${p.name}`} onClick={() => open(reopenDialog, { period: p, module: m, status })}>{tt('financialYears.requestReopen')}</button>
+                              <button type="button" className="link" aria-label={`Request reopening of ${m} for ${p.name}`} onClick={() => open(reopenDialog, { period: p, module: m, status })}><Truncate text={tt('financialYears.requestReopen')} /></button>
                             )}
                           </td>
                         );
@@ -159,25 +162,25 @@ export default function FinancialYearsPage({ session }) {
 
       <RequestsPanel session={session} />
 
-      <FormDialog dialogRef={createDialog} title={tt('financialYears.createFinancialYear')} error={error} busy={create.isPending} submitLabel="Create"
-        onSubmit={(f) => run(() => create.mutateAsync({ startDate: String(f.get('startDate')), reason: String(f.get('reason')) }), createDialog, 'Financial year created with twelve open periods.')}>
-        <Field label={tt('financialYears.startDate')} name="startDate" error={error} hint="Choose the first day of the company’s financial year. The year runs twelve months."><input name="startDate" type="date" required /></Field>
+      <FormDialog dialogRef={createDialog} title={tt('financialYears.createFinancialYear')} error={error} busy={create.isPending} submitLabel={tt('ui.create')}
+        onSubmit={(f) => run(() => create.mutateAsync({ startDate: String(f.get('startDate')), reason: String(f.get('reason')) }), createDialog, tt('financialYears.created'))}>
+        <Field label={tt('financialYears.startDate')} name="startDate" error={error} hint={tt('ui.chooseTheFirstDayOfThe')}><input name="startDate" type="date" required /></Field>
       </FormDialog>
 
-      <FormDialog dialogRef={statusDialog} title={target ? `${target.module}: ${target.period.name}` : ''} error={error} busy={setStatus.isPending} submitLabel="Change status"
-        onSubmit={(f) => run(() => setStatus.mutateAsync({ id: target.period.id, module: target.module, status: String(f.get('status')), reason: String(f.get('reason')), version: target.period.version }), statusDialog, 'Period status changed.')}>
+      <FormDialog dialogRef={statusDialog} title={target ? `${target.module}: ${target.period.name}` : ''} error={error} busy={setStatus.isPending} submitLabel={tt('ui.changeStatus')}
+        onSubmit={(f) => run(() => setStatus.mutateAsync({ id: target.period.id, module: target.module, status: String(f.get('status')), reason: String(f.get('reason')), version: target.period.version }), statusDialog, tt('financialYears.statusSaved'))}>
         <Field label={tt('financialYears.newStatus')} name="status" error={error}>
           <select key={target ? `${target.period.id}-${target.module}-${target.status}` : "none"} name="status" defaultValue={target?.status}>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select>
         </Field>
       </FormDialog>
 
-      <FormDialog dialogRef={closeDialog} title={fy ? `Close ${fy.code}` : ''} error={error} busy={closeFy.isPending} submitLabel="Close year"
-        onSubmit={(f) => run(() => closeFy.mutateAsync({ id: fy.id, reason: String(f.get('reason')), version: fy.version }), closeDialog, 'Financial year closed.')}>
+      <FormDialog dialogRef={closeDialog} title={fy ? tt('financialYears.closeYear', { code: fy.code }) : ''} error={error} busy={closeFy.isPending} submitLabel={tt('ui.closeYear')}
+        onSubmit={(f) => run(() => closeFy.mutateAsync({ id: fy.id, reason: String(f.get('reason')), version: fy.version }), closeDialog, tt('financialYears.yearClosed'))}>
         <p>{tt('financialYears.everyModuleMustBe')}</p>
       </FormDialog>
 
-      <FormDialog dialogRef={reopenDialog} title={target ? `Reopen ${target.module} for ${target.period.name}` : ''} error={error} busy={reopen.isPending} submitLabel="Send request"
-        onSubmit={(f) => run(() => reopen.mutateAsync({ periodId: target.period.id, module: target.module, targetStatus: String(f.get('targetStatus')), reason: String(f.get('reason')) }), reopenDialog, 'Reopen request sent for approval by the Accounts Manager, then the CFO.')}>
+      <FormDialog dialogRef={reopenDialog} title={target ? tt('financialYears.reopenModule', { module: target.module, period: target.period.name }) : ''} error={error} busy={reopen.isPending} submitLabel={tt('ui.sendRequest')}
+        onSubmit={(f) => run(() => reopen.mutateAsync({ periodId: target.period.id, module: target.module, targetStatus: String(f.get('targetStatus')), reason: String(f.get('reason')) }), reopenDialog, tt('financialYears.reopenSent'))}>
         <Field label={tt('financialYears.reopenTo')} name="targetStatus" error={error}>
           <select name="targetStatus" defaultValue="Soft-closed"><option value="Soft-closed">{tt('financialYears.softClosed')}</option><option value="Open">{tt('financialYears.open')}</option></select>
         </Field>

@@ -1,3 +1,5 @@
+import '../core/pages/setup.css';
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
@@ -47,7 +49,7 @@ export default function PolicyDraftsPage() {
   const total = q.data?.rows.length ?? 0;
   const pages = Math.max(1, Math.ceil(total / PAGE));
   useEffect(() => { if (q.data && !q.isPlaceholderData && f.page > pages) setF((cur) => ({ ...cur, page: pages })); }, [q.data, pages]);
-  if (q.error?.status === 403) return <NoPermission what="the drafts made from policies" permission="pol.draft.view" />;
+  if (q.error?.status === 403) return <NoPermission what={t('ui.theDraftsMadeFromPolicies')} permission="pol.draft.view" />;
   if (q.isError && !q.data) return <ErrorState error={q.error} onRetry={q.refetch} />;
   if (q.isPending) return <Skeleton label={t('policyDrafts.loadingTheDrafts')} rows={3} />;
   const d = q.data;
@@ -69,33 +71,33 @@ export default function PolicyDraftsPage() {
   const offline = q.fetchStatus === 'paused';
   const totals = [['draft', 'DRAFT', t('policyDrafts.sumDraft')], ['waiting', 'PENDING', t('policyDrafts.sumPending')], ['activated', 'ACTIVE', t('policyDrafts.sumActive')], ['gone', 'GONE', t('policyDrafts.sumGone')], ['dismissed', 'DISMISSED', t('policyDrafts.sumDismissed')]];
   return (
-    <section aria-labelledby="pdr-title" data-testid="policy-drafts">
+    <section data-setup-page="" aria-labelledby="pdr-title" data-testid="policy-drafts">
       <PageHeader id="pdr-title" title={t('policyDrafts.policyToProtocolDrafts')} subtitle={t('policyDrafts.nothingHereIsSwitched')} />
       <form className="srch-form pdr-filters" role="search" aria-label={t('policyDrafts.filterTheDrafts')} onSubmit={(e) => e.preventDefault()}>
         <Field label={t('policyDrafts.search')} name="q" error={null}><input type="search" value={typed} onChange={(e) => setTyped(e.target.value)} data-testid="pdr-q" /></Field>
         <Field label={t('policyDrafts.kind')} name="type" error={null}><select value={f.type} onChange={(e) => set({ type: e.target.value })} data-testid="pdr-type"><option value="">{t('policyDrafts.all')}</option><option value="CONTROL_POINT">{t('policyDrafts.controlPoint')}</option><option value="APPROVAL_RULE">{t('policyDrafts.approvalRule')}</option><option value="ALERT_RULE">{t('policyDrafts.alertRule')}</option></select></Field>
         <Field label={t('policyDrafts.state')} name="state" error={null}><select value={f.state} onChange={(e) => set({ state: e.target.value })} data-testid="pdr-state"><option value="">{t('policyDrafts.all')}</option>{Object.entries(STATE).map(([k, [, l]]) => <option key={k} value={k}>{l}</option>)}</select></Field>
-        {filtered && <button type="button" className="btn" onClick={clear} data-testid="pdr-clear">{t('policyDrafts.clearFilters')}</button>}
+        {filtered && <button type="button" className="btn" onClick={clear} data-testid="pdr-clear"><Truncate text={t('policyDrafts.clearFilters')} /></button>}
       </form>
       <dl className="pdr-totals" aria-label={t('policyDrafts.totals')} data-testid="pdr-totals">
         {totals.map(([id, k, l]) => <div key={id}><dt>{l}</dt><dd data-testid={`pdr-sum-${id}`}>{d.counts[k] ?? 0}</dd></div>)}
       </dl>
-      <p className="muted small" role="status" data-testid="pdr-status">{total === 0 ? t('policyDrafts.showingNone') : t('policyDrafts.showing', { first: first + 1, last: Math.min(total, first + PAGE), total })}{' '}{offline ? t('policyDrafts.offline', { at: asOf }) : q.isError ? t('policyDrafts.stale', { at: asOf }) : q.isFetching ? t('policyDrafts.updating') : t('policyDrafts.asOf', { at: asOf })}{' '}{(q.isError || offline) && <button type="button" className="btn btn-small" onClick={() => q.refetch()} data-testid="pdr-retry">{t('policyDrafts.tryAgain')}</button>}</p>
+      <p className="muted small" role="status" data-testid="pdr-status">{total === 0 ? t('policyDrafts.showingNone') : t('policyDrafts.showing', { first: first + 1, last: Math.min(total, first + PAGE), total })}{' '}{offline ? t('policyDrafts.offline', { at: asOf }) : q.isError ? t('policyDrafts.stale', { at: asOf }) : q.isFetching ? t('policyDrafts.updating') : t('policyDrafts.asOf', { at: asOf })}{' '}{(q.isError || offline) && <button type="button" className="btn btn-small" onClick={() => q.refetch()} data-testid="pdr-retry"><Truncate text={t('policyDrafts.tryAgain')} /></button>}</p>
       {notice && <p className="notice" role="status" data-testid="pdr-notice">{notice}</p>}
       {error?.form && <p className="field-error" role="alert" data-testid="pdr-error">{error.form}{error.correlationId && <> <code>{error.correlationId}</code></>}</p>}
       <h2 id="pdr-results" className="sr-only" tabIndex={-1} ref={results}>{t('policyDrafts.drafts')}</h2>
-      {d.rows.length === 0 ? <EmptyState title={filtered ? t('policyDrafts.noneMatch') : t('policyDrafts.noDraftYet')} message={filtered ? t('policyDrafts.noneForFilters') : 'When a policy owner turns a requirement of an approved policy into a draft, it appears here for review.'} action={filtered ? <button type="button" className="btn" onClick={clear} data-testid="pdr-clear-empty">{t('policyDrafts.clearFilters')}</button> : undefined} /> : (
+      {d.rows.length === 0 ? <EmptyState title={filtered ? t('policyDrafts.noneMatch') : t('policyDrafts.noDraftYet')} message={filtered ? t('policyDrafts.noneForFilters') : 'When a policy owner turns a requirement of an approved policy into a draft, it appears here for review.'} action={filtered ? <button type="button" className="btn" onClick={clear} data-testid="pdr-clear-empty"><Truncate text={t('policyDrafts.clearFilters')} /></button> : undefined} /> : (
         <div className="table-wrap" tabIndex={0} role="region" aria-label={t('policyDrafts.drafts')} aria-busy={q.isFetching}><table className="grid"><thead><tr><th>{t('policyDrafts.policy')}</th><th>{t('policyDrafts.clause')}</th><th>{t('policyDrafts.requirement')}</th><th>{t('policyDrafts.kind')}</th><th>{t('policyDrafts.draft')}</th><th>{t('policyDrafts.state')}</th><th>{t('policyDrafts.waiting')}</th><th><span className="sr-only">{t('policyDrafts.actions')}</span></th></tr></thead>
           <tbody>{shown.map((r) => (
             <tr key={r.id} className={r.status === 'DRAFTED' && r.artifact?.state !== 'ACTIVE' ? (r.ageDays >= 14 ? 'is-overdue' : r.ageDays >= 7 ? 'is-soon' : '') : ''} data-testid="pdr-row">
-              <th scope="row" data-label="Policy">{r.policyNo} · {r.policyTitle}<div className="muted small">{t('policyDrafts.by', { name: r.owner.name ?? '' })}</div></th><td data-label="Clause">{r.clauseRef}</td><td data-label="Requirement">{r.requirementText}</td><td data-label="Kind">{r.artifactLabel} <span className="muted small">{t('policyDrafts.part')}{' '}{r.engine?.part})</span></td>
-              <td data-label="Draft">{r.artifact?.label ?? '—'}</td>
-              <td data-label="State">{r.status === 'DISMISSED' ? <>{t('policyDrafts.dismissed')}<div className="muted small">{r.dismissReason}</div></> : <StatusBadge status={STATE[r.artifact?.state ?? 'DRAFT'][0]} label={r.artifact?.stateLabel ?? STATE.DRAFT[1]} />}</td>
-              <td data-label="Waiting">{r.convertedAt ? t('policyDrafts.waitingSince', { n: r.ageDays, date: formatDate(r.convertedAt) }) : '—'}</td>
-              <td data-label="Actions">
+              <th scope="row" data-label={t('policyDrafts.policy')}>{r.policyNo} · {r.policyTitle}<div className="muted small">{t('policyDrafts.by', { name: r.owner.name ?? '' })}</div></th><td data-label={t('policyDrafts.clause')}><Truncate text={r.clauseRef} lines={2} /></td><td data-label={t('policyDrafts.requirement')}><Truncate text={r.requirementText} lines={2} /></td><td data-label={t('policyDrafts.kind')}>{r.artifactLabel} <span className="muted small">{t('policyDrafts.part')}{' '}{r.engine?.part})</span></td>
+              <td data-label={t('policyDrafts.draft')}>{r.artifact?.label ?? '—'}</td>
+              <td data-label={t('policyDrafts.state')}>{r.status === 'DISMISSED' ? <>{t('policyDrafts.dismissed')}<div className="muted small">{r.dismissReason}</div></> : <StatusBadge status={STATE[r.artifact?.state ?? 'DRAFT'][0]} label={r.artifact?.stateLabel ?? STATE.DRAFT[1]} />}</td>
+              <td data-label={t('policyDrafts.waiting')}>{r.convertedAt ? t('policyDrafts.waitingSince', { n: r.ageDays, date: formatDate(r.convertedAt) }) : '—'}</td>
+              <td data-label={t('policyDrafts.actions')}>
                 <div className="actions pdr-actions">
                   {r.status === 'DRAFTED' && r.artifact?.route && <button type="button" className="btn btn-small btn-primary" disabled={!r.canReview} aria-describedby={r.canReview ? undefined : `pdr-why-${r.id}`} onClick={() => navigateTo(r.artifact.route)} data-testid="pdr-open">{t('policyDrafts.reviewIn')}{' '}{r.artifactLabel.toLowerCase()}{' '}{t('policyDrafts.screen')}</button>}
-                  {r.status === 'DRAFTED' && r.canReview && dismissing !== r.id && <button type="button" className="btn btn-small" onClick={() => startDismiss(r)} aria-label={t('policyDrafts.dismissClause', { clause: r.clauseRef, policy: r.policyNo })} data-testid="pdr-dismiss">{t('policyDrafts.dismiss')}</button>}
+                  {r.status === 'DRAFTED' && r.canReview && dismissing !== r.id && <button type="button" className="btn btn-small" onClick={() => startDismiss(r)} aria-label={t('policyDrafts.dismissClause', { clause: r.clauseRef, policy: r.policyNo })} data-testid="pdr-dismiss"><Truncate text={t('policyDrafts.dismiss')} /></button>}
                 </div>
                 {r.status === 'DRAFTED' && !r.canReview && <p className="muted small" id={`pdr-why-${r.id}`}>{t('policyDrafts.needPermission', { permission: r.engine?.permission ?? '' })}</p>}
                 {dismissing === r.id && (
@@ -103,7 +105,7 @@ export default function PolicyDraftsPage() {
                     <p id={`pdr-dismiss-title-${r.id}`}><strong>{t('policyDrafts.dismissTitle', { clause: r.clauseRef })}</strong></p>
                     <label className="field"><span>{t('policyDrafts.reason')}</span><textarea ref={reasonRef} rows="2" maxLength={300} value={reason} aria-invalid={reasonError ? true : undefined} aria-describedby={reasonError ? `pdr-reason-error-${r.id}` : undefined} onChange={(e) => setReason(e.target.value)} data-testid="pdr-reason" /></label>
                     {reasonError && <p className="field-error" id={`pdr-reason-error-${r.id}`} role="alert" data-testid="pdr-reason-error">{reasonError}</p>}
-                    <div className="actions"><button type="button" className="btn btn-danger" onClick={() => dismiss(r)} disabled={busy} aria-busy={busy} data-testid="pdr-dismiss-confirm">{busy ? t('policyDrafts.dismissing') : t('policyDrafts.confirmDismiss')}</button><button type="button" className="btn" onClick={() => setDismissing(null)}>{t('policyDrafts.keepIt')}</button></div>
+                    <div className="actions"><button type="button" className="btn btn-danger" onClick={() => dismiss(r)} disabled={busy} aria-busy={busy} data-testid="pdr-dismiss-confirm">{busy ? t('policyDrafts.dismissing') : t('policyDrafts.confirmDismiss')}</button><button type="button" className="btn" onClick={() => setDismissing(null)}><Truncate text={t('policyDrafts.keepIt')} /></button></div>
                   </div>
                 )}
               </td>
@@ -111,9 +113,9 @@ export default function PolicyDraftsPage() {
       )}
       {pages > 1 && (
         <nav className="actions pdr-pages" aria-label={t('policyDrafts.pages')}>
-          <button type="button" className="btn" disabled={f.page <= 1} onClick={() => turn(f.page - 1)} data-testid="pdr-prev">{t('policyDrafts.previous')}</button>
+          <button type="button" className="btn" disabled={f.page <= 1} onClick={() => turn(f.page - 1)} data-testid="pdr-prev"><Truncate text={t('policyDrafts.previous')} /></button>
           <span data-testid="pdr-page">{t('policyDrafts.pageOf', { page: f.page, pages })}</span>
-          <button type="button" className="btn" disabled={f.page >= pages} onClick={() => turn(f.page + 1)} data-testid="pdr-next">{t('policyDrafts.next')}</button>
+          <button type="button" className="btn" disabled={f.page >= pages} onClick={() => turn(f.page + 1)} data-testid="pdr-next"><Truncate text={t('policyDrafts.next')} /></button>
         </nav>
       )}
     </section>

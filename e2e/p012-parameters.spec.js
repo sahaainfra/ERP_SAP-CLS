@@ -109,10 +109,12 @@ test('P012 uses registered integer bounds, allowed values and localized boolean 
   await value.fill('201');
   expect(await value.evaluate((el) => el.validity.rangeOverflow)).toBe(true);
   await dialog.locator('button[type=button]').last().click();
+  await page.getByRole('searchbox').fill('ui.locale.number_style');
   await page.getByRole('button', { name: 'Set a value for ui.locale.number_style' }).click();
   await expect(value).toHaveValue('indian');
   await value.selectOption('international');
   await dialog.locator('button[type=button]').last().click();
+  await page.getByRole('searchbox').fill('col.reactions.enabled');
   await page.getByRole('button', { name: 'Set a value for col.reactions.enabled' }).click();
   await expect(value.locator('option:checked')).toHaveText('सत्य');
   await expect(value).toHaveValue('true');

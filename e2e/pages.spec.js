@@ -44,6 +44,9 @@ test('FR-01 FR-02 FR-03 BR-02 every page passes the checks of the Page Completio
       await expect(page.locator('main h1'), `Heading for ${p.route}`).toHaveCount(1, { timeout: 30_000 });
       await expect.poll(settled, { timeout: 30_000, message: `Page requests settled for ${p.route}` }).toEqual([]);
       const at = `${p.route} @${size.width}`;
+      // The guide renders in sections after its network requests have finished.
+      // Wait for the UI to finish too, so the layout and axe checks see every section.
+      await expect(page.locator('main [aria-busy="true"]'), `Rendering finished for ${at}`).toHaveCount(0, { timeout: 30_000 });
       const facts = await page.evaluate(() => ({
         h1: document.querySelectorAll('main h1, #main h1').length, title: document.title, overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         text: document.querySelector('main')?.innerText ?? '', skeleton: document.querySelectorAll('main [aria-busy="true"]').length, shell: Boolean(document.querySelector('.app-shell')), where: location.pathname,

@@ -8,3 +8,42 @@
 .msg-app .msg-totals {
   margin: var(--erp-space-1) 0;
 }
+
+.msg-app.msg-desktop .msg-panes {
+  grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+}
+
+.msg-app .msg-panes { min-inline-size: 0; }
+.msg-app .msg-pane-conv > .msg-conv { min-block-size: 16rem; }
+/* A tall attachment or record picker must stay usable above the details panel. */
+.msg-app.msg-desktop .msg-pane-conv > .msg-conv { overflow: auto; }
+.msg-app .msg-pane-conv > .msg-details {
+  flex: none;
+  max-block-size: 22dvh;
+  overflow: auto;
+  border-block-start: 1px solid var(--erp-color-border-subtle);
+  margin-block-start: var(--erp-space-2);
+}
+
+.msg-app .msg-list > .toolbar {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  max-inline-size: 100%;
+  padding-block: var(--erp-space-1);
+}
+
+.msg-app .msg-list > .toolbar .lr-chip { flex: none; }
+.msg-app .msg-bubble {
+  background: var(--erp-color-bg-surface);
+  color: var(--erp-color-text-primary);
+  border: 1px solid var(--erp-color-border-subtle);
+}
+.msg-app .msg-bubble.is-mine {
+  background: var(--erp-color-brand-primary-tint);
+  border-color: var(--erp-color-brand-primary-tint);
+}
+@media (width < 600px) {
+  .msg-app.msg-phone { height: calc(100dvh - 9rem - var(--sh-clearance, 0px)); min-height: 20rem; }
+  .msg-app .msg-panes { grid-template-columns: minmax(0, 1fr); }
+  .msg-app .msg-pane { padding: var(--erp-space-2); }
+}

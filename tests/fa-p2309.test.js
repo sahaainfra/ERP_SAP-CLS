@@ -1,3 +1,4 @@
+import { scenarioDay } from './helpers/scenario_day.mjs';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { ready as qaReady, as, fill, key, U as QU } from './qa-helpers.js';
@@ -28,7 +29,8 @@ async function world() {
   return { ...r, call, acct, vendor, bill, capitalise };
 }
 
-test('T-01 SLM and WDV match worked examples; the monthly run (BR-01) posted by project; disposal gain or loss; approvals by amount', async () => {
+test('T-01 SLM and WDV match worked examples; the monthly run (BR-01) posted by project; disposal gain or loss; approvals by amount', async (ctx) => {
+  scenarioDay(ctx, '2026-11-25');
   // worked examples (Schedule II): SLM ₹12,00,000, residual 5 %, 12 years → ₹7,916.67 a month; WDV ₹10,00,000, residual 5 %, 8 years → 31.23 % a year
   assert.equal(depFor({ cost: 120000000, residual: 6000000, lifeMonths: 144, method: 'SLM', accumulated: 0, fyBase: 120000000 }, '2026-04-01', '2026-04-30'), 791667);
   assert.equal(depFor({ cost: 120000000, residual: 6000000, lifeMonths: 144, method: 'SLM', accumulated: 0, fyBase: 120000000 }, '2026-04-16', '2026-04-30'), 395833, 'half of April by days');

@@ -526,3 +526,242 @@ A fresh Fast 3G measurement used the same two routes and conditions as above. Al
 - CI shard 4 originally failed. Locally the P629 vendor invoice test expected the Indian business date but SQLite inserted a real UTC creation time. The fixture now sets that timestamp explicitly and retains the original export, date, age and permission assertions. All three cases passed in each of five runs including both fixed CI dates and the India–UTC date boundary.
 - All four unit shards passed on `463eccee4`. Commit `704b9742a` refreshed the generated page audit, reused existing Settings and date labels and kept 30 required abbreviations in Latin script across Hindi and Telugu.
 - Check the current CI results and the repository's Dependency graph setting. The initial dependency review reported that the service was unavailable. No dependencies changed.
+
+### PR #167 verification on 16 December 2026
+
+The [current PR](https://github.com/sahaainfra/ERP_SAP-CLS/pull/167) points to `78adefb8cdaa6113e2b29e4801051b8ef78492bc`. Its base was `fc63c5029a9436b4f652ce004605132cfc11aae3`. Only HANDOFF.md and NOTES-ui.md changed between the earlier verified build at `704b9742a` and this PR head. The later Prompt 17 work at `0125bb8cf` was excluded from these checks.
+
+- [GitHub Actions run 49679148009, attempt 2](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49679148009/attempts/2) reported 11 passes, one failure and nine skips. All four unit shards, combined static checks and coverage, API integration, client build, PostgreSQL, object storage and ClamAV, security and verify passed. The ordinary PR workflow skipped its long-running jobs, including hosted E2E. The overall run failed. GitHub listed four coverage artifacts and the unit regression report. The storage host rejected report and job-log downloads with HTTP 403, so verification used the GitHub job and step results and fresh local runs.
+- [Dependency review](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49679148009/job/153039888828) reported an unsupported repository on both attempts. GitHub returned zero indexed manifests and HTTP 403 for dependency comparison. Git showed identical npm manifests and locks for the root and both mobile clients at the base and the PR head. A separate root `npm audit --audit-level=high` passed with one moderate [semver advisory](https://github.com/advisories/GHSA-rfgr-cjwv-66j6) through sharp and no high or critical findings.
+- A disposable checkout of the PR head passed all 25 stages selected by `npm run erp:regression -- --skip-e2e --skip unit-api,coverage-gate`. This included lint, type checking, migrations, schema, API and route checks, translation checks, secret scan and a fresh cross-company probe. All 28 focused tests passed across bill-p626, i18n-api, i18n-lint, i18n-words, links-p759-scope, shell-p757-scope and table-controls.
+- The separate build, PWA and bundle regression stages passed. The regression harness sets `NODE_ENV=test` and measured 290.4 KB gzip. A separate `NODE_ENV=production` build and budget run measured 226.0 KB gzip against the 350 KB limit, with a largest chunk of 171.7 KB.
+- Matched every PNG in the proposed diff to the PR's per-image list. Verified 522 unique route, width, theme and project combinations across 29 routes. The proposal contains 261 changed desktop references and 261 new tablet references. The local review ZIP includes those images, 261 originals, a comparison viewer and a CSV with SHA-256 hashes. Its controls were tested over loopback HTTP. The Welcome onboarding route has separate coverage in the earlier authenticated sweep.
+- An additional 21 files covering access, IAM, admin, authorization, security, segregation of duties and users passed 135 tests. Together the two targeted Node runs passed 163 tests with zero skips, cancellations or failures. These were targeted runs. The four full unit shards were checked on GitHub.
+- All six official visual tests passed on the exact PR head with `--update-snapshots=none`. Desktop and tablet each compared 29 routes at 360, 768 and 1280 px in light, dark and high contrast. All 522 comparisons passed at the existing tolerance. The isolated checkout was clean afterwards. Local evidence is in `/workspace/PR167-verification.zip` and `/workspace/PR167-visual-review.zip`.
+
+### Carry over after the December 16 checks
+
+- PR #167 remains open with zero submitted reviews. GitHub lists only the PR author as a collaborator and CODEOWNER. A second design or module owner needs to approve the three image sets and the approved commit must be recorded under the project’s visual review procedure. Preserve the existing verification thresholds.
+- The repository owner needs to restore Dependency graph indexing and rerun the failed GitHub check. Confirm all required checks and the independent approval on the current head before merging. The previous 360 px Authentication Policy navigation observation remains documented above.
+- Prompt 17 is preserved in the parent checkpoint, including the unresolved Holidays field scope issue. Resume only after the Prompt 16 merge is verified. Recover the two missing briefs and follow the remaining verification steps in HANDOFF.md. Prompt 18 is queued.
+
+## Prompt 17 · Company set-up, messages and policies · 16 December 2026
+
+The Prompt 16 merge was verified on GitHub at `36aba2fc20739cf9463409962118a8a307de8dbc`. The user approved two exceptions on PR #167 only. The 44 Prompt 17 routes and 46 mapped specs come from reports/ui-coverage.md. Work resumed on `resume/ui-light-17-post167` with the existing shared controls and all partial changes from the checkpoint.
+
+### Tables that need server sort
+
+Leave pages and capped subsets in server order unless their endpoint already supports sort or search. This includes the audit trail, security events, financial years, jobs, event log, integration log, dead letters, file records, sample documents, sample bills, formula register, announcement and instruction lists, pending acknowledgements, policy register and drafts. Keep history limits, ranked summaries, calculations, trace order and editable controls intact. The event bus returns only the ten busiest types, so their server ranking is preserved. The separate full catalogue contains 929 entries in the fixture. Search and sort apply to the entire catalogue before the shared 100-row window.
+
+### Checks in progress
+
+- The first build passed lint, type checking, secret scan, both i18n checks, production build and bundle budget. The initial download was 226.2 KB gzip against 350 KB. The generated UI page audit matched.
+- Reviewed 44 routes at each of 1280, 820 and 360 px from the main tree. The second responsive sweep checked 264 combinations of 44 routes, three languages and two widths. All opened with the requested language and a heading, without page errors or horizontal page overflow. The automated probe found no remaining undersized visible controls or overflowing labels in the states tested. It checks the enclosing label for labelled inputs. A native-language editorial review is still advisable.
+- A shared E2E run recorded a Data Health failure on synthetic cross-company references. All 12 cases passed separately on each of three clean fixture databases. A desktop timeout with an expanded record picker led to a scrollable conversation above the details panel. The new table tools required exact locators for sort menus, catalogue search and the formula register. The revised Messages, offline queue, operation catalogue and two holiday scenarios passed on desktop, tablet and phone. All nine desktop formula and operations cases passed. The Safety Number, new conversation and policy editor target-size regressions passed their focused reruns.
+- Initial Fast 3G tests used a cold 360 × 740 Chromium context, cache and service workers disabled, 150 ms latency, 1.6 Mbps down and 750 kbps up. Architecture and Scheduled Jobs had the highest DOM counts. On a busy runner the skeleton / first table times were 2.30 / 5.97 s and 2.20 / 3.88 s respectively. A 993 ms long task on Architecture prompted rendering the guide in sections. These measurements include shell boot.
+
+### Verification update
+
+- Checked the registry and the coverage matrix against the 44 route paths. All opened. Reviewed the 132 before and 132 after captures as contact sheets. A normal full-page capture timed out on the 210,000 px Architecture page. Its evidence uses overlapping Chromium captures of the same page. The long guide now renders in sections outside fenced code blocks.
+- Repeated the language and sizing sweep on the final UI build. All 264 page, width and language combinations passed. The 1,345 core, 736 messaging and 380 policy keys have nonempty Hindi and Telugu translations with matching placeholders. This does not assess translation quality or cover every dynamic value and dialog. The application-wide gates report Hindi 100% and Telugu 48.3% of 38,374 keys.
+- All 755 eligible routes passed the phone crawl. The manual capture ran on desktop with no prior fixture baseline. The light 360 px accessibility report contains 44 pages with zero axe violations and zero horizontal overflow. Its separate raw geometry check flags 39 small native controls inside larger labels and 149 input fonts under 16 px. The clickable labels passed the 44 px check. Keep these distinctions when reviewing the evidence.
+- The first functional runs found 10 desktop, 2 tablet and 15 mobile failures. Calculations and Numbering tests had created records against nonexistent companies. Updated them to use isolated company fixtures and set the financial-year approver identity before each navigation. The integrity assertion still requires zero failures. Phone tests now open secondary actions through the shared header. The chat checks wait for the initial thread load before going offline and exercise both automatic and keyboard paging. A File Storage retry had one transient contrast finding, followed by five clean phone reruns. The diagnostic trace export now checks the selected trace's actual HTTP response because event processing can append spans between requests. It passed twice on each device.
+- All 25 additional regression stages passed, including migration checks and cross-company probes. Unit and browser suites run separately. The source coverage gate targets server and scripts files, neither of which changed. All 28 focused Node cases passed on the updated source.
+
+### Carry over
+
+Finish the full Node run, device reruns and fresh visual comparisons. Repeat the Fast 3G probe at lower load. Publish the route and image lists with the verification results. Obtain independent visual review before merge. Do not begin Prompt 18 until Prompt 17 is verified.
+
+### Pause at 02:41 UTC on 16 December
+
+All local jobs were stopped on request. The full Node suite reported 1,665 passed, 8 skipped and 125 cancelled. The latest desktop functional run had 141 passes, one trace failure fixed in a separate rerun, one interruption and 20 unrun cases. The queued tablet and mobile repeats have not run. Desktop light and dark passed against the proposed images. High contrast was interrupted and tablet comparison remains pending. The proposed PNG commit is `f9d939a10a127a242dcd43f83bea52c85a9dab07`. No reviewer has signed off.
+
+On a busy runner after progressive guide rendering, cold Fast 3G at 360 × 740 gave Architecture skeleton / heading / first table at 2.348 / 3.352 / 6.558 s, longest task 181 ms. Scheduled Jobs measured 2.205 / 3.207 / 3.953 s, longest task 322 ms. These include boot time. Long tasks remain. Repeat with lower load before judging responsiveness.
+
+### Carry over
+
+Restart the incomplete suites from the new checkpoint using HANDOFF.md. Recheck the 39 native controls with larger labels and 149 text input font advisories. Review any repeat contrast or offline delivery failures, record final coverage, repeat speed checks and obtain independent baseline approval. Keep Prompt 18 on hold.
+
+### Resumed verification · 16 December 2026 UTC
+
+Started from the verified GitHub checkpoint `dac34c74b0934e12bb6e89450200922eef39cd5e`. The prior implementation, [PNG inventory](docs/erp/COMPLETION/UI-LIGHT-17-images.csv) and all 792 proposals are unchanged. See [the review record](docs/erp/COMPLETION/UI-LIGHT-17.md). Second-person review remains open.
+
+- Under `src/client/modules/core/pages/`, `setup.css` applies the 16 px body token to phone text fields and selectors. `SchedulesPage.css` and `architecture-page.css` let the browser defer offscreen layout on screen. Print remains expanded. A phone deep link to 8. Health and repeated jumps to middle, last and first sections and scheduled jobs landed on visible targets. All 124 job rows remained available.
+- Moved feedback text into 62 additional keys in each of `src/shared/i18n/locales/{en,hi,te}/core.js`. Changed the corresponding core Page.jsx files for Approvals, AuditExplorer, CompanySettings, ConnectorConfig, Connectors, DeadLetters, FileSettings, FinancialYears, Flags, FormulaRegistry, Jobs, Numbering, OperationsHealth, Operations, Parameters, RouteRegistry, SampleBills, SampleDocuments and Schedules. The catalogue check rendered all 186 strings with substitutions and confirmed all prior entries unchanged. Native-language editorial review is still advisable.
+- CSS candidate layout probe at 360 and 820 px in English, Hindi and Telugu passed 264/264 after one Telugu Sample Documents timeout was rerun. No horizontal page overflow, unresolved small targets, phone text fields below 16 px, clipped controls or bottom-bar collisions were detected in these states. All 39 small native controls in the English phone sweep had linked labels measuring at least 44 × 44 px. This probe counted the labels separately without changing the repository's audit.
+- Lint, typecheck, secret scan, 5,333-route check, both i18n checks, UI audit, production build and bundle budget passed on the updated source. Initial download was 226.2 KB gzip, largest script 171.7 KB. The checkpoint passed the four GitHub unit shards and merged unit/API/static job. Its local tablet comparisons passed all 396 references. Desktop functional results were 161 passed, one skipped and one connection reset in the Licence Register flag fixture. A short diagnostic screenshot run also timed out on Security Routes. Use the official visual run for the verdict.
+
+#### Fast 3G and load smoke
+
+Cold Chromium, 360 × 740, 150 ms latency, 1.6 Mbps down, 750 kbps up, disabled cache and service workers. Each number is a median of three independent navigations in milliseconds, including application boot. Ready means a table is mounted and the main busy state and skeleton have cleared. It does not imply every offscreen item has been painted. Longest task covers the observed window and includes shared shell work.
+
+| Page and build | Boot shell | Skeleton | Heading | First table | Ready | Longest task |
+|---|---:|---:|---:|---:|---:|---:|
+| Architecture · checkpoint | 1110 | 2239 | 3217 | 4829 | 6732 | 228 |
+| Architecture · updated | 992 | 2342 | 3341 | 4887 | 5208 | 101 |
+| Scheduled Jobs · checkpoint | 987 | 2154 | 3288 | 3778 | 3778 | 121 |
+| Scheduled Jobs · updated | 974 | 2182 | 3160 | 3670 | 3670 | 64 |
+
+The guide became ready earlier, though its skeleton and first table were slightly later. The schedule improvement was modest. All twelve visits returned without observed API or page errors. Long tasks over 50 ms persisted. This sample cannot establish a freeze-free experience.
+
+The local CI smoke profile had no journey errors but missed p95 for navigation (928.11 ms against 300) and punch-in (994.30 ms against 800). A separate run on main at `36aba2fc2` missed seven targets including navigation (1022.14 ms). These are API load tests, separate from the browser measurements. GitHub's checkpoint smoke verdict also failed. Its artifact download returned 403, so the individual CI measurements are unknown. No budgets, validation, server logic, data or baselines were changed.
+
+### Carry over
+
+Finish device suites, page and accessibility checks, visual comparisons, before/after inspection and coverage. Investigate the clock and E2E failures on GitHub and recheck the smoke verdict. Obtain independent visual approval and record it before merge. Prompt 18 remains on hold.
+
+### Visual and functional verification · 04:34 UTC
+
+- The high-contrast desktop Connectors mismatch reproduced twice at 1280 px. The shared toolbar value of 48 px and setup minimum of 44 px conflicted. `src/client/modules/core/pages/ConnectorsPage.css` now uses the large target token on wide screens with a fine pointer and the standard target on touch layouts. Both device profiles passed focused comparisons at all three widths. The complete updated build then passed **396 desktop and 396 tablet comparisons** in 20.5 and 20.7 minutes respectively. The mobile project skips the three scenarios by design. The spec itself uses 360, 768 and 1280 px. No masks, test assertions, tolerances, PNGs or CSV rows changed.
+- The initial unmasked after run captured all 132 pages. Chromium left distant deferred sections blank in the full-page guide. Eagerly drawing the whole guide in a single bitmap timed out. `e2e/ui-shots.spec.js` now saves the normal Architecture viewport plus overlapping sections at the original width under `admin-architecture/`, checking that scrolling advances. For Scheduled Jobs it expands the deferred cards during the full-page capture. The updated tool passed all nine reruns of Architecture, Scheduled Jobs and Connectors. The guide reached the bottom in 24 desktop, 29 tablet and 57 phone sections.
+- Rebuilt `36aba2fc2` for the before images. The original helper captured 127 pages. Recovered all three guide screens and the desktop and tablet Parameters screens using normal viewports and overlapping sections after five timeouts. Reviewed the 132 before/after pairs as contact sheets at 1280, 820 and 360 px. The three guide first screens matched. Other pairs included differences in tables, section links, actions, empty states and live counts. Compared the code and inspected the contact sheets for all 792 reference proposals. Independent 100% review remains mandatory.
+- All 44 routes passed the desktop and tablet checklist projects and manual screen capture. Axe at 360 px returned 44 headings, zero violations, zero horizontal overflow and zero inputs below 16 px. The 39 raw native target advisories match the labelled controls measured earlier. The 149 input advisories are gone.
+- The combined functional groups reported 161 passed, one skipped and one timeout on tablet, 144 passed, 18 skipped and one timeout on mobile. The Route Registry self-test calls thousands of API routes. It passed unchanged on both profiles in separate runs after reducing competing workload. The phone needed a second retry. The original 60-second assertion remains. Final static checks passed again.
+
+### Carry over
+
+Finish the 755-route crawl and desktop rerun. Check the latest PR jobs and the full run. GitHub reports that dependency review is unsupported. Both fixed-clock jobs, performance smoke and E2E shards 1, 4, 6 and 7 also failed on main. Do not assume identical root causes without logs. Keep the independent visual review and merge on hold until their requirements are met.
+
+### Browser follow-up · 05:24 UTC
+
+The phone crawl passed all 755 registered pages in 29.2 minutes with no reported findings. The desktop repeat passed Licence Register. The only failure among 163 desktop cases was an ambiguous locator when the Data Health skeleton and the result were both live status regions (161 passed, one skipped). In `e2e/data-health.spec.js`, the run assertions now identify the status with the existing notice class. This preserves the pending, completion and integrity assertions. All 12 Data Health cases passed separately on each device profile with fresh fixtures, 36 total. A combined desktop repeat is running.
+
+The updated PR jobs at `497fbb348` passed 11 checks, including security and verify. Dependency review failed again. Full CI on this revision is separate and still in progress. The checkpoint run finished with 14 passes, 8 failures including verify, 4 cancellations and 3 skips, matching the main run counts. Individual failure logs are not available here.
+
+### Carry over
+
+Check the last desktop repeat and newest CI results. Keep Prompt 18 blocked until the regression gates and second-person visual review are complete.
+
+### Prompt 17 checkpoint · 16 December 2026 · 05:40 UTC
+
+The [PR](https://github.com/sahaainfra/ERP_SAP-CLS/pull/168) contains the source and test changes described above through `73479349e4b6eea5edafacc821306989676f2062`. Branch `checkpoint/ui-light-17-20261216-0533` adds the final local results to HANDOFF.md, NOTES-ui.md and [UI-LIGHT-17.md](docs/erp/COMPLETION/UI-LIGHT-17.md). All 44 Prompt 17 routes are checked in the ignored coverage report. No baseline, inventory, workflow, API, validation, schema, server or dependency changes were made in this resumption.
+
+| Functional group | Passed | Skipped | Failed in group | Subsequent evidence |
+|---|---:|---:|---:|---|
+| Desktop after locator fix | 162 | 1 | 0 | All 12 Data Health cases passed in this run |
+| Tablet before locator fix | 161 | 1 | 1 | Route Registry passed separately |
+| Phone before locator fix | 144 | 18 | 1 | Route Registry passed on the second isolated repeat |
+
+The two isolated passes used the same 60-second assertion. All 36 Data Health tests passed separately on the fixed spec. These results span distinct runs. Of 46 mapped specs, 41 were in the functional group. The other five covered page checks, manual captures, axe, the mobile crawl and visual comparisons. The local Chromium setup allowed 180 seconds for startup and general tests, 40 seconds for actions and 45 seconds for generic expectations. The optional screenshot cases were enabled. The normal CI unit shards passed on the application revision. A clean final local monolithic Node pass is unconfirmed. The fixed-date jobs ran `npm test` and failed.
+
+- [PR checks at `73479349e`](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49726134752) · 9 passed, 1 failed, 7 skipped, 1 running. GitHub reports that dependency review is unsupported. The two earlier PR runs [49710527923](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49710527923) and [49719440785](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49719440785) each passed 11 jobs, including verify, with the same failed dependency check and nine skips.
+- [Full CI at `497fbb348`](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49719472827) · 14 passed, 6 failed, 1 skipped, 5 running. This run includes the final application source and predates the Data Health locator fix. All four normal unit shards and the aggregate unit/API/static job passed. Performance smoke, the 2026-11-15 and 2027-03-31 unit runs and E2E shards 1, 4 and 7 failed. The original [checkpoint](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49705973054) and [main](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49693745327) each had 14 passes, eight failures including verify, four cancellations and three skips. Both failed the two fixed dates, smoke and shards 1, 4, 6 and 7. Log and artifact downloads returned HTTP 403. Similar outcomes alone do not establish the same root cause.
+
+### Carry over
+
+1. Inspect the linked runs again. Any active GitHub jobs can finish independently. Obtain access to the failed job logs and artifacts, compare failures on main and the PR, and reproduce them on isolated fixtures. The repository administrator needs to check [Dependency graph and eligibility](https://github.com/sahaainfra/ERP_SAP-CLS/settings/security_analysis). Keep required checks enabled.
+2. Follow the [setup commands in HANDOFF.md](HANDOFF.md#setup-and-next-steps) in a clean worktree. Repeat the UI suites after changes and run full CI on the final head, including fixed dates and load smoke. Do not change server logic, budgets or visual masks to obtain a pass.
+3. Have a second person review all 792 proposals at 100% and approve the reviewed commit on GitHub. Record the review URL, reviewer and commit in the review record. Only merge when the required checks and independent approval are in place. Keep Prompt 18 on hold.
+
+## Prompt 17 · Reconciled local verification · 16 December 2026
+
+Recovered the requested 02:41 checkpoint and incorporated its later 05:50 descendant without rewriting either branch. The [handoff](HANDOFF.md) lists the changed files and run commands. Client revision `a09a31fa7dd482f29359fe34fba397dfdfc3bac3` includes the last File Storage correction. No change to server logic, data, authorizations, workflow or exported values.
+
+### Local evidence
+
+- Lint, typecheck, migrations, schema, golden output, secret scan and cross-company isolation passed in 25 regression stages. The UI audit and both translation checks passed. The last production build measured 226.2 KB gzip against 350 KB. The largest script was 171.7 KB gzip. An i18n-only coverage run passed all 11 tests and the normal changed-file gate reported 100% line coverage on the 13 eligible locale files. This measures loaded catalogue lines, not language quality or React coverage.
+- The supplied checkout passed 2,369 Node cases with 17 service skips. Separate runs with PostgreSQL 17 and with MinIO and ClamAV passed 15 and 20 cases respectively, including the skipped scenarios. The available MinIO build was dated 2025-05-24 and differs from the CI pin. No production secrets or live databases were used.
+- The integrated run with concurrent jobs had 2,368 passes, one failure and 17 skips. The 100,000-alert query took 786 ms against its 500 ms threshold. All four control tower cases passed separately and the final isolated full run on `a09a31fa7` passed 2,369 with 17 skips, zero failures and zero cancellations in 1,870.6 seconds. No timing threshold changed.
+- Both targeted fixed-date groups passed 84/84. The two messaging files also passed 9/9 each under the normal clock, 2026-11-15 and 2027-03-31. One case overlaps the 84. The November group initially failed membership search, then the unchanged 500 ms Tally timing check under load. Tally passed in isolation and the full focused rerun passed. A second search test failed on both dates and call expiry failed in March before the SQLite clock fixture correction. These are local reproductions. The exact causes in the hosted full runs remain unknown.
+- Checked the presence and interpolation parameters of 2,527 core, msg and pol keys across English, Hindi and Telugu. All 264 layout combinations had the expected route and language, a heading, no error or denial state, no detected horizontal overflow, undersized targets, unlabelled clipping or script errors. At 360 px the 44-route scan reported zero axe violations and zero undersized input text findings, down from 149 in the earlier capture. Each of the 39 small native checkboxes had an associated clickable label at least 44 × 44 px. This does not certify native-language wording or every possible data value.
+- The [test matrix](docs/erp/COMPLETION/UI-LIGHT-17-shard-coverage.csv) matches by project, spec, source location and full title. It covers all eight shard assignments, resolving the two role cases at line 79 of the numbering spec. These are local results for the mapped specs. CI covers more routes. The registry crawl test ran once as designed on mobile and passed its 100% coverage assertion. That assertion alone does not imply that every route has zero findings.
+
+| Project | Functional passes / skips | Shared sweeps passes / skips | Visual tests passes / skips | PNG comparisons |
+|---|---:|---:|---:|---:|
+| Desktop | 162 / 1 | 3 / 2 | 3 / 0 | 396 |
+| Tablet | 162 / 1 | 2 / 3 | 3 / 0 | 396 |
+| Mobile | 145 / 18 | 3 / 2 | 0 / 3 | Included at 360 px above |
+
+All 44 routes are ticked in the local generated coverage file and the [tracked record](docs/erp/COMPLETION/UI-LIGHT-17.md). Reviewed the unmasked overview sheets and saved 132 before/after pairs, with overlapping segments for the tallest guide. All 792 proposed hashes matched. The first desktop high-contrast comparison on the earlier branch found a Connectors difference. The integrated toolbar fix passed with the original references. Separate runs avoided duplicated visual company codes across profiles. A combined focused run returned VERSION_CONFLICT during tablet setup, then both projects passed in fresh databases. No change to masks or tolerances.
+
+The initial integrated mobile flow passed 144 cases and skipped 18 with one File Storage contrast failure. In the retry dialog the foreground changed immediately while the background was still fading. Scoped the transition to scale on that submit button only. Three fresh samples showed the enabled background was stable. All nine File Storage cases, all 18 route comparisons, three exact unmasked PNG matches and the complete 145-pass phone rerun succeeded. The table combines the wider pre-correction checks with these reruns.
+
+### Mobile performance
+
+Chromium at 360 × 740, empty cache, no service worker, 150 ms latency, 1.6 Mbps down, 0.75 Mbps up and no CPU throttle. Values in ms since navigation, rounded. The initial column is one run of the supplied checkpoint. The remaining columns use three fresh runs on the final build without competing tests. The table measurement records the first visible body row after the loading indicator clears. Background traffic continues afterwards.
+
+| Page | Initial table | Skeleton | Heading | First table | Longest observed task |
+|---|---:|---:|---:|---:|---:|
+| Architecture | 6128 | 2219 | 3165 | 5239 | 78 |
+| Scheduled Jobs | 3586 | 2095 | 3070 | 3592 | None ≥50 |
+
+Median first table times under concurrent test load were 5382 and 3676 ms, with peaks of 299 and 202 ms for individual tasks. The isolated measurements showed a faster first table on Architecture and a similar time for Scheduled Jobs. The runs are limited samples with different background loads. Neither establishes instantaneous loading. The first skeleton still takes about two seconds from a cold navigation, and Architecture still has long tasks. Retained the existing progressive sections and content visibility. Further profiling of shell startup and guide rendering would be needed to claim immediate feedback or uninterrupted rendering.
+
+### Carry over
+
+- [PR #168](https://github.com/sahaainfra/ERP_SAP-CLS/pull/168) requires successful checks and independent visual approval. Its [previous full run](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49729620026) at `73479349e` ended with 15 passes, 8 failures, 4 cancellations and 2 skips. Failures were both clock jobs, E2E shards 1/4/6/7, dependency review and verify. Shards 2/3/5/8 were cancelled around the two-hour limit. Inspect the latest head before using any remote outcome.
+- GitHub reported unsupported dependency review. A repository administrator needs to check [dependency graph availability and settings](https://github.com/sahaainfra/ERP_SAP-CLS/settings/security_analysis). The Cloud network denied GitHub Actions log downloads from the Azure blob host. Obtain the failed logs or approved access to their download destination. Compare to main, reproduce the actual failing cases, resolve them and rerun the checks. Do not change thresholds, workflows or approvals to make a red gate appear green.
+- Another person must inspect the 792 proposals at 100% in light, dark and high contrast. Record the reviewer, reviewed commit and GitHub approval URL in the visual record. The prior exception for Prompt 16 does not apply. No merge and no Prompt 18 until all outstanding gates are satisfied.
+
+### Checkpoint and live verification
+
+[PR #168](https://github.com/sahaainfra/ERP_SAP-CLS/pull/168) is open at `b14c9a60c2f1b9748eb5f71af2f2826f98135fc7` on `resume/ui-light-17-dac34c74`. The remote head was verified after a fast-forward push. At 08:54 UTC on 16 December 2026, [full CI](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49754810615) showed 15 passes, one failure and 10 jobs in progress. The four unit shards, client build, CodeQL, security, container scan, DAST, deployment rehearsal, PostgreSQL, object storage and ClamAV, integration threads and performance smoke passed. The combined unit, API and static checks passed as well. Both fixed-date suites and all eight browser shards were running. GitHub runs them independently. The final verify result was still pending.
+
+[Dependency review](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49754810615/job/153274873440) reported unsupported repository configuration. The comparison endpoint returned HTTP 403. The current log download was denied at productionresultssa11.blob.core.windows.net even after retrying outside the command sandbox. The job annotation was readable. GitHub listed only the PR author as collaborator and zero reviews. A second person must review the proposed images. No review or dependency exception has been applied.
+
+Carry over the review, dependency configuration and outstanding job follow-up above. No local jobs remain. Resume from `checkpoint/ui-light-17-20261216-0854` on a new branch.
+
+### Carry over · security review and final checkpoint
+
+**PR #168 remains blocked.** At 08:55 UTC the full PR rollup had 15 successful checks, two failures and ten jobs in progress. The CI workflow's CodeQL execution passed, but the [separate CodeQL results check](https://github.com/sahaainfra/ERP_SAP-CLS/runs/153280263105) failed with three high-severity annotations. Dependency review is the other failure. No independent review was recorded.
+
+Compared the exact annotated source lines at PR head `b14c9a60c2f1b9748eb5f71af2f2826f98135fc7` to main `36aba2fc20739cf9463409962118a8a307de8dbc`. All three lines also occur verbatim on main. That does not establish whether surrounding changes introduced a new data flow or whether an alert is safe to dismiss.
+
+| File | PR line | Main line | Reported issue |
+|---|---:|---:|---|
+| src/client/modules/core/pages/SecuritySettingsPage.jsx | 119 | 115 | Only the first role separator is replaced |
+| src/client/modules/core/pages/ui.jsx | 183 | 183 | DOM text reinterpreted as HTML at the shared link |
+| tests/messaging-features.test.js | 317 | 314 | SHA-1 HMAC in the TURN protocol assertion |
+
+Next, obtain the full alert paths from a maintainer with code-scanning access. This integration received HTTP 403 on the alert listing. Review each flow, resolve confirmed issues and repeat the affected tests and GitHub checks. Do not suppress alerts, weaken the protocol assertion or change security contracts to clear the gate. No product or test changes were made after these alerts appeared. The remaining time in the prompt would not cover another full local verification cycle.
+
+The latest checkpoint for this pass is `checkpoint/ui-light-17-20261216-0855`. Its predecessor at `3a833c86708eb2db08b1b87f6abe9e676c11ac11` is preserved. This update adds the separate security check to the handoff.
+
+## Prompt 17 PR #168 verification follow-up · 16 December 2026
+
+**Merge remains gated.** This work continues from `checkpoint/ui-light-17-20261216-0855` at `ee0ed9e38fb0d2b2d11e5ddff23455eba57f0cb2`. No server, schema, migration, permission, API, dependency or baseline PNG changes in this follow-up. No Prompt 18 work.
+
+- Replaced the single-separator replacement on Security Settings with a localized join in English, Hindi and Telugu. The shared Link uses app-link.js to accept same-origin HTTP(S) paths and render invalid destinations as text. The TURN regression uses a fixed protocol vector with an exact expiry and credential. All three earlier CodeQL annotations need a new hosted verdict.
+- Aligned test-only SQLite timestamps and date filters with the CI clock. Fixed dated assignment and month-end fixtures, scoped contract, payroll, leave and project scenarios to their dated events, and removed an unbounded test loop that advanced December to month 13. Payroll now calculates elapsed calendar months across years. Fixtures keep the original validation and permission assertions.
+- The initial financial year-end suite at `063c1df3e` had 2,353 passes, 18 failures and 17 service skips. The Sunday suite at `e059eb91e` had 2,364 passes, seven failures and 17 service skips. After corrections, all 87 tests in the 17-file follow-up passed on each of the two CI dates and the real clock. Assignment and period close also passed targeted reruns on all three clocks. The menu latency assertion failed under load once and passed unchanged on all three targeted runs. Use the full runs to determine release readiness.
+- The local reproduction of the original mobile-heavy shard 7 had 404 passes, 14 failures and 155 skips. Fixed company-code reuse, menu visibility, navigation to a permitted page, localized/paginated parameter lookup, and selectors for two separate lists. Added GitHub Actions annotations to Playwright alongside its list report. No check was disabled. The Integration Log suite passed 9/9 after using the phone action menu.
+- All 792 existing Prompt 17 image comparisons passed (44 routes × three themes × three widths × two projects). The existing mask rules still apply. The route and UI v3 runs produced eight passing checks across three profiles. Messages, Policies and Security Settings had 18 smoke passes. This is automated evidence. The independent full-size review is outstanding.
+
+[Previous CI run](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49754810615) at `b14c9a60c` finished with failures. Artifact and job-log downloads returned Forbidden, including on retry. No independent review was listed and only the author appeared as a collaborator. Dependency review reported unsupported configuration. A repository administrator must check [Dependency graph](https://github.com/sahaainfra/ERP_SAP-CLS/settings/security_analysis) and rerun dependency review. The browser session was signed out. Retain the full-ci label and require all checks and a second person's approval on the current commit before merging.
+
+A reproducible keyboard regression affected the sample-request row-files dialog on all three viewports. Focus returned to the document body on Escape. A small UI-only change in `src/client/modules/ui/SampleRequestsPage.jsx` remembers the triggering row button and restores it after dismissal only if nothing else has taken focus. The original `P068 opens` test now passes on all three profiles. All other failing shard 7 cases passed focused reruns. Production build and bundle budget passed at 226.3 KB gzip. Full lint, typecheck and i18n and UI audits passed during this round, followed by focused lint, typecheck, hardcoded-text and UI checks after the dialog fix.
+
+Next, inspect [PR #168](https://github.com/sahaainfra/ERP_SAP-CLS/pull/168) at the updated head and the fresh full-ci checks, including CodeQL results. The earlier handoff entries below are historical. Local full-suite results and the final GitHub status are pending at this milestone.
+
+## Prompt 17 · PR #168 browser fixes · 16 December 2026
+
+The goal is to complete and verify the light UI for all 44 company setup, messaging and policy routes. This round continues from the 08:55 checkpoint. The 12:04 checkpoint `fe668d5e90c0d1140e1890142152ee6f536a1393` is preserved. No change to the database, server, permissions, API, dependency versions or stored visual references. No merge or Prompt 18 work.
+
+### Follow-up since the morning checkpoint
+
+The CodeQL follow-up encoded local hrefs without double encoding, covered query preservation, escaped document numbers in test expressions and localized approval alternatives in English, Hindi and Telugu. The offline scanner uses an existing PNG fixture. Nine UI v3 node tests passed. Normal npm test at `d7886c406` passed 2,371 tests with 17 service skips and zero failures. All 87 targeted tests passed on the normal, Sunday and year-end clocks. The local performance smoke missed six thresholds under concurrent load and passed all 15 journeys when repeated alone. Hosted performance, PostgreSQL, object storage and ClamAV passed on `7e088df57`.
+
+### Reproductions and corrections
+
+- On [run 49786836406](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49786836406), the Sunday and year-end suites, service tests, performance smoke and both CodeQL checks passed at `7e088df57`. The browser failures below refer to that revision. Recheck all jobs on the next PR head.
+- Shard 7 · `42832fd5a`. Confirmed the changes to inbox pagination and first-install offline readiness with an isolated rerun of the entire shard. 418 passed, 155 skipped, zero failed. The working tree guard passed. The isolated read/write/create scope probe found no cross-company leaks. 185 write and 19 create routes stopped at validation. Document type and unit conversion changes were installation-wide in that scratch database and still warrant review.
+- Shard 4 · `b64c0e994`. Kept billing and governed-report fixture rows linked to real test parents. Two prior fixtures had inserted dangling references with foreign key enforcement off. Kept the Data Health assertion intact. Made report scroll regions keyboard accessible in SecurityPages and VariationPages. Corrected Scenario Builder, billing and register selectors. Routed the billing and contract audit outputs through e2e/output.js to avoid modifying reviewed captures. All nine targeted tablet checks passed, including both axe checks. The combined report and Data Health tests passed on all three profiles (12/12), with no failing checks in the separate integrity query.
+- Shard 1 · `37def854d`. Allowed layout to settle before checking overflow, measured documentation table actions against the existing minimum tap target, used tomorrow in India for the payment promise, and asserted decoded filter values and accessible approval progress. Six desktop cases passed together. The first custom approval rerun pointed its browser at port 3100 while its fixtures used 3790. A temporary test copy pointed both at 3790 and passed the approval case on desktop, tablet and phone. No application port change.
+- Full lint, typecheck, i18n coverage and hardcoded text checks, UI audit, secret scan, production build and bundle budget passed locally. The first download was 226.3 KB gzip. Translation baseline checks cover the entire product, where 48.4% of keys are translated in Telugu. See the earlier route-specific language and layout checks in the earlier entries.
+- The three hosted AI Features screenshot failures also reproduced locally at 360 px. In a supplemental diagnostic with the original assertions collected across all widths, all nine actual PNGs from the working tree matched the actual PNGs from main `36aba2fc20739cf9463409962118a8a307de8dbc` byte for byte. All nine differed from the stored images (older shell and SYSADM versus SUPADM). These screenshots show an access refusal. The route is outside Prompt 17. Keep the existing comparisons and request design review of the older references before any replacement.
+- Verified that all 792 images named in [the inventory](docs/erp/COMPLETION/UI-LIGHT-17-images.csv) match their proposed SHA-256 values and all 44 routes have 18 images. Automated comparison is separate from independent visual approval.
+
+For the file list for this browser round run `git diff --name-status 7e088df57..47dfd60c4`. Use `git diff --name-status ee0ed9e38..HEAD` for the entire follow-up.
+
+### Latest verification
+
+- The clean tablet sequence through Data Health covered 69 files and 216 cases using a single worker on `b64c0e994`. 212 passed and four skipped. The final git cleanliness check passed. This sequence covers part of shard 4.
+- On the build for `37def854d` the current 44-route file passed both desktop and tablet visual suites, three themes each at 360, 768 and 1280, for 792 comparisons. No mask, tolerance, screenshot or inventory changes. The A0 test skips the mobile project because it sets widths directly.
+- Cold simulated Fast 3G on this build at 360 × 740, Chromium, no cache or service worker, 150 ms latency, 1.6 Mbps down, 750 kbps up, three visits per route. Six visits passed with no page or request errors. Median skeleton / heading / first table in ms was 2164 / 3079 / 5164 for Architecture and 2047 / 2982 / 3501 for Scheduled Jobs. Architecture still had a 238 ms task. Scheduled Jobs had no measured task of at least 50 ms. These are lab observations. Real devices can vary.
+- All seven targeted scenarios on the default development and IAM ports together initially yielded 15 passes, four device skips and two HTTP 409 errors. Desktop and tablet shared company codes ARD and SCN-D. Commit `47dfd60c4` separates tablet company identifiers and scenario evidence. The same combined run then passed 17 applicable cases, including the approval link on all three profiles. Four existing project skips remained. The working tree check passed.
+
+### Carry over
+
+Keep [PR #168](https://github.com/sahaainfra/ERP_SAP-CLS/pull/168) open until all checks pass and a second person has inspected the 792 proposed screenshots at full size and approved the current commit. No independent approval was recorded at the last check. The [dependency review](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49786836406/job/153384216343) reported unsupported configuration. An administrator should check the [Dependency graph setting](https://github.com/sahaainfra/ERP_SAP-CLS/settings/security_analysis), enable it if disabled and rerun the check. The connected browser is signed out. Neither a bot comment nor the separate Prompt 16 exception meets these requirements.
+
+Use Node 24, npm 11 and Chrome. Run `npm ci --no-audit --no-fund`, then `npm run dev` (API 3000 and Vite 5173) or `NODE_ENV=production npm run build` for browser tests. Tests use disposable SQLite companies. See earlier setup notes for the local Chromium override. To repeat the scoped comparison, extract unique Route values from the inventory to a file, one per line, and set VISUAL_ROUTES_FILE to that path when running `npx playwright test e2e/a0-visual.spec.js --project=desktop --project=tablet --update-snapshots=none`. Use `gh pr checks 168` to find the failing jobs on the current head, then `npx playwright test --shard=N/8 --trace off --update-snapshots=none` with the failing number. Inspect `gh api repos/sahaainfra/ERP_SAP-CLS/check-runs/JOB_ID/annotations` when direct log downloads are unavailable. Recheck the full-ci results and approval before merging. Keep Prompt 18 on hold.

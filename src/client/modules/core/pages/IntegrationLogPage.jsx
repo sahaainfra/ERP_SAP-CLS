@@ -1,3 +1,6 @@
+import { EmptyState } from '../../../platform/feedback/states.jsx';
+import './setup.css';
+import Truncate from '../../../platform/design/Truncate.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useConnectorLog, useConnectorLogs, useConnectors } from '../api/index.js';
 import { formatDateTime, toCsv } from '../../../platform/format.js';
@@ -21,7 +24,7 @@ const STATUS_LABEL = { success: 'Success', failure: 'Failed', timeout: 'Timed ou
 function Detail({ id }) {
   const t = useT('core');
   const log = useConnectorLog(id);
-  if (log.isPending || log.isError) return <QueryState query={log} what="the log entry" permission="core.connectors.view" />;
+  if (log.isPending || log.isError) return <QueryState query={log} what={t('ui.theLogEntry')} permission="core.connectors.view" />;
   const l = log.data;
   return (
     <div data-testid="log-detail">
@@ -118,9 +121,9 @@ export default function IntegrationLogPage() {
   );
 
   return (
-    <section className="integration-log" aria-labelledby="page-title">
+    <section data-setup-page="" className="integration-log" aria-labelledby="page-title">
       <nav aria-label={t('integrationLog.breadcrumb')} className="breadcrumb">{t('integrationLog.administrationIntegrationsIntegrationLog')}</nav>
-      <PageHeader id="page-title" title={t('integrationLog.integrationLog')} actions={<><button type="button" className="btn" disabled={rows.length === 0} onClick={exportCsv}>{t('integrationLog.exportCsv')}</button></>} subtitle={<>{t('integrationLog.everyCallToOr')}{' '}<Link to="/admin/integrations">{t('integrationLog.backToConnectors')}</Link></>} />
+      <PageHeader id="page-title" title={t('integrationLog.integrationLog')} actions={<><button type="button" className="btn" disabled={rows.length === 0} onClick={exportCsv}><Truncate text={t('integrationLog.exportCsv')} /></button></>} subtitle={<>{t('integrationLog.everyCallToOr')}{' '}<Link to="/admin/integrations">{t('integrationLog.backToConnectors')}</Link></>} />
 
       <div className="toolbar">
         <label className="field field-inline"><span className="sr-only">{t('integrationLog.search')}</span><input type="search" maxLength={100} placeholder={t('integrationLog.searchOperationErrorOr')} value={filters.q} onChange={set('q')} /></label>
@@ -132,8 +135,8 @@ export default function IntegrationLogPage() {
         {controls}
         <form method="dialog"><button className="btn">{common('listReport.done')}</button></form>
       </dialog>}
-      <QueryState query={logs.isPlaceholderData ? { isPending: true } : logs} what="the integration log" permission="core.connectors.view" />
-      {result && page <= lastPage && rows.length === 0 && <div className="state"><h2>{t('integrationLog.noCallsLogged')}</h2><p>{Object.values(filters).some(Boolean) ? t('integrationLog.nothingMatchesThoseFilters') : t('integrationLog.noCallHasBeen')}</p></div>}
+      <QueryState query={logs.isPlaceholderData ? { isPending: true } : logs} what={t('ui.theIntegrationLog')} permission="core.connectors.view" />
+      {result && page <= lastPage && rows.length === 0 && <EmptyState title={t('integrationLog.noCallsLogged')} message={Object.values(filters).some(Boolean) ? t('integrationLog.nothingMatchesThoseFilters') : t('integrationLog.noCallHasBeen')} />}
       {rows.length > 0 && (
         <>
           <div className="table-wrap" role="region" aria-label={t('integrationLog.calls')} tabIndex={0}>
@@ -143,13 +146,13 @@ export default function IntegrationLogPage() {
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id} data-testid={`log-${r.id}`}>
-                    <td data-label="Time">{formatDateTime(r.createdAt)}</td>
-                    <td data-label="Connector"><code>{r.connector}</code><div className="muted small">{r.direction}</div></td>
-                    <td data-label="Operation">{r.operation}{r.httpStatus ? <span className="muted small">{' '}{t('integrationLog.http', { httpStatus: r.httpStatus ?? '' })})</span> : null}</td>
-                    <td data-label="Status"><span className={`chip ${STATUS[r.status]}`}>{STATUS_LABEL[r.status]}</span>{r.attempts > 1 ? <div className="muted small">{t('integrationLog.attempts', { attempts: r.attempts ?? '' })}</div> : null}</td>
-                    <td data-label="Duration" className="num">{t('integrationLog.ms', { durationMs: r.durationMs ?? '' })}</td>
-                    <td data-label="Correlation ID"><code>{r.correlationId ?? '-'}</code></td>
-                    <td data-label="Details"><button type="button" className="btn btn-small" onClick={() => update({ entry: r.id }, true)} aria-label={`Show details of log ${r.id}`}>{t('integrationLog.details')}</button></td>
+                    <td data-label={t('operationsHealth.time')}>{formatDateTime(r.createdAt)}</td>
+                    <td data-label={t('integrationLog.connector')}><code>{r.connector}</code><div className="muted small">{r.direction}</div></td>
+                    <td data-label={t('integrationLog.operation')}>{r.operation}{r.httpStatus ? <span className="muted small">{' '}{t('integrationLog.http', { httpStatus: r.httpStatus ?? '' })})</span> : null}</td>
+                    <td data-label={t('integrationLog.status')}><span className={`chip ${STATUS[r.status]}`}>{STATUS_LABEL[r.status]}</span>{r.attempts > 1 ? <div className="muted small">{t('integrationLog.attempts', { attempts: r.attempts ?? '' })}</div> : null}</td>
+                    <td data-label={t('integrationLog.duration')} className="num">{t('integrationLog.ms', { durationMs: r.durationMs ?? '' })}</td>
+                    <td data-label={t('integrationLog.correlationId')}><code>{r.correlationId ?? '-'}</code></td>
+                    <td data-label={t('integrationLog.details')}><button type="button" className="btn btn-small" onClick={() => update({ entry: r.id }, true)} aria-label={`Show details of log ${r.id}`}><Truncate text={t('integrationLog.details')} /></button></td>
                   </tr>
                 ))}
               </tbody>
@@ -163,7 +166,7 @@ export default function IntegrationLogPage() {
       <dialog onCancel={(event) => { event.preventDefault(); closeDetail(); }} ref={dialog} className="dialog" aria-label={t('integrationLog.logEntry2')}>
         <h2>{t('integrationLog.logEntry', { open: open ?? '' })}</h2>
         {open && <Detail id={open} />}
-        <div className="actions"><button type="button" className="btn" onClick={closeDetail}>{t('integrationLog.close')}</button></div>
+        <div className="actions"><button type="button" className="btn" onClick={closeDetail}><Truncate text={t('integrationLog.close')} /></button></div>
       </dialog>
     </section>
   );

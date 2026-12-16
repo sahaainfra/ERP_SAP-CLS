@@ -1,3 +1,4 @@
+import { auditEvidence } from './output.js';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { axeScan, bigEnough, loadAxe } from './cls-page-helpers.js';
@@ -10,7 +11,7 @@ import { mbWorld } from './ctr-fixture.js';
 // P614 Measurement Book: New only for who may record; export only for who may export, and the file keeps the search and the project scope;
 //   withdraw and cancel ask in the page; the QS's check measurement is checked field by field; Back keeps the list.
 // P615 MB Abstract: the project manager (view only) reads it; the project and period follow the address; the book prints.
-const dir = 'audit-reports/p610-p615/result'; mkdirSync(dir, { recursive: true });
+const dir = auditEvidence('p610-p615/result'); mkdirSync(dir, { recursive: true });
 const shot = async (page, name, info) => { await page.waitForTimeout(300); await page.screenshot({ path: `${dir}/${info.project.name}-${name}.png`, fullPage: true }); };
 const noDialogs = (page) => page.on('dialog', (d) => { throw new Error(`a browser dialog opened: ${d.message()}`); });
 const worlds = {};

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { menu } from './shell-helpers.js';
+import { menu, openSecondaryActions } from './shell-helpers.js';
 import { DatabaseSync } from 'node:sqlite';
 import { gstinCheckChar } from '../src/server/platform/mdm/index.js';
 
@@ -129,9 +129,11 @@ test('FR-02 BR-01 duplicate decisions retain the draft on failure and reject a s
   await page.getByTestId('mdu-status').selectOption('NOT_DUPLICATE');
   await expect(page.getByTestId('mdu-row')).toContainText('Separate registered entities');
   await page.route('**/mdm/duplicates/scan', route => route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Scan unavailable' } } }));
+  await openSecondaryActions(page);
   await page.getByTestId('mdu-scan').click();
   await expect(page.getByRole('alert')).toContainText('Scan unavailable');
   await page.unroute('**/mdm/duplicates/scan');
+  await openSecondaryActions(page);
   await page.getByTestId('mdu-scan').click();
   await expect(page.getByTestId('mdu-note')).toContainText('0 new candidate');
   await noOverflow(page);

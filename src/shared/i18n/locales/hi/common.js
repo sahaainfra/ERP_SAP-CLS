@@ -202,4 +202,8 @@ export default {
   "formDialog.cancel": "रद्द करें",
   "formDialog.reasonRequiredMin5": "कारण (आवश्यक, कम से कम 5 अक्षर)",
   "formDialog.saving": "सहेजा जा रहा है...",
+  "ui.pageTitle": "{title} - प्रशासन - ERP",
+  "ui.genericFailure": "कुछ गड़बड़ हुई। फिर कोशिश करें।",
+  "ui.correctFields": "कृपया चिह्नित फ़ील्ड ठीक करें।",
+  "ui.loading": "{what} लोड हो रहा है",
 };

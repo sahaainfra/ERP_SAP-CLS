@@ -1,3 +1,6 @@
+import CollectionTable from '../components/CollectionTable.jsx';
+import './setup.css';
+import Truncate from '../../../platform/design/Truncate.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useAbout } from '../api/index.js';
 import { formatDateTime } from '../../../platform/format.js';
@@ -7,6 +10,11 @@ import { EmptyState, NoPermission, Skeleton } from '../../../platform/feedback/s
 import { todayIST } from '../../../../shared/dates.js';
 import './about-page.css';
 import { useT } from '../../../platform/i18n/index.js';
+
+const rowsFields = [
+  { key: 'id', label: 'about.migration' },
+  { key: 'appliedAt', label: 'about.appliedAt', type: 'date' },
+];
 
 export default function AboutPage() {
   const t = useT('core');
@@ -40,7 +48,7 @@ export default function AboutPage() {
     }
   }, [d]);
   return (
-    <section className="about-page" aria-labelledby="page-title">
+    <section data-setup-page="" className="about-page" aria-labelledby="page-title">
       <nav aria-label={t('about.breadcrumb')} className="breadcrumb">{t('about.administrationAbout')}</nav>
       <PageHeader id="page-title" title={t('about.aboutBuildInformation')} subtitle={t('about.shownToAdministratorsOnly')} />
 
@@ -80,24 +88,22 @@ export default function AboutPage() {
                   <Field label={t('about.appliedThrough')} name="migrationTo">
                     <input type="date" value={to} onChange={(e) => setTo(e.target.value)} aria-invalid={badRange || undefined} aria-describedby={badRange ? 'about-invalid-range' : undefined} />
                   </Field>
-                  {filtered && <button type="button" className="btn" onClick={() => { setSearch(''); setFrom(''); setTo(''); }}>{t('about.clearFilters')}</button>}
+                  {filtered && <button type="button" className="btn" onClick={() => { setSearch(''); setFrom(''); setTo(''); }}><Truncate text={t('about.clearFilters')} /></button>}
                 </div>
                 <p className="muted small">{t('about.dateScope')}</p>
                 {badRange ? <p id="about-invalid-range" role="alert" className="field-error">{t('about.invalidRange')}</p> : (
                   <>
                     <p role="status" data-testid="about-migration-total">{t('about.filteredTotal', { matches: rows.length, total: d.migrations.length })}</p>
                     {rows.length === 0 ? <EmptyState compact title={t('about.noMatches')} /> : (
-                      <div className="table-wrap about-migration-table" role="region" aria-label={t('about.migrationResults')} tabIndex={0}>
-                        <table>
-                          <thead><tr><th scope="col">{t('about.migration')}</th><th scope="col">{t('about.appliedAt')}</th></tr></thead>
-                          <tbody>{rows.map((m) => (
+                      <CollectionTable t={t} title={t('about.migrationResults')} rows={rows}
+                        fields={rowsFields} wrapClass="about-migration-table">
+                        {(m) => (
                             <tr key={m.id}>
                               <td data-label={t('about.migration')}><code>{m.id}</code></td>
                               <td data-label={t('about.appliedAt')}><time dateTime={m.appliedAt}>{formatDateTime(m.appliedAt)}</time></td>
                             </tr>
-                          ))}</tbody>
-                        </table>
-                      </div>
+                          )}
+                      </CollectionTable>
                     )}
                   </>
                 )}

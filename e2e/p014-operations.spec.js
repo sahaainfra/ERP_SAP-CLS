@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { isolatedCompany } from './fixtures.js';
-import { menu } from './shell-helpers.js';
+import { menu, openSecondaryActions } from './shell-helpers.js';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -69,6 +69,7 @@ test('P014 company flag guards the SYSADM menu and direct link', async ({ page }
   const fixture = await admin(page, info);
   await page.goto('/admin/about');
   await (await menu(page)).getByRole('link', { name: 'Operations', exact: true }).click();
+  await openSecondaryActions(page);
   await expect(page.getByRole('button', { name: 'Replay events' })).toBeDisabled();
   const response = await page.request.patch('/api/v1/core/feature-flags/ff.core.p0104', {
     headers: fixture.headers(), data: { scope: { level: 'company', companyId: Number(fixture.id) },

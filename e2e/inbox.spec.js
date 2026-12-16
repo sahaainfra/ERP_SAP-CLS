@@ -195,6 +195,10 @@ test('P079 Back restores the filtered page and the last decision returns to an a
     await expect(filterButton).toBeFocused();
   }
   const rows = inbox.locator('tbody tr');
+  // The unfiltered list also has 25 visible rows. Wait for the debounced
+  // search and amount ordering before navigating to the last page.
+  await expect(inbox.locator('.pager')).toContainText('26 approval(s), page 1 of 2');
+  await expect(rows.first()).toContainText('Cable 26 ·');
   await expect(rows).toHaveCount(25);
   await inbox.getByRole('button', { name: 'Next' }).click();
   await expect(rows).toHaveCount(1);

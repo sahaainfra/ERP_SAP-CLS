@@ -1,3 +1,7 @@
+import './setup.css';
+import Truncate from '../../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../../platform/forms/layout.jsx';
+import SectionNav from '../components/SectionNav.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { formatDateTime } from '../../../platform/format.js';
 import RecordHistory from '../../../platform/audit/RecordHistory.jsx';
@@ -105,28 +109,29 @@ export default function SecuritySettingsPage() {
   };
 
   return (
-    <section className="security-settings-page" aria-labelledby="page-title">
+    <section data-setup-page="" className="security-settings-page" aria-labelledby="page-title">
       <nav aria-label={t('securitySettings.breadcrumb')} className="breadcrumb">{t('securitySettings.administrationSecuritySettings')}</nav>
       <PageHeader id="page-title" title={t('securitySettings.securitySettings')} subtitle={t('securitySettings.howManyRequestsOf')} />
       <p role="status" className="notice" data-testid="settings-notice" ref={confirmation} tabIndex={-1}>{notice}</p>
-      <QueryState query={q} what="the security settings" permission="core.routes.view" />
+      <QueryState query={q} what={t('ui.theSecuritySettings')} permission="core.routes.view" />
       {d && form && (
         <>
-          {d.pending && <p className="notice" role="status" data-testid="pending-change">{t('securitySettings.changeRequest', { id: d.pending.id ?? '' })} ({d.pending.title}{t('securitySettings.is')}{' '}{d.pending.status.toLowerCase()}{t('securitySettings.itNeeds')}{' '}{d.pending.chain[d.pending.currentStep - 1]?.replace('|', ' or ')}{t('securitySettings.see')}{' '}<Link to="/admin/approvals">{t('securitySettings.approvals')}</Link>.</p>}
+          {d.pending && <p className="notice" role="status" data-testid="pending-change">{t('securitySettings.changeRequest', { id: d.pending.id ?? '' })} ({d.pending.title}{t('securitySettings.is')}{' '}{d.pending.status.toLowerCase()}{t('securitySettings.itNeeds')}{' '}{d.pending.chain[d.pending.currentStep - 1]?.split('|').join(` ${t('securitySettings.or')} `)}{t('securitySettings.see')}{' '}<Link to="/admin/approvals">{t('securitySettings.approvals')}</Link>.</p>}
           <p className="muted small">{t('securitySettings.version', { version: d.version ?? '' })}{d.updatedAt ? `, changed ${formatDateTime(d.updatedAt)} by ${d.updatedBy}` : t('securitySettings.theBuiltInValues')}. {d.customised ? t('securitySettings.someValuesDifferFrom') : t('securitySettings.noValueHasBeen')}</p>
           <form className="card" aria-labelledby="settings-title" onSubmit={submit} noValidate aria-busy={busy}>
+            <SectionNav />
             <h2 id="settings-title">{t('securitySettings.rateLimitsRequestsPer')}</h2>
             <div className="table-wrap"><table><caption className="sr-only">{t('securitySettings.rateLimits')}</caption>
               <thead><tr><th>{t('securitySettings.kindOfRequest')}</th><th>{t('securitySettings.perAddress')}</th><th>{t('securitySettings.perPerson')}</th></tr></thead>
               <tbody>{CLASSES.map(([c, label]) => (
-                <tr key={c}><td data-label="Kind">{label}</td>
-                  <td data-label="Per address"><input type="number" min="1" max="100000" aria-label={`${label}, per address`} aria-invalid={Boolean(error?.fields[`rateLimits.${c}.ipPerMinute`]) || undefined} aria-describedby={error?.fields[`rateLimits.${c}.ipPerMinute`] ? 'security-settings-errors' : undefined} value={form.rateLimits[c].ipPerMinute} onChange={num(`rateLimits.${c}.ipPerMinute`)} disabled={locked} /></td>
-                  <td data-label="Per person"><input type="number" min="1" max="100000" aria-label={`${label}, per person`} aria-invalid={Boolean(error?.fields[`rateLimits.${c}.userPerMinute`]) || undefined} aria-describedby={error?.fields[`rateLimits.${c}.userPerMinute`] ? 'security-settings-errors' : undefined} value={form.rateLimits[c].userPerMinute} onChange={num(`rateLimits.${c}.userPerMinute`)} disabled={locked} /></td></tr>
+                <tr key={c}><td data-label={t('formulaRegistry.kind')}>{label}</td>
+                  <td data-label={t('securitySettings.perAddress')}><input type="number" min="1" max="100000" aria-label={`${label}, per address`} aria-invalid={Boolean(error?.fields[`rateLimits.${c}.ipPerMinute`]) || undefined} aria-describedby={error?.fields[`rateLimits.${c}.ipPerMinute`] ? 'security-settings-errors' : undefined} value={form.rateLimits[c].ipPerMinute} onChange={num(`rateLimits.${c}.ipPerMinute`)} disabled={locked} /></td>
+                  <td data-label={t('securitySettings.perPerson')}><input type="number" min="1" max="100000" aria-label={`${label}, per person`} aria-invalid={Boolean(error?.fields[`rateLimits.${c}.userPerMinute`]) || undefined} aria-describedby={error?.fields[`rateLimits.${c}.userPerMinute`] ? 'security-settings-errors' : undefined} value={form.rateLimits[c].userPerMinute} onChange={num(`rateLimits.${c}.userPerMinute`)} disabled={locked} /></td></tr>
               ))}</tbody></table></div>
 
             <h2>{t('securitySettings.securityHeaders')}</h2>
             <div className="form-grid">
-              <Field label={t('securitySettings.contentSecurityPolicy')} name="headers.csp" error={error} hint="Scripts only from this application. A policy that allows inline scripts is refused."><textarea rows="4" value={form.headers.csp} onChange={(e) => set('headers.csp', e.target.value)} disabled={locked} /></Field>
+              <Field label={t('securitySettings.contentSecurityPolicy')} name="headers.csp" error={error} hint={t('ui.scriptsOnlyFromThisApplicationA')}><textarea rows="4" value={form.headers.csp} onChange={(e) => set('headers.csp', e.target.value)} disabled={locked} /></Field>
               <Field label={t('securitySettings.hstsDays')} name="headers.hstsMaxAgeDays" error={error}><input type="number" min="1" max="730" value={form.headers.hstsMaxAgeDays} onChange={num('headers.hstsMaxAgeDays')} disabled={locked} /></Field>
               <label className="field security-settings-checkbox"><span>{t('securitySettings.hstsCoversSubDomains')}</span><input type="checkbox" checked={form.headers.hstsIncludeSubDomains} onChange={(e) => set('headers.hstsIncludeSubDomains', e.target.checked)} disabled={locked} /></label>
               <Field label={t('securitySettings.referrerPolicy')} name="headers.referrerPolicy" error={error}><select value={form.headers.referrerPolicy} onChange={(e) => set('headers.referrerPolicy', e.target.value)} disabled={locked}>{REFERRER.map((r) => <option key={r} value={r}>{r}</option>)}</select></Field>
@@ -134,7 +139,7 @@ export default function SecuritySettingsPage() {
             </div>
 
             <h2>{t('securitySettings.otherSitesAllowedTo')}</h2>
-            <Field label={t('securitySettings.allowedOriginsOnePer')} name="cors.allowedOrigins" error={error} hint="Only the site's own address is allowed unless it is listed. Use the origin only, such as https://erp.example.com.">
+            <Field label={t('securitySettings.allowedOriginsOnePer')} name="cors.allowedOrigins" error={error} hint={t('ui.onlyTheSiteSOwnAddress')}>
               <textarea rows="3" value={origins ?? form.cors.allowedOrigins.join('\n')} onChange={(e) => setOriginsText(e.target.value)} disabled={locked} />
             </Field>
 
@@ -148,13 +153,13 @@ export default function SecuritySettingsPage() {
                   <p>{error.form}{error.correlationId && <>{' '}{t('securitySettings.correlationId')}{' '}<code>{error.correlationId}</code>)</>}</p>
                   {Object.keys(error.fields).length > 0 && <ul>{[...new Set(Object.values(error.fields))].map((detail) => <li key={detail}>{detail}</li>)}</ul>}
                 </div>}
-                <div className="actions">
-                  <button type="button" className="btn" disabled={busy} onClick={() => { setDraft(structuredClone(d.defaults)); setOrigins(null); setError(null); setNotice(''); }}>{t('securitySettings.useTheBuiltIn')}</button>
-                  <button type="button" className="btn" onClick={() => downloadCsv('security-settings.json', JSON.stringify(form, null, 2), 'application/json')}>{t('securitySettings.exportAsJson')}</button>
-                  <button type="button" className="btn" disabled={busy} onClick={() => fileInput.current.click()}>{t('securitySettings.loadFromAFile')}</button>
+                <ActionBar>
+                  <button type="button" className="btn" disabled={busy} onClick={() => { setDraft(structuredClone(d.defaults)); setOrigins(null); setError(null); setNotice(''); }}><Truncate text={t('securitySettings.useTheBuiltIn')} /></button>
+                  <button type="button" className="btn" onClick={() => downloadCsv('security-settings.json', JSON.stringify(form, null, 2), 'application/json')}><Truncate text={t('securitySettings.exportAsJson')} /></button>
+                  <button type="button" className="btn" disabled={busy} onClick={() => fileInput.current.click()}><Truncate text={t('securitySettings.loadFromAFile')} /></button>
                   <input ref={fileInput} type="file" accept="application/json" onChange={loadFile} hidden />
                   <button type="submit" className="btn btn-primary" disabled={busy || Boolean(d.pending)}>{busy ? t('securitySettings.sending') : t('securitySettings.sendForApproval')}</button>
-                </div>
+                </ActionBar>
               </>
             ) : <p className="muted">{t('securitySettings.yourRoleCanRead')}</p>}
           </form>

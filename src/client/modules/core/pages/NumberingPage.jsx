@@ -1,3 +1,7 @@
+import { EmptyState } from '../../../platform/feedback/states.jsx';
+import CollectionTable from '../components/CollectionTable.jsx';
+import './setup.css';
+import Truncate from '../../../platform/design/Truncate.jsx';
 import { flushSync } from 'react-dom';
 import { useRef, useState } from 'react';
 import {
@@ -9,6 +13,24 @@ import PageHeader from '../../../platform/design/PageHeader.jsx';
 import { useT } from '../../../platform/i18n/index.js';
 
 import './NumberingPage.css';
+
+const typesDataFields = [
+  { key: 'code', label: 'numbering.code' },
+  { key: 'name', label: 'numbering.name' },
+  { key: 'module', label: 'numbering.module' },
+  { key: 'retentionClass', label: 'numbering.retention' },
+  { key: 'statutory', label: 'numbering.statutory', type: 'boolean' },
+  { key: 'assignAt', label: 'numbering.numberAssigned', type: 'status' },
+];
+const seriesDataFields = [
+  { key: 'docType', label: 'numbering.type' },
+  { key: 'name', label: 'numbering.name' },
+  { key: 'format', label: 'numbering.format' },
+  { key: 'resetRule', label: 'numbering.restart', type: 'status' },
+  { key: 'gapFree', label: 'numbering.gapFree', type: 'boolean' },
+  { key: 'issued', label: 'numbering.issued', type: 'number' },
+  { key: 'nextNumber', label: 'numbering.nextNumber', type: 'number' },
+];
 
 const EMPTY_SERIES = { docType: '', prefix: '', format: '{PREFIX}/{FY}/{SEQ:6}', resetRule: 'financial_year', gapFree: false };
 const RESETS = [['never', 'Never'], ['financial_year', 'Every financial year'], ['monthly', 'Every month']];
@@ -75,7 +97,7 @@ export default function NumberingPage({ session }) {
   const draftFields = (
     <>
       <Field label={tt('numbering.prefix')} name="prefix" error={error}><input name="prefix" defaultValue={initial.prefix} onChange={(e) => setDraft({ ...draft, prefix: e.target.value })} maxLength={12} /></Field>
-      <Field label={tt('numbering.format')} name="format" error={error} hint="Tokens: {PREFIX} {BRANCH} {PROJECT} {FY} {FYS} {YYYY} {YY} {MM} {DD} {SEQ:6}">
+      <Field label={tt('numbering.format')} name="format" error={error} hint={tt('ui.tokensPrefixBranchProjectFyFys')}>
         <input name="format" defaultValue={initial.format} onChange={(e) => setDraft({ ...draft, format: e.target.value })} maxLength={60} />
       </Field>
       <Field label={tt('numbering.restartNumbering')} name="resetRule" error={error}>
@@ -89,55 +111,45 @@ export default function NumberingPage({ session }) {
   );
 
   return (
-    <section className="numbering-page" aria-labelledby="page-title">
+    <section data-setup-page="" className="numbering-page" aria-labelledby="page-title">
       <nav aria-label={tt('numbering.breadcrumb')} className="breadcrumb">{tt('numbering.administrationConfigurationDocumentTypes')}</nav>
-      <PageHeader id="page-title" title={tt('numbering.documentTypesNumbering')} actions={<><button type="button" className="btn" disabled={!canConfigure} onClick={() => open(typeDialog)}>{tt('numbering.addDocumentType')}</button><button type="button" className="btn btn-primary" disabled={!canConfigure || !types.data?.length} onClick={() => open(seriesDialog)}>{tt('numbering.addNumberSeries')}</button></>} subtitle={<>{tt('numbering.aSeriesTurnsA')}{' '}<code>{'{PREFIX}/{PROJECT}/{FY}/{SEQ:6}'}</code>{' '}{tt('numbering.intoDocumentNumbersGap')}</>} />
+      <PageHeader id="page-title" title={tt('numbering.documentTypesNumbering')} actions={<><button type="button" className="btn" disabled={!canConfigure} onClick={() => open(typeDialog)}><Truncate text={tt('numbering.addDocumentType')} /></button><button type="button" className="btn btn-primary" disabled={!canConfigure || !types.data?.length} onClick={() => open(seriesDialog)}><Truncate text={tt('numbering.addNumberSeries')} /></button></>} subtitle={<>{tt('numbering.aSeriesTurnsA')}{' '}<code>{'{PREFIX}/{PROJECT}/{FY}/{SEQ:6}'}</code>{' '}{tt('numbering.intoDocumentNumbersGap')}</>} />
       <p role="status" className="notice">{notice}</p>
 
-      <QueryState query={types} what="document types" permission="core.numbering.view" />
+      <QueryState query={types} what={tt('ui.documentTypes')} permission="core.numbering.view" />
       {types.data && (
-        <div className="table-wrap">
-          <table>
-            <caption className="sr-only">{tt('numbering.documentTypes')}</caption>
-            <thead><tr><th>{tt('numbering.code')}</th><th>{tt('numbering.name')}</th><th>{tt('numbering.module')}</th><th>{tt('numbering.retention')}</th><th>{tt('numbering.statutory')}</th><th>{tt('numbering.numberAssigned')}</th></tr></thead>
-            <tbody>
-              {types.data.map((t) => (
-                <tr key={t.id} data-testid={`type-${t.code}`}>
-                  <td data-label="Code"><code>{t.code}</code></td><td data-label="Name">{t.name}</td><td data-label="Module">{t.module}</td>
-                  <td data-label="Retention">{t.retentionClass}</td><td data-label="Statutory">{t.statutory ? tt('numbering.yes') : tt('numbering.no')}</td>
-                  <td data-label="Number assigned">{ASSIGN.find(([v]) => v === t.assignAt)?.[1]}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <CollectionTable t={tt} title={tt('numbering.documentTypes')} rows={types.data}
+          fields={typesDataFields}>
+          {(t) => (
+              <tr key={t.id} data-testid={`type-${t.code}`}>
+                <td data-label={tt('numbering.code')}><code>{t.code}</code></td><td data-label={tt('numbering.name')}><Truncate text={t.name} /></td><td data-label={tt('numbering.module')}>{t.module}</td>
+                <td data-label={tt('numbering.retention')}>{t.retentionClass}</td><td data-label={tt('numbering.statutory')}>{t.statutory ? tt('numbering.yes') : tt('numbering.no')}</td>
+                <td data-label={tt('numbering.numberAssigned')}>{ASSIGN.find(([v]) => v === t.assignAt)?.[1]}</td>
+              </tr>
+            )}
+        </CollectionTable>
       )}
 
       <h2>{tt('numbering.numberSeries')}</h2>
-      <QueryState query={series} what="number series" permission="core.numbering.view" />
-      {series.data && series.data.length === 0 && <div className="state"><h2>{tt('numbering.noSeriesYet')}</h2><p>{tt('numbering.addASeriesSo')}</p></div>}
+      <QueryState query={series} what={tt('ui.numberSeries')} permission="core.numbering.view" />
+      {series.data && series.data.length === 0 && <EmptyState title={tt('numbering.noSeriesYet')} message={tt('numbering.addASeriesSo')} />}
       {series.data?.length > 0 && (
-        <div className="table-wrap">
-          <table>
-            <caption className="sr-only">{tt('numbering.numberSeries')}</caption>
-            <thead><tr><th>{tt('numbering.type')}</th><th>{tt('numbering.name')}</th><th>{tt('numbering.format')}</th><th>{tt('numbering.restart')}</th><th>{tt('numbering.gapFree')}</th><th>{tt('numbering.issued')}</th><th>{tt('numbering.nextNumber')}</th><th /></tr></thead>
-            <tbody>
-              {series.data.map((s) => (
-                <tr key={s.id} data-testid={`series-${s.id}`}>
-                  <td data-label="Type"><code>{s.docType}</code></td><td data-label="Name">{s.name}</td><td data-label="Format"><code>{s.format}</code></td>
-                  <td data-label="Restart">{RESETS.find(([v]) => v === s.resetRule)?.[1]}</td><td data-label="Gap-free">{s.gapFree ? tt('numbering.yes') : tt('numbering.no')}</td>
-                  <td data-label="Issued" className="num">{s.issued}</td>
-                  <td data-label="Next number">{s.nextNumber ? <code>{s.nextNumber}</code> : <span className="muted" title={s.previewNote ?? ''}>{tt('numbering.needsProjectOrDate')}</span>}</td>
-                  <td>{canConfigure && <button type="button" className="link" aria-label={`Request a change to series ${s.name}`} onClick={() => open(changeDialog, { series: s })}>{s.used ? tt('numbering.requestChange') : tt('numbering.change')}</button>}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <CollectionTable t={tt} title={tt('numbering.numberSeries')} rows={series.data}
+          fields={seriesDataFields} actions={tt('ui.actions')}>
+          {(s) => (
+              <tr key={s.id} data-testid={`series-${s.id}`}>
+                <td data-label={tt('numbering.type')}><code>{s.docType}</code></td><td data-label={tt('numbering.name')}><Truncate text={s.name} /></td><td data-label={tt('numbering.format')}><code>{s.format}</code></td>
+                <td data-label={tt('numbering.restart')}>{RESETS.find(([v]) => v === s.resetRule)?.[1]}</td><td data-label={tt('numbering.gapFree')}>{s.gapFree ? tt('numbering.yes') : tt('numbering.no')}</td>
+                <td data-label={tt('numbering.issued')} className="num">{s.issued}</td>
+                <td data-label={tt('numbering.nextNumber')}>{s.nextNumber ? <code>{s.nextNumber}</code> : <span className="muted" title={s.previewNote ?? ''}>{tt('numbering.needsProjectOrDate')}</span>}</td>
+                <td>{canConfigure && <button type="button" className="link" aria-label={`Request a change to series ${s.name}`} onClick={() => open(changeDialog, { series: s })}>{s.used ? tt('numbering.requestChange') : tt('numbering.change')}</button>}</td>
+              </tr>
+            )}
+        </CollectionTable>
       )}
 
       <FormDialog key={`type-${formKey}`} dialogRef={typeDialog} title={tt('numbering.addDocumentType')} error={error} busy={createType.isPending}
-        onSubmit={(f) => run(() => createType.mutateAsync({ code: String(f.get('code')), name: String(f.get('name')), module: String(f.get('module')), statutory: f.get('statutory') === 'on', retentionClass: String(f.get('retentionClass')), assignAt: String(f.get('assignAt')), reason: String(f.get('reason')) }), typeDialog, 'Document type added.')}>
+        onSubmit={(f) => run(() => createType.mutateAsync({ code: String(f.get('code')), name: String(f.get('name')), module: String(f.get('module')), statutory: f.get('statutory') === 'on', retentionClass: String(f.get('retentionClass')), assignAt: String(f.get('assignAt')), reason: String(f.get('reason')) }), typeDialog, tt('numbering.typeAdded'))}>
         <Field label={tt('numbering.code')} name="code" error={error}><input name="code" required /></Field>
         <Field label={tt('numbering.name')} name="name" error={error}><input name="name" required /></Field>
         <Field label={tt('numbering.module')} name="module" error={error}><input name="module" required placeholder={tt('numbering.fin')} /></Field>
@@ -147,7 +159,7 @@ export default function NumberingPage({ session }) {
       </FormDialog>
 
       <FormDialog key={`series-${formKey}`} dialogRef={seriesDialog} title={tt('numbering.addNumberSeries')} error={error} busy={createSeries.isPending}
-        onSubmit={(f) => run(() => createSeries.mutateAsync({ docType: draft.docType, name: String(f.get('name')), prefix: draft.prefix, format: draft.format, resetRule: draft.resetRule, gapFree: draft.gapFree, reason: String(f.get('reason')) }), seriesDialog, 'Number series added.')}>
+        onSubmit={(f) => run(() => createSeries.mutateAsync({ docType: draft.docType, name: String(f.get('name')), prefix: draft.prefix, format: draft.format, resetRule: draft.resetRule, gapFree: draft.gapFree, reason: String(f.get('reason')) }), seriesDialog, tt('numbering.seriesAdded'))}>
         <Field label={tt('numbering.documentType')} name="docType" error={error}>
           <select name="docType" defaultValue={initial.docType} onChange={(e) => setDraft({ ...draft, docType: e.target.value })}>{(types.data ?? []).map((t) => <option key={t.code} value={t.code}>{t.code} - {t.name}</option>)}</select>
         </Field>
@@ -155,8 +167,8 @@ export default function NumberingPage({ session }) {
         {draftFields}
       </FormDialog>
 
-      <FormDialog key={`change-${formKey}`} dialogRef={changeDialog} title={target ? `Change series ${target.series.name}` : ''} error={error} busy={requestChange.isPending} submitLabel="Send request"
-        onSubmit={(f) => run(() => requestChange.mutateAsync({ id: target.series.id, changes: { prefix: draft.prefix, format: draft.format, resetRule: draft.resetRule, gapFree: draft.gapFree }, reason: String(f.get('reason')) }), changeDialog, 'Change request sent for approval.')}>
+      <FormDialog key={`change-${formKey}`} dialogRef={changeDialog} title={target ? tt('numbering.changeNamedSeries', { name: target.series.name }) : ''} error={error} busy={requestChange.isPending} submitLabel={tt('ui.sendRequest')}
+        onSubmit={(f) => run(() => requestChange.mutateAsync({ id: target.series.id, changes: { prefix: draft.prefix, format: draft.format, resetRule: draft.resetRule, gapFree: draft.gapFree }, reason: String(f.get('reason')) }), changeDialog, tt('numbering.requestSent'))}>
         <p className="muted">{tt('numbering.changesToASeries')}</p>
         {draftFields}
       </FormDialog>

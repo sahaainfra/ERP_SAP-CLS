@@ -1,3 +1,7 @@
+import '../core/pages/setup.css';
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
+import SectionNav from '../core/components/SectionNav.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { ErrorSummary, fetchLookup, useUnsavedGuard } from '../../platform/forms/index.js';
 import { comm } from '../../platform/messages/Comm.jsx';
@@ -108,9 +112,10 @@ export default function NewAnnouncementPage() {
   const invalid = (k, id) => (fields[k] ? { 'aria-invalid': true, 'aria-describedby': `${id}-err` } : {});
   const errText = (k, id) => (fields[k] ? <span className="field-error" id={`${id}-err`}>{fields[k]}</span> : null);
   return (
-    <section aria-labelledby="na-title" data-testid="new-announcement">
+    <section data-setup-page="" aria-labelledby="na-title" data-testid="new-announcement">
       <PageHeader id="na-title" title={tt('newAnnouncement.newAnnouncement')} />
       <form className="card form-grid" onSubmit={(e) => { e.preventDefault(); save(true); }} noValidate aria-label={tt('newAnnouncement.newAnnouncement2')} data-testid="na-form">
+        <SectionNav />
         <ErrorSummary formError={error?.form ? { form: error.form, correlationId: error.correlationId } : null} errors={fields} labelOf={labelOf} />
         <fieldset><legend>{tt('newAnnouncement.theAnnouncement')}</legend>
           <Field label={tt('newAnnouncement.title')} name="title" error={error}><input id="f-title" value={f.title} maxLength={120} onChange={(e) => set({ title: e.target.value })} data-testid="na-title-input" /></Field>
@@ -142,21 +147,21 @@ export default function NewAnnouncementPage() {
                 ))}
                 {errText(`quiz.${i}.options`, `f-quiz-${i}-options`)}
               </fieldset>
-              <div className="actions">{q.options.length < 5 && <button type="button" className="btn btn-small" onClick={() => setQ(i, { options: [...q.options, ''] })}>{tt('newAnnouncement.addAnOption')}</button>}<button type="button" className="btn btn-small" aria-label={tt('newAnnouncement.removeQuestionN', { n: i + 1 })} onClick={() => set({ quiz: f.quiz.filter((_, k) => k !== i) })}>{tt('newAnnouncement.removeTheQuestion')}</button></div>
+              <div className="actions">{q.options.length < 5 && <button type="button" className="btn btn-small" onClick={() => setQ(i, { options: [...q.options, ''] })}><Truncate text={tt('newAnnouncement.addAnOption')} /></button>}<button type="button" className="btn btn-small" aria-label={tt('newAnnouncement.removeQuestionN', { n: i + 1 })} onClick={() => set({ quiz: f.quiz.filter((_, k) => k !== i) })}><Truncate text={tt('newAnnouncement.removeTheQuestion')} /></button></div>
             </div>
           ))}
-          {f.quiz.length < 10 && <button type="button" className="btn" onClick={addQ} data-testid="na-add-q">{tt('newAnnouncement.addAQuizQuestion')}</button>}
+          {f.quiz.length < 10 && <button type="button" className="btn" onClick={addQ} data-testid="na-add-q"><Truncate text={tt('newAnnouncement.addAQuizQuestion')} /></button>}
         </fieldset>
         <fieldset><legend>{tt('newAnnouncement.when')}</legend>
           <p className="muted small">{tt('newAnnouncement.timesAreIst')}</p>
           <Field label={tt('newAnnouncement.publishAtLeaveEmpty')} name="publishAt" error={error}><input id="f-publishAt" type="datetime-local" value={f.publishAt} onChange={(e) => set({ publishAt: e.target.value })} data-testid="na-publish-at" /></Field>
           <Field label={tt('newAnnouncement.expiresAtOptional')} name="expiresAt" error={error}><input id="f-expiresAt" type="datetime-local" value={f.expiresAt} onChange={(e) => set({ expiresAt: e.target.value })} data-testid="na-expires-at" /></Field>
         </fieldset>
-        <div className="actions na-actions">
+        <ActionBar><div className="actions na-actions">
           <button type="submit" className="btn btn-primary btn-large" disabled={Boolean(busy)} aria-busy={busy === 'publish'} data-testid="na-publish">{busy === 'publish' ? tt('newAnnouncement.sending') : f.publishAt ? tt('newAnnouncement.scheduleIt') : tt('newAnnouncement.publish')}</button>
           <button type="button" className="btn" disabled={Boolean(busy)} aria-busy={busy === 'draft'} onClick={() => save(false)} data-testid="na-draft">{busy === 'draft' ? tt('newAnnouncement.saving') : tt('newAnnouncement.saveAsADraft')}</button>
-          <button type="button" className="btn" onClick={() => navigateTo('/collab/announcements')} data-testid="na-cancel">{tt('newAnnouncement.cancel')}</button>
-        </div>
+          <button type="button" className="btn" onClick={() => navigateTo('/collab/announcements')} data-testid="na-cancel"><Truncate text={tt('newAnnouncement.cancel')} /></button>
+        </div></ActionBar>
       </form>
     </section>
   );

@@ -1,3 +1,7 @@
+import { Skeleton } from '../../../platform/feedback/states.jsx';
+import CollectionTable from '../components/CollectionTable.jsx';
+import './setup.css';
+import Truncate from '../../../platform/design/Truncate.jsx';
 import { useEffect, useState } from 'react';
 import { useIntegrityRuns, useIntegritySummary, useRunIntegrity } from '../api/index.js';
 import { formatDateTime, toCsv } from '../../../platform/format.js';
@@ -7,8 +11,15 @@ import { useT } from '../../../platform/i18n/index.js';
 
 import './DataHealthPage.css';
 
+const checksFields = [
+  { key: 'name', label: 'dataHealth.check', value: row => [row.name, row.code, row.description].join(' ') },
+  { key: 'severity', label: 'dataHealth.severity', type: 'status' },
+  { key: 'result', label: 'dataHealth.result', type: 'status', value: row => statusOf(row) },
+  { key: 'checked', label: 'dataHealth.checked', type: 'number', value: row => row.last?.checked },
+  { key: 'failures', label: 'dataHealth.failures', type: 'number', value: row => row.last?.failures },
+];
+
 const STATUS_LABEL = { pass: 'Passed', fail: 'Failed', not_applicable: 'Nothing to check yet', never: 'Not run yet' };
-const SKELETON = [0, 1, 2, 3, 4];
 
 const statusOf = (check) => check.last?.status ?? 'never';
 
@@ -33,7 +44,7 @@ function History({ check, triggerId }) {
           {t('dataHealth.couldNotLoadThe')} {q.error.message}
           {q.error.correlationId && <> {t('dataHealth.correlationId')} <code>{q.error.correlationId}</code>)</>}
         </p>
-        <button className="btn" type="button" onClick={retry}>{t('dataHealth.tryAgain')}</button>
+        <button className="btn" type="button" onClick={retry}><Truncate text={t('dataHealth.tryAgain')} /></button>
       </div>
     );
   }
@@ -45,11 +56,11 @@ function History({ check, triggerId }) {
         <tbody>
           {q.data.data.map((r) => (
             <tr key={r.id}>
-              <td data-label="Run at">{formatDateTime(r.runAt)}</td>
-              <td data-label="Result">{STATUS_LABEL[r.status]}</td>
-              <td data-label="Checked" className="num">{r.checked}</td>
-              <td data-label="Failures" className="num">{r.failures}</td>
-              <td data-label="Run by">{r.triggeredBy}</td>
+              <td data-label={t('ui.runAt')}>{formatDateTime(r.runAt)}</td>
+              <td data-label={t('dataHealth.result')}>{STATUS_LABEL[r.status]}</td>
+              <td data-label={t('dataHealth.checked')} className="num">{r.checked}</td>
+              <td data-label={t('dataHealth.failures')} className="num">{r.failures}</td>
+              <td data-label={t('dataHealth.runBy')}>{r.triggeredBy}</td>
             </tr>
           ))}
         </tbody>
@@ -67,8 +78,8 @@ export default function DataHealthPage({ session }) {
   const [notice, setNotice] = useState('');
 
   useEffect(() => {
-    document.title = 'Data Health - Administration - ERP';
-  }, []);
+    document.title = t('dataHealth.pageTitle');
+  }, [t]);
 
   const runNow = async () => {
     setNotice('');
@@ -108,11 +119,11 @@ export default function DataHealthPage({ session }) {
           <h2>{t('dataHealth.couldNotLoadThe2')}</h2>
           <p>{e.message}</p>
           {e.correlationId && <p className="muted">{t('dataHealth.correlationId2')}{' '}<code>{e.correlationId}</code></p>}
-          <button type="button" className="btn" onClick={() => query.refetch()}>{t('dataHealth.tryAgain')}</button>
+          <button type="button" className="btn" onClick={() => query.refetch()}><Truncate text={t('dataHealth.tryAgain')} /></button>
         </div>
       );
   } else if (!d) {
-    body = <div className="skeleton" aria-busy="true" aria-label={t('dataHealth.loadingTheIntegrityReport')}>{SKELETON.map((i) => <div key={i} className="skeleton-row" />)}</div>;
+    body = <Skeleton rows={5} label={t('dataHealth.loadingTheIntegrityReport')} />;
   } else {
     body = (
       <>
@@ -123,44 +134,40 @@ export default function DataHealthPage({ session }) {
 
           </div>
         )}
-        <div className="table-wrap">
-          <table data-testid="checks-table">
-            <thead><tr><th>{t('dataHealth.check')}</th><th>{t('dataHealth.severity')}</th><th>{t('dataHealth.result')}</th><th className="num">{t('dataHealth.checked')}</th><th className="num">{t('dataHealth.failures')}</th><th>{t('dataHealth.details')}</th></tr></thead>
-            <tbody>
-              {d.checks.map((c) => {
-                const status = statusOf(c);
-                return (
-                  <tr key={c.code} data-testid={`check-${c.code}`} className={status === 'fail' ? 'row-bad' : ''}>
-                    <td data-label="Check"><strong>{c.name}</strong><div className="muted small">{c.description}</div><code className="small">{c.code}</code></td>
-                    <td data-label="Severity"><span className={`chip ${c.severity === 'Critical' ? 'chip-bad' : 'chip-off'}`}>{c.severity}</span></td>
-                    <td data-label="Result"><span className={`chip chip-${status}`}>{STATUS_LABEL[status]}</span></td>
-                    <td data-label="Checked" className="num">{c.last?.checked ?? '-'}</td>
-                    <td data-label="Failures" className="num">{c.last?.failures ?? '-'}</td>
-                    <td data-label="Details">
-                      {c.last?.samples?.length > 0 && (
-                        <details>
-                          <summary>{t('dataHealth.failureSSamples', { failures: c.last.failures ?? '' })}</summary>
-                          <ul>{c.last.samples.map((s, i) => <li key={i}><code>{sampleText(s)}</code></li>)}</ul>
-                        </details>
-                      )}
-                      {status === 'not_applicable' && <span className="muted small">{t('dataHealth.noTablesOrRules')}</span>}
-                      <button type="button" className="btn btn-small" id={`toggle-${c.code}`} aria-controls={open === c.code ? `history-${c.code}` : undefined} aria-expanded={open === c.code} onClick={() => setOpen(open === c.code ? null : c.code)}>
-                        {open === c.code ? t('dataHealth.hideHistory') : t('dataHealth.history')}
-                      </button>
-                      {open === c.code && <div id={`history-${c.code}`}><History check={c.code} triggerId={`toggle-${c.code}`} /></div>}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <CollectionTable t={t} title={t('dataHealth.databaseIntegrityReport')} rows={d.checks}
+          fields={checksFields} actions={t('dataHealth.details')} testId="checks-table">
+          {(c) => {
+              const status = statusOf(c);
+              return (
+                <tr key={c.code} data-testid={`check-${c.code}`} className={status === 'fail' ? 'row-bad' : ''}>
+                  <td data-label={t('dataHealth.check')}><strong>{c.name}</strong><div className="muted small">{c.description}</div><code className="small">{c.code}</code></td>
+                  <td data-label={t('dataHealth.severity')}><span className={`chip ${c.severity === 'Critical' ? 'chip-bad' : 'chip-off'}`}>{c.severity}</span></td>
+                  <td data-label={t('dataHealth.result')}><span className={`chip chip-${status}`}>{STATUS_LABEL[status]}</span></td>
+                  <td data-label={t('dataHealth.checked')} className="num">{c.last?.checked ?? '-'}</td>
+                  <td data-label={t('dataHealth.failures')} className="num">{c.last?.failures ?? '-'}</td>
+                  <td data-label={t('dataHealth.details')}>
+                    {c.last?.samples?.length > 0 && (
+                      <details>
+                        <summary>{t('dataHealth.failureSSamples', { failures: c.last.failures ?? '' })}</summary>
+                        <ul>{c.last.samples.map((s, i) => <li key={i}><code>{sampleText(s)}</code></li>)}</ul>
+                      </details>
+                    )}
+                    {status === 'not_applicable' && <span className="muted small">{t('dataHealth.noTablesOrRules')}</span>}
+                    <button type="button" className="btn btn-small" id={`toggle-${c.code}`} aria-controls={open === c.code ? `history-${c.code}` : undefined} aria-expanded={open === c.code} onClick={() => setOpen(open === c.code ? null : c.code)}>
+                      {open === c.code ? t('dataHealth.hideHistory') : t('dataHealth.history')}
+                    </button>
+                    {open === c.code && <div id={`history-${c.code}`}><History check={c.code} triggerId={`toggle-${c.code}`} /></div>}
+                  </td>
+                </tr>
+              );
+            }}
+        </CollectionTable>
       </>
     );
   }
 
   return (
-    <section className="data-health" aria-labelledby="page-title">
+    <section data-setup-page="" className="data-health" aria-labelledby="page-title">
       <nav aria-label={t('dataHealth.breadcrumb')} className="breadcrumb">{t('dataHealth.administrationDataHealth')}</nav>
       <PageHeader id="page-title" title={t('dataHealth.databaseIntegrityReport')} subtitle={t('dataHealth.findsOrphanLinksDuplicate')} />
       {d && !query.isError && (
@@ -188,7 +195,7 @@ export default function DataHealthPage({ session }) {
         >
           {run.isPending ? t('dataHealth.running') : t('dataHealth.runChecksNow')}
         </button>
-        <button type="button" className="btn" onClick={exportCsv} disabled={!d}>{t('dataHealth.exportCsv')}</button>
+        <button type="button" className="btn" onClick={exportCsv} disabled={!d}><Truncate text={t('dataHealth.exportCsv')} /></button>
       </div>
       {!canRun && <p className="muted">{t('dataHealth.onlyTheItAdministrator')}</p>}
       <p role="status" className="notice">{run.isPending ? t('dataHealth.running') : notice}</p>

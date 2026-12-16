@@ -1,38 +1,39 @@
+import { appLinkPath } from './app-link.js';
+import Truncate from '../../../platform/design/Truncate.jsx';
 import { KpiTile } from '../../../platform/design/Kpi.jsx';
 import { cloneElement, isValidElement, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { ApiError } from '../../../platform/api/index.js';
 import { logExport } from '../../../platform/audit/index.js';
 import { confirmLeave } from '../../../platform/forms/guard.js';
-import { QueryError } from '../../../platform/feedback/states.jsx';
-import { useT } from '../../../platform/i18n/index.js';
+import { QueryError, Skeleton } from '../../../platform/feedback/states.jsx';
+import { translate, useT } from '../../../platform/i18n/index.js';
 
 // Small pieces the configuration pages share: page title, load states, field errors and a modal form.
 
-export const usePageTitle = (title) =>
+export function usePageTitle(title) {
+  const t = useT('common');
   useEffect(() => {
-    document.title = `${title} - Administration - ERP`;
-  }, [title]);
+    document.title = t('ui.pageTitle', { title });
+  }, [t, title]);
+}
 
 /** { field: message } plus a form-level message and the correlation ID, from any thrown error. */
 export function errorInfo(err) {
-  if (!(err instanceof ApiError)) return { form: 'Something went wrong. Try again.', fields: {} };
+  if (!(err instanceof ApiError)) return { form: translate('common', 'ui.genericFailure'), fields: {} };
   const fields = {};
   for (const d of err.details ?? []) if (d.field && !fields[d.field]) fields[d.field] = d.message;
   const onlyFieldErrors = (err.details?.length ?? 0) > 0 && err.details.every((d) => d.field);
-  return { form: onlyFieldErrors ? 'Please correct the highlighted fields.' : err.message, fields, correlationId: err.correlationId };
+  return { form: onlyFieldErrors ? translate('common', 'ui.correctFields') : err.message, fields, correlationId: err.correlationId };
 }
 
 export function Loading({ label }) {
-  return (
-    <div className="skeleton" role="status" aria-busy="true" aria-label={label}>
-      {[0, 1, 2].map((i) => <div key={i} className="skeleton-row" />)}
-    </div>
-  );
+  return <Skeleton label={label} />;
 }
 
 /** Forbidden, error or nothing at all for a failed query; null while it is fine. Draws the standard states (part 03.04). */
 export function QueryState({ query, what, permission }) {
-  if (query.isPending) return <Loading label={`Loading ${what}`} />;
+  const t = useT('common');
+  if (query.isPending) return <Loading label={t('ui.loading', { what })} />;
   if (!query.isError) return null;
   return <QueryError error={query.error} what={what} permission={permission} onRetry={() => query.refetch()} />;
 }
@@ -139,13 +140,13 @@ export function FormDialog({ dialogRef, title, children, onSubmit, error, busy, 
           <div className="state state-warning dialog-discard" role="alert" data-testid="discard-ask">
             <span>{tt('formDialog.youHaveTypedSomething')}</span>
             <div className="actions">
-              <button type="button" className="btn" ref={keepRef} onClick={() => setAsking(false)}>{tt('formDialog.keepEditing')}</button>
-              <button type="button" className="btn btn-danger" onClick={() => dialogRef.current?.close()}>{tt('formDialog.discardChanges')}</button>
+              <button type="button" className="btn" ref={keepRef} onClick={() => setAsking(false)}><Truncate text={tt('formDialog.keepEditing')} /></button>
+              <button type="button" className="btn btn-danger" onClick={() => dialogRef.current?.close()}><Truncate text={tt('formDialog.discardChanges')} /></button>
             </div>
           </div>
         )}
         <div className="actions">
-          <button type="button" className="btn" onClick={() => dialogRef.current?.close()}>{tt('formDialog.cancel')}</button>
+          <button type="button" className="btn" onClick={() => dialogRef.current?.close()}><Truncate text={tt('formDialog.cancel')} /></button>
           {canSubmit && <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? tt('formDialog.saving') : submitLabel}</button>}
         </div>
       </form>
@@ -179,9 +180,11 @@ export function navigateTo(path, { force = false, state = null } = {}) {
   return true;
 }
 
-export const Link = ({ to, children, onClick, ...rest }) => (
-  <a {...rest} href={to} onClick={(e) => { onClick?.(e); e.preventDefault(); navigateTo(to); }}>{children}</a>
-);
+export function Link({ to, children, onClick, ...rest }) {
+  const path = appLinkPath(to, window.location);
+  if (path === null) return <span {...rest} aria-disabled="true">{children}</span>;
+  return <a {...rest} href={path} onClick={(e) => { onClick?.(e); e.preventDefault(); navigateTo(path); }}>{children}</a>;
+}
 
 /** A KPI tile: value, caption and a status colour; becomes a link when `to` is given (drill-down). Since part 166.2 it is the shared KpiTile
  * (platform/design/Kpi.jsx), so the older pages get the UI v3 tile with no change of their own; `kind` and `icon` pick the icon. */
@@ -204,8 +207,8 @@ export function Pager({ meta, page, setPage, noun }) {
   return (
     <div className="pager">
       <span>{t('pager.summary', { total: meta.total, noun, page: meta.page, pages: meta.totalPages })}</span>
-      <button type="button" className="btn" disabled={page <= 1} onClick={() => setPage(page - 1)}>{t('previous')}</button>
-      <button type="button" className="btn" disabled={page >= meta.totalPages} onClick={() => setPage(page + 1)}>{t('next')}</button>
+      <button type="button" className="btn" disabled={page <= 1} onClick={() => setPage(page - 1)}><Truncate text={t('previous')} /></button>
+      <button type="button" className="btn" disabled={page >= meta.totalPages} onClick={() => setPage(page + 1)}><Truncate text={t('next')} /></button>
     </div>
   );
 }

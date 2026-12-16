@@ -1,3 +1,4 @@
+import { auditEvidence } from './output.js';
 import { test, expect } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { open } from './hse-helpers.js';
@@ -5,8 +6,8 @@ import { subWorld } from './ctr-fixture.js';
 
 // Parts 22.05 and 22.06: the baseline of P626–P630.
 
-// One-off capture of P626–P630 as they stood before the page work, kept for the audit report (not in a config's testMatch).
-const dir = 'audit-reports/p626-p630/baseline';
+// Keep the original audit captures unchanged when this spec runs in CI.
+const dir = auditEvidence('p626-p630/baseline');
 const small = (page) => page.evaluate(() => [...document.querySelectorAll('main a, main button, main input, main select, main summary')].filter((e) => e.getClientRects().length && e.type !== 'checkbox').map((e) => { const b = e.getBoundingClientRect(); return [b.width, b.height]; }).filter(([wd, h]) => wd < 44 || h < 44).length);
 const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const log = (info, s) => console.log(`${info.project.name} ${s}`);
@@ -32,8 +33,21 @@ test('P626–P630 baseline', async ({ browser, request }, info) => {
   await p.getByTestId('bill-sb-to').fill('2020-01-01'); await p.waitForTimeout(600); log(info, `prepare period backwards: disabled=${await p.getByTestId('bill-sb-save').isDisabled()} text=${await text(p)}`); await snap(p, info, 'sub-bill-new-negative', null, 'bill-sb-form');
   // P629
   const fin = await open(browser, info, w.c, 'FINEX', w.s.u('fin'), '/bill/vendor-invoices'); const f = fin.page; f.on('dialog', (dlg) => { log(info, `DIALOG ${dlg.type()}: ${dlg.message()}`); dlg.dismiss(); });
-  await snap(f, info, 'vendor-invoices', null, 'bill-vendor-invoices'); log(info, `FINEX queue: rows=${await f.getByTestId('bill-vi-row').count()} ${await counts(f, ['bill-vi-new', 'export-menu'])}`);
-  await f.getByTestId('bill-vi-f-blocked').click(); await f.getByTestId('bill-vi-search').fill('Ultra'); await f.waitForTimeout(400); log(info, `queue blocked+search rows=${await f.getByTestId('bill-vi-row').count()} address=${new URL(f.url()).search}`); await f.reload(); await f.waitForLoadState('networkidle'); log(info, `queue after reload: rows=${await f.getByTestId('bill-vi-row').count()} search=${await f.getByTestId('bill-vi-search').inputValue()}`);
+  const invoices = f.getByTestId('bill-vendor-invoices');
+  const invoiceRows = invoices.locator('tbody tr[data-testid^="row-"]');
+  const search = invoices.getByRole('searchbox').first();
+  await snap(f, info, 'vendor-invoices', null, 'bill-vendor-invoices');
+  log(info, `FINEX queue: rows=${await invoiceRows.count()} ${await counts(f, ['bill-vi-new', 'export-menu'])}`);
+  await f.getByTestId('bill-vi-f-blocked').click();
+  await expect(f).toHaveURL(/filter%5Bhold%5D=BLOCKED/);
+  await search.fill('Ultra');
+  await expect(f).toHaveURL(/q=Ultra/);
+  await expect(invoices.locator(`a[href="/bill/vendor-invoices?id=${w.vi2.id}"]`).first()).toBeVisible();
+  log(info, `queue blocked+search rows=${await invoiceRows.count()} address=${new URL(f.url()).search}`);
+  await f.reload();
+  await expect(search).toHaveValue('Ultra');
+  await expect(f.getByTestId('bill-vi-f-blocked')).toHaveAttribute('aria-pressed', 'true');
+  log(info, `queue after reload: rows=${await invoiceRows.count()} search=${await search.inputValue()}`);
   await snap(f, info, 'vendor-invoice', `/bill/vendor-invoices?id=${w.vi2.id}`, 'bill-vi-object'); await snap(f, info, 'vendor-invoice-missing', '/bill/vendor-invoices?id=999999', 'main'); log(info, `invoice missing: ${await text(f)}`);
   // P630
   await snap(f, info, 'vendor-invoice-new', '/bill/vendor-invoice-new', 'bill-vi-form'); log(info, `register save disabled empty: ${await f.getByTestId('bill-vi-save').isDisabled()}`);

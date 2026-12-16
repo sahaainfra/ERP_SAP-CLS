@@ -52,6 +52,10 @@ test('AC-01 FR-01 FR-03 FR-04 FR-05 FR-07 FR-08 a form captured offline with a p
   await page.getByTestId('form-sample_doc').click();
   await expect(page.getByTestId('field-form')).toBeVisible();
   await expect(page.getByTestId('ff-projectId')).toContainText(`OF${tag}1`); // the masters are on the phone
+  // On a first visit the sync screen is cached by the service worker at
+  // install. Wait for control of this page before cutting the connection.
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)), { timeout: 15_000 }).toBe(true);
   // no connection from here on
   await context.setOffline(true);
   await expect(page.getByTestId('ff-online')).toContainText('Offline');

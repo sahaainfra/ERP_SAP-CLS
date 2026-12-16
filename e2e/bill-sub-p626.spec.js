@@ -1,3 +1,4 @@
+import { auditEvidence } from './output.js';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { axeScan, bigEnough, loadAxe } from './cls-page-helpers.js';
@@ -17,7 +18,7 @@ import { subWorld } from './ctr-fixture.js';
 // P629 Invoice matching queue: every row reachable through the shared list; the queue, search and page stay in the address; the export is the
 //   queue as shown; Register and export by permission.
 // P630 Register vendor invoice: checked field by field; a duplicate is said on the invoice number; a matched invoice saves; refused without the grant.
-const dir = 'audit-reports/p626-p630/result'; mkdirSync(dir, { recursive: true });
+const dir = auditEvidence('p626-p630/result'); mkdirSync(dir, { recursive: true });
 const shot = async (page, name, info) => { await page.waitForTimeout(300); await page.screenshot({ path: `${dir}/${info.project.name}-${name}.png`, fullPage: true }); };
 const noDialogs = (page) => page.on('dialog', (d) => { throw new Error(`a browser dialog opened: ${d.message()}`); });
 // the tests share one world per device and run in order (P628 bills WO-2; P630 invoices 20 of the 40 bags left)
