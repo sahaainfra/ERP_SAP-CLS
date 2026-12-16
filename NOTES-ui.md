@@ -866,6 +866,16 @@ Keep the existing server order, filters, counts and paging on capped or paged da
 - Updated the phone interactions in e2e/close-p705, close-p709, pay-p691 and pay-p696. On narrow screens, the close tests now open More before checking CSV export and the payroll tests dismiss the open drawer after checking navigation links. The export, role, menu and form assertions remain in place. Targeted ESLint passed on these tests. The three previously blocked CSV exports passed in the subsequent phone run.
 - A repeat P714 desktop run timed out waiting for the saved lesson's local draft to disappear. The same test passed in the original desktop run. Four Node tests had failed when a session interruption stopped the suite after 502 passes. These covered helpdesk articles and three BI volume cases (control tower, execution and scenarios). This interrupted attempt has no final suite verdict.
 
+### Final workflow run
+
+The [per-case results](docs/erp/COMPLETION/UI-LIGHT-19-workflows.csv) cover all 13 scoped workflow specs. All 120 cases passed on the final build, including P714 on each device. Mobile took 11.5 minutes, tablet 10.9 and desktop 12.1. The earlier blocked exports, menu interactions and lesson draft cleanup passed without weakening assertions.
+
+### Final Node run
+
+The restarted `ERP_TEST_TIME_FACTOR=3 npm test` ran to completion in 79 minutes 17 seconds on the Prompt 19 source. Of 2,394 tests, 2,376 passed, 1 failed, 17 skipped and none were cancelled. All four earlier helpdesk and BI failures passed in this run. The 17 skips comprise five PostgreSQL, eight S3, three combined storage and ClamAV, and one ClamAV-only check. The local environment lacks PG_TEST_URL, S3_TEST_ENDPOINT and CLAMAV_TEST_HOST.
+
+The only failure was the repository test-to-part mapping threshold in `tests/tst-catalogue.test.js:33`. The scanner test reproduced separately on unmodified main `73fabd4e8` and on implementation `a009578ec`. Both map 3,459 of 3,847 tests (89.91%) and require more than 90%. In an isolated copy, the two test files from PR #171 at `4d74c1d760857ff0932ec79b142541aa43668b34` raised the count to 3,464 (90.04%). A reduced fixture lacked `docs/erp/PROGRESS.csv`, so the separate coverage report failed there. Repeating with the full tracker passed all nine tests in tst-catalogue, cls-setup and perf-smoke-verdict. The proposal remains outside this branch. Its isolated result does not make the full run green.
+
 ### Cold Fast 3G
 
 Three visits per page and build in fresh Chromium contexts, 360 × 740, cache and service workers disabled. Playwright/CDP used 150 ms latency, 1.6 Mbps down and 750 kbps up, without CPU throttling or competing test suites. Selected the largest populated mobile DOMs. Compliance had 538 descendants under main. Closure grew from 358 to 474 and handover from 287 to 487, so both close-out pages were measured. All times in ms are medians except the last column, which is the worst single task.
@@ -883,6 +893,6 @@ Ready means a heading and module content without a busy indicator or skeleton, m
 
 ### Carry over
 
-- Confirm the final three-project workflow and Node reports after the session interruption. Do not count partial attempts. Recheck any failures serially on a fresh test store, keeping tests and business rules intact.
+- Resolve the inherited catalogue failure through the separate [PR #171](https://github.com/sahaainfra/ERP_SAP-CLS/pull/171) review. Once it lands, update from main and repeat the catalogue and full suite. Exercise the service-dependent skips in an environment configured for PostgreSQL, S3-compatible storage and ClamAV.
 - Compare and independently review the historical visual baselines under docs/erp/E2E_EVIDENCE.md §3. The screenshot gate remains red. Do not replace a baseline to silence the mismatch.
 - Review the cold-start delay in the shared boot path and the remaining long tasks in a separate, appropriately scoped change. The module code cannot show a lazy route's skeleton before the shell and route load. Keep the earlier language and finance review tasks open.
