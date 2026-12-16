@@ -61,11 +61,15 @@ test('Operations Health: figures, objectives, alert rules, baseline; a forced er
   await expect(found).toContainText('core.ops.diagnostic');
   await expect(page.getByTestId('waterfall')).toBeVisible();
   const traceId = await page.getByTestId('waterfall').locator('p code').textContent();
-  const otlp = await page.request.get('/api/v1/core/ops/traces/' + traceId + '/otlp', { headers: headers('ITADM', companyId, 'e2e-health') });
-  expect(otlp.ok()).toBeTruthy();
+  // The background consumer can append spans at any time. Check the exact
+  // response used for the download, including the selected trace ID.
+  const path = '/api/v1/core/ops/traces/' + traceId + '/otlp';
+  const exporting = page.waitForResponse(response =>
+    response.request().method() === 'GET' && new URL(response.url()).pathname === path);
   const downloading = page.waitForEvent('download');
   await page.getByRole('button', { name: 'OTLP JSON' }).click();
-  const download = await downloading;
+  const [download, otlp] = await Promise.all([downloading, exporting]);
+  expect(otlp.ok()).toBeTruthy();
   expect(JSON.parse(await readFile(await download.path(), 'utf8'))).toEqual(await otlp.json());
   await noOverflow(page);
   expect(errors.filter((e) => !/500|Failed to load resource/.test(e))).toEqual([]);

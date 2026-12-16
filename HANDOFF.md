@@ -11,6 +11,12 @@ Verified the saved `checkpoint/ui-light-17-20261216-0124` at `bb18cb721a1168f841
 - Updated UI scenarios to search the full event catalogue, select the intended formula controls, verify tablet conversation details and check the dock shortcut after closing a floating chat. The application still uses the same permissions, field values, navigation and endpoints.
 - The first pushed milestone was `9b0cad59774c7ee450cc66e22532a89d7532d98b`. See the latest Prompt 17 entry in NOTES-ui.md for test results, remaining work and exceptions. Do not merge or accept baselines while checks or the review are outstanding.
 
+### Verification checkpoint
+
+The implementation through `90ae55e27` is built. Test updates through `f23df5beb` were pushed. The long-conversation paging and subsequent trace export tests each passed twice on all three device profiles. The 44-route coverage audit, responsive measurements, 28 focused Node tests and 25 separate regression stages passed. See NOTES-ui.md for the failures found and changes to the tests.
+
+At this checkpoint, the full Node run, combined browser reruns and visual comparisons were active. They do not resume across machines. Check the logs in /tmp/check17 on this machine or run the commands below in a new workspace. Preserve the original comparison tolerance and keep the image proposal separate. Prompt 16 post-merge CI also recorded failures on date-specific jobs and E2E shards. Its exceptions do not apply to this work.
+
 ## Reproduce
 
 Use Node 24, npm 11, Linux and Chromium. Run `npm ci --no-audit --no-fund`, then `npm run dev` or `NODE_ENV=production npm run build && npm start`. No external credentials or production database are needed for the checks. Use the command block in the historical Prompt 17 checkpoint below. Run the Node suite in its own checkout without dist. Use fresh fixture databases per Playwright project and for the Data Health spec. Other specs deliberately create synthetic references to companies that do not exist. Use separate projects for visual checks because the company codes are shared. Do not commit local test data, generated logs or environment settings.
