@@ -1,5 +1,6 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { useMessageClock } from './helpers/message_clock.mjs';
 import { createHmac } from 'node:crypto';
 import '../src/server/modules/registry.js';
 import { realtimeOf } from '../src/server/platform/realtime/index.js';
@@ -114,8 +115,9 @@ test('T-01 FR-02 receipts: sent, delivered, read for the sender of a group messa
   void api;
 });
 
-test('T-02 FR-03 search: by text, sender, date and kind across my conversations, with a jump to the message in context; never what was said while I was out, never a conversation I am not in', async () => {
+test('T-02 FR-03 search: by text, sender, date and kind across my conversations, with a jump to the message in context; never what was said while I was out, never a conversation I am not in', async (t) => {
   const { api, call, group, say, msgs } = await setup();
+  useMessageClock(t, api.db);
   const g = await group(pd, 'Plant', ['pm1', 'se1']);
   const other = await group(pd, 'Private', ['pm1']);
   await say(pd, g, 'Crane 12 arrives Monday');
