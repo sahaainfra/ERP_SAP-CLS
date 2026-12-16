@@ -242,6 +242,12 @@
     max-inline-size: 100%;
     min-inline-size: 0;
   }
+  /* Use the card's existing checkbox footprint as the entire tap target. */
+  .fin-view .lr-card > input[type="checkbox"] {
+    min-inline-size: var(--erp-target-min);
+    min-block-size: var(--erp-target-min);
+    margin: 0;
+  }
   .fin-view .ff-actionbar { bottom: var(--sh-clearance, 0px); }
   .fin-view .ff-actionbar .btn-primary { min-block-size: var(--erp-target-large); }
   .fin-view form :is(input, textarea, select) { scroll-margin-block-end: calc(var(--sh-clearance, 0px) + 3 * var(--erp-target-large)); }

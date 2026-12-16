@@ -26,6 +26,14 @@ test('P646 posting rules: search in the address and kept on Back, export for who
   const { page, context } = await as(browser, info, w, 'AUD', '/finance/posting-rules');
   const list = page.getByTestId('pe-rules');
   await expect(row(list, 'GRN').first()).toBeVisible();
+  if (info.project.name === 'mobile') {
+    const boxes = list.getByTestId('list-card').getByRole('checkbox');
+    await expect(boxes.first()).toBeVisible();
+    for (const box of await boxes.all()) {
+      const bounds = await box.boundingBox();
+      expect(Math.min(bounds.width, bounds.height)).toBeGreaterThanOrEqual(44);
+    }
+  }
   expect(await csvOf(page, list)).toContain('Goods receipt');
   await list.getByRole('searchbox').first().fill('RTV');
   await expect(page).toHaveURL(/q=RTV/);
