@@ -1,3 +1,4 @@
+import { auditEvidence } from './output.js';
 import { readFile } from 'node:fs/promises';
 import { mkdirSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
@@ -6,7 +7,7 @@ import { ctrWorld } from './ctr-fixture.js';
 
 // P594–P599 in the browser at desktop, tablet and phone: what each register shows, that its export is the rows the filters show, that Back
 // from a record keeps the list, that actions follow the person's grants, and the recoverable errors of the calendar and the bank-limit form.
-const shot = async (page, name, info) => { const dir = 'audit-reports/p594-p599/result'; mkdirSync(dir, { recursive: true }); await page.waitForTimeout(400); await page.screenshot({ path: `${dir}/${info.project.name}-${name}.png`, fullPage: true }); };
+const shot = async (page, name, info) => { const dir = auditEvidence('p594-p599/result'); mkdirSync(dir, { recursive: true }); await page.waitForTimeout(400); await page.screenshot({ path: `${dir}/${info.project.name}-${name}.png`, fullPage: true }); };
 const csvLines = async (download) => (await readFile(await download.path(), 'utf8')).replace(/^\uFEFF/, '').trim().split(/\r?\n/);
 async function exportCsv(page, root) {
   const menu = root.getByTestId('export-menu'); await menu.locator('summary').click();
@@ -30,7 +31,7 @@ test('FR-01 FR-06 P594 P596 contract register and amendments: columns, filtered 
   await page.goBack(); await expect(root.getByRole('searchbox', { name: 'Search Contract register' })).toHaveValue(`${tag}/22`); await expect(rowsOf(root)).toHaveCount(1);
   await page.goto('/ctr/amendments'); const am = page.getByTestId('ctr-amendments'); await expect(rowsOf(am)).toHaveCount(1); await noOverflow(page); await shot(page, 'amendments', info);
   const amCsv = await exportCsv(page, am); expect(amCsv.lines).toHaveLength(2); expect(amCsv.lines[0]).toBe('Amendment,Contract,Project,No.,Kind,Value change,New completion,Status'); expect(amCsv.lines[1]).toContain(w.am.docNo);
-  await search(am, 'Contract amendments', 'no such amendment'); await expect(am.getByRole('heading', { name: 'No contract amendments match' })).toBeVisible();
+  await search(am, 'Contract amendments', 'no such amendment'); await expect(am.getByRole('heading', { name: 'No results for these filters' })).toBeVisible();
   await am.getByRole('searchbox', { name: 'Search Contract amendments' }).fill(''); await am.locator(`a[href="/ctr/amendments?id=${w.am.id}"]`).first().click(); await expect(page.getByTestId('ctr-am-object')).toBeVisible(); await page.goBack(); await expect(rowsOf(am)).toHaveCount(1);
   // the project manager reads both registers but may neither create nor export
   const pm = await open(browser, info, w.c, 'PM', w.s.u('pm'), '/ctr/contracts'); const pr = pm.page.getByTestId('ctr-contracts'); await expect(rowsOf(pr)).toHaveCount(2);

@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
+import { fill } from './hse-helpers.js';
 import { evidence } from './output.js';
 
 // PACK-62 (ADR-816): the Governed Reports page on desktop and phone. A company of its own; the client billing dataset is certified through
@@ -20,12 +21,11 @@ test('Governed reports: certified dataset, builder, saved report and schedule on
     const flag = db.prepare("INSERT INTO core_feature_flags (key, company_id, description, default_enabled, enabled) VALUES (?, ?, 'PACK-62 browser fixture', 0, 1)");
     for (const code of ['ff.bi.pack62', 'ff.bill.p2203']) flag.run(code, company);
     const project = Number(db.prepare("INSERT INTO org_projects (company_id, code, name, type, status) VALUES (?, ?, 'Ring road package', 'ROAD', 'ACTIVE')").run(company, `G62E-${tag}`).lastInsertRowid);
-    db.exec('PRAGMA foreign_keys = OFF');
+    const contract = fill(db, 'ctr_contracts', { company_id: company, org_project_id: project, contract_no: `G62C-${tag}`, title: 'Ring road package', contract_type: 'ITEM_RATE', original_paise: 200_000_000, status: 'APPROVED' });
     const bill = db.prepare(`INSERT INTO bill_client_bills (company_id, doc_no, bill_no, org_project_id, contract_id, seq_no, period_from, period_to, gross_paise, net_paise, status, client_state)
       VALUES (?, ?, ?, ?, ?, ?, '2026-10-01', '2026-10-31', ?, ?, 'APPROVED', 'SENT')`);
-    bill.run(company, `GB1-${tag}`, `GB1-${tag}`, project, 9700 + company, 1, 100000000, 90000000);
-    bill.run(company, `GB2-${tag}`, `GB2-${tag}`, project, 9700 + company, 2, 50000000, 45000000);
-    db.exec('PRAGMA foreign_keys = ON');
+    bill.run(company, `GB1-${tag}`, `GB1-${tag}`, project, contract, 1, 100000000, 90000000);
+    bill.run(company, `GB2-${tag}`, `GB2-${tag}`, project, contract, 2, 50000000, 45000000);
   } finally {
     db.close();
   }

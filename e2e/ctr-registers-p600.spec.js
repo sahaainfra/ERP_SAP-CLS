@@ -1,3 +1,4 @@
+import { auditEvidence } from './output.js';
 import { readFile } from 'node:fs/promises';
 import { mkdirSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
@@ -7,7 +8,7 @@ import { ctrSubWorld } from './ctr-fixture.js';
 // P600–P609 in the browser at desktop, tablet and phone, on one synthetic world per device: what each register and report shows, that the
 // export is what the filters show, that a filter survives a reload and Back, that actions follow the person's grants, and that the
 // manpower and event forms explain what to fix and keep what was typed.
-const shot = async (page, name, info) => { const dir = 'audit-reports/p600-p609/result'; mkdirSync(dir, { recursive: true }); await page.waitForTimeout(400); await page.screenshot({ path: `${dir}/${info.project.name}-${name}.png`, fullPage: true }); };
+const shot = async (page, name, info) => { const dir = auditEvidence('p600-p609/result'); mkdirSync(dir, { recursive: true }); await page.waitForTimeout(400); await page.screenshot({ path: `${dir}/${info.project.name}-${name}.png`, fullPage: true }); };
 const csvLines = async (download) => (await readFile(await download.path(), 'utf8')).replace(/^\uFEFF/, '').trim().split(/\r?\n/);
 async function exportCsv(page, root) {
   const menu = root.getByTestId('export-menu'); await menu.locator('summary').click();
@@ -77,7 +78,7 @@ test('FR-05 P605 P606 variation register and summary: register, export, Back, th
   const { page } = await open(browser, info, w.c, 'COMMGR', w.s.u('c1'), '/ctr/variations'); const errors = watch(page);
   const vr = page.getByTestId('ctr-variations'); await expect(rowsOf(vr)).toHaveCount(1); await expect(vr.getByTestId('ctr-cr-new')).toBeVisible(); await noOverflow(page); await shot(page, 'variations', info);
   const csv = await exportCsv(page, vr); expect(csv.lines).toHaveLength(2); expect(csv.lines[1]).toContain(w.cr.crNo);
-  await search(vr, 'Variation register').fill('no such change'); await expect(vr.getByRole('heading', { name: /match/ })).toBeVisible(); await search(vr, 'Variation register').fill('');
+  await search(vr, 'Variation register').fill('no such change'); await expect(vr.getByRole('heading', { name: 'No results for these filters' })).toBeVisible(); await search(vr, 'Variation register').fill('');
   await vr.locator(`a[href="/ctr/variations?id=${w.cr.id}"]`).first().click(); await expect(page.getByTestId('ctr-cr-object')).toBeVisible(); await page.goBack(); await expect(rowsOf(vr)).toHaveCount(1);
   await page.goto('/ctr/variation-summary'); const vs = page.getByTestId('ctr-var-summary'); await expect(vs.getByTestId('ctr-vs-row')).toHaveCount(1); await expect(vs.getByTestId('ctr-vs-count')).toContainText('1'); await noOverflow(page); await shot(page, 'variation-summary', info);
   await vs.getByTestId('ctr-vs-kind').selectOption('SUBCONTRACT'); await expect(page).toHaveURL(/kind=SUBCONTRACT/); await expect(vs.getByRole('heading', { name: 'Nothing to show' })).toBeVisible(); await expect(vs.getByTestId('ctr-vs-row')).toHaveCount(0);

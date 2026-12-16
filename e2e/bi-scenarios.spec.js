@@ -65,8 +65,8 @@ test('Scenario Builder: drivers, live impact, save and compare without touching 
   await page.goto('/bi/scenarios');
   await expect(page.getByRole('heading', { name: 'Scenario Builder', level: 1 })).toBeVisible();
   // step 1: scope
-  await page.getByLabel('Scenario name *').fill('Steel up 10 %');
-  await page.getByLabel('Project *').selectOption(String(project));
+  await page.getByRole('textbox', { name: /^Scenario name/ }).fill('Steel up 10 %');
+  await page.getByRole('combobox', { name: /^Project/ }).selectOption(String(project));
   // the default driver is steel +10 %: 150 t to go × ₹60,000 × 10 % = ₹9,00,000
   await expect(page.getByTestId('scn-sticky').getByTestId('scn-eac')).toContainText('9,00,000');
   // PACK-W0-01: the calendar days a 10-working-day delay adds depend on the weekday of the finish (one or two Sundays crossed), and the
@@ -81,7 +81,7 @@ test('Scenario Builder: drivers, live impact, save and compare without touching 
   await page.getByTestId('scn-add').click();
   const second = page.getByTestId('scn-driver').nth(1);
   await second.getByLabel('Activity code').fill('P20');
-  await second.getByLabel('Days *').fill('10');
+  await second.getByLabel(/^Days\b/).fill('10');
   await expect(page.getByTestId('scn-sticky').getByTestId('scn-finish')).toContainText(`${calendarDays} days later`); // 10 working days of a six-day week
   await page.getByTestId('scn-drivers').getByRole('button', { name: 'Next' }).click();
   await expect(page.getByTestId('scn-lines')).toContainText('Reinforcement steel');

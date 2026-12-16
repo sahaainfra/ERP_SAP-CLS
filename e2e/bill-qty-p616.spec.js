@@ -1,3 +1,4 @@
+import { auditEvidence } from './output.js';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { axeScan, bigEnough, loadAxe } from './cls-page-helpers.js';
@@ -13,7 +14,7 @@ import { billQtyWorld } from './ctr-fixture.js';
 //   checked field by field; withdrawing an extra item asks in the page.
 // P619 Client bills: Prepare and export by permission; Back keeps the list.
 // P620 Prepare RA bill: checked with a summary, a message on each field and the focus on the first; the values stay; a valid bill saves.
-const dir = 'audit-reports/p616-p620/result'; mkdirSync(dir, { recursive: true });
+const dir = auditEvidence('p616-p620/result'); mkdirSync(dir, { recursive: true });
 const shot = async (page, name, info) => { await page.waitForTimeout(300); await page.screenshot({ path: `${dir}/${info.project.name}-${name}.png`, fullPage: true }); };
 const noDialogs = (page) => page.on('dialog', (d) => { throw new Error(`a browser dialog opened: ${d.message()}`); });
 const worlds = {};

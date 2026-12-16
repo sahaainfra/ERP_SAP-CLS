@@ -1,3 +1,4 @@
+import { auditEvidence } from './output.js';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { axeScan, bigEnough, loadAxe } from './cls-page-helpers.js';
@@ -14,7 +15,7 @@ import { certWorld } from './ctr-fixture.js';
 // P623 Certifications: Record and export by permission; the export keeps the search; Back keeps the list.
 // P624 Tax invoices: Make and export by permission; the invoice and the IRN are checked field by field; the IRN is recorded.
 // P625 Submitted vs certified: read by the accounts manager and the CFO; the project and the filter stay in the address; the totals reconcile.
-const dir = 'audit-reports/p621-p625/result'; mkdirSync(dir, { recursive: true });
+const dir = auditEvidence('p621-p625/result'); mkdirSync(dir, { recursive: true });
 const shot = async (page, name, info) => { await page.waitForTimeout(300); await page.screenshot({ path: `${dir}/${info.project.name}-${name}.png`, fullPage: true }); };
 const noDialogs = (page) => page.on('dialog', (d) => { throw new Error(`a browser dialog opened: ${d.message()}`); });
 // the tests share one world per device and run in order: P625 reads RA-2 still waiting, before P622 certifies it

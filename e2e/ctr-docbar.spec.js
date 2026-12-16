@@ -1,3 +1,4 @@
+import { auditEvidence } from './output.js';
 import { mkdirSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { axeScan, loadAxe } from './cls-page-helpers.js';
@@ -8,7 +9,7 @@ import { ctrWorld } from './ctr-fixture.js';
 // a reason under five characters is named on its field and kept; a refusal from the server keeps the question and its reason; "Not now"
 // closes the question; a print that fails says so in the page.
 // Checked on a contract (all three actions and print), an amendment (cancel) and a bank guarantee (no amend), at desktop, tablet and phone.
-const shot = async (page, name, info) => { const dir = 'audit-reports/ctr-docbar/result'; mkdirSync(dir, { recursive: true }); await page.waitForTimeout(300); await page.screenshot({ path: `${dir}/${info.project.name}-${name}.png`, fullPage: true }); };
+const shot = async (page, name, info) => { const dir = auditEvidence('ctr-docbar/result'); mkdirSync(dir, { recursive: true }); await page.waitForTimeout(300); await page.screenshot({ path: `${dir}/${info.project.name}-${name}.png`, fullPage: true }); };
 const noDialogs = (page) => page.on('dialog', (d) => { throw new Error(`a browser dialog opened: ${d.message()}`); });
 
 test('FR-06 DocBar withdraw, cancel and amend ask in the page and keep the reason; a failed print shows in the page', async ({ browser, request }, info) => {
