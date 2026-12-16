@@ -2,9 +2,6 @@ import { test, expect } from '@playwright/test';
 import { menu } from './shell-helpers.js';
 import { isolatedCompany } from './fixtures.js';
 
-// Both viewport projects share one database, so each test uses its own company per project.
-const company = (info, desktop, mobile) => (info.project.name === 'desktop' ? desktop : mobile);
-
 async function open(page, roles, path, companyId, user = 'e2e-config') {
   await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company: companyId });
   const errors = [];
@@ -186,7 +183,7 @@ test('Holidays: add a calendar and a holiday, a duplicate date is refused, then 
 });
 
 test('the new pages show the no-access state for a role without the permission', async ({ page }, info) => {
-  await open(page, 'PM', '/admin/numbering', company(info, '43', '44'));
+  await open(page, 'PM', '/admin/numbering', String((await isolatedCompany(page.request, 'P011PM', info)).id));
   await expect(page.getByTestId('no-permission')).toBeVisible();
 });
 
@@ -201,11 +198,12 @@ test('Financial Years: reopening a closed module requires both approval steps', 
     headers: fx.headers('ACCMGR'), data: { module: 'finance', status: 'Closed', reason: 'Complete the month', version: period.version },
   });
   expect(closed.ok()).toBeTruthy();
-  // Set the identity once per navigation so the next approver opens a fresh shell.
-  await page.goto('/');
+  // Set each identity before the shell starts. The previous page may still
+  // persist its own working context while unloading.
   const visit = async (role) => {
-    await page.evaluate((identity) => localStorage.setItem('erp.dev.identity', JSON.stringify(identity)), fx.identity(role, role.toLowerCase()));
+    const init = await page.addInitScript((identity) => localStorage.setItem('erp.dev.identity', JSON.stringify(identity)), fx.identity(role, role.toLowerCase()));
     await page.goto('/admin/financial-years');
+    await init.dispose();
   };
   await visit('SYSADM');
   await page.getByRole('button', { name: 'Request reopening of finance for Apr 2026' }).click();

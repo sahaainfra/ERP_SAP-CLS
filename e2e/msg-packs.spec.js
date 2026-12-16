@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { trackPageRequests } from './page-requests.js';
 import { DatabaseSync } from 'node:sqlite';
 
 // Development-header mode (port 3100). Work Chat packs, each with its flag on for its own company:
@@ -32,8 +33,9 @@ const open = async (browser, info, c, roles, user, path) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company: String(c) });
+  const settled = trackPageRequests(page, { dataOnly: true });
   await page.goto(path);
-  return { page, context, errors };
+  return { page, context, errors, settled };
 };
 test.afterEach(async ({ browser }) => { for (const ctx of browser.contexts()) await ctx.close(); });
 const tagOf = (info) => (info.project.name === 'mobile' ? 'M' : 'D');
@@ -45,8 +47,10 @@ test('PACK-40 PACK-43 a message written offline waits under the connection banne
   const a = `p40a${tag.toLowerCase()}`; const b = `p40b${tag.toLowerCase()}`;
   people(c, [[a, ['PM'], 'Asha Planner'], [b, ['SE'], 'Bala Engineer']]);
   const { id } = await api(request, c, 'PM', a, 'post', '/msg/conversations', { type: 'DIRECT', members: [b] });
-  const { page, context, errors } = await open(browser, info, c, 'PM', a, `/collab/messages?c=${id}`);
+  const { page, context, errors, settled } = await open(browser, info, c, 'PM', a, `/collab/messages?c=${id}`);
   await expect(page.getByTestId('composer')).toBeVisible();
+  // Let the initial thread fetch and connection setup finish before disconnecting.
+  await expect.poll(settled, { timeout: 20_000 }).toEqual([]);
   // A quota failure while offline puts this message into the in-memory fallback.
   await page.evaluate(() => {
     const persist = Storage.prototype.setItem;

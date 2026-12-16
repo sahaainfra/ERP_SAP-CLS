@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { isolatedCompany } from './fixtures.js';
-import { menu } from './shell-helpers.js';
+import { menu, openSecondaryActions } from './shell-helpers.js';
 import { evidence } from './output.js';
 
 test.use({ serviceWorkers: 'block', bypassCSP: true });
@@ -35,6 +35,7 @@ test('P022 settings export, untouched draft, validation and retry', async ({ pag
   const settings = await page.request.get('/api/v1/core/files/settings', { headers: fixture.headers() });
   const download = page.waitForEvent('download');
   const audit = page.waitForResponse(response => response.url().endsWith('/core/audit/export-log') && response.request().method() === 'POST');
+  await openSecondaryActions(page);
   await page.getByRole('button', { name: 'Export settings' }).click();
   const file = await download;
   const logged = await audit;

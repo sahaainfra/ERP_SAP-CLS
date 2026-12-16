@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
+import { openSecondaryActions } from './shell-helpers.js';
+import { isolatedCompany } from './fixtures.js';
 
-// Both viewport projects share one database, so each test uses its own company per project.
-const company = (info, desktop, mobile) => (info.project.name === 'desktop' ? desktop : mobile);
 const headers = (roles, companyId, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': companyId, 'content-type': 'application/json', 'idempotency-key': `e2e-${Math.random().toString(36).slice(2)}` });
 
 async function open(page, roles, path, companyId, user = 'e2e-calc') {
@@ -20,7 +20,7 @@ const noOverflow = async (page) => {
 };
 
 test('AC-01 the registry lists every business calculation and the test bench shows result and trace', async ({ page }, info) => {
-  const errors = await open(page, 'SYSADM', '/admin/formulas', company(info, '81', '82'), 'e2e-sys');
+  const errors = await open(page, 'SYSADM', '/admin/formulas', String((await isolatedCompany(page.request, 'CALC', info)).id), 'e2e-sys');
   await expect(page.getByRole('heading', { name: 'Formula Registry' })).toBeVisible();
   await expect(page).toHaveTitle(/Formula Registry/);
   for (const code of ['boq.line_amount', 'tax.gst_split', 'stock.weighted_average', 'billing.net_payable']) await expect(page.getByTestId(`formula-${code}`)).toBeVisible();
@@ -46,7 +46,7 @@ test('AC-01 the registry lists every business calculation and the test bench sho
 });
 
 test('FR-03 / T-02 unit conversion on the page: an item factor chains with the generic one and beats a generic factor for the same pair', async ({ page, request }, info) => {
-  const companyId = company(info, '83', '84');
+  const companyId = String((await isolatedCompany(page.request, 'CALC', info)).id);
   // Units and factors are shared by every company, so each run uses item codes of its own.
   const cement = `CEMENT_${companyId}`;
   const odd = `ODD_${companyId}`;
@@ -78,7 +78,7 @@ test('FR-03 / T-02 unit conversion on the page: an item factor chains with the g
 });
 
 test('AC-02 / AC-03 a bill is calculated by the engine and "Show calculation" opens the steps and the formula version', async ({ page }, info) => {
-  const errors = await open(page, 'PM', '/admin/sample-bills', company(info, '85', '86'), 'e2e-pm');
+  const errors = await open(page, 'PM', '/admin/sample-bills', String((await isolatedCompany(page.request, 'CALC', info)).id), 'e2e-pm');
   await expect(page.getByRole('heading', { name: 'Sample Bills', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'No sample bills yet' })).toBeVisible();
   await page.getByRole('button', { name: 'New sample bill' }).first().click();
@@ -110,7 +110,7 @@ test('AC-02 / AC-03 a bill is calculated by the engine and "Show calculation" op
 });
 
 test('AC-06 a new version goes draft, shadow, comparison, request, two approvals and only then takes over', async ({ page, request }, info) => {
-  const companyId = company(info, '87', '88');
+  const companyId = String((await isolatedCompany(page.request, 'CALC', info)).id);
   const code = `boq.e2e_${companyId}`; // formulas are shared by every company, so the scenario has a formula of its own
   const h = (roles, user) => headers(roles, companyId, user);
   const body = { description: 'Line amount to paise', expression: 'amount = round(quantity * rate, 2)', inputs: [{ name: 'quantity', type: 'quantity', min: '0' }, { name: 'rate', type: 'rate', min: '0' }], outputs: [{ name: 'amount', type: 'money' }], roundingPolicy: 'half_up', effectiveFrom: new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10), tests: [{ inputs: { quantity: '12.5', rate: '101.2345' }, expect: { amount: '1265.43' } }] };
@@ -158,6 +158,7 @@ test('AC-06 a new version goes draft, shadow, comparison, request, two approvals
   await expect(page.getByTestId('case-1').first()).toContainText('1265.00');
   await expect(page.getByTestId('case-4')).toContainText('at least 0');
   await noOverflow(page);
+  await openSecondaryActions(page);
   await page.getByRole('link', { name: 'Back to the registry' }).click();
 
   await page.getByRole('button', { name: `Open ${code}` }).click();
@@ -199,13 +200,13 @@ test('AC-06 a new version goes draft, shadow, comparison, request, two approvals
 });
 
 test('PM gets the no-access state on the registry and no navigation to it', async ({ page }, info) => {
-  await open(page, 'PM', '/admin/formulas', company(info, '89', '90'), 'e2e-pm');
+  await open(page, 'PM', '/admin/formulas', String((await isolatedCompany(page.request, 'CALC', info)).id), 'e2e-pm');
   await expect(page.getByTestId('no-permission')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Formulas', exact: true })).toHaveCount(0);
 });
 
 test('Approvals: the requester cannot decide their own request and an empty inbox says so', async ({ page, request }, info) => {
-  const companyId = company(info, '91', '92');
+  const companyId = String((await isolatedCompany(page.request, 'CALC', info)).id);
   await open(page, 'CFO', '/admin/approvals', companyId, 'e2e-cfo');
   await expect(page.getByRole('heading', { name: 'Nothing is waiting' })).toBeVisible();
   const code = `boq.e2e_inbox_${companyId}`;

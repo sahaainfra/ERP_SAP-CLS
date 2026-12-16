@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { isolatedCompany } from './fixtures.js';
-import { menu } from './shell-helpers.js';
+import { menu, openSecondaryActions } from './shell-helpers.js';
 import { DatabaseSync } from 'node:sqlite';
 
 test.use({ serviceWorkers: 'block' });
@@ -95,6 +95,7 @@ test('Operations Health: SYSADM views but cannot act; a project manager has no a
   await open(page, 'SYSADM', '/admin/operations/health', companyId, 'e2e-sys');
   await expect(page.getByRole('heading', { name: 'Operations Health' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Force a test error' })).toBeDisabled();
+  await openSecondaryActions(page);
   await expect(page.getByRole('button', { name: 'Check alerts now' })).toBeDisabled();
 
   const pm = await context.newPage();
@@ -193,9 +194,11 @@ test('P015 ITADM can retry an alert check and acknowledge an open incident', asy
   });
   await open(page, 'ITADM', '/admin/operations/health', String(fixture.id));
   const check = page.getByRole('button', { name: 'Check alerts now' });
+  await openSecondaryActions(page);
   await check.click();
   await expect(page.locator('.ops-health > [role=alert]')).toBeVisible();
   fail = false;
+  await openSecondaryActions(page);
   await check.click();
   await expect(page.getByText('Alert check complete.')).toBeVisible();
   const row = page.getByTestId('alert-7001');

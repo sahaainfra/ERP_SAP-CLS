@@ -1,5 +1,6 @@
 // Part 01.04 — event monitor, replay and job scheduling.
 import { test, expect } from '@playwright/test';
+import { openSecondaryActions } from './shell-helpers.js';
 import { isolatedCompany } from './fixtures.js';
 
 // Both viewport projects share one database, so each test uses its own company per project.
@@ -49,6 +50,7 @@ test('AC-02 Monitor: key figures, consumers, the event log with masked data, and
 test('Replay: ITADM queues a replay, it runs in the background and the job page shows its log', async ({ page }, info) => {
   const fixture = await isolatedCompany(page.request, 'OPREP', info);
   const errors = await open(page, 'ITADM', '/admin/operations', String(fixture.id));
+  await openSecondaryActions(page);
   await page.getByRole('button', { name: 'Replay events' }).click();
   const dlg = page.getByRole('dialog', { name: 'Replay events' });
   await dlg.getByLabel(/^Event types/).fill('core.*');

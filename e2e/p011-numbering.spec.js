@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { isolatedCompany } from './fixtures.js';
-import { menu } from './shell-helpers.js';
+import { menu, openSecondaryActions } from './shell-helpers.js';
 
 const path = '/admin/numbering';
 const menuLink = (nav) => nav.getByRole('link', { name: 'Numbering', exact: true });
@@ -18,6 +18,7 @@ test('P011 creates a type and series, preserves failed drafts and requests an au
   await menuLink(await menu(page)).click();
   await expect(page).toHaveURL(/\/admin\/numbering$/);
   await expect(page.getByRole('heading', { name: 'No series yet' })).toBeVisible();
+  await openSecondaryActions(page);
   await page.getByRole('button', { name: 'Add document type' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Code', { exact: true }).fill(typeCode);
@@ -83,6 +84,7 @@ for (const role of ['ACCMGR', 'PM']) {
       await expect(page.getByTestId('no-permission')).toBeVisible();
       await expect(menuLink(await menu(page))).toHaveCount(0);
     } else {
+      await openSecondaryActions(page);
       await expect(page.getByRole('button', { name: 'Add document type' })).toBeDisabled();
       await expect(page.getByRole('button', { name: 'Add number series' })).toBeDisabled();
       const res = await page.request.patch('/api/v1/core/feature-flags/ff.core.p0103', {
@@ -101,6 +103,7 @@ test('P011 Hindi retention labels retain the accepted API values', async ({ page
   await identify(page, fx, 'SYSADM');
   await page.addInitScript(() => localStorage.setItem('erp.appearance', JSON.stringify({ language: 'hi', theme: 'light', density: 'comfortable' })));
   await page.goto(path);
+  await openSecondaryActions(page);
   await page.getByRole('button', { name: 'दस्तावेज़ प्रकार जोड़ें' }).click();
   const dialog = page.getByRole('dialog');
   const retention = dialog.getByLabel('प्रतिधारण');

@@ -45,3 +45,8 @@ export function registryMenu(role, { env = 'test' } = {}) {
     return { pages: new Set(pages.map((p) => p.label)), groups: new Set(pages.map((p) => byCode.get(p.parent_code)?.label).filter(Boolean)), allPages: new Set(entries.filter((e) => e.kind === 'page').map((p) => p.label)) };
   } finally { d.close(); }
 }
+
+/** The shared page header moves secondary controls into its overflow menu on phones. */
+export async function openSecondaryActions(page) {
+  if (page.viewportSize().width < 600) await page.getByTestId('ph-more').click();
+}

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { isolatedCompany } from './fixtures.js';
 import { evidence } from './output.js';
-import { menu } from './shell-helpers.js';
+import { menu, openSecondaryActions } from './shell-helpers.js';
 
 const path = '/admin/formulas';
 test.use({ serviceWorkers: 'block' });
@@ -65,6 +65,7 @@ test('P024 draft validation, retry, export and concurrent edit', async ({ page, 
   await expect(page.getByRole('heading', { name: /no formulas match/i })).toBeVisible();
   await search.fill(code);
   await expect(page.locator('tr[data-testid^="formula-"]')).toHaveCount(1);
+  await openSecondaryActions(page);
   const download = page.waitForEvent('download');
   const audit = page.waitForResponse(r => r.url().endsWith('/core/audit/export-log') && r.request().method() === 'POST');
   await page.getByRole('button', { name: 'Export CSV' }).click();
