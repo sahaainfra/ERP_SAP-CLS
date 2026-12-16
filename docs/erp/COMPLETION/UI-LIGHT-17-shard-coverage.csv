@@ -1,115 +1,514 @@
-Shard,Profile,Spec,Line,Local run,Local result
-1,desktop,calculations.spec.js,22,last/desktop-flow,pass
-1,desktop,calculations.spec.js,48,last/desktop-flow,pass
-1,desktop,calculations.spec.js,80,last/desktop-flow,pass
-1,desktop,calculations.spec.js,112,last/desktop-flow,pass
-1,desktop,calculations.spec.js,202,last/desktop-flow,pass
-1,desktop,calculations.spec.js,208,last/desktop-flow,pass
-1,desktop,configuration.spec.js,19,last/desktop-flow,pass
-1,desktop,configuration.spec.js,35,last/desktop-flow,pass
-1,desktop,configuration.spec.js,42,last/desktop-flow,pass
-1,desktop,configuration.spec.js,94,last/desktop-flow,pass
-1,desktop,configuration.spec.js,120,last/desktop-flow,pass
-1,desktop,configuration.spec.js,142,last/desktop-flow,pass
-1,desktop,configuration.spec.js,156,last/desktop-flow,pass
-1,desktop,configuration.spec.js,185,last/desktop-flow,pass
-1,desktop,configuration.spec.js,190,last/desktop-flow,pass
-1,desktop,data-health.spec.js,22,last/desktop-flow,pass
-1,desktop,data-health.spec.js,40,last/desktop-flow,pass
-1,desktop,data-health.spec.js,53,last/desktop-flow,pass
-1,desktop,data-health.spec.js,66,last/desktop-flow,pass
-1,desktop,data-health.spec.js,74,last/desktop-flow,pass
-1,desktop,data-health.spec.js,81,last/desktop-flow,pass
-1,desktop,data-health.spec.js,89,last/desktop-flow,pass
-1,desktop,data-health.spec.js,108,last/desktop-flow,pass
-1,desktop,data-health.spec.js,122,last/desktop-flow,pass
-1,desktop,data-health.spec.js,147,last/desktop-flow,pass
-1,desktop,data-health.spec.js,158,last/desktop-flow,pass
-1,desktop,data-health.spec.js,165,last/desktop-flow,pass
-4,tablet,calculations.spec.js,22,tablet-flow,pass
-4,tablet,calculations.spec.js,48,tablet-flow,pass
-4,tablet,calculations.spec.js,80,tablet-flow,pass
-4,tablet,calculations.spec.js,112,tablet-flow,pass
-4,tablet,calculations.spec.js,202,tablet-flow,pass
-4,tablet,calculations.spec.js,208,tablet-flow,pass
-4,tablet,configuration.spec.js,19,tablet-flow,pass
-4,tablet,configuration.spec.js,35,tablet-flow,pass
-4,tablet,configuration.spec.js,42,tablet-flow,pass
-4,tablet,configuration.spec.js,94,tablet-flow,pass
-4,tablet,configuration.spec.js,120,tablet-flow,pass
-4,tablet,configuration.spec.js,142,tablet-flow,pass
-4,tablet,configuration.spec.js,156,tablet-flow,pass
-4,tablet,configuration.spec.js,185,tablet-flow,pass
-4,tablet,configuration.spec.js,190,tablet-flow,pass
-4,tablet,data-health.spec.js,22,health-tablet,pass
-4,tablet,data-health.spec.js,40,health-tablet,pass
-4,tablet,data-health.spec.js,53,health-tablet,pass
-4,tablet,data-health.spec.js,66,health-tablet,pass
-4,tablet,data-health.spec.js,74,health-tablet,pass
-4,tablet,data-health.spec.js,81,health-tablet,pass
-4,tablet,data-health.spec.js,89,health-tablet,pass
-4,tablet,data-health.spec.js,108,health-tablet,pass
-4,tablet,data-health.spec.js,122,health-tablet,pass
-4,tablet,data-health.spec.js,147,health-tablet,pass
-4,tablet,data-health.spec.js,158,health-tablet,pass
-4,tablet,data-health.spec.js,165,health-tablet,pass
-6,mobile,calculations.spec.js,22,mobile-flow,pass
-6,mobile,calculations.spec.js,48,mobile-flow,pass
-6,mobile,calculations.spec.js,80,mobile-flow,pass
-6,mobile,calculations.spec.js,112,mobile-flow,pass
-6,mobile,calculations.spec.js,202,mobile-flow,pass
-6,mobile,calculations.spec.js,208,mobile-flow,pass
-6,mobile,configuration.spec.js,19,mobile-flow,pass
-6,mobile,configuration.spec.js,35,mobile-flow,pass
-6,mobile,configuration.spec.js,42,mobile-flow,pass
-6,mobile,configuration.spec.js,94,mobile-flow,pass
-6,mobile,configuration.spec.js,120,mobile-flow,pass
-6,mobile,configuration.spec.js,142,mobile-flow,pass
-6,mobile,configuration.spec.js,156,mobile-flow,pass
-6,mobile,configuration.spec.js,185,mobile-flow,pass
-6,mobile,configuration.spec.js,190,mobile-flow,pass
-7,mobile,data-health.spec.js,22,health-mobile,pass
-7,mobile,data-health.spec.js,40,health-mobile,pass
-7,mobile,data-health.spec.js,53,health-mobile,pass
-7,mobile,data-health.spec.js,66,health-mobile,pass
-7,mobile,data-health.spec.js,74,health-mobile,pass
-7,mobile,data-health.spec.js,81,health-mobile,pass
-7,mobile,data-health.spec.js,89,health-mobile,pass
-7,mobile,data-health.spec.js,108,health-mobile,pass
-7,mobile,data-health.spec.js,122,health-mobile,pass
-7,mobile,data-health.spec.js,147,health-mobile,pass
-7,mobile,data-health.spec.js,158,health-mobile,pass
-7,mobile,data-health.spec.js,165,health-mobile,pass
-7,mobile,messages.spec.js,46,mobile-flow,pass
-7,mobile,messages.spec.js,157,mobile-flow,pass
-7,mobile,msg-pack39.spec.js,21,mobile-flow,pass
-7,mobile,msg-packs.spec.js,43,mobile-flow,pass
-7,mobile,msg-packs.spec.js,76,mobile-flow,pass
-7,mobile,msg-packs.spec.js,98,mobile-flow,pass
-7,mobile,operations-health.spec.js,26,mobile-flow,pass
-7,mobile,operations-health.spec.js,78,mobile-flow,pass
-7,mobile,operations-health.spec.js,97,mobile-flow,pass
-7,mobile,operations-health.spec.js,122,mobile-flow,pass
-7,mobile,operations-health.spec.js,159,mobile-flow,pass
-7,mobile,operations-health.spec.js,186,mobile-flow,pass
-7,mobile,operations.spec.js,24,mobile-flow,pass
-7,mobile,operations.spec.js,50,mobile-flow,pass
-7,mobile,operations.spec.js,77,mobile-flow,pass
-7,mobile,operations.spec.js,92,mobile-flow,pass
-7,mobile,operations.spec.js,120,mobile-flow,pass
-7,mobile,p011-numbering.spec.js,12,mobile-flow,pass
-7,mobile,p011-numbering.spec.js,79,mobile-flow,unknown
-7,mobile,p011-numbering.spec.js,79,mobile-flow,unknown
-7,mobile,p011-numbering.spec.js,101,mobile-flow,pass
-7,mobile,p014-operations.spec.js,13,mobile-flow,pass
-7,mobile,p014-operations.spec.js,68,mobile-flow,pass
-7,mobile,p022-file-storage.spec.js,18,mobile-flow,pass
-7,mobile,p022-file-storage.spec.js,97,mobile-flow,pass
-7,mobile,p022-file-storage.spec.js,118,mobile-flow,pass
-7,mobile,p024-formulas.spec.js,15,mobile-flow,pass
-7,mobile,p024-formulas.spec.js,29,mobile-flow,pass
-7,mobile,p024-formulas.spec.js,93,mobile-flow,pass
-7,mobile,p024-formulas.spec.js,112,mobile-flow,pass
-7,mobile,p025-shadow-report.spec.js,33,mobile-flow,pass
-7,mobile,p025-shadow-report.spec.js,98,mobile-flow,pass
-7,mobile,p025-shadow-report.spec.js,125,mobile-flow,pass
+Shard,Profile,Spec,Line,Full title,Local run,Local result
+1,desktop,a0-visual.spec.js,34,"T-01 FR-05 visual baseline of every page, light theme, at 360, 768 and 1280 px",combined-visual-desktop,pass
+1,desktop,a0-visual.spec.js,34,"T-01 FR-05 visual baseline of every page, dark theme, at 360, 768 and 1280 px",combined-visual-desktop,pass
+1,desktop,a0-visual.spec.js,34,"T-01 FR-05 visual baseline of every page, high-contrast theme, at 360, 768 and 1280 px",combined-visual-desktop,pass
+1,desktop,announcement-pages.spec.js,17,"FR-04 P131 Announcements view, status and page in the address, server totals, Back after an announcement, cancel on the page, offline and scope",combined-flow-desktop,pass
+1,desktop,announcement-pages.spec.js,119,"FR-04 P132 New Announcement error summary, kept values, India-time schedule, one announcement after a lost answer and access",combined-flow-desktop,pass
+1,desktop,announcement-pages.spec.js,218,"FR-01 P133 Auto Groups checked like the server, a change already waiting, one version after a lost answer, read-only and refused access",combined-flow-desktop,pass
+1,desktop,architecture.spec.js,20,"administrators read the guide: sections, module map, error codes and the pagination contract",combined-flow-desktop,pass
+1,desktop,architecture.spec.js,32,"the error-code table filters, shows an empty state and exports a CSV",combined-flow-desktop,pass
+1,desktop,architecture.spec.js,47,the table of contents links jump to a section,combined-flow-desktop,pass
+1,desktop,architecture.spec.js,59,other roles get the no-permission state,combined-flow-desktop,pass
+1,desktop,architecture.spec.js,65,navigation shows Architecture for administrators and hides it from other roles,combined-flow-desktop,pass
+1,desktop,architecture.spec.js,78,turning the feature flag OFF for the company hides the entry and the guide at once,combined-flow-desktop,pass
+1,desktop,architecture.spec.js,93,a server failure shows an error with the correlation id and a retry,combined-flow-desktop,pass
+1,desktop,architecture.spec.js,109,"no horizontal scroll with wide fonts, in every theme",combined-flow-desktop,pass
+1,desktop,architecture.spec.js,132,"P008 reconciles filtered counts, installed modules and exact CSV output",combined-flow-desktop,pass
+1,desktop,architecture.spec.js,168,P008 announces loading and distinguishes an empty installation catalog,combined-flow-desktop,pass
+1,desktop,audit.spec.js,31,"Audit Explorer: changes made through the application appear with their diff, filter, open a record timeline, verify the chain and export",combined-flow-desktop,pass
+1,desktop,audit.spec.js,85,Audit Explorer restores the filtered page after a record timeline and exports only that page,combined-flow-desktop,pass
+1,desktop,audit.spec.js,118,Audit Explorer retries a failed list and respects the company feature flag in the menu and direct link,combined-flow-desktop,pass
+1,desktop,audit.spec.js,139,"Security Events: severity filters, the refused request appears, and people without the right are told",combined-flow-desktop,pass
+1,desktop,audit.spec.js,176,Record History: the rule page shows its own history,combined-flow-desktop,pass
+1,desktop,audit.spec.js,194,Security Events restores the filtered page and exports its seven columns and audit record,combined-flow-desktop,pass
+1,desktop,audit.spec.js,234,"Security Events recovers from a failed load and enforces menu, role and flag gates",combined-flow-desktop,pass
+1,desktop,audit.spec.js,258,Security Events counts a multiline CSV field as one event and holds export while filters load,combined-flow-desktop,pass
+1,desktop,calculations.spec.js,22,AC-01 the registry lists every business calculation and the test bench shows result and trace,combined-flow-desktop,pass
+1,desktop,calculations.spec.js,48,FR-03 / T-02 unit conversion on the page: an item factor chains with the generic one and beats a generic factor for the same pair,combined-flow-desktop,pass
+1,desktop,calculations.spec.js,80,"AC-02 / AC-03 a bill is calculated by the engine and ""Show calculation"" opens the steps and the formula version",combined-flow-desktop,pass
+1,desktop,calculations.spec.js,112,"AC-06 a new version goes draft, shadow, comparison, request, two approvals and only then takes over",combined-flow-desktop,pass
+1,desktop,calculations.spec.js,202,PM gets the no-access state on the registry and no navigation to it,combined-flow-desktop,pass
+1,desktop,calculations.spec.js,208,Approvals: the requester cannot decide their own request and an empty inbox says so,combined-flow-desktop,pass
+1,desktop,comcenter-pages.spec.js,29,"FR-02 FR-06 P128 Communication Center figures, time, refresh offline, acknowledge, resolve an escalation and scope",combined-flow-desktop,pass
+1,desktop,comcenter-pages.spec.js,95,"FR-03 P129 Pending Acknowledgements order, totals, together and one by one, offline answer kept and scope",combined-flow-desktop,pass
+1,desktop,comcenter-pages.spec.js,166,"FR-03 P130 Instruction Register filters and pages in the address, server totals, IST dates, export scope, Back after an instruction, cancel and access",combined-flow-desktop,pass
+1,desktop,comcenter-screenshots.spec.js,50,screenshots of the Communication Center pages,combined-flow-desktop,pass
+1,desktop,comcenter.spec.js,54,"AC-01 AC-02 FR-02 FR-03 FR-05 the Center, an instruction with acknowledgement and register, a message turned into a task",combined-flow-desktop,pass
+1,desktop,comcenter.spec.js,122,"AC-01 AC-02 FR-04 an announcement with a quiz: written, counted, published, read, confirmed, tracked",combined-flow-desktop,pass
+1,desktop,comcenter.spec.js,167,"AC-04 FR-01 auto group rules: changed only after approval, then the discipline group has the people assigned to the project",combined-flow-desktop,pass
+1,desktop,configuration.spec.js,19,Company Settings: the System Administrator saves the tax identity and gets field errors for a bad PAN,combined-flow-desktop,pass
+1,desktop,configuration.spec.js,35,Company Settings: the Accounts Manager can read but not change,combined-flow-desktop,pass
+1,desktop,configuration.spec.js,42,"Financial Years: create a year, see twelve open periods, soft-close one module",combined-flow-desktop,pass
+1,desktop,configuration.spec.js,94,Financial Years: menu and direct link enforce permission and company flag,combined-flow-desktop,pass
+1,desktop,configuration.spec.js,120,Numbering: the live preview shows the number and flags a format that would repeat,combined-flow-desktop,pass
+1,desktop,configuration.spec.js,142,Parameters: set a company value and see it in the history; PM has no access,combined-flow-desktop,pass
+1,desktop,configuration.spec.js,156,"Holidays: add a calendar and a holiday, a duplicate date is refused, then delete it",combined-flow-desktop,pass
+1,desktop,configuration.spec.js,185,the new pages show the no-access state for a role without the permission,combined-flow-desktop,pass
+1,desktop,configuration.spec.js,190,Financial Years: reopening a closed module requires both approval steps,combined-flow-desktop,pass
+1,desktop,data-health.spec.js,22,"before any run the page lists every check as ""not run yet"" and offers to run them",combined-flow-desktop,pass
+1,desktop,data-health.spec.js,40,"ITADM runs the checks: the summary updates, nothing fails, tables with nothing to check say so",combined-flow-desktop,pass
+1,desktop,data-health.spec.js,53,drill-down: a check's history shows its earlier results,combined-flow-desktop,pass
+1,desktop,data-health.spec.js,66,SYSADM can read the report but the run button is disabled with a reason,combined-flow-desktop,pass
+1,desktop,data-health.spec.js,74,other roles get the no-permission state and no check data; the nav entry is hidden,combined-flow-desktop,pass
+1,desktop,data-health.spec.js,81,the report exports a CSV,combined-flow-desktop,pass
+1,desktop,data-health.spec.js,89,turning the feature flag OFF hides the entry and the page at once,combined-flow-desktop,pass
+1,desktop,data-health.spec.js,108,a server failure shows the error state with the correlation id and a retry,combined-flow-desktop,pass
+1,desktop,data-health.spec.js,122,a failing run is reported when the server cannot complete it,combined-flow-desktop,pass
+1,desktop,data-health.spec.js,147,"no horizontal scroll with wide fonts, in every theme",combined-flow-desktop,pass
+1,desktop,data-health.spec.js,158,SYSADM opens Data Health from the role menu,combined-flow-desktop,pass
+1,desktop,data-health.spec.js,165,"latest results reconcile with history, KPI counts and the downloaded CSV",combined-flow-desktop,pass
+1,desktop,feature-flags.spec.js,22,"SYSADM sees the flags, toggles one with a reason and the page chip reacts at once",combined-flow-desktop,pass
+1,desktop,feature-flags.spec.js,51,a too-short reason is blocked and the dialog can be cancelled,combined-flow-desktop,pass
+1,desktop,feature-flags.spec.js,62,ITADM can view but the toggles are disabled with a reason,combined-flow-desktop,pass
+1,desktop,feature-flags.spec.js,69,a role without access sees the no-permission state,combined-flow-desktop,pass
+1,desktop,feature-flags.spec.js,74,search narrows the list and shows an empty state with a clear action,combined-flow-desktop,pass
+1,desktop,feature-flags.spec.js,82,a server failure shows the error state with a correlation id and retry,combined-flow-desktop,pass
+1,desktop,feature-flags.spec.js,95,CSV export downloads the filtered rows and existing columns,combined-flow-desktop,pass
+1,desktop,feature-flags.spec.js,109,no horizontal page scroll and themes apply,combined-flow-desktop,pass
+1,desktop,feature-flags.spec.js,124,PACK-70 the go-live card shows what the company still has to switch on or off; hidden with the flag off,combined-flow-desktop,pass
+1,desktop,feature-flags.spec.js,143,project override requires its project and retains the draft after a conflict,combined-flow-desktop,pass
+1,desktop,feature-flags.spec.js,171,a failed CSV download can be retried,combined-flow-desktop,pass
+1,desktop,feature-flags.spec.js,183,SYSADM opens Feature Flags from the Technical Console and cancels an untouched override,combined-flow-desktop,pass
+1,desktop,files.spec.js,48,"AC-01 upload by drag-and-drop style input: progress, scan, preview and a short-lived link that really downloads",combined-flow-desktop,pass
+1,desktop,files.spec.js,85,"FR-03 bad files are refused with a clear message: wrong type, a program renamed to .pdf",combined-flow-desktop,pass
+1,desktop,files.spec.js,99,"T-01 a file that fails the virus scan is quarantined, cannot be opened, and shows on the administrator overview",combined-flow-desktop,pass
+1,desktop,files.spec.js,116,"FR-02 a large file goes up in chunks, then a new version replaces it; submitting locks the record so files cannot be removed",combined-flow-desktop,pass
+1,desktop,files.spec.js,138,Removing a file asks for a reason and hides it from the record,combined-flow-desktop,pass
+1,desktop,files.spec.js,153,FR-08 the camera button is there on a phone-sized screen and asks for the rear camera,combined-flow-desktop,pass
+1,desktop,files.spec.js,166,"AC-06 file settings: SYSADM asks, ITADM approves, and the limit changes; PM has no access",combined-flow-desktop,pass
+1,desktop,flag-changes.spec.js,7,"a flag change waiting for approval: the requester cannot approve it, an IT administrator applies it",combined-flow-desktop,pass
+2,desktop,integrations.spec.js,35,"Connectors: create by request, approve, test, send a sample through the abstraction and read the redacted log",combined-flow-desktop,pass
+2,desktop,integrations.spec.js,125,Connector configuration: a change and a key rotation are requests; the connector can be switched off at once,combined-flow-desktop,pass
+2,desktop,integrations.spec.js,193,Integrations: SYSADM can view but not act; a project manager has no access; CFO sees the bank request in Approvals,combined-flow-desktop,pass
+2,desktop,integrations.spec.js,217,"P017 SYSADM menu and direct links respect view, configure and the company flag",combined-flow-desktop,pass
+2,desktop,messages.spec.js,46,"AC-01 AC-02 FR-02 FR-03 FR-04 FR-07 one Messages app: a direct conversation, a file and a record card, unread counts, a reply in real time, panes by width, the pop-out window and the dock",combined-flow-desktop,pass
+2,desktop,messages.spec.js,157,"AC-01 a person who is not in a conversation does not see it, and cannot open it by its address",combined-flow-desktop,pass
+2,desktop,messaging-features.spec.js,47,"AC-01 AC-03 AC-04 FR-02 FR-03 FR-05 receipts, search with a jump to the message, a star, a pin, and no page overflow",combined-flow-desktop,pass
+2,desktop,messaging-features.spec.js,84,"AC-05 FR-09 Messaging Settings: a change waits for a second person, the history lists it",combined-flow-desktop,pass
+2,desktop,messaging-features.spec.js,102,members see the retained message and the deletion after retention runs,combined-flow-desktop,pass
+2,desktop,messaging-pages.spec.js,11,"FR-02 FR-04 P122 Messages totals, unread counts, view in the address and membership",combined-flow-desktop,pass
+2,desktop,messaging-pages.spec.js,65,"FR-08 P123 Call screens for a member, the other member, a non-member and an ended call",combined-flow-desktop,pass
+2,desktop,messaging-pages.spec.js,128,"AC-04 FR-09 P124 Messaging Settings validation, kept values, duplicate send, export recovery, holds and access",combined-flow-desktop,pass
+2,desktop,messaging-pages.spec.js,216,"FR-04 P125 Safety Number comparison, verification recovery, self and non-member",combined-flow-desktop,pass
+2,desktop,messaging-pages.spec.js,282,"AC-05 FR-07 P126 Secure Messaging Policy validation, kept values, lost answer, conflicting change, export recovery and access",combined-flow-desktop,pass
+2,desktop,messaging-pages.spec.js,393,"FR-01 P127 Licence Register filters and pages in the address, counts and export that match the server, Back after a component, edits and access",combined-flow-desktop,pass
+2,desktop,messaging-screenshots.spec.js,43,screenshots of the messaging feature pages,combined-flow-desktop,pass
+2,desktop,msg-pack39.spec.js,21,"PACK-39 a long conversation: grouped bubbles, the new-messages line, older pages at the top, the jump to the newest, and full screen on a phone",combined-flow-desktop,pass
+2,desktop,msg-packs.spec.js,43,PACK-40 PACK-43 a message written offline waits under the connection banner and is sent once when the connection returns,combined-flow-desktop,pass
+2,desktop,msg-packs.spec.js,76,"PACK-41 an approval step is decided from the record card in a conversation, through the workflow engine",combined-flow-desktop,pass
+2,desktop,msg-packs.spec.js,98,PACK-42 a voice note is recorded with the microphone and sent as one Opus recording,combined-flow-desktop,pass
+2,desktop,operations-health.spec.js,26,"Operations Health: figures, objectives, alert rules, baseline; a forced error is followed end to end by its correlation ID",combined-flow-desktop,pass
+2,desktop,operations-health.spec.js,78,"Operations Health: an objective change is a request, approved by the System Administrator",combined-flow-desktop,pass
+2,desktop,operations-health.spec.js,97,Operations Health: SYSADM views but cannot act; a project manager has no access; the browser reports its errors,combined-flow-desktop,pass
+2,desktop,operations-health.spec.js,122,"P015 reconciles the five-minute sample, handles an empty window and retries a failed read",combined-flow-desktop,pass
+2,desktop,operations-health.spec.js,159,P015 trace filter clears the previous waterfall and exact span times match the timeline,combined-flow-desktop,pass
+2,desktop,operations-health.spec.js,186,P015 ITADM can retry an alert check and acknowledge an open incident,combined-flow-desktop,pass
+2,desktop,operations.spec.js,24,"AC-02 Monitor: key figures, consumers, the event log with masked data, and the catalogue",combined-flow-desktop,pass
+2,desktop,operations.spec.js,50,"Replay: ITADM queues a replay, it runs in the background and the job page shows its log",combined-flow-desktop,pass
+2,desktop,operations.spec.js,77,"AC-02 AC-05 Dead-letter queue: empty state, filters, and view-only for a role that cannot re-drive",combined-flow-desktop,pass
+2,desktop,operations.spec.js,92,AC-06 Schedules: ITADM previews a cron and asks for a change; SYSADM approves it and the schedule changes,combined-flow-desktop,pass
+2,desktop,operations.spec.js,120,AC-05 PM gets the no-access state and no navigation to the console,combined-flow-desktop,pass
+2,desktop,p011-numbering.spec.js,12,"P011 creates a type and series, preserves failed drafts and requests an audited change",combined-flow-desktop,pass
+2,desktop,p011-numbering.spec.js,79,P011 enforces ACCMGR access,combined-flow-desktop,pass
+2,desktop,p011-numbering.spec.js,79,P011 enforces PM access,combined-flow-desktop,pass
+2,desktop,p011-numbering.spec.js,101,P011 Hindi retention labels retain the accepted API values,combined-flow-desktop,pass
+2,desktop,p013-holidays.spec.js,19,"P013 workbook import validates every row, reports counts and recovers from failures",combined-flow-desktop,pass
+2,desktop,p013-holidays.spec.js,81,P013 lets signed-in PM read company holidays and respects the company flag,combined-flow-desktop,pass
+2,desktop,p014-operations.spec.js,13,"P014 list recovers from a failed request, bounds pages and restores the filtered view",combined-flow-desktop,pass
+2,desktop,p014-operations.spec.js,68,P014 company flag guards the SYSADM menu and direct link,combined-flow-desktop,pass
+2,desktop,p016-connectors.spec.js,14,"P016 restores the filtered page, reconciles bounds, exports its exact records and audits its scope",combined-flow-desktop,pass
+2,desktop,p016-connectors.spec.js,71,"P016 SYSADM menu opens the list, failed reads recover, and disabling the flag guards the route",combined-flow-desktop,pass
+2,desktop,p022-file-storage.spec.js,18,"P022 settings export, untouched draft, validation and retry",combined-retry-p022-desktop,pass
+2,desktop,p022-file-storage.spec.js,97,P022 restricts the menu and direct route by role and company flag,combined-retry-p022-desktop,pass
+2,desktop,p022-file-storage.spec.js,118,P022 rescans a failed file and keeps quarantined files read-only,combined-retry-p022-desktop,pass
+2,desktop,p023-sample-documents.spec.js,24,P023 list matches server totals and restores the selected document on Back,combined-flow-desktop,pass
+2,desktop,p023-sample-documents.spec.js,49,"P023 filters, orders and bounds server results and retries a failed read",combined-flow-desktop,pass
+2,desktop,p023-sample-documents.spec.js,105,P023 menu and direct link follow the permission and company flag,combined-flow-desktop,pass
+2,desktop,p024-formulas.spec.js,15,P024 conversion result retains its calculated unit,combined-flow-desktop,pass
+2,desktop,p024-formulas.spec.js,29,"P024 draft validation, retry, export and concurrent edit",combined-flow-desktop,pass
+2,desktop,p024-formulas.spec.js,93,"P024 menu, direct link, and write controls respect permissions and flag",combined-flow-desktop,pass
+2,desktop,p024-formulas.spec.js,112,"P024 item conversion factor can be added, rejects duplicates, and retries removal",combined-flow-desktop,pass
+2,desktop,p025-shadow-report.spec.js,33,P025 invalid cases stay in the draft and mark the field,combined-flow-desktop,pass
+2,desktop,p025-shadow-report.spec.js,98,"P025 formula versions, direct links and navigation follow role and flag",combined-flow-desktop,pass
+2,desktop,p025-shadow-report.spec.js,125,"P025 empty registry, live summary and late comparison response",combined-flow-desktop,pass
+2,desktop,p026-sample-bills.spec.js,14,"P026 sample bill inputs, calculation and posting",combined-flow-desktop,pass
+2,desktop,p026-sample-bills.spec.js,52,P026 menu and direct access use the role and company flag,combined-flow-desktop,pass
+2,desktop,p026-sample-bills.spec.js,70,P026 page bounds and the selected page survive a bill inspection,combined-flow-desktop,pass
+2,desktop,p027-admin-approvals.spec.js,30,P027 rejection needs a real comment and recovers from a failed decision,combined-flow-desktop,pass
+2,desktop,p027-admin-approvals.spec.js,76,"P027 scope, approval, menu and direct access",combined-flow-desktop,pass
+2,desktop,p027-admin-approvals.spec.js,113,P027 all pending requests are reachable and deciding the last row restores valid bounds,combined-flow-desktop,pass
+2,desktop,pages.spec.js,18,"every registered page is a page of the tracker, and no page is registered twice",combined-sweeps-desktop,pass
+2,desktop,pages.spec.js,24,FR-01 FR-02 FR-03 BR-02 every page passes the checks of the Page Completion Checklist that a machine can make,combined-sweeps-desktop,pass
+2,desktop,policies-screenshots.spec.js,52,screenshots of the policy pages,combined-flow-desktop,pass
+2,desktop,policies.spec.js,56,"AC-01 AC-02 FR-01 FR-02 FR-03 FR-04 FR-07 a policy is written, approved, acknowledged with a quiz, revised and compared",combined-flow-desktop,pass
+2,desktop,policies.spec.js,148,AC-01 AC-02 FR-05 BR-02 a requirement becomes a draft control point that stays inactive; the administrator sees it on the worklist,combined-flow-desktop,pass
+2,desktop,policy-pages.spec.js,13,"FR-01 P134 New conversation: error summary, kept choices, one conversation after a lost answer, an existing direct conversation reopened",combined-flow-desktop,pass
+2,desktop,policy-pages.spec.js,93,"FR-01 FR-02 P135 Policy Register: filters, page and policy in the address, server totals, Back, export, archive on the page, a revision already started, scope",combined-flow-desktop,pass
+2,desktop,policy-pages.spec.js,200,"FR-01 FR-02 P136 Policy Editor: error summary, kept values, one policy after a lost answer, a draft saved elsewhere, sending asked on the page, read-only and refused",combined-flow-desktop,pass
+2,desktop,policy-pages.spec.js,292,"FR-07 P137 My Policies: totals for the person, tab and reader in the address, Back, one acknowledgement after a lost answer, a failed refresh, another person's policy refused",combined-flow-desktop,pass
+2,desktop,policy-pages.spec.js,366,"FR-05 P138 Policy-to-Protocol Drafts: filters in the address, totals, dismiss asked on the page once after a lost answer, review needs the engine permission, refused access",combined-flow-desktop,pass
+3,desktop,route-registry.spec.js,11,"P004 reconciles filtered rows, page bounds and CSV and restores the list on Back",combined-flow-desktop,pass
+3,desktop,route-registry.spec.js,63,P004 respects menu authorization and recovers after a failed read,combined-flow-desktop,pass
+3,desktop,secure-messaging.spec.js,62,"AC-01 AC-05 FR-01 FR-07 the licence register and the policy: the gate is closed until the review is approved by the IT administrator and the director, then the policy is switched on by an approved change",combined-flow-desktop,pass
+3,desktop,secure-messaging.spec.js,122,"AC-02 FR-02 FR-03 FR-04 FR-06 FR-08 T-01 T-02 T-03 a secure conversation across two devices: encrypted text and file, safety numbers that match, a warning when a device is added, only ciphertext in the database",combined-flow-desktop,pass
+3,desktop,secure-screenshots.spec.js,58,screenshots of the secure messaging pages,combined-flow-desktop,pass
+3,desktop,security-settings.spec.js,12,"P005 preserves drafts, validates import, and recovers a failed approval request",combined-flow-desktop,pass
+3,desktop,security-settings.spec.js,103,"P005 checks console access, direct access, and the feature flag",combined-flow-desktop,pass
+3,desktop,security.spec.js,29,"T-03 the content security policy blocks an injected inline script, and the application still works under it",combined-flow-desktop,pass
+3,desktop,security.spec.js,59,"Route Registry: every route with its protection, filters, and a self-test that records the result",combined-flow-desktop,pass
+3,desktop,security.spec.js,108,"Security Settings: a change is a request, approved by someone else; the history, the secrets and the limits of each role",combined-flow-desktop,pass
+3,desktop,shell.spec.js,64,T-01 FR-01 FR-02 three roles see exactly the entries they may open; the technical console is apart from the business groups,combined-flow-desktop,pass
+3,desktop,shell.spec.js,100,"T-02 FR-08 a page the role may not open shows the no-permission state, and the API behind it answers 403",combined-flow-desktop,pass
+3,desktop,shell.spec.js,116,"T-03 FR-03 the working context filters the list, fills the form, is remembered per person, and asks before it costs unsaved work",combined-flow-desktop,pass
+3,desktop,shell.spec.js,170,"FR-06 the launchpad: what is waiting, tiles for the role, favourites in the person's order, recent records, and the bell for the approver",combined-flow-desktop,pass
+3,desktop,shell.spec.js,215,"FR-04 FR-07 header and keyboard: search or go to, quick create, g-shortcuts, the shortcut list, language and the collapsible menu",combined-flow-desktop,pass
+3,desktop,shell.spec.js,280,"FR-07 the phone menu: opening it moves focus into it, Escape closes it and gives focus back, a link opens its page and closes the menu",combined-flow-desktop,skip
+3,desktop,shell.spec.js,304,"AC-05 FR-01 FR-08 FR-09 the registry is changed by request and approval: a page may need a project; history, export and import follow",combined-flow-desktop,pass
+3,desktop,shell.spec.js,374,"PACK-07 the context switcher by keyboard alone: type and Enter, arrows over the recent contexts, Escape gives focus back; recent contexts follow the person",combined-flow-desktop,pass
+3,desktop,shell.spec.js,412,"Shell breakpoints, rail keyboard navigation and saved collapse choice",combined-flow-desktop,pass
+3,desktop,tst-a11y-sweep.spec.js,38,"T-01 FR-02 FR-03 every page at 360 px: axe, overflow, touch targets",combined-sweeps-desktop,skip
+3,desktop,tst-manual-screens.spec.js,39,"FR-01 FR-03 the screens of the build: signature and image of every page, compared with the baseline",combined-sweeps-desktop,pass
+3,desktop,tst-page-crawl.spec.js,25,T-01 the crawler opens every registered route and the audit reports 100 % coverage,combined-sweeps-desktop,skip
+3,desktop,ui-v3.spec.js,41,"T-01 T-02 T-03 T-04 every registered page has the page header, no key figure in a form grid, and fits the screen",combined-flow-desktop,pass
+3,tablet,a0-visual.spec.js,34,"T-01 FR-05 visual baseline of every page, light theme, at 360, 768 and 1280 px",combined-visual-tablet,pass
+3,tablet,a0-visual.spec.js,34,"T-01 FR-05 visual baseline of every page, dark theme, at 360, 768 and 1280 px",combined-visual-tablet,pass
+3,tablet,a0-visual.spec.js,34,"T-01 FR-05 visual baseline of every page, high-contrast theme, at 360, 768 and 1280 px",combined-visual-tablet,pass
+3,tablet,announcement-pages.spec.js,17,"FR-04 P131 Announcements view, status and page in the address, server totals, Back after an announcement, cancel on the page, offline and scope",combined-flow-tablet,pass
+3,tablet,announcement-pages.spec.js,119,"FR-04 P132 New Announcement error summary, kept values, India-time schedule, one announcement after a lost answer and access",combined-flow-tablet,pass
+3,tablet,announcement-pages.spec.js,218,"FR-01 P133 Auto Groups checked like the server, a change already waiting, one version after a lost answer, read-only and refused access",combined-flow-tablet,pass
+3,tablet,architecture.spec.js,20,"administrators read the guide: sections, module map, error codes and the pagination contract",combined-flow-tablet,pass
+3,tablet,architecture.spec.js,32,"the error-code table filters, shows an empty state and exports a CSV",combined-flow-tablet,pass
+3,tablet,architecture.spec.js,47,the table of contents links jump to a section,combined-flow-tablet,pass
+3,tablet,architecture.spec.js,59,other roles get the no-permission state,combined-flow-tablet,pass
+3,tablet,architecture.spec.js,65,navigation shows Architecture for administrators and hides it from other roles,combined-flow-tablet,pass
+3,tablet,architecture.spec.js,78,turning the feature flag OFF for the company hides the entry and the guide at once,combined-flow-tablet,pass
+3,tablet,architecture.spec.js,93,a server failure shows an error with the correlation id and a retry,combined-flow-tablet,pass
+3,tablet,architecture.spec.js,109,"no horizontal scroll with wide fonts, in every theme",combined-flow-tablet,pass
+3,tablet,architecture.spec.js,132,"P008 reconciles filtered counts, installed modules and exact CSV output",combined-flow-tablet,pass
+3,tablet,architecture.spec.js,168,P008 announces loading and distinguishes an empty installation catalog,combined-flow-tablet,pass
+3,tablet,audit.spec.js,31,"Audit Explorer: changes made through the application appear with their diff, filter, open a record timeline, verify the chain and export",combined-flow-tablet,pass
+3,tablet,audit.spec.js,85,Audit Explorer restores the filtered page after a record timeline and exports only that page,combined-flow-tablet,pass
+3,tablet,audit.spec.js,118,Audit Explorer retries a failed list and respects the company feature flag in the menu and direct link,combined-flow-tablet,pass
+3,tablet,audit.spec.js,139,"Security Events: severity filters, the refused request appears, and people without the right are told",combined-flow-tablet,pass
+3,tablet,audit.spec.js,176,Record History: the rule page shows its own history,combined-flow-tablet,pass
+3,tablet,audit.spec.js,194,Security Events restores the filtered page and exports its seven columns and audit record,combined-flow-tablet,pass
+3,tablet,audit.spec.js,234,"Security Events recovers from a failed load and enforces menu, role and flag gates",combined-flow-tablet,pass
+3,tablet,audit.spec.js,258,Security Events counts a multiline CSV field as one event and holds export while filters load,combined-flow-tablet,pass
+4,tablet,calculations.spec.js,22,AC-01 the registry lists every business calculation and the test bench shows result and trace,combined-flow-tablet,pass
+4,tablet,calculations.spec.js,48,FR-03 / T-02 unit conversion on the page: an item factor chains with the generic one and beats a generic factor for the same pair,combined-flow-tablet,pass
+4,tablet,calculations.spec.js,80,"AC-02 / AC-03 a bill is calculated by the engine and ""Show calculation"" opens the steps and the formula version",combined-flow-tablet,pass
+4,tablet,calculations.spec.js,112,"AC-06 a new version goes draft, shadow, comparison, request, two approvals and only then takes over",combined-flow-tablet,pass
+4,tablet,calculations.spec.js,202,PM gets the no-access state on the registry and no navigation to it,combined-flow-tablet,pass
+4,tablet,calculations.spec.js,208,Approvals: the requester cannot decide their own request and an empty inbox says so,combined-flow-tablet,pass
+4,tablet,comcenter-pages.spec.js,29,"FR-02 FR-06 P128 Communication Center figures, time, refresh offline, acknowledge, resolve an escalation and scope",combined-flow-tablet,pass
+4,tablet,comcenter-pages.spec.js,95,"FR-03 P129 Pending Acknowledgements order, totals, together and one by one, offline answer kept and scope",combined-flow-tablet,pass
+4,tablet,comcenter-pages.spec.js,166,"FR-03 P130 Instruction Register filters and pages in the address, server totals, IST dates, export scope, Back after an instruction, cancel and access",combined-flow-tablet,pass
+4,tablet,comcenter-screenshots.spec.js,50,screenshots of the Communication Center pages,combined-flow-tablet,pass
+4,tablet,comcenter.spec.js,54,"AC-01 AC-02 FR-02 FR-03 FR-05 the Center, an instruction with acknowledgement and register, a message turned into a task",combined-flow-tablet,pass
+4,tablet,comcenter.spec.js,122,"AC-01 AC-02 FR-04 an announcement with a quiz: written, counted, published, read, confirmed, tracked",combined-flow-tablet,pass
+4,tablet,comcenter.spec.js,167,"AC-04 FR-01 auto group rules: changed only after approval, then the discipline group has the people assigned to the project",combined-flow-tablet,pass
+4,tablet,configuration.spec.js,19,Company Settings: the System Administrator saves the tax identity and gets field errors for a bad PAN,combined-flow-tablet,pass
+4,tablet,configuration.spec.js,35,Company Settings: the Accounts Manager can read but not change,combined-flow-tablet,pass
+4,tablet,configuration.spec.js,42,"Financial Years: create a year, see twelve open periods, soft-close one module",combined-flow-tablet,pass
+4,tablet,configuration.spec.js,94,Financial Years: menu and direct link enforce permission and company flag,combined-flow-tablet,pass
+4,tablet,configuration.spec.js,120,Numbering: the live preview shows the number and flags a format that would repeat,combined-flow-tablet,pass
+4,tablet,configuration.spec.js,142,Parameters: set a company value and see it in the history; PM has no access,combined-flow-tablet,pass
+4,tablet,configuration.spec.js,156,"Holidays: add a calendar and a holiday, a duplicate date is refused, then delete it",combined-flow-tablet,pass
+4,tablet,configuration.spec.js,185,the new pages show the no-access state for a role without the permission,combined-flow-tablet,pass
+4,tablet,configuration.spec.js,190,Financial Years: reopening a closed module requires both approval steps,combined-flow-tablet,pass
+4,tablet,data-health.spec.js,22,"before any run the page lists every check as ""not run yet"" and offers to run them",combined-flow-tablet,pass
+4,tablet,data-health.spec.js,40,"ITADM runs the checks: the summary updates, nothing fails, tables with nothing to check say so",combined-flow-tablet,pass
+4,tablet,data-health.spec.js,53,drill-down: a check's history shows its earlier results,combined-flow-tablet,pass
+4,tablet,data-health.spec.js,66,SYSADM can read the report but the run button is disabled with a reason,combined-flow-tablet,pass
+4,tablet,data-health.spec.js,74,other roles get the no-permission state and no check data; the nav entry is hidden,combined-flow-tablet,pass
+4,tablet,data-health.spec.js,81,the report exports a CSV,combined-flow-tablet,pass
+4,tablet,data-health.spec.js,89,turning the feature flag OFF hides the entry and the page at once,combined-flow-tablet,pass
+4,tablet,data-health.spec.js,108,a server failure shows the error state with the correlation id and a retry,combined-flow-tablet,pass
+4,tablet,data-health.spec.js,122,a failing run is reported when the server cannot complete it,combined-flow-tablet,pass
+4,tablet,data-health.spec.js,147,"no horizontal scroll with wide fonts, in every theme",combined-flow-tablet,pass
+4,tablet,data-health.spec.js,158,SYSADM opens Data Health from the role menu,combined-flow-tablet,pass
+4,tablet,data-health.spec.js,165,"latest results reconcile with history, KPI counts and the downloaded CSV",combined-flow-tablet,pass
+4,tablet,feature-flags.spec.js,22,"SYSADM sees the flags, toggles one with a reason and the page chip reacts at once",combined-flow-tablet,pass
+4,tablet,feature-flags.spec.js,51,a too-short reason is blocked and the dialog can be cancelled,combined-flow-tablet,pass
+4,tablet,feature-flags.spec.js,62,ITADM can view but the toggles are disabled with a reason,combined-flow-tablet,pass
+4,tablet,feature-flags.spec.js,69,a role without access sees the no-permission state,combined-flow-tablet,pass
+4,tablet,feature-flags.spec.js,74,search narrows the list and shows an empty state with a clear action,combined-flow-tablet,pass
+4,tablet,feature-flags.spec.js,82,a server failure shows the error state with a correlation id and retry,combined-flow-tablet,pass
+4,tablet,feature-flags.spec.js,95,CSV export downloads the filtered rows and existing columns,combined-flow-tablet,pass
+4,tablet,feature-flags.spec.js,109,no horizontal page scroll and themes apply,combined-flow-tablet,pass
+4,tablet,feature-flags.spec.js,124,PACK-70 the go-live card shows what the company still has to switch on or off; hidden with the flag off,combined-flow-tablet,pass
+4,tablet,feature-flags.spec.js,143,project override requires its project and retains the draft after a conflict,combined-flow-tablet,pass
+4,tablet,feature-flags.spec.js,171,a failed CSV download can be retried,combined-flow-tablet,pass
+4,tablet,feature-flags.spec.js,183,SYSADM opens Feature Flags from the Technical Console and cancels an untouched override,combined-flow-tablet,pass
+4,tablet,files.spec.js,48,"AC-01 upload by drag-and-drop style input: progress, scan, preview and a short-lived link that really downloads",combined-flow-tablet,pass
+4,tablet,files.spec.js,85,"FR-03 bad files are refused with a clear message: wrong type, a program renamed to .pdf",combined-flow-tablet,pass
+4,tablet,files.spec.js,99,"T-01 a file that fails the virus scan is quarantined, cannot be opened, and shows on the administrator overview",combined-flow-tablet,pass
+4,tablet,files.spec.js,116,"FR-02 a large file goes up in chunks, then a new version replaces it; submitting locks the record so files cannot be removed",combined-flow-tablet,pass
+4,tablet,files.spec.js,138,Removing a file asks for a reason and hides it from the record,combined-flow-tablet,pass
+4,tablet,files.spec.js,153,FR-08 the camera button is there on a phone-sized screen and asks for the rear camera,combined-flow-tablet,pass
+4,tablet,files.spec.js,166,"AC-06 file settings: SYSADM asks, ITADM approves, and the limit changes; PM has no access",combined-flow-tablet,pass
+4,tablet,flag-changes.spec.js,7,"a flag change waiting for approval: the requester cannot approve it, an IT administrator applies it",combined-flow-tablet,pass
+4,tablet,integrations.spec.js,35,"Connectors: create by request, approve, test, send a sample through the abstraction and read the redacted log",combined-flow-tablet,pass
+4,tablet,integrations.spec.js,125,Connector configuration: a change and a key rotation are requests; the connector can be switched off at once,combined-flow-tablet,pass
+4,tablet,integrations.spec.js,193,Integrations: SYSADM can view but not act; a project manager has no access; CFO sees the bank request in Approvals,combined-flow-tablet,pass
+4,tablet,integrations.spec.js,217,"P017 SYSADM menu and direct links respect view, configure and the company flag",combined-flow-tablet,pass
+5,tablet,messages.spec.js,46,"AC-01 AC-02 FR-02 FR-03 FR-04 FR-07 one Messages app: a direct conversation, a file and a record card, unread counts, a reply in real time, panes by width, the pop-out window and the dock",combined-flow-tablet,pass
+5,tablet,messages.spec.js,157,"AC-01 a person who is not in a conversation does not see it, and cannot open it by its address",combined-flow-tablet,pass
+5,tablet,messaging-features.spec.js,47,"AC-01 AC-03 AC-04 FR-02 FR-03 FR-05 receipts, search with a jump to the message, a star, a pin, and no page overflow",combined-flow-tablet,pass
+5,tablet,messaging-features.spec.js,84,"AC-05 FR-09 Messaging Settings: a change waits for a second person, the history lists it",combined-flow-tablet,pass
+5,tablet,messaging-features.spec.js,102,members see the retained message and the deletion after retention runs,combined-flow-tablet,pass
+5,tablet,messaging-pages.spec.js,11,"FR-02 FR-04 P122 Messages totals, unread counts, view in the address and membership",combined-flow-tablet,pass
+5,tablet,messaging-pages.spec.js,65,"FR-08 P123 Call screens for a member, the other member, a non-member and an ended call",combined-flow-tablet,pass
+5,tablet,messaging-pages.spec.js,128,"AC-04 FR-09 P124 Messaging Settings validation, kept values, duplicate send, export recovery, holds and access",combined-flow-tablet,pass
+5,tablet,messaging-pages.spec.js,216,"FR-04 P125 Safety Number comparison, verification recovery, self and non-member",combined-flow-tablet,pass
+5,tablet,messaging-pages.spec.js,282,"AC-05 FR-07 P126 Secure Messaging Policy validation, kept values, lost answer, conflicting change, export recovery and access",combined-flow-tablet,pass
+5,tablet,messaging-pages.spec.js,393,"FR-01 P127 Licence Register filters and pages in the address, counts and export that match the server, Back after a component, edits and access",combined-flow-tablet,pass
+5,tablet,messaging-screenshots.spec.js,43,screenshots of the messaging feature pages,combined-flow-tablet,pass
+5,tablet,msg-pack39.spec.js,21,"PACK-39 a long conversation: grouped bubbles, the new-messages line, older pages at the top, the jump to the newest, and full screen on a phone",combined-flow-tablet,pass
+5,tablet,msg-packs.spec.js,43,PACK-40 PACK-43 a message written offline waits under the connection banner and is sent once when the connection returns,combined-flow-tablet,pass
+5,tablet,msg-packs.spec.js,76,"PACK-41 an approval step is decided from the record card in a conversation, through the workflow engine",combined-flow-tablet,pass
+5,tablet,msg-packs.spec.js,98,PACK-42 a voice note is recorded with the microphone and sent as one Opus recording,combined-flow-tablet,pass
+5,tablet,operations-health.spec.js,26,"Operations Health: figures, objectives, alert rules, baseline; a forced error is followed end to end by its correlation ID",combined-flow-tablet,pass
+5,tablet,operations-health.spec.js,78,"Operations Health: an objective change is a request, approved by the System Administrator",combined-flow-tablet,pass
+5,tablet,operations-health.spec.js,97,Operations Health: SYSADM views but cannot act; a project manager has no access; the browser reports its errors,combined-flow-tablet,pass
+5,tablet,operations-health.spec.js,122,"P015 reconciles the five-minute sample, handles an empty window and retries a failed read",combined-flow-tablet,pass
+5,tablet,operations-health.spec.js,159,P015 trace filter clears the previous waterfall and exact span times match the timeline,combined-flow-tablet,pass
+5,tablet,operations-health.spec.js,186,P015 ITADM can retry an alert check and acknowledge an open incident,combined-flow-tablet,pass
+5,tablet,operations.spec.js,24,"AC-02 Monitor: key figures, consumers, the event log with masked data, and the catalogue",combined-flow-tablet,pass
+5,tablet,operations.spec.js,50,"Replay: ITADM queues a replay, it runs in the background and the job page shows its log",combined-flow-tablet,pass
+5,tablet,operations.spec.js,77,"AC-02 AC-05 Dead-letter queue: empty state, filters, and view-only for a role that cannot re-drive",combined-flow-tablet,pass
+5,tablet,operations.spec.js,92,AC-06 Schedules: ITADM previews a cron and asks for a change; SYSADM approves it and the schedule changes,combined-flow-tablet,pass
+5,tablet,operations.spec.js,120,AC-05 PM gets the no-access state and no navigation to the console,combined-flow-tablet,pass
+5,tablet,p011-numbering.spec.js,12,"P011 creates a type and series, preserves failed drafts and requests an audited change",combined-flow-tablet,pass
+5,tablet,p011-numbering.spec.js,79,P011 enforces ACCMGR access,combined-flow-tablet,pass
+5,tablet,p011-numbering.spec.js,79,P011 enforces PM access,combined-flow-tablet,pass
+5,tablet,p011-numbering.spec.js,101,P011 Hindi retention labels retain the accepted API values,combined-flow-tablet,pass
+5,tablet,p013-holidays.spec.js,19,"P013 workbook import validates every row, reports counts and recovers from failures",combined-flow-tablet,pass
+5,tablet,p013-holidays.spec.js,81,P013 lets signed-in PM read company holidays and respects the company flag,combined-flow-tablet,pass
+5,tablet,p014-operations.spec.js,13,"P014 list recovers from a failed request, bounds pages and restores the filtered view",combined-flow-tablet,pass
+5,tablet,p014-operations.spec.js,68,P014 company flag guards the SYSADM menu and direct link,combined-flow-tablet,pass
+5,tablet,p016-connectors.spec.js,14,"P016 restores the filtered page, reconciles bounds, exports its exact records and audits its scope",combined-flow-tablet,pass
+5,tablet,p016-connectors.spec.js,71,"P016 SYSADM menu opens the list, failed reads recover, and disabling the flag guards the route",combined-flow-tablet,pass
+5,tablet,p022-file-storage.spec.js,18,"P022 settings export, untouched draft, validation and retry",combined-retry-p022-tablet,pass
+5,tablet,p022-file-storage.spec.js,97,P022 restricts the menu and direct route by role and company flag,combined-retry-p022-tablet,pass
+5,tablet,p022-file-storage.spec.js,118,P022 rescans a failed file and keeps quarantined files read-only,combined-retry-p022-tablet,pass
+5,tablet,p023-sample-documents.spec.js,24,P023 list matches server totals and restores the selected document on Back,combined-flow-tablet,pass
+5,tablet,p023-sample-documents.spec.js,49,"P023 filters, orders and bounds server results and retries a failed read",combined-flow-tablet,pass
+5,tablet,p023-sample-documents.spec.js,105,P023 menu and direct link follow the permission and company flag,combined-flow-tablet,pass
+5,tablet,p024-formulas.spec.js,15,P024 conversion result retains its calculated unit,combined-flow-tablet,pass
+5,tablet,p024-formulas.spec.js,29,"P024 draft validation, retry, export and concurrent edit",combined-flow-tablet,pass
+5,tablet,p024-formulas.spec.js,93,"P024 menu, direct link, and write controls respect permissions and flag",combined-flow-tablet,pass
+5,tablet,p024-formulas.spec.js,112,"P024 item conversion factor can be added, rejects duplicates, and retries removal",combined-flow-tablet,pass
+5,tablet,p025-shadow-report.spec.js,33,P025 invalid cases stay in the draft and mark the field,combined-flow-tablet,pass
+5,tablet,p025-shadow-report.spec.js,98,"P025 formula versions, direct links and navigation follow role and flag",combined-flow-tablet,pass
+5,tablet,p025-shadow-report.spec.js,125,"P025 empty registry, live summary and late comparison response",combined-flow-tablet,pass
+5,tablet,p026-sample-bills.spec.js,14,"P026 sample bill inputs, calculation and posting",combined-flow-tablet,pass
+5,tablet,p026-sample-bills.spec.js,52,P026 menu and direct access use the role and company flag,combined-flow-tablet,pass
+5,tablet,p026-sample-bills.spec.js,70,P026 page bounds and the selected page survive a bill inspection,combined-flow-tablet,pass
+5,tablet,p027-admin-approvals.spec.js,30,P027 rejection needs a real comment and recovers from a failed decision,combined-flow-tablet,pass
+5,tablet,p027-admin-approvals.spec.js,76,"P027 scope, approval, menu and direct access",combined-flow-tablet,pass
+5,tablet,p027-admin-approvals.spec.js,113,P027 all pending requests are reachable and deciding the last row restores valid bounds,combined-flow-tablet,pass
+5,tablet,pages.spec.js,18,"every registered page is a page of the tracker, and no page is registered twice",combined-sweeps-tablet,pass
+5,tablet,pages.spec.js,24,FR-01 FR-02 FR-03 BR-02 every page passes the checks of the Page Completion Checklist that a machine can make,combined-sweeps-tablet,pass
+5,tablet,policies-screenshots.spec.js,52,screenshots of the policy pages,combined-flow-tablet,pass
+5,tablet,policies.spec.js,56,"AC-01 AC-02 FR-01 FR-02 FR-03 FR-04 FR-07 a policy is written, approved, acknowledged with a quiz, revised and compared",combined-flow-tablet,pass
+5,tablet,policies.spec.js,148,AC-01 AC-02 FR-05 BR-02 a requirement becomes a draft control point that stays inactive; the administrator sees it on the worklist,combined-flow-tablet,pass
+5,tablet,policy-pages.spec.js,13,"FR-01 P134 New conversation: error summary, kept choices, one conversation after a lost answer, an existing direct conversation reopened",combined-flow-tablet,pass
+5,tablet,policy-pages.spec.js,93,"FR-01 FR-02 P135 Policy Register: filters, page and policy in the address, server totals, Back, export, archive on the page, a revision already started, scope",combined-flow-tablet,pass
+5,tablet,policy-pages.spec.js,200,"FR-01 FR-02 P136 Policy Editor: error summary, kept values, one policy after a lost answer, a draft saved elsewhere, sending asked on the page, read-only and refused",combined-flow-tablet,pass
+5,tablet,policy-pages.spec.js,292,"FR-07 P137 My Policies: totals for the person, tab and reader in the address, Back, one acknowledgement after a lost answer, a failed refresh, another person's policy refused",combined-flow-tablet,pass
+5,tablet,policy-pages.spec.js,366,"FR-05 P138 Policy-to-Protocol Drafts: filters in the address, totals, dismiss asked on the page once after a lost answer, review needs the engine permission, refused access",combined-flow-tablet,pass
+5,tablet,route-registry.spec.js,11,"P004 reconciles filtered rows, page bounds and CSV and restores the list on Back",combined-flow-tablet,pass
+5,tablet,route-registry.spec.js,63,P004 respects menu authorization and recovers after a failed read,combined-flow-tablet,pass
+5,tablet,secure-messaging.spec.js,62,"AC-01 AC-05 FR-01 FR-07 the licence register and the policy: the gate is closed until the review is approved by the IT administrator and the director, then the policy is switched on by an approved change",combined-flow-tablet,pass
+5,tablet,secure-messaging.spec.js,122,"AC-02 FR-02 FR-03 FR-04 FR-06 FR-08 T-01 T-02 T-03 a secure conversation across two devices: encrypted text and file, safety numbers that match, a warning when a device is added, only ciphertext in the database",combined-flow-tablet,pass
+5,tablet,secure-screenshots.spec.js,58,screenshots of the secure messaging pages,combined-flow-tablet,pass
+5,tablet,security-settings.spec.js,12,"P005 preserves drafts, validates import, and recovers a failed approval request",combined-flow-tablet,pass
+5,tablet,security-settings.spec.js,103,"P005 checks console access, direct access, and the feature flag",combined-flow-tablet,pass
+5,tablet,security.spec.js,29,"T-03 the content security policy blocks an injected inline script, and the application still works under it",combined-flow-tablet,pass
+5,tablet,security.spec.js,59,"Route Registry: every route with its protection, filters, and a self-test that records the result",combined-flow-tablet,pass
+5,tablet,security.spec.js,108,"Security Settings: a change is a request, approved by someone else; the history, the secrets and the limits of each role",combined-flow-tablet,pass
+5,tablet,shell.spec.js,64,T-01 FR-01 FR-02 three roles see exactly the entries they may open; the technical console is apart from the business groups,combined-flow-tablet,pass
+5,tablet,shell.spec.js,100,"T-02 FR-08 a page the role may not open shows the no-permission state, and the API behind it answers 403",combined-flow-tablet,pass
+5,tablet,shell.spec.js,116,"T-03 FR-03 the working context filters the list, fills the form, is remembered per person, and asks before it costs unsaved work",combined-flow-tablet,pass
+5,tablet,shell.spec.js,170,"FR-06 the launchpad: what is waiting, tiles for the role, favourites in the person's order, recent records, and the bell for the approver",combined-flow-tablet,pass
+5,tablet,shell.spec.js,215,"FR-04 FR-07 header and keyboard: search or go to, quick create, g-shortcuts, the shortcut list, language and the collapsible menu",combined-flow-tablet,pass
+5,tablet,shell.spec.js,280,"FR-07 the phone menu: opening it moves focus into it, Escape closes it and gives focus back, a link opens its page and closes the menu",combined-flow-tablet,skip
+5,tablet,shell.spec.js,304,"AC-05 FR-01 FR-08 FR-09 the registry is changed by request and approval: a page may need a project; history, export and import follow",combined-flow-tablet,pass
+5,tablet,shell.spec.js,374,"PACK-07 the context switcher by keyboard alone: type and Enter, arrows over the recent contexts, Escape gives focus back; recent contexts follow the person",combined-flow-tablet,pass
+5,tablet,shell.spec.js,412,"Shell breakpoints, rail keyboard navigation and saved collapse choice",combined-flow-tablet,pass
+5,tablet,tst-a11y-sweep.spec.js,38,"T-01 FR-02 FR-03 every page at 360 px: axe, overflow, touch targets",combined-sweeps-tablet,skip
+5,tablet,tst-manual-screens.spec.js,39,"FR-01 FR-03 the screens of the build: signature and image of every page, compared with the baseline",combined-sweeps-tablet,skip
+5,tablet,tst-page-crawl.spec.js,25,T-01 the crawler opens every registered route and the audit reports 100 % coverage,combined-sweeps-tablet,skip
+5,tablet,ui-v3.spec.js,41,"T-01 T-02 T-03 T-04 every registered page has the page header, no key figure in a form grid, and fits the screen",combined-flow-tablet,pass
+6,mobile,a0-visual.spec.js,34,"T-01 FR-05 visual baseline of every page, light theme, at 360, 768 and 1280 px",combined-visual-mobile,skip
+6,mobile,a0-visual.spec.js,34,"T-01 FR-05 visual baseline of every page, dark theme, at 360, 768 and 1280 px",combined-visual-mobile,skip
+6,mobile,a0-visual.spec.js,34,"T-01 FR-05 visual baseline of every page, high-contrast theme, at 360, 768 and 1280 px",combined-visual-mobile,skip
+6,mobile,announcement-pages.spec.js,17,"FR-04 P131 Announcements view, status and page in the address, server totals, Back after an announcement, cancel on the page, offline and scope",combined-repeat-mobile,skip
+6,mobile,announcement-pages.spec.js,119,"FR-04 P132 New Announcement error summary, kept values, India-time schedule, one announcement after a lost answer and access",combined-repeat-mobile,skip
+6,mobile,announcement-pages.spec.js,218,"FR-01 P133 Auto Groups checked like the server, a change already waiting, one version after a lost answer, read-only and refused access",combined-repeat-mobile,skip
+6,mobile,architecture.spec.js,20,"administrators read the guide: sections, module map, error codes and the pagination contract",combined-repeat-mobile,pass
+6,mobile,architecture.spec.js,32,"the error-code table filters, shows an empty state and exports a CSV",combined-repeat-mobile,pass
+6,mobile,architecture.spec.js,47,the table of contents links jump to a section,combined-repeat-mobile,pass
+6,mobile,architecture.spec.js,59,other roles get the no-permission state,combined-repeat-mobile,pass
+6,mobile,architecture.spec.js,65,navigation shows Architecture for administrators and hides it from other roles,combined-repeat-mobile,pass
+6,mobile,architecture.spec.js,78,turning the feature flag OFF for the company hides the entry and the guide at once,combined-repeat-mobile,pass
+6,mobile,architecture.spec.js,93,a server failure shows an error with the correlation id and a retry,combined-repeat-mobile,pass
+6,mobile,architecture.spec.js,109,"no horizontal scroll with wide fonts, in every theme",combined-repeat-mobile,pass
+6,mobile,architecture.spec.js,132,"P008 reconciles filtered counts, installed modules and exact CSV output",combined-repeat-mobile,pass
+6,mobile,architecture.spec.js,168,P008 announces loading and distinguishes an empty installation catalog,combined-repeat-mobile,pass
+6,mobile,audit.spec.js,31,"Audit Explorer: changes made through the application appear with their diff, filter, open a record timeline, verify the chain and export",combined-repeat-mobile,pass
+6,mobile,audit.spec.js,85,Audit Explorer restores the filtered page after a record timeline and exports only that page,combined-repeat-mobile,pass
+6,mobile,audit.spec.js,118,Audit Explorer retries a failed list and respects the company feature flag in the menu and direct link,combined-repeat-mobile,pass
+6,mobile,audit.spec.js,139,"Security Events: severity filters, the refused request appears, and people without the right are told",combined-repeat-mobile,pass
+6,mobile,audit.spec.js,176,Record History: the rule page shows its own history,combined-repeat-mobile,pass
+6,mobile,audit.spec.js,194,Security Events restores the filtered page and exports its seven columns and audit record,combined-repeat-mobile,pass
+6,mobile,audit.spec.js,234,"Security Events recovers from a failed load and enforces menu, role and flag gates",combined-repeat-mobile,pass
+6,mobile,audit.spec.js,258,Security Events counts a multiline CSV field as one event and holds export while filters load,combined-repeat-mobile,pass
+6,mobile,calculations.spec.js,22,AC-01 the registry lists every business calculation and the test bench shows result and trace,combined-repeat-mobile,pass
+6,mobile,calculations.spec.js,48,FR-03 / T-02 unit conversion on the page: an item factor chains with the generic one and beats a generic factor for the same pair,combined-repeat-mobile,pass
+6,mobile,calculations.spec.js,80,"AC-02 / AC-03 a bill is calculated by the engine and ""Show calculation"" opens the steps and the formula version",combined-repeat-mobile,pass
+6,mobile,calculations.spec.js,112,"AC-06 a new version goes draft, shadow, comparison, request, two approvals and only then takes over",combined-repeat-mobile,pass
+6,mobile,calculations.spec.js,202,PM gets the no-access state on the registry and no navigation to it,combined-repeat-mobile,pass
+6,mobile,calculations.spec.js,208,Approvals: the requester cannot decide their own request and an empty inbox says so,combined-repeat-mobile,pass
+6,mobile,comcenter-pages.spec.js,29,"FR-02 FR-06 P128 Communication Center figures, time, refresh offline, acknowledge, resolve an escalation and scope",combined-repeat-mobile,skip
+6,mobile,comcenter-pages.spec.js,95,"FR-03 P129 Pending Acknowledgements order, totals, together and one by one, offline answer kept and scope",combined-repeat-mobile,skip
+6,mobile,comcenter-pages.spec.js,166,"FR-03 P130 Instruction Register filters and pages in the address, server totals, IST dates, export scope, Back after an instruction, cancel and access",combined-repeat-mobile,skip
+6,mobile,comcenter-screenshots.spec.js,50,screenshots of the Communication Center pages,combined-repeat-mobile,pass
+6,mobile,comcenter.spec.js,54,"AC-01 AC-02 FR-02 FR-03 FR-05 the Center, an instruction with acknowledgement and register, a message turned into a task",combined-repeat-mobile,pass
+6,mobile,comcenter.spec.js,122,"AC-01 AC-02 FR-04 an announcement with a quiz: written, counted, published, read, confirmed, tracked",combined-repeat-mobile,pass
+6,mobile,comcenter.spec.js,167,"AC-04 FR-01 auto group rules: changed only after approval, then the discipline group has the people assigned to the project",combined-repeat-mobile,pass
+6,mobile,configuration.spec.js,19,Company Settings: the System Administrator saves the tax identity and gets field errors for a bad PAN,combined-repeat-mobile,pass
+6,mobile,configuration.spec.js,35,Company Settings: the Accounts Manager can read but not change,combined-repeat-mobile,pass
+6,mobile,configuration.spec.js,42,"Financial Years: create a year, see twelve open periods, soft-close one module",combined-repeat-mobile,pass
+6,mobile,configuration.spec.js,94,Financial Years: menu and direct link enforce permission and company flag,combined-repeat-mobile,pass
+6,mobile,configuration.spec.js,120,Numbering: the live preview shows the number and flags a format that would repeat,combined-repeat-mobile,pass
+6,mobile,configuration.spec.js,142,Parameters: set a company value and see it in the history; PM has no access,combined-repeat-mobile,pass
+6,mobile,configuration.spec.js,156,"Holidays: add a calendar and a holiday, a duplicate date is refused, then delete it",combined-repeat-mobile,pass
+6,mobile,configuration.spec.js,185,the new pages show the no-access state for a role without the permission,combined-repeat-mobile,pass
+6,mobile,configuration.spec.js,190,Financial Years: reopening a closed module requires both approval steps,combined-repeat-mobile,pass
+7,mobile,data-health.spec.js,22,"before any run the page lists every check as ""not run yet"" and offers to run them",combined-repeat-mobile,pass
+7,mobile,data-health.spec.js,40,"ITADM runs the checks: the summary updates, nothing fails, tables with nothing to check say so",combined-repeat-mobile,pass
+7,mobile,data-health.spec.js,53,drill-down: a check's history shows its earlier results,combined-repeat-mobile,pass
+7,mobile,data-health.spec.js,66,SYSADM can read the report but the run button is disabled with a reason,combined-repeat-mobile,pass
+7,mobile,data-health.spec.js,74,other roles get the no-permission state and no check data; the nav entry is hidden,combined-repeat-mobile,pass
+7,mobile,data-health.spec.js,81,the report exports a CSV,combined-repeat-mobile,pass
+7,mobile,data-health.spec.js,89,turning the feature flag OFF hides the entry and the page at once,combined-repeat-mobile,pass
+7,mobile,data-health.spec.js,108,a server failure shows the error state with the correlation id and a retry,combined-repeat-mobile,pass
+7,mobile,data-health.spec.js,122,a failing run is reported when the server cannot complete it,combined-repeat-mobile,pass
+7,mobile,data-health.spec.js,147,"no horizontal scroll with wide fonts, in every theme",combined-repeat-mobile,pass
+7,mobile,data-health.spec.js,158,SYSADM opens Data Health from the role menu,combined-repeat-mobile,pass
+7,mobile,data-health.spec.js,165,"latest results reconcile with history, KPI counts and the downloaded CSV",combined-repeat-mobile,pass
+7,mobile,feature-flags.spec.js,22,"SYSADM sees the flags, toggles one with a reason and the page chip reacts at once",combined-repeat-mobile,pass
+7,mobile,feature-flags.spec.js,51,a too-short reason is blocked and the dialog can be cancelled,combined-repeat-mobile,pass
+7,mobile,feature-flags.spec.js,62,ITADM can view but the toggles are disabled with a reason,combined-repeat-mobile,pass
+7,mobile,feature-flags.spec.js,69,a role without access sees the no-permission state,combined-repeat-mobile,pass
+7,mobile,feature-flags.spec.js,74,search narrows the list and shows an empty state with a clear action,combined-repeat-mobile,pass
+7,mobile,feature-flags.spec.js,82,a server failure shows the error state with a correlation id and retry,combined-repeat-mobile,pass
+7,mobile,feature-flags.spec.js,95,CSV export downloads the filtered rows and existing columns,combined-repeat-mobile,pass
+7,mobile,feature-flags.spec.js,109,no horizontal page scroll and themes apply,combined-repeat-mobile,pass
+7,mobile,feature-flags.spec.js,124,PACK-70 the go-live card shows what the company still has to switch on or off; hidden with the flag off,combined-repeat-mobile,pass
+7,mobile,feature-flags.spec.js,143,project override requires its project and retains the draft after a conflict,combined-repeat-mobile,pass
+7,mobile,feature-flags.spec.js,171,a failed CSV download can be retried,combined-repeat-mobile,pass
+7,mobile,feature-flags.spec.js,183,SYSADM opens Feature Flags from the Technical Console and cancels an untouched override,combined-repeat-mobile,pass
+7,mobile,files.spec.js,48,"AC-01 upload by drag-and-drop style input: progress, scan, preview and a short-lived link that really downloads",combined-repeat-mobile,pass
+7,mobile,files.spec.js,85,"FR-03 bad files are refused with a clear message: wrong type, a program renamed to .pdf",combined-repeat-mobile,pass
+7,mobile,files.spec.js,99,"T-01 a file that fails the virus scan is quarantined, cannot be opened, and shows on the administrator overview",combined-repeat-mobile,pass
+7,mobile,files.spec.js,116,"FR-02 a large file goes up in chunks, then a new version replaces it; submitting locks the record so files cannot be removed",combined-repeat-mobile,pass
+7,mobile,files.spec.js,138,Removing a file asks for a reason and hides it from the record,combined-repeat-mobile,pass
+7,mobile,files.spec.js,153,FR-08 the camera button is there on a phone-sized screen and asks for the rear camera,combined-repeat-mobile,pass
+7,mobile,files.spec.js,166,"AC-06 file settings: SYSADM asks, ITADM approves, and the limit changes; PM has no access",combined-repeat-mobile,pass
+7,mobile,flag-changes.spec.js,7,"a flag change waiting for approval: the requester cannot approve it, an IT administrator applies it",combined-repeat-mobile,pass
+7,mobile,integrations.spec.js,35,"Connectors: create by request, approve, test, send a sample through the abstraction and read the redacted log",combined-repeat-mobile,pass
+7,mobile,integrations.spec.js,125,Connector configuration: a change and a key rotation are requests; the connector can be switched off at once,combined-repeat-mobile,pass
+7,mobile,integrations.spec.js,193,Integrations: SYSADM can view but not act; a project manager has no access; CFO sees the bank request in Approvals,combined-repeat-mobile,pass
+7,mobile,integrations.spec.js,217,"P017 SYSADM menu and direct links respect view, configure and the company flag",combined-repeat-mobile,pass
+7,mobile,messages.spec.js,46,"AC-01 AC-02 FR-02 FR-03 FR-04 FR-07 one Messages app: a direct conversation, a file and a record card, unread counts, a reply in real time, panes by width, the pop-out window and the dock",combined-repeat-mobile,pass
+7,mobile,messages.spec.js,157,"AC-01 a person who is not in a conversation does not see it, and cannot open it by its address",combined-repeat-mobile,pass
+7,mobile,messaging-features.spec.js,47,"AC-01 AC-03 AC-04 FR-02 FR-03 FR-05 receipts, search with a jump to the message, a star, a pin, and no page overflow",combined-repeat-mobile,pass
+7,mobile,messaging-features.spec.js,84,"AC-05 FR-09 Messaging Settings: a change waits for a second person, the history lists it",combined-repeat-mobile,pass
+7,mobile,messaging-features.spec.js,102,members see the retained message and the deletion after retention runs,combined-repeat-mobile,pass
+7,mobile,messaging-pages.spec.js,11,"FR-02 FR-04 P122 Messages totals, unread counts, view in the address and membership",combined-repeat-mobile,skip
+7,mobile,messaging-pages.spec.js,65,"FR-08 P123 Call screens for a member, the other member, a non-member and an ended call",combined-repeat-mobile,skip
+7,mobile,messaging-pages.spec.js,128,"AC-04 FR-09 P124 Messaging Settings validation, kept values, duplicate send, export recovery, holds and access",combined-repeat-mobile,skip
+7,mobile,messaging-pages.spec.js,216,"FR-04 P125 Safety Number comparison, verification recovery, self and non-member",combined-repeat-mobile,skip
+7,mobile,messaging-pages.spec.js,282,"AC-05 FR-07 P126 Secure Messaging Policy validation, kept values, lost answer, conflicting change, export recovery and access",combined-repeat-mobile,skip
+7,mobile,messaging-pages.spec.js,393,"FR-01 P127 Licence Register filters and pages in the address, counts and export that match the server, Back after a component, edits and access",combined-repeat-mobile,skip
+7,mobile,messaging-screenshots.spec.js,43,screenshots of the messaging feature pages,combined-repeat-mobile,pass
+7,mobile,msg-pack39.spec.js,21,"PACK-39 a long conversation: grouped bubbles, the new-messages line, older pages at the top, the jump to the newest, and full screen on a phone",combined-repeat-mobile,pass
+7,mobile,msg-packs.spec.js,43,PACK-40 PACK-43 a message written offline waits under the connection banner and is sent once when the connection returns,combined-repeat-mobile,pass
+7,mobile,msg-packs.spec.js,76,"PACK-41 an approval step is decided from the record card in a conversation, through the workflow engine",combined-repeat-mobile,pass
+7,mobile,msg-packs.spec.js,98,PACK-42 a voice note is recorded with the microphone and sent as one Opus recording,combined-repeat-mobile,pass
+7,mobile,operations-health.spec.js,26,"Operations Health: figures, objectives, alert rules, baseline; a forced error is followed end to end by its correlation ID",combined-repeat-mobile,pass
+7,mobile,operations-health.spec.js,78,"Operations Health: an objective change is a request, approved by the System Administrator",combined-repeat-mobile,pass
+7,mobile,operations-health.spec.js,97,Operations Health: SYSADM views but cannot act; a project manager has no access; the browser reports its errors,combined-repeat-mobile,pass
+7,mobile,operations-health.spec.js,122,"P015 reconciles the five-minute sample, handles an empty window and retries a failed read",combined-repeat-mobile,pass
+7,mobile,operations-health.spec.js,159,P015 trace filter clears the previous waterfall and exact span times match the timeline,combined-repeat-mobile,pass
+7,mobile,operations-health.spec.js,186,P015 ITADM can retry an alert check and acknowledge an open incident,combined-repeat-mobile,pass
+7,mobile,operations.spec.js,24,"AC-02 Monitor: key figures, consumers, the event log with masked data, and the catalogue",combined-repeat-mobile,pass
+7,mobile,operations.spec.js,50,"Replay: ITADM queues a replay, it runs in the background and the job page shows its log",combined-repeat-mobile,pass
+7,mobile,operations.spec.js,77,"AC-02 AC-05 Dead-letter queue: empty state, filters, and view-only for a role that cannot re-drive",combined-repeat-mobile,pass
+7,mobile,operations.spec.js,92,AC-06 Schedules: ITADM previews a cron and asks for a change; SYSADM approves it and the schedule changes,combined-repeat-mobile,pass
+7,mobile,operations.spec.js,120,AC-05 PM gets the no-access state and no navigation to the console,combined-repeat-mobile,pass
+7,mobile,p011-numbering.spec.js,12,"P011 creates a type and series, preserves failed drafts and requests an audited change",combined-repeat-mobile,pass
+7,mobile,p011-numbering.spec.js,79,P011 enforces ACCMGR access,combined-repeat-mobile,pass
+7,mobile,p011-numbering.spec.js,79,P011 enforces PM access,combined-repeat-mobile,pass
+7,mobile,p011-numbering.spec.js,101,P011 Hindi retention labels retain the accepted API values,combined-repeat-mobile,pass
+7,mobile,p013-holidays.spec.js,19,"P013 workbook import validates every row, reports counts and recovers from failures",combined-repeat-mobile,pass
+7,mobile,p013-holidays.spec.js,81,P013 lets signed-in PM read company holidays and respects the company flag,combined-repeat-mobile,pass
+7,mobile,p014-operations.spec.js,13,"P014 list recovers from a failed request, bounds pages and restores the filtered view",combined-repeat-mobile,pass
+7,mobile,p014-operations.spec.js,68,P014 company flag guards the SYSADM menu and direct link,combined-repeat-mobile,pass
+7,mobile,p016-connectors.spec.js,14,"P016 restores the filtered page, reconciles bounds, exports its exact records and audits its scope",combined-repeat-mobile,pass
+7,mobile,p016-connectors.spec.js,71,"P016 SYSADM menu opens the list, failed reads recover, and disabling the flag guards the route",combined-repeat-mobile,pass
+7,mobile,p022-file-storage.spec.js,18,"P022 settings export, untouched draft, validation and retry",combined-repeat-mobile,pass
+7,mobile,p022-file-storage.spec.js,97,P022 restricts the menu and direct route by role and company flag,combined-repeat-mobile,pass
+7,mobile,p022-file-storage.spec.js,118,P022 rescans a failed file and keeps quarantined files read-only,combined-repeat-mobile,pass
+7,mobile,p023-sample-documents.spec.js,24,P023 list matches server totals and restores the selected document on Back,combined-repeat-mobile,pass
+7,mobile,p023-sample-documents.spec.js,49,"P023 filters, orders and bounds server results and retries a failed read",combined-repeat-mobile,pass
+7,mobile,p023-sample-documents.spec.js,105,P023 menu and direct link follow the permission and company flag,combined-repeat-mobile,pass
+7,mobile,p024-formulas.spec.js,15,P024 conversion result retains its calculated unit,combined-repeat-mobile,pass
+7,mobile,p024-formulas.spec.js,29,"P024 draft validation, retry, export and concurrent edit",combined-repeat-mobile,pass
+7,mobile,p024-formulas.spec.js,93,"P024 menu, direct link, and write controls respect permissions and flag",combined-repeat-mobile,pass
+7,mobile,p024-formulas.spec.js,112,"P024 item conversion factor can be added, rejects duplicates, and retries removal",combined-repeat-mobile,pass
+7,mobile,p025-shadow-report.spec.js,33,P025 invalid cases stay in the draft and mark the field,combined-repeat-mobile,pass
+7,mobile,p025-shadow-report.spec.js,98,"P025 formula versions, direct links and navigation follow role and flag",combined-repeat-mobile,pass
+7,mobile,p025-shadow-report.spec.js,125,"P025 empty registry, live summary and late comparison response",combined-repeat-mobile,pass
+7,mobile,p026-sample-bills.spec.js,14,"P026 sample bill inputs, calculation and posting",combined-repeat-mobile,pass
+7,mobile,p026-sample-bills.spec.js,52,P026 menu and direct access use the role and company flag,combined-repeat-mobile,pass
+7,mobile,p026-sample-bills.spec.js,70,P026 page bounds and the selected page survive a bill inspection,combined-repeat-mobile,pass
+7,mobile,p027-admin-approvals.spec.js,30,P027 rejection needs a real comment and recovers from a failed decision,combined-repeat-mobile,pass
+7,mobile,p027-admin-approvals.spec.js,76,"P027 scope, approval, menu and direct access",combined-repeat-mobile,pass
+7,mobile,p027-admin-approvals.spec.js,113,P027 all pending requests are reachable and deciding the last row restores valid bounds,combined-repeat-mobile,pass
+8,mobile,pages.spec.js,18,"every registered page is a page of the tracker, and no page is registered twice",combined-sweeps-mobile,pass
+8,mobile,pages.spec.js,24,FR-01 FR-02 FR-03 BR-02 every page passes the checks of the Page Completion Checklist that a machine can make,combined-sweeps-mobile,skip
+8,mobile,policies-screenshots.spec.js,52,screenshots of the policy pages,combined-repeat-mobile,pass
+8,mobile,policies.spec.js,56,"AC-01 AC-02 FR-01 FR-02 FR-03 FR-04 FR-07 a policy is written, approved, acknowledged with a quiz, revised and compared",combined-repeat-mobile,pass
+8,mobile,policies.spec.js,148,AC-01 AC-02 FR-05 BR-02 a requirement becomes a draft control point that stays inactive; the administrator sees it on the worklist,combined-repeat-mobile,pass
+8,mobile,policy-pages.spec.js,13,"FR-01 P134 New conversation: error summary, kept choices, one conversation after a lost answer, an existing direct conversation reopened",combined-repeat-mobile,skip
+8,mobile,policy-pages.spec.js,93,"FR-01 FR-02 P135 Policy Register: filters, page and policy in the address, server totals, Back, export, archive on the page, a revision already started, scope",combined-repeat-mobile,skip
+8,mobile,policy-pages.spec.js,200,"FR-01 FR-02 P136 Policy Editor: error summary, kept values, one policy after a lost answer, a draft saved elsewhere, sending asked on the page, read-only and refused",combined-repeat-mobile,skip
+8,mobile,policy-pages.spec.js,292,"FR-07 P137 My Policies: totals for the person, tab and reader in the address, Back, one acknowledgement after a lost answer, a failed refresh, another person's policy refused",combined-repeat-mobile,skip
+8,mobile,policy-pages.spec.js,366,"FR-05 P138 Policy-to-Protocol Drafts: filters in the address, totals, dismiss asked on the page once after a lost answer, review needs the engine permission, refused access",combined-repeat-mobile,skip
+8,mobile,route-registry.spec.js,11,"P004 reconciles filtered rows, page bounds and CSV and restores the list on Back",combined-repeat-mobile,pass
+8,mobile,route-registry.spec.js,63,P004 respects menu authorization and recovers after a failed read,combined-repeat-mobile,pass
+8,mobile,secure-messaging.spec.js,62,"AC-01 AC-05 FR-01 FR-07 the licence register and the policy: the gate is closed until the review is approved by the IT administrator and the director, then the policy is switched on by an approved change",combined-repeat-mobile,pass
+8,mobile,secure-messaging.spec.js,122,"AC-02 FR-02 FR-03 FR-04 FR-06 FR-08 T-01 T-02 T-03 a secure conversation across two devices: encrypted text and file, safety numbers that match, a warning when a device is added, only ciphertext in the database",combined-repeat-mobile,pass
+8,mobile,secure-screenshots.spec.js,58,screenshots of the secure messaging pages,combined-repeat-mobile,pass
+8,mobile,security-settings.spec.js,12,"P005 preserves drafts, validates import, and recovers a failed approval request",combined-repeat-mobile,pass
+8,mobile,security-settings.spec.js,103,"P005 checks console access, direct access, and the feature flag",combined-repeat-mobile,pass
+8,mobile,security.spec.js,29,"T-03 the content security policy blocks an injected inline script, and the application still works under it",combined-repeat-mobile,pass
+8,mobile,security.spec.js,59,"Route Registry: every route with its protection, filters, and a self-test that records the result",combined-repeat-mobile,pass
+8,mobile,security.spec.js,108,"Security Settings: a change is a request, approved by someone else; the history, the secrets and the limits of each role",combined-repeat-mobile,pass
+8,mobile,shell.spec.js,64,T-01 FR-01 FR-02 three roles see exactly the entries they may open; the technical console is apart from the business groups,combined-repeat-mobile,pass
+8,mobile,shell.spec.js,100,"T-02 FR-08 a page the role may not open shows the no-permission state, and the API behind it answers 403",combined-repeat-mobile,pass
+8,mobile,shell.spec.js,116,"T-03 FR-03 the working context filters the list, fills the form, is remembered per person, and asks before it costs unsaved work",combined-repeat-mobile,pass
+8,mobile,shell.spec.js,170,"FR-06 the launchpad: what is waiting, tiles for the role, favourites in the person's order, recent records, and the bell for the approver",combined-repeat-mobile,pass
+8,mobile,shell.spec.js,215,"FR-04 FR-07 header and keyboard: search or go to, quick create, g-shortcuts, the shortcut list, language and the collapsible menu",combined-repeat-mobile,pass
+8,mobile,shell.spec.js,280,"FR-07 the phone menu: opening it moves focus into it, Escape closes it and gives focus back, a link opens its page and closes the menu",combined-repeat-mobile,pass
+8,mobile,shell.spec.js,304,"AC-05 FR-01 FR-08 FR-09 the registry is changed by request and approval: a page may need a project; history, export and import follow",combined-repeat-mobile,skip
+8,mobile,shell.spec.js,374,"PACK-07 the context switcher by keyboard alone: type and Enter, arrows over the recent contexts, Escape gives focus back; recent contexts follow the person",combined-repeat-mobile,pass
+8,mobile,shell.spec.js,412,"Shell breakpoints, rail keyboard navigation and saved collapse choice",combined-repeat-mobile,pass
+8,mobile,tst-a11y-sweep.spec.js,38,"T-01 FR-02 FR-03 every page at 360 px: axe, overflow, touch targets",combined-sweeps-mobile,pass
+8,mobile,tst-manual-screens.spec.js,39,"FR-01 FR-03 the screens of the build: signature and image of every page, compared with the baseline",combined-sweeps-mobile,skip
+8,mobile,tst-page-crawl.spec.js,25,T-01 the crawler opens every registered route and the audit reports 100 % coverage,combined-sweeps-mobile,pass
+8,mobile,ui-v3.spec.js,41,"T-01 T-02 T-03 T-04 every registered page has the page header, no key figure in a form grid, and fits the screen",combined-repeat-mobile,pass

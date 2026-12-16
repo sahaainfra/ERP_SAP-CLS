@@ -652,3 +652,43 @@ The two isolated passes used the same 60-second assertion. All 36 Data Health te
 1. Inspect the linked runs again. Any active GitHub jobs can finish independently. Obtain access to the failed job logs and artifacts, compare failures on main and the PR, and reproduce them on isolated fixtures. The repository administrator needs to check [Dependency graph and eligibility](https://github.com/sahaainfra/ERP_SAP-CLS/settings/security_analysis). Keep required checks enabled.
 2. Follow the [setup commands in HANDOFF.md](HANDOFF.md#setup-and-next-steps) in a clean worktree. Repeat the UI suites after changes and run full CI on the final head, including fixed dates and load smoke. Do not change server logic, budgets or visual masks to obtain a pass.
 3. Have a second person review all 792 proposals at 100% and approve the reviewed commit on GitHub. Record the review URL, reviewer and commit in the review record. Only merge when the required checks and independent approval are in place. Keep Prompt 18 on hold.
+
+## Prompt 17 · Reconciled local verification · 16 December 2026
+
+Recovered the requested 02:41 checkpoint and incorporated its later 05:50 descendant without rewriting either branch. The [handoff](HANDOFF.md) lists the changed files and run commands. Client revision `a09a31fa7dd482f29359fe34fba397dfdfc3bac3` includes the last File Storage correction. No change to server logic, data, authorizations, workflow or exported values.
+
+### Local evidence
+
+- Lint, typecheck, migrations, schema, golden output, secret scan and cross-company isolation passed in 25 regression stages. The UI audit and both translation checks passed. The last production build measured 226.2 KB gzip against 350 KB. The largest script was 171.7 KB gzip. An i18n-only coverage run passed all 11 tests and the normal changed-file gate reported 100% line coverage on the 13 eligible locale files. This measures loaded catalogue lines, not language quality or React coverage.
+- The supplied checkout passed 2,369 Node cases with 17 service skips. Separate runs with PostgreSQL 17 and with MinIO and ClamAV passed 15 and 20 cases respectively, including the skipped scenarios. The available MinIO build was dated 2025-05-24 and differs from the CI pin. No production secrets or live databases were used.
+- The integrated run with concurrent jobs had 2,368 passes, one failure and 17 skips. The 100,000-alert query took 786 ms against its 500 ms threshold. All four control tower cases passed separately and the final isolated full run on `a09a31fa7` passed 2,369 with 17 skips, zero failures and zero cancellations in 1,870.6 seconds. No timing threshold changed.
+- Both targeted fixed-date groups passed 84/84. The two messaging files also passed 9/9 each under the normal clock, 2026-11-15 and 2027-03-31. One case overlaps the 84. The November group initially failed membership search, then the unchanged 500 ms Tally timing check under load. Tally passed in isolation and the full focused rerun passed. A second search test failed on both dates and call expiry failed in March before the SQLite clock fixture correction. These are local reproductions. The exact causes in the hosted full runs remain unknown.
+- Checked the presence and interpolation parameters of 2,527 core, msg and pol keys across English, Hindi and Telugu. All 264 layout combinations had the expected route and language, a heading, no error or denial state, no detected horizontal overflow, undersized targets, unlabelled clipping or script errors. At 360 px the 44-route scan reported zero axe violations and zero undersized input text findings, down from 149 in the earlier capture. Each of the 39 small native checkboxes had an associated clickable label at least 44 × 44 px. This does not certify native-language wording or every possible data value.
+- The [test matrix](docs/erp/COMPLETION/UI-LIGHT-17-shard-coverage.csv) matches by project, spec, source location and full title. It covers all eight shard assignments, resolving the two role cases at line 79 of the numbering spec. These are local results for the mapped specs. CI covers more routes. The registry crawl test ran once as designed on mobile and passed its 100% coverage assertion. That assertion alone does not imply that every route has zero findings.
+
+| Project | Functional passes / skips | Shared sweeps passes / skips | Visual tests passes / skips | PNG comparisons |
+|---|---:|---:|---:|---:|
+| Desktop | 162 / 1 | 3 / 2 | 3 / 0 | 396 |
+| Tablet | 162 / 1 | 2 / 3 | 3 / 0 | 396 |
+| Mobile | 145 / 18 | 3 / 2 | 0 / 3 | Included at 360 px above |
+
+All 44 routes are ticked in the local generated coverage file and the [tracked record](docs/erp/COMPLETION/UI-LIGHT-17.md). Reviewed the unmasked overview sheets and saved 132 before/after pairs, with overlapping segments for the tallest guide. All 792 proposed hashes matched. The first desktop high-contrast comparison on the earlier branch found a Connectors difference. The integrated toolbar fix passed with the original references. Separate runs avoided duplicated visual company codes across profiles. A combined focused run returned VERSION_CONFLICT during tablet setup, then both projects passed in fresh databases. No change to masks or tolerances.
+
+The initial integrated mobile flow passed 144 cases and skipped 18 with one File Storage contrast failure. In the retry dialog the foreground changed immediately while the background was still fading. Scoped the transition to scale on that submit button only. Three fresh samples showed the enabled background was stable. All nine File Storage cases, all 18 route comparisons, three exact unmasked PNG matches and the complete 145-pass phone rerun succeeded. The table combines the wider pre-correction checks with these reruns.
+
+### Mobile performance
+
+Chromium at 360 × 740, empty cache, no service worker, 150 ms latency, 1.6 Mbps down, 0.75 Mbps up and no CPU throttle. Values in ms since navigation, rounded. The initial column is one run of the supplied checkpoint. The remaining columns use three fresh runs on the final build without competing tests. The table measurement records the first visible body row after the loading indicator clears. Background traffic continues afterwards.
+
+| Page | Initial table | Skeleton | Heading | First table | Longest observed task |
+|---|---:|---:|---:|---:|---:|
+| Architecture | 6128 | 2219 | 3165 | 5239 | 78 |
+| Scheduled Jobs | 3586 | 2095 | 3070 | 3592 | None ≥50 |
+
+Median first table times under concurrent test load were 5382 and 3676 ms, with peaks of 299 and 202 ms for individual tasks. The isolated measurements showed a faster first table on Architecture and a similar time for Scheduled Jobs. The runs are limited samples with different background loads. Neither establishes instantaneous loading. The first skeleton still takes about two seconds from a cold navigation, and Architecture still has long tasks. Retained the existing progressive sections and content visibility. Further profiling of shell startup and guide rendering would be needed to claim immediate feedback or uninterrupted rendering.
+
+### Carry over
+
+- [PR #168](https://github.com/sahaainfra/ERP_SAP-CLS/pull/168) requires successful checks and independent visual approval. Its [previous full run](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49729620026) at `73479349e` ended with 15 passes, 8 failures, 4 cancellations and 2 skips. Failures were both clock jobs, E2E shards 1/4/6/7, dependency review and verify. Shards 2/3/5/8 were cancelled around the two-hour limit. Inspect the latest head before using any remote outcome.
+- GitHub reported unsupported dependency review. A repository administrator needs to check [dependency graph availability and settings](https://github.com/sahaainfra/ERP_SAP-CLS/settings/security_analysis). The Cloud network denied GitHub Actions log downloads from the Azure blob host. Obtain the failed logs or approved access to their download destination. Compare to main, reproduce the actual failing cases, resolve them and rerun the checks. Do not change thresholds, workflows or approvals to make a red gate appear green.
+- Another person must inspect the 792 proposals at 100% in light, dark and high contrast. Record the reviewer, reviewed commit and GitHub approval URL in the visual record. The prior exception for Prompt 16 does not apply. No merge and no Prompt 18 until all outstanding gates are satisfied.

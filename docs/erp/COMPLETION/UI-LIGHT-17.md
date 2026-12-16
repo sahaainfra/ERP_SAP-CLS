@@ -12,7 +12,15 @@ A second person must compare each image at 100% in the pull request, including t
 
 ## Developer verification
 
-[Draft PR #168](https://github.com/sahaainfra/ERP_SAP-CLS/pull/168) names all 792 files. After resolving the desktop Connectors toolbar height, all 396 desktop and 396 tablet comparisons passed against the unchanged proposal. The separate unmasked review covered 132 before/after route pairs. See NOTES-ui.md for captures, timeouts and retries. Independent approval is still pending.
+[PR #168](https://github.com/sahaainfra/ERP_SAP-CLS/pull/168) names all 792 files. After resolving the desktop Connectors toolbar height, all 396 desktop and 396 tablet comparisons passed against the unchanged proposal. The separate unmasked review covered 132 before/after route pairs. See NOTES-ui.md for captures, timeouts and retries. Independent approval is still pending.
+
+### Verification after reconciling both checkpoints
+
+Rechecked all 792 hashes. With updates disabled, each project passed all 396 comparisons. This includes the previously unstable high-contrast Connectors toolbar at 1280 px. The 132 unmasked captures and their earlier counterparts are separate from these proposals. The guide uses overlapping sections in addition to the first screen. After the File Storage dialog transition correction, all 18 comparisons for that route passed again and its three unmasked PNGs matched their earlier hashes. No proposed PNG, mask or tolerance changed.
+
+The [local test mapping](UI-LIGHT-17-shard-coverage.csv) covers all 513 project cases in 46 specs, using discovery across the eight CI shards. Full titles distinguish the two mobile role checks at p011-numbering.spec.js line 79. Desktop passed 168 and skipped three, tablet passed 167 and skipped four, mobile passed 148 and skipped 23. The skips follow project conditions. The mapping shows the latest applicable result for each case. File Storage includes a focused rerun after fixing an initial mobile axe contrast failure. The crawl verified the registry coverage assertion. The 44-route axe sweep recorded no violations. All 39 small native checkboxes had associated labels at least 44 px in both dimensions.
+
+These local results supplement the machine checks. GitHub Actions runs the full product and the review procedure requires another person to examine each proposal at native size.
 
 ## Local coverage · 16 December 2026
 
