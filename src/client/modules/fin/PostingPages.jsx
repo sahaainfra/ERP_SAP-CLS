@@ -1,3 +1,5 @@
+import Truncate from '../../platform/design/Truncate.jsx';
+import FinanceTable from './FinanceTable.jsx';
 import { useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -16,7 +18,6 @@ import { FormErrors, check, keepInAddress } from './masterParts.jsx';
 
 // Part 23.02: the pages of the posting engine — the rule matrix (versions, a change proposed and approved, the test against a sample event), the failed postings
 // (worklist: post again, put right by a journal, close), the replay of history (dry run, approval, result) and the sub-ledgers against the ledger.
-const big = { minHeight: 'var(--erp-target-large)', fontSize: '1rem' };
 const PS_TONE = { POSTED: 'APPROVED', FAILED: 'REJECTED', SKIPPED: 'DRAFT', RESOLVED: 'APPROVED', IGNORED: 'CANCELLED' };
 const OPS = ['eq', 'ne', 'in', 'gt', 'gte', 'lt', 'lte', 'empty', 'notempty'];
 const today = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
@@ -34,8 +35,8 @@ function Decide({ x, run, busy, setError }) {
   return (
     <div className="mdm-panel no-print" data-testid="pe-decide"><h2>{t('act.decision')}</h2>
       <FormErrors error={err} labels={{ comment: t('act.comment') }} testid="pe-decide-errors" />
-      <Field label={t('act.comment')} name="comment" error={err}><textarea name="comment" value={comment} onChange={(e) => setComment(e.target.value)} rows={2} style={{ width: '100%', fontSize: '1rem' }} data-testid="pe-comment" /></Field>
-      <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy} onClick={() => decide('approve')} data-testid="pe-approve">{t('act.approve')}</button><button type="button" className="btn" style={big} disabled={busy} onClick={() => decide('return')}>{t('act.return')}</button><button type="button" className="btn" style={big} disabled={busy} onClick={() => decide('reject')}>{t('act.reject')}</button></div>
+      <Field label={t('act.comment')} name="comment" error={err}><textarea className="fin-comment" name="comment" value={comment} onChange={(e) => setComment(e.target.value)} rows={2} data-testid="pe-comment" /></Field>
+      <div className="actions-row"><button type="button" className="btn btn-primary fin-control" disabled={busy} onClick={() => decide('approve')} data-testid="pe-approve">{t('act.approve')}</button><button type="button" className="btn fin-control" disabled={busy} onClick={() => decide('return')}>{t('act.return')}</button><button type="button" className="btn fin-control" disabled={busy} onClick={() => decide('reject')}>{t('act.reject')}</button></div>
     </div>
   );
 }
@@ -64,18 +65,18 @@ function RuleEditor({ base, onDone }) {
     <form className="mdm-panel" data-testid="pe-rule-editor" onSubmit={(e) => { e.preventDefault(); save(); }} noValidate>
       <FormErrors error={error} labels={labels} testid="pe-rule-errors" />
       <div className="form-grid">
-        <Field label={t('rc.name')} name="name" error={error}><input name="name" value={h.name} onChange={set('name')} style={big} maxLength={160} /></Field>
-        <Field label={t('pr.priority')} name="priority" error={error}><input name="priority" inputMode="numeric" value={h.priority} onChange={set('priority')} style={big} /></Field>
-        <Field label={t('pr.from')} name="effectiveFrom" error={error}><input name="effectiveFrom" type="date" value={h.effectiveFrom} onChange={set('effectiveFrom')} style={big} data-testid="pe-from" /></Field>
-        <Field label={t('pr.narration')} name="narration" error={error}><input name="narration" value={h.narration} onChange={set('narration')} style={big} maxLength={200} /></Field>
-        <Field label={t('pr.reason')} name="reason" error={error}><input name="reason" value={h.reason} onChange={set('reason')} style={big} maxLength={500} data-testid="pe-reason" /></Field>
+        <Field label={t('rc.name')} name="name" error={error}><input className="fin-control" name="name" value={h.name} onChange={set('name')} maxLength={160} /></Field>
+        <Field label={t('pr.priority')} name="priority" error={error}><input className="fin-control" name="priority" inputMode="numeric" value={h.priority} onChange={set('priority')} /></Field>
+        <Field label={t('pr.from')} name="effectiveFrom" error={error}><input className="fin-control" name="effectiveFrom" type="date" value={h.effectiveFrom} onChange={set('effectiveFrom')} data-testid="pe-from" /></Field>
+        <Field label={t('pr.narration')} name="narration" error={error}><input className="fin-control" name="narration" value={h.narration} onChange={set('narration')} maxLength={200} /></Field>
+        <Field label={t('pr.reason')} name="reason" error={error}><input className="fin-control" name="reason" value={h.reason} onChange={set('reason')} maxLength={500} data-testid="pe-reason" /></Field>
       </div>
       <h2>{t('pr.conditions')}</h2>
       {conds.map((c, i) => (
         <div key={i} className="form-grid" data-testid={`pe-cond-${i + 1}`}>
-          <Field label={t('pr.field')} name={`conditions.${i}.field`} error={error}><input name={`conditions.${i}.field`} value={c.field} onChange={(e) => setConds(conds.map((x, k) => (k === i ? { ...x, field: e.target.value } : x)))} style={big} /></Field>
-          <Field label={t('pr.op')} name={`conditions.${i}.op`} error={error}><select name={`conditions.${i}.op`} value={c.op} onChange={(e) => setConds(conds.map((x, k) => (k === i ? { ...x, op: e.target.value } : x)))} style={big}>{OPS.map((o) => <option key={o} value={o}>{o}</option>)}</select></Field>
-          <Field label={t('pr.value')} name={`conditions.${i}.value`} error={error}><input name={`conditions.${i}.value`} value={c.value} onChange={(e) => setConds(conds.map((x, k) => (k === i ? { ...x, value: e.target.value } : x)))} style={big} /></Field>
+          <Field label={t('pr.field')} name={`conditions.${i}.field`} error={error}><input className="fin-control" name={`conditions.${i}.field`} value={c.field} onChange={(e) => setConds(conds.map((x, k) => (k === i ? { ...x, field: e.target.value } : x)))} /></Field>
+          <Field label={t('pr.op')} name={`conditions.${i}.op`} error={error}><select className="fin-control" name={`conditions.${i}.op`} value={c.op} onChange={(e) => setConds(conds.map((x, k) => (k === i ? { ...x, op: e.target.value } : x)))}>{OPS.map((o) => <option key={o} value={o}>{o}</option>)}</select></Field>
+          <Field label={t('pr.value')} name={`conditions.${i}.value`} error={error}><input className="fin-control" name={`conditions.${i}.value`} value={c.value} onChange={(e) => setConds(conds.map((x, k) => (k === i ? { ...x, value: e.target.value } : x)))} /></Field>
           <div className="actions-row"><button type="button" className="btn" onClick={() => setConds(conds.filter((_, k) => k !== i))}>{t('pr.remove')}</button></div>
         </div>))}
       <div className="actions-row"><button type="button" className="btn" onClick={() => setConds([...conds, { field: '', op: 'eq', value: '' }])}>{t('pr.addCond')}</button></div>
@@ -83,14 +84,14 @@ function RuleEditor({ base, onDone }) {
         <h2 id="lines" tabIndex={-1}>{t('pr.lines')}</h2>{f.lines && <p className="field-error" data-testid="pe-lines-error">{f.lines}</p>}
         {lines.map((l, i) => (
           <fieldset key={i} className="mdm-panel" data-testid={`pe-line-${i + 1}`}><legend>{t('jn.line', { n: i + 1 })}</legend><div className="form-grid">
-            <Field label={t('pr.side')} name={`lines.${i}.side`} error={error}><select name={`lines.${i}.side`} value={l.side} onChange={(e) => setLines(lines.map((x, k) => (k === i ? { ...x, side: e.target.value } : x)))} style={big}><option value="DR">{t('jn.debit')}</option><option value="CR">{t('jn.credit')}</option></select></Field>
-            <Field label={t('pr.accountCode')} name={`lines.${i}.account`} error={error}><input name={`lines.${i}.account`} value={l.account} onChange={(e) => setLines(lines.map((x, k) => (k === i ? { ...x, account: e.target.value } : x)))} style={big} maxLength={20} data-testid={`pe-account-${i + 1}`} /></Field>
-            <Field label={t('pr.amount')} name={`lines.${i}.amount`} error={error}><input name={`lines.${i}.amount`} value={l.amount} onChange={(e) => setLines(lines.map((x, k) => (k === i ? { ...x, amount: e.target.value } : x)))} style={big} maxLength={300} /></Field>
-            <Field label={t('pr.dimsMap')} name={`lines.${i}.dims`} error={error}><input name={`lines.${i}.dims`} value={l.dims} onChange={(e) => setLines(lines.map((x, k) => (k === i ? { ...x, dims: e.target.value } : x)))} style={big} /></Field>
+            <Field label={t('pr.side')} name={`lines.${i}.side`} error={error}><select className="fin-control" name={`lines.${i}.side`} value={l.side} onChange={(e) => setLines(lines.map((x, k) => (k === i ? { ...x, side: e.target.value } : x)))}><option value="DR">{t('jn.debit')}</option><option value="CR">{t('jn.credit')}</option></select></Field>
+            <Field label={t('pr.accountCode')} name={`lines.${i}.account`} error={error}><input className="fin-control" name={`lines.${i}.account`} value={l.account} onChange={(e) => setLines(lines.map((x, k) => (k === i ? { ...x, account: e.target.value } : x)))} maxLength={20} data-testid={`pe-account-${i + 1}`} /></Field>
+            <Field label={t('pr.amount')} name={`lines.${i}.amount`} error={error}><input className="fin-control" name={`lines.${i}.amount`} value={l.amount} onChange={(e) => setLines(lines.map((x, k) => (k === i ? { ...x, amount: e.target.value } : x)))} maxLength={300} /></Field>
+            <Field label={t('pr.dimsMap')} name={`lines.${i}.dims`} error={error}><input className="fin-control" name={`lines.${i}.dims`} value={l.dims} onChange={(e) => setLines(lines.map((x, k) => (k === i ? { ...x, dims: e.target.value } : x)))} /></Field>
           </div><div className="actions-row"><button type="button" className="btn" onClick={() => setLines(lines.filter((_, k) => k !== i))}>{t('pr.remove')}</button></div></fieldset>))}
         <div className="actions-row"><button type="button" className="btn" onClick={() => setLines([...lines, { side: 'DR', account: '', amount: '', dims: '' }])}>{t('pr.addLine')}</button></div>
       </>}
-      <div className="actions-row"><button type="submit" className="btn btn-primary" style={big} disabled={busy} aria-busy={busy || undefined} data-testid="pe-save">{busy ? t('gl.saving') : t('pr.save')}</button></div>
+      <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary fin-control" disabled={busy} aria-busy={busy || undefined} data-testid="pe-save">{busy ? t('gl.saving') : t('pr.save')}</button></div>
     </form>
   );
 }
@@ -102,12 +103,19 @@ function RuleTest({ rule }) {
   const go = async () => { let data; try { data = JSON.parse(text || '{}'); } catch { setOut({ ok: false, message: t('pr.figures') }); return; } const r = await run(() => pe.test({ ruleId: rule.id, eventType: rule.eventType, data })); if (r) setOut(r); };
   return (
     <div className="mdm-panel" data-testid="pe-test"><h2>{t('pr.test')}</h2><p className="muted">{t('pr.testIntro')}</p>
-      <div className="form-grid"><Field label={t('pr.sample')} name="sample" error={null}><select onChange={(e) => pick(e.target.value)} style={big} data-testid="pe-sample"><option value="">—</option>{(samples.data ?? []).map((s) => <option key={s.outboxId} value={s.outboxId}>{s.ref} · {String(s.occurredAt ?? '').slice(0, 10)}</option>)}</select></Field></div>
-      <label>{t('pr.figures')}<textarea value={text} onChange={(e) => setText(e.target.value)} rows={6} style={{ width: '100%', fontFamily: 'monospace', fontSize: '0.9rem' }} data-testid="pe-test-data" /></label>
-      <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy} onClick={go} data-testid="pe-test-run">{t('pr.run')}</button></div>
+      <div className="form-grid"><Field label={t('pr.sample')} name="sample" error={null}><select className="fin-control" onChange={(e) => pick(e.target.value)} data-testid="pe-sample"><option value="">—</option>{(samples.data ?? []).map((s) => <option key={s.outboxId} value={s.outboxId}>{s.ref} · {String(s.occurredAt ?? '').slice(0, 10)}</option>)}</select></Field></div>
+      <label>{t('pr.figures')}<textarea className="fin-payload" value={text} onChange={(e) => setText(e.target.value)} rows={6} data-testid="pe-test-data" /></label>
+      <div className="actions-row"><button type="button" className="btn btn-primary fin-control" disabled={busy} onClick={go} data-testid="pe-test-run">{t('pr.run')}</button></div>
       <GlError error={error} />
       {out && <div data-testid="pe-test-result" data-ok={out.ok ? 'yes' : 'no'}><p className={out.ok ? 'mdm-banner' : 'field-error'} role="status">{out.ok ? `${t('pr.wouldPost')} · ${out.date ?? ''} · ${out.narration ?? ''}` : `${t('pr.wouldFail')}: ${out.message}`}</p>
-        {out.lines?.length > 0 && <div className="table-scroll"><table className="data-table"><thead><tr><th scope="col">{t('jn.account')}</th><th scope="col" className="num">{t('jn.debit')}</th><th scope="col" className="num">{t('jn.credit')}</th></tr></thead><tbody>{out.lines.map((l, i) => <tr key={i}><td>{l.account}</td><td className="num">{l.debit ? money(l.debit) : ''}</td><td className="num">{l.credit ? money(l.credit) : ''}</td></tr>)}</tbody></table></div>}</div>}
+        {out.lines?.length > 0 && <FinanceTable title={t('jn.lines')} rows={out.lines}
+          columns={[
+            { key: 'account', label: t('jn.account') },
+            { key: 'debit', label: t('jn.debit'), type: 'money' },
+            { key: 'credit', label: t('jn.credit'), type: 'money' },
+          ]}>
+          {(l, i) => <tr key={i}><td data-label={t('jn.account')}>{l.account}</td><td className="num" data-label={t('jn.debit')}>{l.debit ? money(l.debit) : ''}</td><td className="num" data-label={t('jn.credit')}>{l.credit ? money(l.credit) : ''}</td></tr>}
+        </FinanceTable>}</div>}
     </div>
   );
 }
@@ -123,9 +131,9 @@ function Rule({ id }) {
       <PageHeader id="pr-h" title={<>{x.ruleCode} · {x.name} <StatusBadge status={JN_TONE[x.status]} label={x.status === 'APPROVED' ? t('pr.from') + ' ' + x.effectiveFrom : t(`st.${x.status}`)} /></>} subtitle={x.eventLabel} meta={<><Link to="/finance/posting-rules">{t('pr.title')}</Link> · {x.standard ? t('pr.standard') : t('pr.company')} · {t('pr.version')} {x.version}</>} />
       <GlError error={error} />{note && <p className="mdm-banner" role="status">{note}</p>}
       <div className="actions-row no-print">
-        {c.change && <button type="button" className="btn" style={big} onClick={() => setEditing(!editing)} data-testid="pe-change">{t('pr.change')}</button>}
+        {c.change && <button type="button" className="btn fin-control" onClick={() => setEditing(!editing)} data-testid="pe-change">{t('pr.change')}</button>}
         {c.edit && <button type="button" className="btn" onClick={() => setEditing(!editing)} data-testid="pe-edit">{t('jn.edit')}</button>}
-        {c.submit && <button type="button" className="btn btn-primary" style={big} disabled={busy} onClick={() => run(() => pe.ruleAct(x.id, 'submit'), t('jn.submitted'))} data-testid="pe-submit">{t('act.submit')}</button>}
+        {c.submit && <button type="button" className="btn btn-primary fin-control" disabled={busy} onClick={() => run(() => pe.ruleAct(x.id, 'submit'), t('jn.submitted'))} data-testid="pe-submit">{t('act.submit')}</button>}
         {c.withdraw && <button type="button" className="btn" disabled={busy} aria-expanded={ask === 'withdraw'} onClick={() => setAsk('withdraw')} data-testid="pe-withdraw">{t('act.withdraw')}</button>}
         {c.cancel && <button type="button" className="btn" disabled={busy} aria-expanded={ask === 'cancel'} onClick={() => setAsk('cancel')} data-testid="pe-cancel">{t('act.cancel')}</button>}
       </div>
@@ -134,20 +142,34 @@ function Rule({ id }) {
       {editing && <RuleEditor base={x} onDone={(nid) => { setEditing(false); navigateTo(`/finance/posting-rules?id=${nid}`); }} />}
       <div className="table-scroll"><table className="data-table"><caption>{t('pr.conditions')}</caption><tbody>{x.conditions.length ? x.conditions.map((cd, i) => <tr key={i}><td>{cd.field}</td><td>{cd.op}</td><td>{Array.isArray(cd.value) ? cd.value.join(', ') : String(cd.value ?? '')}</td></tr>) : <tr><td>{t('pr.noConditions')}</td></tr>}</tbody></table></div>
       {x.action === 'REVERSE' ? <p className="mdm-banner">{t('pr.reverses')} {x.reversesEvent}</p> : (
-        <div className="table-scroll" data-testid="pe-rule-lines"><table className="data-table"><caption>{t('pr.lines')}</caption><thead><tr><th scope="col">{t('pr.side')}</th><th scope="col">{t('pr.accountCode')}</th><th scope="col">{t('pr.amount')}</th><th scope="col">{t('pr.dimsMap')}</th></tr></thead>
-          <tbody>{x.lines.map((l, i) => <tr key={i}><td>{l.side === 'DR' ? t('jn.debit') : t('jn.credit')}</td><td>{l.account}</td><td><code>{l.amount}</code></td><td>{dimsText(l.dims)}</td></tr>)}</tbody></table></div>)}
+        <FinanceTable title={t('pr.lines')} rows={x.lines} testId="pe-rule-lines" caption={t('pr.lines')}
+          columns={[
+            { key: 'side', label: t('pr.side'), value: l => l.side === 'DR' ? t('jn.debit') : t('jn.credit') },
+            { key: 'account', label: t('pr.accountCode') },
+            { key: 'amount', label: t('pr.amount') },
+            { key: 'dims', label: t('pr.dimsMap'), value: l => dimsText(l.dims) },
+          ]}>
+          {(l, i) => <tr key={i}><td data-label={t('pr.side')}>{l.side === 'DR' ? t('jn.debit') : t('jn.credit')}</td><td data-label={t('pr.accountCode')}>{l.account}</td><td data-label={t('pr.amount')}><code>{l.amount}</code></td><td data-label={t('pr.dimsMap')}>{dimsText(l.dims)}</td></tr>}
+        </FinanceTable>)}
       <RuleTest rule={x} />
-      <div className="table-scroll"><table className="data-table"><caption>{t('pr.versions')}</caption><thead><tr><th scope="col">{t('pr.version')}</th><th scope="col">{t('pr.from')}</th><th scope="col">{t('st.APPROVED')}</th><th scope="col">{t('pr.reason')}</th></tr></thead>
-        <tbody>{x.versions.map((v) => <tr key={v.id}><td><Link to={`/finance/posting-rules?id=${v.id}`}>{v.standard ? t('pr.standard') : t('pr.company')} {v.version}</Link></td><td>{v.effectiveFrom}</td><td><StatusBadge status={JN_TONE[v.status]} label={t(`st.${v.status}`)} /></td><td>{v.reason ?? ''}</td></tr>)}</tbody></table></div>
+      <FinanceTable title={t('pr.versions')} rows={x.versions} newest="effectiveFrom" caption={t('pr.versions')}
+        columns={[
+          { key: 'version', label: t('pr.version'), type: 'number' },
+          { key: 'effectiveFrom', label: t('pr.from'), type: 'date' },
+          { key: 'status', label: t('pm.status'), type: 'status', value: v => t(`st.${v.status}`) },
+          { key: 'reason', label: t('pr.reason') },
+        ]}>
+        {(v) => <tr key={v.id}><td data-label={t('pr.version')}><Link to={`/finance/posting-rules?id=${v.id}`}>{v.standard ? t('pr.standard') : t('pr.company')} {v.version}</Link></td><td data-label={t('pr.from')}>{v.effectiveFrom}</td><td data-label={t('pm.status')}><StatusBadge status={JN_TONE[v.status]} label={t(`st.${v.status}`)} /></td><td data-label={t('pr.reason')}><Truncate text={v.reason ?? ''} /></td></tr>}
+      </FinanceTable>
     </div>
   );
 }
 
 export function PostingRulesPage() {
   const t = useT('fin'); usePageTitle(t('pr.title')); const sp = useSearch(); const id = Number(sp.get('id')) || null; const session = useSession();
-  if (id) return <section aria-labelledby="pr-h"><Rule id={id} /></section>;
+  if (id) return <section className="fin-view" aria-labelledby="pr-h"><Rule id={id} /></section>;
   return (
-    <section aria-labelledby="prs-h" data-testid="pe-rules" className="fin-masters"><PageHeader id="prs-h" title={t('pr.title')} subtitle={t('pr.intro')} meta={<><Link to="/finance/failed-postings">{t('fp.title')}</Link> · <Link to="/finance/reconciliation">{t('rc2.title')}</Link></>} />
+    <section aria-labelledby="prs-h" data-testid="pe-rules" className="fin-masters fin-view"><PageHeader id="prs-h" title={t('pr.title')} subtitle={t('pr.intro')} meta={<><Link to="/finance/failed-postings">{t('fp.title')}</Link> · <Link to="/finance/reconciliation">{t('rc2.title')}</Link></>} />
       <ListReport listCode="fin.posting_rules" endpoint="/fin/posting-rules" exportEndpoint="/ui/lists/fin.posting_rules/export" exportPermission="fin.posting_rule.view" address clampPage title={t('pr.title')} session={session.data} rowHref={(r) => `/finance/posting-rules?id=${r.id}`} onOpen={(r) => navigateTo(`/finance/posting-rules?id=${r.id}`)} cardFields={['ruleCode', 'name', 'eventType', 'effectiveFrom', 'status']} statusKey="status" empty={{ title: t('pr.emptyTitle'), text: t('pr.emptyBody') }} />
     </section>
   );
@@ -168,19 +190,26 @@ function Posting({ id }) {
       {x.journal && <p className="mdm-banner"><Link to={`/finance/journals?id=${x.journal.id}`}>{x.journal.voucher_no}</Link></p>}
       {!(x.status === 'FAILED' && can(session.data, 'fin.posting.resolve')) && <GlError error={error} />}{note && <p className="mdm-banner" role="status" data-testid="pe-note">{note}</p>}
       {x.status === 'FAILED' && <div className="actions-row no-print">
-        {can(session.data, 'fin.posting.repost') && <button type="button" className="btn btn-primary" style={big} disabled={busy} onClick={repost} data-testid="pe-repost">{t('fp.repost')}</button>}
+        {can(session.data, 'fin.posting.repost') && <button type="button" className="btn btn-primary fin-control" disabled={busy} onClick={repost} data-testid="pe-repost">{t('fp.repost')}</button>}
       </div>}
       {x.status === 'FAILED' && can(session.data, 'fin.posting.resolve') && <form className="mdm-panel no-print" onSubmit={(e) => e.preventDefault()} noValidate aria-labelledby="pe-close-h" data-testid="pe-close">
         <h2 id="pe-close-h">{t('pe.closeTitle')}</h2>
         <FormErrors error={error} labels={{ note: t('fp.note'), journalId: t('fp.journalId') }} testid="pe-close-errors" />
         <div className="form-grid">
-          <Field label={t('fp.note')} name="note" error={error}><input name="note" value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} style={big} maxLength={500} data-testid="pe-note-input" /></Field>
-          <Field label={t('fp.journalId')} name="journalId" error={error}><input name="journalId" inputMode="numeric" value={f.journalId} onChange={(e) => setF({ ...f, journalId: e.target.value })} style={big} data-testid="pe-journal-input" /></Field>
+          <Field label={t('fp.note')} name="note" error={error}><input className="fin-control" name="note" value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} maxLength={500} data-testid="pe-note-input" /></Field>
+          <Field label={t('fp.journalId')} name="journalId" error={error}><input className="fin-control" name="journalId" inputMode="numeric" value={f.journalId} onChange={(e) => setF({ ...f, journalId: e.target.value })} data-testid="pe-journal-input" /></Field>
         </div>
-        <div className="actions-row"><button type="button" className="btn" style={big} disabled={busy} onClick={() => close('RESOLVED')} data-testid="pe-resolve">{t('fp.resolve')}</button><button type="button" className="btn" style={big} disabled={busy} onClick={() => close('IGNORED')} data-testid="pe-ignore">{t('fp.ignore')}</button></div>
+        <div className="actions-row ff-actionbar"><button type="button" className="btn fin-control" disabled={busy} onClick={() => close('RESOLVED')} data-testid="pe-resolve">{t('fp.resolve')}</button><button type="button" className="btn fin-control" disabled={busy} onClick={() => close('IGNORED')} data-testid="pe-ignore">{t('fp.ignore')}</button></div>
       </form>}
-      {x.preview && <div className="mdm-panel" data-testid="pe-preview"><h2>{t('fp.preview')}</h2>{x.preview.ok ? <div className="table-scroll"><table className="data-table"><thead><tr><th scope="col">{t('jn.account')}</th><th scope="col" className="num">{t('jn.debit')}</th><th scope="col" className="num">{t('jn.credit')}</th></tr></thead><tbody>{x.preview.lines.map((l, i) => <tr key={i}><td>{l.account ?? l.accountId}</td><td className="num">{l.debit ? money(l.debit) : ''}</td><td className="num">{l.credit ? money(l.credit) : ''}</td></tr>)}</tbody></table></div> : <p className="field-error">{x.preview.code} · {x.preview.message}</p>}</div>}
-      <details className="mdm-panel pe-payload"><summary>{t('fp.payload')}</summary><pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{JSON.stringify(x.payload, null, 1)}</pre></details>
+      {x.preview && <div className="mdm-panel" data-testid="pe-preview"><h2>{t('fp.preview')}</h2>{x.preview.ok ? <FinanceTable title={t('jn.lines')} rows={x.preview.lines}
+        columns={[
+          { key: 'account', label: t('jn.account'), value: l => l.account ?? l.accountId },
+          { key: 'debit', label: t('jn.debit'), type: 'money' },
+          { key: 'credit', label: t('jn.credit'), type: 'money' },
+        ]}>
+        {(l, i) => <tr key={i}><td data-label={t('jn.account')}>{l.account ?? l.accountId}</td><td className="num" data-label={t('jn.debit')}>{l.debit ? money(l.debit) : ''}</td><td className="num" data-label={t('jn.credit')}>{l.credit ? money(l.credit) : ''}</td></tr>}
+      </FinanceTable> : <p className="field-error">{x.preview.code} · {x.preview.message}</p>}</div>}
+      <details className="mdm-panel pe-payload"><summary>{t('fp.payload')}</summary><pre className="fin-pre">{JSON.stringify(x.payload, null, 1)}</pre></details>
     </div>
   );
 }
@@ -188,16 +217,16 @@ function Posting({ id }) {
 export function FailedPostingsPage() {
   const t = useT('fin'); usePageTitle(t('fp.title')); const sp = useSearch(); const id = Number(sp.get('id')) || null; const session = useSession();
   const s = useQuery({ queryKey: ['gl', 'posting-summary'], queryFn: pe.summary, retry: false, enabled: !id }); const { error, note, setNote, busy, run } = useGlRunner(); const [ask, setAsk] = useState(false);
-  if (id) return <section aria-labelledby="fp-h"><Posting id={id} /></section>;
+  if (id) return <section className="fin-view" aria-labelledby="fp-h"><Posting id={id} /></section>;
   if (s.error?.status === 403) return <NoPermission what={t('fp.title')} permission="fin.posting.view" />;
   const counts = s.data?.counts ?? {};
   return (
-    <section aria-labelledby="fps-h" data-testid="pe-failed" className="fin-masters"><PageHeader id="fps-h" title={t('fp.title')} subtitle={t('fp.intro')} meta={<><Link to="/finance/posting-rules">{t('pr.title')}</Link> · <Link to="/finance/posting-replay">{t('rp.title')}</Link></>} />
+    <section aria-labelledby="fps-h" data-testid="pe-failed" className="fin-masters fin-view"><PageHeader id="fps-h" title={t('fp.title')} subtitle={t('fp.intro')} meta={<><Link to="/finance/posting-rules">{t('pr.title')}</Link> · <Link to="/finance/posting-replay">{t('rp.title')}</Link></>} />
       {s.data && <KpiRow label={t('fp.counts')}><KpiTile label={t('ps.FAILED')} value={String(counts.FAILED ?? 0)} tone={counts.FAILED ? 'danger' : 'neutral'} valueTestid="pe-failed-count" /><KpiTile label={t('ps.POSTED')} value={String(counts.POSTED ?? 0)} /><KpiTile label={t('ps.IGNORED')} value={String((counts.IGNORED ?? 0) + (counts.RESOLVED ?? 0))} /></KpiRow>}
       {s.data?.oldestFailed && <p className="muted">{t('fp.oldest', { d: String(s.data.oldestFailed).slice(0, 10) })}</p>}
       <GlError error={error} />{note && <p className="mdm-banner" role="status">{note}</p>}
       {/* P647: posting every failed event again asks first, then says how many posted */}
-      {counts.FAILED > 0 && can(session.data, 'fin.posting.repost') && <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy} aria-busy={busy || undefined} aria-expanded={ask} onClick={() => setAsk(true)} data-testid="pe-repost-all">{busy ? t('pe.reposting') : t('fp.repostAll')}</button></div>}
+      {counts.FAILED > 0 && can(session.data, 'fin.posting.repost') && <div className="actions-row"><button type="button" className="btn btn-primary fin-control" disabled={busy} aria-busy={busy || undefined} aria-expanded={ask} onClick={() => setAsk(true)} data-testid="pe-repost-all">{busy ? t('pe.reposting') : t('fp.repostAll')}</button></div>}
       {ask && <AskPanel testid="pe-repost-ask" busy={busy} onClose={() => setAsk(false)} onConfirm={async () => { setAsk(false); const r = await run(() => pe.repostAll()); if (r) setNote(t('pe.repostAllDone', { posted: r.posted, tried: r.tried })); }} title={t('fp.repostAll')} question={t('pe.repostAllQuestion', { n: counts.FAILED })} confirm={t('fp.repostAll')} />}
       <ListReport listCode="fin.postings" endpoint="/fin/postings" exportEndpoint="/ui/lists/fin.postings/export" csvExportEndpoint="/fin/postings/export" exportPermission="fin.posting.view" address clampPage title={t('fp.title')} session={session.data} rowHref={(r) => `/finance/failed-postings?id=${r.id}`} onOpen={(r) => navigateTo(`/finance/failed-postings?id=${r.id}`)} cardFields={['docRef', 'eventType', 'errorCode', 'age', 'status']} statusKey="status" dateKey="eventDate" empty={{ title: t('fp.emptyTitle'), text: t('fp.emptyBody') }} />
     </section>
@@ -216,7 +245,7 @@ function Run({ id }) {
       <KpiRow label={t('rp.dryRun')}><KpiTile label={t('rp.events')} value={String(d.events ?? 0)} valueTestid="pe-run-events" /><KpiTile label={t('rp.wouldPost')} value={String(d.wouldPost ?? 0)} valueTestid="pe-run-post" /><KpiTile label={t('rp.total')} value={money(d.total)} amount={d.total} kind="money" /><KpiTile label={t('rp.failures')} value={String(Object.values(d.failures ?? {}).reduce((a, b) => a + b, 0))} /></KpiRow>
       <GlError error={error} />{note && <p className="mdm-banner" role="status">{note}</p>}
       <div className="actions-row no-print">
-        {x.can?.submit && <button type="button" className="btn btn-primary" style={big} disabled={busy} onClick={() => run(() => pe.replayAct(x.id, 'submit'), t('jn.submitted'))} data-testid="pe-run-submit">{t('act.submit')}</button>}
+        {x.can?.submit && <button type="button" className="btn btn-primary fin-control" disabled={busy} onClick={() => run(() => pe.replayAct(x.id, 'submit'), t('jn.submitted'))} data-testid="pe-run-submit">{t('act.submit')}</button>}
         {x.can?.withdraw && <button type="button" className="btn" disabled={busy} aria-expanded={ask === 'withdraw'} onClick={() => setAsk('withdraw')} data-testid="pe-run-withdraw">{t('act.withdraw')}</button>}
         {x.can?.cancel && <button type="button" className="btn" disabled={busy} aria-expanded={ask === 'cancel'} onClick={() => setAsk('cancel')} data-testid="pe-run-cancel">{t('act.cancel')}</button>}
       </div>
@@ -224,7 +253,15 @@ function Run({ id }) {
       <Decide x={x} run={run} busy={busy} setError={setError} />
       {x.result && <p className="mdm-banner" data-testid="pe-run-result">{t('rp.result')}: {t('rp.posted')} {x.result.posted} · {t('rp.failed')} {x.result.failed} · {money(x.result.total)}</p>}
       <div className="table-scroll"><table className="data-table"><caption>{t('rp.failures')}</caption><tbody>{Object.keys(d.failures ?? {}).length ? Object.entries(d.failures).map(([k, v]) => <tr key={k}><td>{k}</td><td className="num">{v}</td></tr>) : <tr><td>{t('rp.none')}</td></tr>}</tbody></table></div>
-      {d.items?.length > 0 && <div className="table-scroll"><table className="data-table"><caption>{t('rp.items')}</caption><thead><tr><th scope="col">{t('pr.event')}</th><th scope="col">{t('jn.date')}</th><th scope="col" className="num">{t('rp.total')}</th><th scope="col">{t('fp.reason')}</th></tr></thead><tbody>{d.items.map((i) => <tr key={i.eventId}><td>{i.ref ?? i.type}</td><td>{i.date ?? ''}</td><td className="num">{money(i.amount)}</td><td>{i.ok ? t('ps.POSTED') : `${i.code}: ${i.message}`}</td></tr>)}</tbody></table></div>}
+      {d.items?.length > 0 && <FinanceTable title={t('rp.items')} rows={d.items} newest="date" caption={t('rp.items')}
+        columns={[
+          { key: 'ref', label: t('pr.event'), value: i => i.ref ?? i.type },
+          { key: 'date', label: t('jn.date'), type: 'date' },
+          { key: 'amount', label: t('rp.total'), type: 'money' },
+          { key: 'result', label: t('fp.reason'), value: i => i.ok ? t('ps.POSTED') : `${i.code}: ${i.message}` },
+        ]}>
+        {(i) => <tr key={i.eventId}><td data-label={t('pr.event')}>{i.ref ?? i.type}</td><td data-label={t('jn.date')}>{i.date ?? ''}</td><td className="num" data-label={t('rp.total')}>{money(i.amount)}</td><td data-label={t('fp.reason')}>{i.ok ? t('ps.POSTED') : `${i.code}: ${i.message}`}</td></tr>}
+      </FinanceTable>}
     </div>
   );
 }
@@ -233,7 +270,7 @@ export function ReplayPage() {
   const t = useT('fin'); usePageTitle(t('rp.title')); const sp = useSearch(); const id = Number(sp.get('id')) || null; const session = useSession();
   const cat = useQuery({ queryKey: ['gl', 'catalogue'], queryFn: pe.catalogue, retry: false, enabled: !id && can(session.data, 'fin.replay.create') });
   const [f, setF] = useState({ eventTypes: [], from: '2026-04-01', to: today() }); const { error, setError, busy, run } = useGlRunner(); const made = useRef(null);
-  if (id) return <section aria-labelledby="rp-h"><Run id={id} /></section>;
+  if (id) return <section className="fin-view" aria-labelledby="rp-h"><Run id={id} /></section>;
   if (session.data && !can(session.data, 'fin.replay.view')) return <NoPermission what={t('rp.title')} permission="fin.replay.view" />;
   const toggle = (k) => setF({ ...f, eventTypes: f.eventTypes.includes(k) ? f.eventTypes.filter((x) => x !== k) : [...f.eventTypes, k] });
   // P648: the dry run checks what it was given before it is sent (an event chosen, the dates in order); a second click while it runs makes no second draft
@@ -243,14 +280,14 @@ export function ReplayPage() {
     made.current = 'busy'; const r = await run(() => pe.dryRun(f)); made.current = null; if (r) navigateTo(`/finance/posting-replay?id=${r.id}`);
   };
   return (
-    <section aria-labelledby="rps-h" data-testid="pe-replay" className="fin-masters"><PageHeader id="rps-h" title={t('rp.title')} subtitle={t('rp.intro')} meta={<Link to="/finance/failed-postings">{t('fp.title')}</Link>} />
+    <section aria-labelledby="rps-h" data-testid="pe-replay" className="fin-masters fin-view"><PageHeader id="rps-h" title={t('rp.title')} subtitle={t('rp.intro')} meta={<Link to="/finance/failed-postings">{t('fp.title')}</Link>} />
       {can(session.data, 'fin.replay.create') && (cat.isPending ? <Skeleton label={t('rp.types')} rows={3} /> : cat.isError ? <ErrorState error={cat.error} onRetry={cat.refetch} /> : <form className="mdm-panel" onSubmit={dry} noValidate aria-labelledby="pe-dry-h" data-testid="pe-dry-form">
         <h2 id="pe-dry-h">{t('rp.dryRun')}</h2>
         <FormErrors error={error} labels={{ eventTypes: t('rp.types'), from: t('rp.from'), to: t('rp.to') }} testid="pe-dry-errors" />
         <fieldset id="eventTypes" tabIndex={-1} aria-describedby={error?.fields?.eventTypes ? 'eventTypes-error' : undefined}><legend>{t('rp.types')}</legend>{(cat.data ?? []).map((c) => <label key={c.type} className="pe-check"><input type="checkbox" checked={f.eventTypes.includes(c.type)} onChange={() => toggle(c.type)} data-testid={`pe-type-${c.type}`} />{c.label}</label>)}
           {error?.fields?.eventTypes && <p className="field-error" id="eventTypes-error">{error.fields.eventTypes}</p>}</fieldset>
-        <div className="form-grid"><Field label={t('rp.from')} name="from" error={error}><input name="from" type="date" value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} style={big} data-testid="pe-from-date" /></Field><Field label={t('rp.to')} name="to" error={error}><input name="to" type="date" value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} style={big} data-testid="pe-to-date" /></Field></div>
-        <div className="actions-row"><button type="submit" className="btn btn-primary" style={big} disabled={busy} aria-busy={busy || undefined} data-testid="pe-dry-run">{busy ? t('pe.running') : t('rp.dryRun')}</button></div>
+        <div className="form-grid"><Field label={t('rp.from')} name="from" error={error}><input className="fin-control" name="from" type="date" value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} data-testid="pe-from-date" /></Field><Field label={t('rp.to')} name="to" error={error}><input className="fin-control" name="to" type="date" value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} data-testid="pe-to-date" /></Field></div>
+        <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary fin-control" disabled={busy} aria-busy={busy || undefined} data-testid="pe-dry-run">{busy ? t('pe.running') : t('rp.dryRun')}</button></div>
       </form>)}
       {/* P648: the replays are a List Report (filter, sort, pages, export, kept in the address); they were a table of the latest 100 */}
       <div data-testid="pe-runs"><ListReport listCode="fin.replays" endpoint="/fin/replays" exportEndpoint="/ui/lists/fin.replays/export" exportPermission="fin.replay.view" address clampPage title={t('rp.runs')} session={session.data} rowHref={(r) => `/finance/posting-replay?id=${r.id}`} onOpen={(r) => navigateTo(`/finance/posting-replay?id=${r.id}`)} cardFields={['docNo', 'from', 'to', 'events', 'wouldPost', 'status']} statusKey="status" dateKey="from" empty={{ title: t('rp.emptyTitle'), text: t('rp.emptyBody') }} /></div>
@@ -270,20 +307,34 @@ export function ReconciliationPage() {
   const show = (e) => { e.preventDefault(); if (!check(setErr, { asOf: !asOf && t('gl.v.date') }, (n) => t('masters.v.summary', { n }))) return; setErr(null); setShown(asOf); keepInAddress({ asOf: asOf === today() ? '' : asOf }); };
   const chart = { categories: x.rows.map((r) => r.code), series: [{ name: t('rc2.sub'), values: x.rows.map((r) => Math.round(r.subledger)) }, { name: t('rc2.gl'), values: x.rows.map((r) => Math.round(r.gl)) }], unit: '' };
   return (
-    <section aria-labelledby="rc2-h" data-testid="pe-recon" className="fin-masters"><PageHeader id="rc2-h" title={t('rc2.title')} subtitle={t('rc2.intro')} meta={<><Link to="/finance/failed-postings">{t('fp.title')}</Link> · <Link to={`/finance/trial-balance?asOf=${x.asOf}`}>{t('tb.title')}</Link></>} />
+    <section aria-labelledby="rc2-h" data-testid="pe-recon" className="fin-masters fin-view"><PageHeader id="rc2-h" title={t('rc2.title')} subtitle={t('rc2.intro')} meta={<><Link to="/finance/failed-postings">{t('fp.title')}</Link> · <Link to={`/finance/trial-balance?asOf=${x.asOf}`}>{t('tb.title')}</Link></>} />
       <form className="mdm-panel" onSubmit={show} noValidate aria-label={t('common.filters')} data-testid="pe-recon-params">
         <FormErrors error={err} labels={{ asOf: t('rc2.asOf') }} testid="pe-recon-errors" />
-        <div className="form-grid"><Field label={t('rc2.asOf')} name="asOf" error={err}><input name="asOf" type="date" value={asOf} onChange={(e) => setAsOf(e.target.value)} style={big} data-testid="pe-recon-asof" /></Field><div className="actions-row"><button type="submit" className="btn btn-primary" style={big} disabled={q.isFetching} aria-busy={q.isFetching || undefined} data-testid="pe-recon-show">{t('common.apply')}</button></div></div>
+        <div className="form-grid"><Field label={t('rc2.asOf')} name="asOf" error={err}><input className="fin-control" name="asOf" type="date" value={asOf} onChange={(e) => setAsOf(e.target.value)} data-testid="pe-recon-asof" /></Field><div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary fin-control" disabled={q.isFetching} aria-busy={q.isFetching || undefined} data-testid="pe-recon-show">{t('common.apply')}</button></div></div>
       </form>
       {q.isError && <ErrorState error={q.error} onRetry={q.refetch} />}
       <p className={x.clean ? 'mdm-banner' : 'field-error'} role="status" data-testid="pe-recon-state" data-clean={x.clean ? 'yes' : 'no'} data-asof={x.asOf}>{t('rc2.asOf')} {x.asOf} · {x.clean ? t('rc2.clean') : t('rc2.notClean', { n: diffs })}</p>
       <KpiRow label={`${t('rc2.title')} ${x.asOf}`}><KpiTile label={t('pe.checks')} value={String(x.rows.length)} valueTestid="pe-recon-checks" /><KpiTile label={t('pe.withDiff')} value={String(diffs)} tone={diffs ? 'danger' : 'neutral'} valueTestid="pe-recon-diffs" /><KpiTile label={t('pe.unposted')} value={String(unposted)} tone={unposted ? 'danger' : 'neutral'} valueTestid="pe-recon-unposted" /></KpiRow>
       {x.rows.length === 0 ? <EmptyState title={t('rc2.title')} message={t('pe.reconEmpty')} /> : <>
-        <div className="table-scroll" data-testid="pe-recon-rows"><table className="data-table gl-figures"><caption>{t('rc2.title')} · {t('rc2.asOf')} {x.asOf} · ₹</caption><thead><tr><th scope="col">{t('pe.check')}</th><th scope="col" className="num">{t('rc2.sub')}</th><th scope="col" className="num">{t('rc2.gl')}</th><th scope="col" className="num">{t('rc2.diff')}</th><th scope="col">{t('rc2.accounts')}</th></tr></thead>
-          <tbody>{x.rows.map((r) => <tr key={r.code} data-testid={`pe-recon-${r.code}`} data-diff={r.difference}><th scope="row">{r.drill ? <Link to={r.drill}>{r.label}</Link> : r.label}</th><td className="num">{money(r.subledger)}</td><td className="num">{money(r.gl)}</td><td className="num"><strong>{money(r.difference)}</strong></td><td>{r.accounts}</td></tr>)}</tbody></table></div>
+        <FinanceTable title={t('rc2.title')} rows={x.rows} testId="pe-recon-rows" caption={<>{t('rc2.title')} · {t('rc2.asOf')} {x.asOf} · ₹</>}
+          columns={[
+            { key: 'label', label: t('pe.check') },
+            { key: 'subledger', label: t('rc2.sub'), type: 'money' },
+            { key: 'gl', label: t('rc2.gl'), type: 'money' },
+            { key: 'difference', label: t('rc2.diff'), type: 'money' },
+            { key: 'accounts', label: t('rc2.accounts') },
+          ]}>
+          {(r) => <tr key={r.code} data-testid={`pe-recon-${r.code}`} data-diff={r.difference}><th scope="row" data-label={t('pe.check')}>{r.drill ? <Link to={r.drill}>{r.label}</Link> : r.label}</th><td className="num" data-label={t('rc2.sub')}>{money(r.subledger)}</td><td className="num" data-label={t('rc2.gl')}>{money(r.gl)}</td><td className="num" data-label={t('rc2.diff')}><strong>{money(r.difference)}</strong></td><td data-label={t('rc2.accounts')}>{r.accounts}</td></tr>}
+        </FinanceTable>
         <div className="mdm-panel"><Chart type="bar" data={chart} title={`${t('rc2.title')} ${x.asOf}`} exportName={`reconciliation-${x.asOf}`} tableSwitch /></div>
       </>}
-      {unposted > 0 && <div className="table-scroll"><table className="data-table"><caption>{t('rc2.failed')}</caption><thead><tr><th scope="col">{t('pr.event')}</th><th scope="col" className="num">{t('pe.count')}</th></tr></thead><tbody>{Object.entries(x.failed).map(([k, v]) => <tr key={k}><th scope="row"><Link to={`/finance/failed-postings?filter[eventType]=${encodeURIComponent(k)}&filter[status]=FAILED`}>{k}</Link></th><td className="num">{v}</td></tr>)}</tbody></table></div>}
+      {unposted > 0 && <FinanceTable title={t('rc2.failed')} rows={Object.entries(x.failed)} caption={t('rc2.failed')}
+        columns={[
+          { key: 'event', label: t('pr.event'), value: ([k]) => k },
+          { key: 'count', label: t('pe.count'), type: 'number', value: ([, v]) => v },
+        ]}>
+        {([k, v]) => <tr key={k}><th scope="row" data-label={t('pr.event')}><Link to={`/finance/failed-postings?filter[eventType]=${encodeURIComponent(k)}&filter[status]=FAILED`}>{k}</Link></th><td className="num" data-label={t('pe.count')}>{v}</td></tr>}
+      </FinanceTable>}
     </section>
   );
 }

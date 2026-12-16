@@ -44,7 +44,7 @@ function Accept({ x, t, onNote }) {
         <Field label={t('ic.yourAccount')} name="accountId" error={error}><select name="accountId" value={accountId} onChange={(e) => setAccountId(e.target.value)} disabled={oq.isPending} aria-busy={oq.isPending || undefined} data-testid="ic-accept-account"><option value="">{t('ic.choose')}</option>{(oq.data?.accounts ?? []).filter((a) => !a.control).map((a) => <option key={a.id} value={a.id}>{a.code} {a.name}</option>)}</select></Field>
         {centres.length > 0 && <Field label={t('ic.costCentre')} name="costCentreId" error={error} hint={t('ix.u.optional')}><select name="costCentreId" value={cc} onChange={(e) => setCc(e.target.value)} data-testid="ic-accept-cc"><option value="">—</option>{centres.map((c) => <option key={c.id} value={c.id}>{c.code} {c.name}</option>)}</select></Field>}
       </div>
-      <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="ic-accept-save">{t('ic.accept')}</button>
+      <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="ic-accept-save">{t('ic.accept')}</button>
         <button type="button" className="btn" disabled={busy || asking} aria-expanded={asking} onClick={() => setAsking(true)} data-testid="ic-dispute">{t('ic.dispute')}</button></div>
     </form>
     {asking && <AskPanel title={t('ix.disputeTitle', { doc: x.docNo })} question={t('ic.whyDispute')} needReason confirm={t('ic.dispute')} busy={busy} serverError={error} onConfirm={dispute} onClose={() => setAsking(false)} testid="ic-dispute-ask" />}
@@ -54,7 +54,7 @@ function Accept({ x, t, onNote }) {
 function Txn({ id }) {
   const t = useT('ic'); const session = useSession(); const q = useQuery({ queryKey: ['gl', 'ic', id], queryFn: () => ic.get(id), retry: false }); const { error, note, setNote, busy, run } = useGlRunner(); const dl = useDownload(); const [asking, setAsking] = useState(null); usePageTitle(t('ic.title'));
   const g = guardPage(q, t('ic.title'), 'fin.transaction.view', { testid: 'ic-missing', title: t('ix.missing'), body: t('ix.missingBody'), to: '/finance/inter-company', back: t('ic.back') });
-  if (g) return <section aria-label={t('ic.title')} className="fin-masters">{g}</section>;
+  if (g) return <section aria-label={t('ic.title')} className="fin-masters fin-view">{g}</section>;
   const x = q.data; const c = x.can;
   // the questions of the actions: deleting a draft is confirmed; dropping and reversing say why
   const ASK = {
@@ -64,7 +64,7 @@ function Txn({ id }) {
   };
   const ask = asking ? ASK[asking] : null;
   const opener = (k, label, testid) => <button type="button" className="btn" disabled={busy || Boolean(asking)} aria-expanded={asking === k} onClick={() => setAsking(k)} data-testid={testid}>{label}</button>;
-  return (<section aria-labelledby="ict-h" data-testid="ic-txn" data-state={x.state} data-status={x.status} className="fin-masters">
+  return (<section aria-labelledby="ict-h" data-testid="ic-txn" data-state={x.state} data-status={x.status} className="fin-masters fin-view">
     <PageHeader id="ict-h" title={`${x.docNo} · ${t(`ic.type.${x.type}`)}`} subtitle={`${x.from} → ${x.to} · ${x.date}`} meta={<StatusBadge status={JN_TONE[x.status] ?? 'CANCELLED'} label={t(`ic.state.${x.state}`)} />} />
     <p><Link to="/finance/inter-company">{t('ic.back')}</Link></p><GlError error={asking ? null : error} />{note && <p className="mdm-banner" role="status">{note}</p>}
     <KpiRow label={t('ic.title')}><KpiTile label={t('ic.amount')} value={money(x.amount)} amount={x.amount} kind="money" valueTestid="ic-amount" /><KpiTile label={t('ic.status')} value={t(`ic.st.${x.status}`)} /></KpiRow>
@@ -108,7 +108,7 @@ function NewTxn({ t, rels, onClose, onSaved }) {
         <Field label={t('ic.yourAccount')} name="accountId" error={error}><select name="accountId" value={f.accountId} onChange={set('accountId')} disabled={oq.isPending} aria-busy={oq.isPending || undefined} data-testid="ic-new-account"><option value="">{t('ic.choose')}</option>{(oq.data?.accounts ?? []).filter((a) => !a.control).map((a) => <option key={a.id} value={a.id}>{a.code} {a.name}</option>)}</select></Field>
         <Field label={t('ic.description')} name="description" error={error}><input name="description" value={f.description} maxLength={500} onChange={set('description')} data-testid="ic-new-desc" /></Field>
       </div></>}
-    <div className="actions-row">{active.length > 0 && <button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="ic-new-save">{busy ? t('ix.saving') : t('ic.save')}</button>}<button type="button" className="btn" onClick={() => { onClose(); back(); }} data-testid="ic-new-close">{tf('masters.notNow')}</button></div>
+    <div className="actions-row ff-actionbar">{active.length > 0 && <button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="ic-new-save">{busy ? t('ix.saving') : t('ic.save')}</button>}<button type="button" className="btn" onClick={() => { onClose(); back(); }} data-testid="ic-new-close">{tf('masters.notNow')}</button></div>
   </form>);
 }
 
@@ -126,7 +126,7 @@ function Relationships({ t, q, configure, onNote }) {
       <div className="form-grid"><Field label={t('ic.companyId')} name="counterpartCompanyId" error={error} hint={t('ix.u.companyId')}><input name="counterpartCompanyId" inputMode="numeric" value={f.counterpartCompanyId} onChange={set('counterpartCompanyId')} data-testid="ic-rel-company" /></Field>
         <Field label={t('ic.relType')} name="type" error={error}><select name="type" value={f.type} onChange={set('type')} data-testid="ic-rel-type">{REL_TYPES.map((k) => <option key={k} value={k}>{t(`ic.rel.${k}`)}</option>)}</select></Field>
         <Field label={t('ic.holding')} name="holdingPct" error={error} hint={t('ix.u.holding')}><input name="holdingPct" inputMode="decimal" value={f.holdingPct} onChange={set('holdingPct')} data-testid="ic-rel-holding" /></Field></div>
-      <div className="actions-row"><button type="submit" className="btn" disabled={busy} aria-busy={busy || undefined} data-testid="ic-rel-save">{t('ic.save')}</button></div></form>}
+      <div className="actions-row ff-actionbar"><button type="submit" className="btn" disabled={busy} aria-busy={busy || undefined} data-testid="ic-rel-save">{t('ic.save')}</button></div></form>}
   </div>);
 }
 
@@ -137,8 +137,8 @@ function IcList({ sp }) {
   const [newOpen, setNewOpen] = useState(false);
   // the rows of the last direction stay while the next one loads, so the tab keeps the focus
   const q = useQuery({ queryKey: ['gl', 'ic-list', side], queryFn: () => ic.list({ side, pageSize: 25 }), retry: false, placeholderData: (prev) => prev }); const rq = useQuery({ queryKey: ['gl', 'ic-rels'], queryFn: ic.relationships, retry: false });
-  const g = q.data === undefined ? guardPage(q, t('ic.title'), 'fin.transaction.view') : null; if (g) return <section aria-label={t('ic.title')} className="fin-masters">{g}</section>;
-  return (<section aria-labelledby="ic-h" data-testid="ic-page" className="fin-masters"><PageHeader id="ic-h" title={t('ic.title')} subtitle={t('ic.intro')} meta={<span className="actions-row"><Link to="/finance/ic-reconciliation">{t('icr.title')}</Link>{may('fin.consolidation.view') && <Link to="/finance/consolidation">{t('con.title')}</Link>}</span>} />
+  const g = q.data === undefined ? guardPage(q, t('ic.title'), 'fin.transaction.view') : null; if (g) return <section aria-label={t('ic.title')} className="fin-masters fin-view">{g}</section>;
+  return (<section aria-labelledby="ic-h" data-testid="ic-page" className="fin-masters fin-view"><PageHeader id="ic-h" title={t('ic.title')} subtitle={t('ic.intro')} meta={<span className="actions-row"><Link to="/finance/ic-reconciliation">{t('icr.title')}</Link>{may('fin.consolidation.view') && <Link to="/finance/consolidation">{t('con.title')}</Link>}</span>} />
     {note && <p className="mdm-banner" role="status">{note}</p>}
     {may('fin.transaction.create') && <button type="button" className="btn btn-primary ic-new" aria-expanded={newOpen} onClick={() => setNewOpen(!newOpen)} data-testid="ic-new-btn">{t('ic.new')}</button>}
     {newOpen && rq.data && <NewTxn t={t} rels={rq.data} onClose={() => setNewOpen(false)} onSaved={(nid) => navigateTo(`/finance/inter-company?id=${nid}`)} />}
@@ -169,7 +169,7 @@ export function IcReconciliationPage() {
   const { typed, setTyped, valid, value: asOf } = useKept(sp, 'asOf', istToday, asOfOk);
   const q = useQuery({ queryKey: ['gl', 'icr', asOf], queryFn: () => ic.reconciliation({ asOf }), retry: false, placeholderData: (prev) => prev }); const x = q.data;
   const g = x === undefined ? guardPage(q, t('icr.title'), 'fin.transaction.view') : null;
-  return (<section aria-labelledby="icr-h" data-testid="icr-page" className="fin-masters"><PageHeader id="icr-h" title={t('icr.title')} subtitle={t('icr.intro')} meta={<span className="actions-row"><Link to="/finance/inter-company">{t('ic.title')}</Link>{may('fin.consolidation.view') && <Link to="/finance/consolidation">{t('con.title')}</Link>}</span>} />
+  return (<section aria-labelledby="icr-h" data-testid="icr-page" className="fin-masters fin-view"><PageHeader id="icr-h" title={t('icr.title')} subtitle={t('icr.intro')} meta={<span className="actions-row"><Link to="/finance/inter-company">{t('ic.title')}</Link>{may('fin.consolidation.view') && <Link to="/finance/consolidation">{t('con.title')}</Link>}</span>} />
     <div className="form-grid"><Field label={t('icr.asOf')} name="asOf" error={valid ? null : { fields: { asOf: t('iy.v.asOf') } }} hint={t('iy.u.asOf')}><input type="date" name="asOf" value={typed} max={istToday()} onChange={(e) => setTyped(e.target.value)} data-testid="icr-asof" /></Field></div>
     {g ?? <div aria-busy={q.isFetching || undefined}>
       <p className="muted small" role="status" data-testid="icr-scope">{t('iy.scope', { asOf: x.asOf, pairs: x.pairs.length, strays: x.strays.length, open: x.open.length })}</p>
@@ -200,7 +200,7 @@ export function ConsolidationPage() {
   const save = () => run(() => ic.run({ period, basis })).then((r) => r && setNote(t('iy.saved', { doc: r.docNo })));
   const finalise = (r) => run(() => ic.finalise(r.id), t('iy.finalised', { doc: r.docNo })).then((done) => { if (done) setAsking(null); else rq.refetch(); });
   const lines = (rows) => rows.map((r) => <li key={r.code} className="fin-row"><span className="gst-card-head"><span>{r.label}</span><span className="num"><Neg v={r.amount} t={t}>{money(r.amount)}</Neg></span></span>{r.byCompany.length > 0 && <span className="muted small">{r.byCompany.map((b) => `${b.company}: ${money(b.amount)}`).join(' · ')}</span>}</li>);
-  return (<section aria-labelledby="con-h" data-testid="con-page" className="fin-masters"><PageHeader id="con-h" title={t('con.title')} subtitle={t('con.intro')} meta={may('fin.transaction.view') ? <Link to="/finance/ic-reconciliation">{t('icr.title')}</Link> : null} />
+  return (<section aria-labelledby="con-h" data-testid="con-page" className="fin-masters fin-view"><PageHeader id="con-h" title={t('con.title')} subtitle={t('con.intro')} meta={may('fin.transaction.view') ? <Link to="/finance/ic-reconciliation">{t('icr.title')}</Link> : null} />
     {!asking && <GlError error={error} />}{note && <p className="mdm-banner" role="status" data-testid="con-note">{note}</p>}
     <div className="form-grid"><Field label={t('con.month')} name="period" error={valid ? null : { fields: { period: t('iy.v.month') } }} hint={t('iy.u.month')}><input type="month" name="period" value={typed} max={istToday().slice(0, 7)} onChange={(e) => setTyped(e.target.value)} data-testid="con-period" /></Field>
       <Field label={t('con.basis')} name="basis" error={null} hint={t('iy.u.basis')}><select name="basis" value={basis} onChange={(e) => setBasis(e.target.value)} data-testid="con-basis">{BASES.map((b) => <option key={b} value={b}>{t(`con.b.${b}`)}</option>)}</select></Field></div>
@@ -240,7 +240,7 @@ function AddPartner({ t, tf, projectId, own }) {
     <FormErrors error={error} labels={{ partnerName: t('jv.partner'), sharePct: t('jv.share') }} testid="jv-add-errors" />
     <div className="form-grid"><Field label={t('jv.partner')} name="partnerName" error={error} hint={t('jy.u.partner')}><input name="partnerName" maxLength={200} value={f.partnerName} onChange={set('partnerName')} data-testid="jv-partner" /></Field>
       <Field label={t('jv.share')} name="sharePct" error={error} hint={t('jy.u.share', { own })}><input name="sharePct" inputMode="decimal" value={f.sharePct} onChange={set('sharePct')} data-testid="jv-share" /></Field></div>
-    <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="jv-save">{busy ? t('ix.saving') : t('ic.save')}</button></div>
+    <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="jv-save">{busy ? t('ix.saving') : t('ic.save')}</button></div>
   </form>);
 }
 
@@ -253,7 +253,7 @@ export function JvStatementPage() {
   const missing = { testid: 'jv-missing', title: t('jy.missing'), body: t('jy.missingBody'), action: <button type="button" className="btn" onClick={() => p.setTyped('')}>{t('jy.pickAnother')}</button> };
   const body = !projectId ? <EmptyState compact title={t('jv.choose')} message={t('jv.chooseBody')} /> : x === undefined ? (range ? guardPage(q, t('jv.title'), 'fin.jv.view', missing) : <span />) : null;
   const toError = !to.valid ? t('jy.v.date') : !range ? t('jy.v.range') : null;
-  return (<section aria-labelledby="jv-h" data-testid="jv-page" className="fin-masters"><PageHeader id="jv-h" title={t('jv.title')} subtitle={t('jv.intro')} />
+  return (<section aria-labelledby="jv-h" data-testid="jv-page" className="fin-masters fin-view"><PageHeader id="jv-h" title={t('jv.title')} subtitle={t('jv.intro')} />
     <div className="form-grid"><Field label={t('jv.project')} name="projectId" error={null}><select name="projectId" value={p.typed} onChange={(e) => p.setTyped(e.target.value)} data-testid="jv-project"><option value="">{t('ic.choose')}</option>{(oq.data?.projects ?? []).map((o) => <option key={o.id} value={o.id}>{o.code} {o.name}</option>)}</select></Field>
       <Field label={t('jv.from')} name="from" error={fr.valid ? null : { fields: { from: t('jy.v.date') } }} hint={t('jy.u.from')}><input type="date" name="from" value={fr.typed} onChange={(e) => fr.setTyped(e.target.value)} data-testid="jv-from" /></Field>
       <Field label={t('jv.to')} name="to" error={toError ? { fields: { to: toError } } : null}><input type="date" name="to" value={to.typed} onChange={(e) => to.setTyped(e.target.value)} data-testid="jv-to" /></Field></div>

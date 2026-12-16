@@ -9,9 +9,21 @@ import { DIM_KEYS, DIM_LIST, DIM_RULE, gl, money } from './api.js';
 import { useGlRunner } from './JournalsPage.jsx';
 import { FormErrors, check } from './masterParts.jsx';
 
+// Browsers can scroll an input into the viewport underneath the sticky
+// totals. Recheck after the amount and balance text have settled.
+function revealEntryField({ target, currentTarget }) {
+  if (!target.matches('input, select, textarea') || !window.matchMedia('(width < 600px)').matches) return;
+  requestAnimationFrame(() => {
+    if (target !== document.activeElement) return;
+    const bar = currentTarget.querySelector('.ff-actionbar');
+    if (bar && target.getBoundingClientRect().bottom > bar.getBoundingClientRect().top) {
+      target.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+  });
+}
+
 // Part 23.01, page "Manual Journal": the header (type, date, kind, narration), the lines in debit or credit with the dimensions each account asks for (its 06.05 rules:
 // needed, open or not allowed), the totals live at the bottom and the server's own check of the lines as they are typed; Save draft or Save and send for approval.
-const big = { minHeight: 'var(--erp-target-large)', fontSize: '1rem' };
 export const blank = () => ({ accountId: '', debit: '', credit: '', narration: '', ...Object.fromEntries(DIM_KEYS.map((k) => [k, ''])) });
 const today = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 export const toPaise = (v) => (v === '' || v == null || Number.isNaN(Number(v)) ? 0 : Math.round(Number(v) * 100));
@@ -44,15 +56,15 @@ export function LineEditor({ i, line, set, remove, opt, errors, canRemove, openi
       <legend>{t('jn.line', { n: i + 1 })}</legend>
       <div className="form-grid">
         <Field label={t('jn.account')} name={nm('accountId')} error={E}>
-          <select name={nm('accountId')} value={line.accountId} onChange={up('accountId')} style={big} data-testid={`gl-account-${i + 1}`}><option value="">{t('jn.pickAccount')}</option>
+          <select className="fin-control" name={nm('accountId')} value={line.accountId} onChange={up('accountId')} data-testid={`gl-account-${i + 1}`}><option value="">{t('jn.pickAccount')}</option>
             {opt.accounts.map((x) => <option key={x.id} value={x.id} disabled={!x.manual && !opening}>{x.code} {x.name}{x.control ? ` — ${t('jn.control')}` : !x.manual ? ` — ${t('jn.noManual')}` : ''}</option>)}</select></Field>
-        <Field label={t('jn.debit')} name={nm('debit')} error={E}><input name={nm('debit')} inputMode="decimal" value={line.debit} onChange={up('debit')} style={big} data-testid={`gl-debit-${i + 1}`} /></Field>
-        <Field label={t('jn.credit')} name={nm('credit')} error={E}><input name={nm('credit')} inputMode="decimal" value={line.credit} onChange={up('credit')} style={big} data-testid={`gl-credit-${i + 1}`} /></Field>
+        <Field label={t('jn.debit')} name={nm('debit')} error={E}><input className="fin-control" name={nm('debit')} inputMode="decimal" value={line.debit} onChange={up('debit')} data-testid={`gl-debit-${i + 1}`} /></Field>
+        <Field label={t('jn.credit')} name={nm('credit')} error={E}><input className="fin-control" name={nm('credit')} inputMode="decimal" value={line.credit} onChange={up('credit')} data-testid={`gl-credit-${i + 1}`} /></Field>
         {shown.map((k) => (
           <Field key={k} label={`${t(`dim.${k}`)}${DIM_RULE[k] && rules[DIM_RULE[k]] === 'MANDATORY' ? ` (${t('jn.mandatory')})` : ''}`} name={nm(k)} error={E}>
-            <select name={nm(k)} value={line[k]} onChange={up(k)} style={big} data-testid={`gl-${k}-${i + 1}`}><option value="">{t('common.none')}</option>{choices(k).map((o) => <option key={o.id} value={o.id}>{o.code ? `${o.code} ` : ''}{o.name ?? ''}</option>)}</select></Field>
+            <select className="fin-control" name={nm(k)} value={line[k]} onChange={up(k)} data-testid={`gl-${k}-${i + 1}`}><option value="">{t('common.none')}</option>{choices(k).map((o) => <option key={o.id} value={o.id}>{o.code ? `${o.code} ` : ''}{o.name ?? ''}</option>)}</select></Field>
         ))}
-        <Field label={t('jn.lineNarration')} name={nm('narration')} error={E}><input name={nm('narration')} value={line.narration} onChange={up('narration')} style={big} maxLength={300} /></Field>
+        <Field label={t('jn.lineNarration')} name={nm('narration')} error={E}><input className="fin-control" name={nm('narration')} value={line.narration} onChange={up('narration')} maxLength={300} /></Field>
       </div>
       {canRemove && <div className="actions-row"><button type="button" className="btn" onClick={remove} aria-label={t('jn.removeLine', { n: i + 1 })} data-testid={`gl-remove-${i + 1}`}>{t('jn.removeLine', { n: i + 1 })}</button></div>}
     </fieldset>
@@ -75,11 +87,11 @@ export default function JournalEntryPage() {
   const live = useQuery({ queryKey: ['gl', 'check', JSON.stringify(body)], queryFn: () => gl.check(body), enabled: body.lines.length >= 2, retry: false, placeholderData: (p) => p });
   if (opt.error?.status === 403 || existing.error?.status === 403) return <NoPermission what={t('jn.entry')} permission="fin.journal.create" />;
   // P642: a journal that does not exist, or that is no longer a draft, says so and opens the journal (it was a refusal of a permission the person may hold)
-  if (existing.error?.status === 404) return <section className="fin-masters" data-testid="gl-entry-missing"><EmptyState title={t('gl.missing')} message={t('gl.missingBody')} action={<Link className="btn" to="/finance/journals">{t('jn.title')}</Link>} /></section>;
+  if (existing.error?.status === 404) return <section className="fin-masters fin-view" data-testid="gl-entry-missing"><EmptyState title={t('gl.missing')} message={t('gl.missingBody')} action={<Link className="btn" to="/finance/journals">{t('jn.title')}</Link>} /></section>;
   if (opt.isError) return <ErrorState error={opt.error} onRetry={opt.refetch} />;
   if (id && existing.isError) return <ErrorState error={existing.error} onRetry={existing.refetch} />;
   if (opt.isPending || (id && existing.isPending) || !h) return <Skeleton label={t('jn.entry')} rows={6} />;
-  if (id && existing.data && !existing.data.can.edit) return <section className="fin-masters" data-testid="gl-entry-locked"><EmptyState title={t('gl.locked')} message={t('gl.lockedBody')} action={<Link className="btn" to={`/finance/journals?id=${id}`}>{t('gl.openJournal', { doc: existing.data.docNo })}</Link>} /></section>;
+  if (id && existing.data && !existing.data.can.edit) return <section className="fin-masters fin-view" data-testid="gl-entry-locked"><EmptyState title={t('gl.locked')} message={t('gl.lockedBody')} action={<Link className="btn" to={`/finance/journals?id=${id}`}>{t('gl.openJournal', { doc: existing.data.docNo })}</Link>} /></section>;
   const o = opt.data; const fields = { ...Object.fromEntries((live.data?.problems ?? []).map((p) => [p.field, p.message])), ...(error?.fields ?? {}) }; const E = { fields };
   // a version conflict: the journal is read again and only its version taken; every value typed stays
   const reload = async () => { const r = await existing.refetch(); if (r.data) { setH((v) => ({ ...v, version: r.data.version })); setError(null); } };
@@ -102,28 +114,28 @@ export default function JournalEntryPage() {
   };
   const setLine = (i) => (l) => setLines(lines.map((x, k) => (k === i ? l : x)));
   return (
-    <section className="fin-masters" aria-labelledby="je-h" data-testid="gl-entry">
+    <section className="fin-masters fin-view" aria-labelledby="je-h" data-testid="gl-entry">
       <PageHeader id="je-h" title={id ? `${t('jn.entry')} · ${existing.data?.docNo ?? ''}` : t('jn.entry')} subtitle={t('jn.entryIntro')} meta={<Link to="/finance/journals">{t('jn.title')}</Link>} />
-      <form onSubmit={(e) => { e.preventDefault(); save(false); }} noValidate aria-labelledby="je-h">
+      <form onFocusCapture={revealEntryField} onInput={revealEntryField} onSubmit={(e) => { e.preventDefault(); save(false); }} noValidate aria-labelledby="je-h">
         <FormErrors error={error?.form || error?.fields ? { ...error, form: `${error.form ?? ''}${error.correlationId ? ` (${error.correlationId})` : ''}` } : null} labels={labels} testid="gl-entry-errors"
           action={error?.status === 409 && id ? <button type="button" className="btn" onClick={reload} data-testid="gl-entry-reload">{t('masters.reload')}</button> : null} />
         <div className="mdm-panel form-grid">
-          <Field label={t('jn.kind')} name="kind" error={E}><select name="kind" value={h.kind} onChange={(e) => setH({ ...h, kind: e.target.value, voucherType: e.target.value === 'OPENING' ? 'OB' : (h.voucherType === 'OB' ? 'JV' : h.voucherType) })} style={big} disabled={Boolean(id)} data-testid="gl-kind">{o.kinds.map((k) => <option key={k.code} value={k.code}>{t(`kind.${k.code}`)}</option>)}</select></Field>
-          <Field label={t('jn.type')} name="voucherType" error={E}><select name="voucherType" value={h.voucherType} onChange={(e) => setH({ ...h, voucherType: e.target.value })} style={big} disabled={h.kind === 'OPENING'} data-testid="gl-type">{o.voucherTypes.filter((v) => (h.kind === 'OPENING' ? v.code === 'OB' : v.code !== 'OB')).map((v) => <option key={v.code} value={v.code}>{t(`vt.${v.code}`)}</option>)}</select></Field>
-          <Field label={t('jn.date')} name="voucherDate" error={E}><input name="voucherDate" type="date" value={h.voucherDate} onChange={(e) => setH({ ...h, voucherDate: e.target.value })} style={big} data-testid="gl-date" /></Field>
-          {h.kind === 'ACCRUAL' && <Field label={t('jn.autoReverse')} name="autoReverseOn" error={E}><input name="autoReverseOn" type="date" value={h.autoReverseOn} onChange={(e) => setH({ ...h, autoReverseOn: e.target.value })} style={big} data-testid="gl-auto-reverse" /></Field>}
-          <Field label={t('jn.narration')} name="narration" error={E}><input name="narration" value={h.narration} onChange={(e) => setH({ ...h, narration: e.target.value })} style={big} maxLength={500} data-testid="gl-narration" /></Field>
+          <Field label={t('jn.kind')} name="kind" error={E}><select className="fin-control" name="kind" value={h.kind} onChange={(e) => setH({ ...h, kind: e.target.value, voucherType: e.target.value === 'OPENING' ? 'OB' : (h.voucherType === 'OB' ? 'JV' : h.voucherType) })} disabled={Boolean(id)} data-testid="gl-kind">{o.kinds.map((k) => <option key={k.code} value={k.code}>{t(`kind.${k.code}`)}</option>)}</select></Field>
+          <Field label={t('jn.type')} name="voucherType" error={E}><select className="fin-control" name="voucherType" value={h.voucherType} onChange={(e) => setH({ ...h, voucherType: e.target.value })} disabled={h.kind === 'OPENING'} data-testid="gl-type">{o.voucherTypes.filter((v) => (h.kind === 'OPENING' ? v.code === 'OB' : v.code !== 'OB')).map((v) => <option key={v.code} value={v.code}>{t(`vt.${v.code}`)}</option>)}</select></Field>
+          <Field label={t('jn.date')} name="voucherDate" error={E}><input className="fin-control" name="voucherDate" type="date" value={h.voucherDate} onChange={(e) => setH({ ...h, voucherDate: e.target.value })} data-testid="gl-date" /></Field>
+          {h.kind === 'ACCRUAL' && <Field label={t('jn.autoReverse')} name="autoReverseOn" error={E}><input className="fin-control" name="autoReverseOn" type="date" value={h.autoReverseOn} onChange={(e) => setH({ ...h, autoReverseOn: e.target.value })} data-testid="gl-auto-reverse" /></Field>}
+          <Field label={t('jn.narration')} name="narration" error={E}><input className="fin-control" name="narration" value={h.narration} onChange={(e) => setH({ ...h, narration: e.target.value })} maxLength={500} data-testid="gl-narration" /></Field>
         </div>
         <p className="muted">{t('jn.cfoNote', { limit: new Intl.NumberFormat('en-IN').format(o.cfoLimit) })}</p>
         {lines.map((l, i) => <LineEditor key={i} i={i} line={l} set={setLine(i)} remove={() => setLines(lines.filter((_, k) => k !== i))} opt={o} errors={fields} canRemove={lines.length > 2} opening={h.kind === 'OPENING'} />)}
-        <div className="actions-row"><button type="button" className="btn" style={big} onClick={() => setLines([...lines, blank()])} data-testid="gl-add-line">{t('jn.addLine')}</button></div>
+        <div className="actions-row"><button type="button" className="btn fin-control" onClick={() => setLines([...lines, blank()])} data-testid="gl-add-line">{t('jn.addLine')}</button></div>
         {fields.lines && <p className="field-error" id="lines" tabIndex={-1} data-testid="gl-lines-error">{fields.lines}</p>}
         <div className="ff-actionbar" data-testid="gl-totals">
           <span>{t('jn.debit')} <strong data-testid="gl-total-debit">{money(dr / 100)}</strong></span>
           <span>{t('jn.credit')} <strong data-testid="gl-total-credit">{money(cr / 100)}</strong></span>
           <span data-testid="gl-balance-state" data-balanced={dr === cr && dr > 0 ? 'yes' : 'no'}>{dr === cr && dr > 0 ? t('jn.balanced') : `${t('jn.notBalanced')} · ${t('jn.difference')} ${money(Math.abs(dr - cr) / 100)}`}</span>
-          <button type="submit" className="btn" style={big} disabled={busy} aria-busy={saving === 'draft' || undefined} data-testid="gl-save">{saving === 'draft' ? t('gl.saving') : t('jn.saveDraft')}</button>
-          <button type="button" className="btn btn-primary" style={big} disabled={busy || dr !== cr || dr === 0} aria-busy={saving === 'submit' || undefined} onClick={() => save(true)} data-testid="gl-save-submit">{saving === 'submit' ? t('gl.saving') : t('jn.saveSubmit')}</button>
+          <button type="submit" className="btn fin-control" disabled={busy} aria-busy={saving === 'draft' || undefined} data-testid="gl-save">{saving === 'draft' ? t('gl.saving') : t('jn.saveDraft')}</button>
+          <button type="button" className="btn btn-primary fin-control" disabled={busy || dr !== cr || dr === 0} aria-busy={saving === 'submit' || undefined} onClick={() => save(true)} data-testid="gl-save-submit">{saving === 'submit' ? t('gl.saving') : t('jn.saveSubmit')}</button>
         </div>
       </form>
     </section>

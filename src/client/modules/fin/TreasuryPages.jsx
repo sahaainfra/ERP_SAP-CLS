@@ -45,7 +45,7 @@ function Adjust({ x, t, onDone }) {
       <Field label={t('cf.date')} name="date" error={error} hint={t('tx.u.week', { from: x.weekStart, to: last })}><input name="date" type="date" min={x.weekStart} max={last} value={f.date} onChange={set('date')} data-testid="cf-adj-date" /></Field>
       <Field label={t('cf.amount')} name="amount" error={error} hint={t('tx.u.rupees')}><input name="amount" inputMode="decimal" value={f.amount} onChange={set('amount')} data-testid="cf-adj-amount" /></Field>
       <Field label={t('cf.reason')} name="reason" error={error}><input name="reason" value={f.reason} onChange={set('reason')} maxLength={500} data-testid="cf-adj-reason" /></Field></div>
-    <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="cf-adj-save">{t('cf.addAdjustment')}</button></div></form>);
+    <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="cf-adj-save">{t('cf.addAdjustment')}</button></div></form>);
 }
 
 function Forecast({ id }) {
@@ -54,9 +54,9 @@ function Forecast({ id }) {
   const [tab, setTabRaw] = useState(['weeks', 'lines', 'sources', 'history'].includes(sp.get('view')) ? sp.get('view') : 'weeks'); const [week, setWeekRaw] = useState(ISO.test(sp.get('week') ?? '') ? sp.get('week') : null);
   const setTab = (k) => { setTabRaw(k); keepInAddress({ view: k === 'weeks' ? '' : k }); }; const setWeek = (w) => { setWeekRaw(w); keepInAddress({ week: w ?? '' }); };
   const q = useQuery({ queryKey: ['gl', 'cf', id, scenario], queryFn: () => cf.get(id, { scenario }), retry: false }); const { error, setError, note, setNote, busy, run } = useGlRunner(); const [removing, setRemoving] = useState(null); const dl = useDownload();
-  const g = guardOf(q, t('cf.forecast'), 'fin.cash_forecast.view', { testid: 'cf-missing', title: t('tx.missing'), body: t('tx.missingBody'), to: '/finance/treasury', back: t('cf.back') }); if (g) return <section aria-labelledby="cf-h" className="fin-masters">{g}</section>; const x = q.data; const c = x.can;
+  const g = guardOf(q, t('cf.forecast'), 'fin.cash_forecast.view', { testid: 'cf-missing', title: t('tx.missing'), body: t('tx.missingBody'), to: '/finance/treasury', back: t('cf.back') }); if (g) return <section aria-labelledby="cf-h" className="fin-masters fin-view">{g}</section>; const x = q.data; const c = x.can;
   const lines = week ? x.lines.filter((l) => l.week === week) : x.lines;
-  return (<section aria-labelledby="cf-h" data-testid="cf-forecast" data-status={x.status} className="fin-masters">
+  return (<section aria-labelledby="cf-h" data-testid="cf-forecast" data-status={x.status} className="fin-masters fin-view">
     <PageHeader id="cf-h" title={`${x.docNo} · ${t('cf.weekOf', { week: x.weekStart })}`} subtitle={t('cf.weeksN', { n: x.weeks })} meta={<StatusBadge status={JN_TONE[x.status] ?? 'CANCELLED'} label={t(`cf.st.${x.status}`)} />} />
     <p><Link to="/finance/treasury">{t('cf.back')}</Link></p>
     {!removing && <FormErrors error={error} testid="cf-errors" />}{note && <p className="mdm-banner" role="status" data-testid="cf-note">{note}</p>}
@@ -115,7 +115,7 @@ function FacilityForm({ t, onClose, onSaved }) {
       <Field label={t('cf.utilised')} name="utilised" error={error} hint={t('tx.u.rupees')}><input name="utilised" inputMode="decimal" value={f.utilised} onChange={set('utilised')} /></Field>
       {f.limitType === 'TERM_LOAN' && <><Field label={t('cf.emi')} name="emi" error={error} hint={t('tx.u.rupees')}><input name="emi" inputMode="decimal" value={f.emi} onChange={set('emi')} /></Field><Field label={t('cf.emiDay')} name="emiDay" error={error} hint={t('tx.u.emiDay')}><input name="emiDay" inputMode="numeric" value={f.emiDay} onChange={set('emiDay')} /></Field></>}
     </div>
-    <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="tr-facility-save">{t('cf.save')}</button><button type="button" className="btn" onClick={() => { onClose(); back(); }} data-testid="tr-facility-close">{tf('masters.notNow')}</button></div></form>);
+    <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="tr-facility-save">{t('cf.save')}</button><button type="button" className="btn" onClick={() => { onClose(); back(); }} data-testid="tr-facility-close">{tf('masters.notNow')}</button></div></form>);
 }
 
 function Priorities({ t, manage }) {
@@ -135,7 +135,7 @@ function Priorities({ t, manage }) {
       {removing === c.id && <AskPanel title={`${t('cf.remove')} · ${c.partner}`} question={t('tx.uncriticalQ')} needReason reasonLabel={t('cf.reason')} reasonError={t('cf.sayWhy')} confirm={t('cf.remove')} busy={busy} serverError={error} onClose={() => setRemoving(null)} onConfirm={({ reason }) => run(() => cf.uncritical(c.id, reason), t('cf.removed')).then((r) => { if (r) { setRemoving(null); q.refetch(); } })} testid="cf-ask" />}</li>)}</ul>}
     {manage && <form onSubmit={mark} noValidate data-testid="cf-critical-form"><div className="form-grid"><Field label={t('cf.supplier')} name="partnerId" error={error}><select name="partnerId" value={f.partnerId} onChange={(e) => setF({ ...f, partnerId: e.target.value })} data-testid="cf-critical-partner"><option value="">{t('cf.choose')}</option>{(oq.data?.partners ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>
       <Field label={t('cf.reason')} name="reason" error={error}><input name="reason" value={f.reason} onChange={(e) => setF({ ...f, reason: e.target.value })} maxLength={300} data-testid="cf-critical-reason" /></Field></div>
-      <div className="actions-row"><button type="submit" className="btn" disabled={busy} aria-busy={busy || undefined} data-testid="cf-critical-go">{t('cf.markCritical')}</button></div></form>}
+      <div className="actions-row ff-actionbar"><button type="submit" className="btn" disabled={busy} aria-busy={busy || undefined} data-testid="cf-critical-go">{t('cf.markCritical')}</button></div></form>}
   </div>);
 }
 
@@ -146,9 +146,9 @@ export function TreasuryPage() {
   const { error, note, setNote, busy, run } = useGlRunner();
   const q = useQuery({ queryKey: ['gl', 'treasury'], queryFn: cf.treasury, retry: false, enabled: !fid }); const lq = useQuery({ queryKey: ['gl', 'cf-list'], queryFn: () => cf.list({ pageSize: 25 }), retry: false, enabled: !fid && tab === 'forecasts' });
   if (fid) return <Forecast key={fid} id={fid} />;
-  const g = guardOf(q, t('cf.title'), 'fin.cash_forecast.view'); if (g) return <section aria-labelledby="tr-h" className="fin-masters">{g}</section>; const x = q.data;
+  const g = guardOf(q, t('cf.title'), 'fin.cash_forecast.view'); if (g) return <section aria-labelledby="tr-h" className="fin-masters fin-view">{g}</section>; const x = q.data;
   const create = () => run(() => cf.create({ weekStart: istToday() }), t('cf.created')).then((r) => r && navigateTo(`/finance/treasury?forecast=${r.id}`));
-  return (<section aria-labelledby="tr-h" data-testid="treasury-page" className="fin-masters"><PageHeader id="tr-h" title={t('cf.title')} subtitle={t('cf.intro', { date: x.date })} meta={can(session.data, 'fin.cash_curve.view') ? <Link to="/finance/cash-reports">{t('cr.title')}</Link> : null} />
+  return (<section aria-labelledby="tr-h" data-testid="treasury-page" className="fin-masters fin-view"><PageHeader id="tr-h" title={t('cf.title')} subtitle={t('cf.intro', { date: x.date })} meta={can(session.data, 'fin.cash_curve.view') ? <Link to="/finance/cash-reports">{t('cr.title')}</Link> : null} />
     <FormErrors error={error} testid="tr-errors" />{note && <p className="mdm-banner" role="status" data-testid="tr-note">{note}</p>}
     <KpiRow label={t('cf.position')}><KpiTile label={t('cf.balance')} value={money(x.totals.balance)} amount={x.totals.balance} kind="money" valueTestid="tr-balance" /><KpiTile label={t('cf.available')} value={money(x.totals.available)} amount={x.totals.available} kind="money" valueTestid="tr-available" /><KpiTile label={t('cf.blocked')} value={money(x.totals.blocked)} amount={x.totals.blocked} kind="money" /><KpiTile label={t('cf.odUsed')} value={`${money(x.totals.odUsed)} / ${money(x.totals.odLimit)}`} /></KpiRow>
     {x.forecast ? <div className="mdm-panel" data-testid="tr-forecast"><div className="gst-card-head"><strong>{t('cf.published')}: <Link to={`/finance/treasury?forecast=${x.forecast.id}`}>{x.forecast.docNo}</Link> · {t('cf.weekOf', { week: x.forecast.weekStart })}</strong><span className="num">{t('cf.closing')} {money(x.forecast.closing)} · {t('cf.lowest')} <Neg v={x.forecast.lowest} t={t}>{money(x.forecast.lowest)}</Neg> ({x.forecast.lowestWeek})</span></div></div>
@@ -196,7 +196,7 @@ export function CashReportsPage() {
   const tabs = [['curve', t('cr.curve')], ...(can(session.data, 'fin.cash_forecast.view') ? [['variance', t('cr.variance')]] : [])];
   const [want, setWant] = useState(sp.get('tab') ?? ''); const tab = tabs.some(([k]) => k === want) ? want : 'curve';
   const setTab = (k) => { setWant(k); keepInAddress({ tab: k === 'curve' ? '' : k, projectId: k === 'curve' ? sp.get('projectId') ?? '' : '' }); };
-  return (<section aria-labelledby="cr-h" data-testid="cash-reports-page" className="fin-masters"><PageHeader id="cr-h" title={t('cr.title')} subtitle={t('cr.intro')} meta={can(session.data, 'fin.cash_forecast.view') ? <Link to="/finance/treasury">{t('cf.title')}</Link> : null} />
+  return (<section aria-labelledby="cr-h" data-testid="cash-reports-page" className="fin-masters fin-view"><PageHeader id="cr-h" title={t('cr.title')} subtitle={t('cr.intro')} meta={can(session.data, 'fin.cash_forecast.view') ? <Link to="/finance/treasury">{t('cf.title')}</Link> : null} />
     {tabs.length > 1 && <Tabs tabs={tabs} tab={tab} setTab={setTab} label={t('cr.title')} prefix="cr-tab" />}
     <div role="tabpanel" id="cr-tab-panel" aria-labelledby={`cr-tab-${tab}`}>{tab === 'curve' ? <Curve t={t} /> : <Variance t={t} />}</div></section>);
 }

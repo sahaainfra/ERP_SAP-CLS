@@ -1,3 +1,5 @@
+import Truncate from '../../platform/design/Truncate.jsx';
+import FinanceTable from './FinanceTable.jsx';
 import { useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -16,7 +18,6 @@ import { FormErrors, Tabs, check, keepInAddress } from './masterParts.jsx';
 
 // Part 23.03: the pages of accounts payable — AP bills (List Report; one bill with its TDS, holds, what is set against it; the direct expense bill and its
 // approval), debit notes, and the vendor ledger with the payables reports (ageing, MSME due, TDS deducted).
-const big = { minHeight: 'var(--erp-target-large)', fontSize: '1rem' };
 const today = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 const can = (session, p) => Boolean(session?.permissions?.includes(p));
 // P650: a bill that does not exist (404) says so with the way back to the list; only a refusal (403) is a missing right
@@ -30,8 +31,8 @@ function Decide({ x, run, busy, setError }) {
   return (
     <div className="mdm-panel no-print" data-testid="ap-decide"><h2>{t('act.decision')}</h2>
       <FormErrors error={err} labels={{ comment: t('act.comment') }} testid="ap-decide-errors" />
-      <Field label={t('act.comment')} name="comment" error={err}><textarea name="comment" value={comment} onChange={(e) => setComment(e.target.value)} rows={2} style={{ width: '100%', fontSize: '1rem' }} data-testid="ap-comment" /></Field>
-      <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy} onClick={() => decide('approve')} data-testid="ap-approve">{t('act.approve')}</button><button type="button" className="btn" style={big} disabled={busy} onClick={() => decide('return')}>{t('act.return')}</button><button type="button" className="btn" style={big} disabled={busy} onClick={() => decide('reject')}>{t('act.reject')}</button></div>
+      <Field label={t('act.comment')} name="comment" error={err}><textarea className="fin-comment" name="comment" value={comment} onChange={(e) => setComment(e.target.value)} rows={2} data-testid="ap-comment" /></Field>
+      <div className="actions-row"><button type="button" className="btn btn-primary fin-control" disabled={busy} onClick={() => decide('approve')} data-testid="ap-approve">{t('act.approve')}</button><button type="button" className="btn fin-control" disabled={busy} onClick={() => decide('return')}>{t('act.return')}</button><button type="button" className="btn fin-control" disabled={busy} onClick={() => decide('reject')}>{t('act.reject')}</button></div>
     </div>
   );
 }
@@ -54,20 +55,20 @@ function DirectForm() {
     <form className="mdm-panel" data-testid="ap-direct-form" onSubmit={(e) => { e.preventDefault(); save(false); }} noValidate>
       <FormErrors error={error} labels={labels} testid="ap-form-errors" />
       <div className="form-grid">
-        <Field label={t('ap.vendor')} name="partnerId" error={error}><select name="partnerId" value={f.partnerId} onChange={set('partnerId')} style={big} data-testid="ap-partner"><option value="">—</option>{partners.data.map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}{p.msme ? ` · MSME ${p.msme}` : ''}</option>)}</select></Field>
-        <Field label={t('ap.project')} name="projectId" error={error}><select name="projectId" value={f.projectId} onChange={set('projectId')} style={big} data-testid="ap-project"><option value="">—</option>{opt.data.projects.map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select></Field>
-        <Field label={t('ap.billNo')} name="billNo" error={error}><input name="billNo" value={f.billNo} onChange={set('billNo')} style={big} maxLength={60} data-testid="ap-billno" /></Field>
-        <Field label={t('ap.billDate')} name="billDate" error={error}><input type="date" name="billDate" value={f.billDate} onChange={set('billDate')} style={big} data-testid="ap-billdate" /></Field>
-        <Field label={t('ap.creditDays')} name="creditDays" error={error}><input inputMode="numeric" name="creditDays" value={f.creditDays} onChange={set('creditDays')} style={big} /></Field>
-        <Field label={t('ap.for')} name="description" error={error}><input name="description" value={f.description} onChange={set('description')} style={big} maxLength={300} data-testid="ap-desc" /></Field>
-        <Field label={t('ap.expense')} name="expenseAccountId" error={error}><select name="expenseAccountId" value={f.expenseAccountId} onChange={set('expenseAccountId')} style={big} data-testid="ap-expense"><option value="">—</option>{opt.data.accounts.filter((a) => a.nature === 'EXPENSE' && !a.control).map((a) => <option key={a.id} value={a.id}>{a.code} {a.name}</option>)}</select></Field>
-        <Field label={t('ap.amount')} name="amount" error={error}><input inputMode="decimal" name="amount" value={f.amount} onChange={set('amount')} style={big} data-testid="ap-amount" /></Field>
-        <Field label={t('ap.gst')} name="gst" error={error}><input inputMode="decimal" name="gst" value={f.gst} onChange={set('gst')} style={big} data-testid="ap-gst" /></Field>
-        <Field label={t('ap.tdsNature')} name="tdsNature" error={error}><select name="tdsNature" value={f.tdsNature} onChange={set('tdsNature')} style={big} data-testid="ap-nature"><option value="">{t('ap.noTds')}</option>{NATURES.map((n) => <option key={n} value={n}>{t(`ap.n.${n}`)}</option>)}</select></Field>
+        <Field label={t('ap.vendor')} name="partnerId" error={error}><select className="fin-control" name="partnerId" value={f.partnerId} onChange={set('partnerId')} data-testid="ap-partner"><option value="">—</option>{partners.data.map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}{p.msme ? ` · MSME ${p.msme}` : ''}</option>)}</select></Field>
+        <Field label={t('ap.project')} name="projectId" error={error}><select className="fin-control" name="projectId" value={f.projectId} onChange={set('projectId')} data-testid="ap-project"><option value="">—</option>{opt.data.projects.map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select></Field>
+        <Field label={t('ap.billNo')} name="billNo" error={error}><input className="fin-control" name="billNo" value={f.billNo} onChange={set('billNo')} maxLength={60} data-testid="ap-billno" /></Field>
+        <Field label={t('ap.billDate')} name="billDate" error={error}><input className="fin-control" type="date" name="billDate" value={f.billDate} onChange={set('billDate')} data-testid="ap-billdate" /></Field>
+        <Field label={t('ap.creditDays')} name="creditDays" error={error}><input className="fin-control" inputMode="numeric" name="creditDays" value={f.creditDays} onChange={set('creditDays')} /></Field>
+        <Field label={t('ap.for')} name="description" error={error}><input className="fin-control" name="description" value={f.description} onChange={set('description')} maxLength={300} data-testid="ap-desc" /></Field>
+        <Field label={t('ap.expense')} name="expenseAccountId" error={error}><select className="fin-control" name="expenseAccountId" value={f.expenseAccountId} onChange={set('expenseAccountId')} data-testid="ap-expense"><option value="">—</option>{opt.data.accounts.filter((a) => a.nature === 'EXPENSE' && !a.control).map((a) => <option key={a.id} value={a.id}>{a.code} {a.name}</option>)}</select></Field>
+        <Field label={t('ap.amount')} name="amount" error={error}><input className="fin-control" inputMode="decimal" name="amount" value={f.amount} onChange={set('amount')} data-testid="ap-amount" /></Field>
+        <Field label={t('ap.gst')} name="gst" error={error}><input className="fin-control" inputMode="decimal" name="gst" value={f.gst} onChange={set('gst')} data-testid="ap-gst" /></Field>
+        <Field label={t('ap.tdsNature')} name="tdsNature" error={error}><select className="fin-control" name="tdsNature" value={f.tdsNature} onChange={set('tdsNature')} data-testid="ap-nature"><option value="">{t('ap.noTds')}</option>{NATURES.map((n) => <option key={n} value={n}>{t(`ap.n.${n}`)}</option>)}</select></Field>
       </div>
       {tds.data && f.tdsNature && <p className="mdm-banner" role="status" data-testid="ap-tds-preview">{tds.data.section ? `${t('ap.tdsLine', { section: tds.data.section, act: tds.data.act, rate: tds.data.ratePct, base: money(tds.data.base) })} · ${t(`ap.tdsBasis.${tds.data.basis}`)} · ${money(tds.data.amount)}` : t(`ap.tdsBasis.${tds.data.basis}`)}</p>}
       <div className="ff-actionbar" data-testid="ap-totals"><span>{t('ap.total')} <strong>{money(total)}</strong></span><span>{t('ap.tds')} <strong data-testid="ap-tds-amount">{money(tdsAmt)}</strong></span><span>{t('ap.net')} <strong>{money(total - tdsAmt)}</strong></span>
-        <button type="submit" className="btn" style={big} disabled={busy} aria-busy={busy || undefined} data-testid="ap-save">{busy ? t('gl.saving') : t('jn.saveDraft')}</button><button type="button" className="btn btn-primary" style={big} disabled={busy} aria-busy={busy || undefined} onClick={() => save(true)} data-testid="ap-save-submit">{busy ? t('gl.saving') : t('jn.saveSubmit')}</button></div>
+        <button type="submit" className="btn fin-control" disabled={busy} aria-busy={busy || undefined} data-testid="ap-save">{busy ? t('gl.saving') : t('jn.saveDraft')}</button><button type="button" className="btn btn-primary fin-control" disabled={busy} aria-busy={busy || undefined} onClick={() => save(true)} data-testid="ap-save-submit">{busy ? t('gl.saving') : t('jn.saveSubmit')}</button></div>
     </form>
   );
 }
@@ -98,20 +99,28 @@ function Bill({ id }) {
         {x.journalId && row('jn.voucher', <Link to={`/finance/journals?id=${x.journalId}`}>{t('common.open')}</Link>)}
       </tbody></table></div>
       <div className="mdm-panel" data-testid="ap-holds"><h2>{t('ap.holds')}</h2>{x.holds.length ? <ul>{x.holds.map((h, i) => <li key={i}><strong>{h.code}</strong> · {h.reason}</li>)}</ul> : <p className="muted">{t('ap.noHolds')}</p>}
-        {c.hold && <div className="actions-row no-print">{x.holds.some((h) => h.code === 'BILL') ? <button type="button" className="btn" style={big} disabled={busy} aria-expanded={ask === 'release'} onClick={() => setAsk('release')} data-testid="ap-release">{t('ap.release')}</button> : <button type="button" className="btn" style={big} disabled={busy} aria-expanded={ask === 'hold'} onClick={() => setAsk('hold')} data-testid="ap-hold">{t('ap.hold')}</button>}</div>}</div>
+        {c.hold && <div className="actions-row no-print">{x.holds.some((h) => h.code === 'BILL') ? <button type="button" className="btn fin-control" disabled={busy} aria-expanded={ask === 'release'} onClick={() => setAsk('release')} data-testid="ap-release">{t('ap.release')}</button> : <button type="button" className="btn fin-control" disabled={busy} aria-expanded={ask === 'hold'} onClick={() => setAsk('hold')} data-testid="ap-hold">{t('ap.hold')}</button>}</div>}</div>
       {c.adjust && x.advances?.length > 0 && <form className="mdm-panel form-grid no-print" data-testid="ap-advance" noValidate onSubmit={(e) => { e.preventDefault(); if (!check(setError, { advanceId: !adv.advanceId && t('apx.v.advance'), amount: !(AMOUNT.test(adv.amount.trim()) && Number(adv.amount) > 0) && t('apx.v.amount') }, (n) => t('masters.v.summary', { n }))) return; run(() => ap.billAct(x.id, 'adjust-advance', { advanceId: Number(adv.advanceId), amount: adv.amount.trim() })); }}>
         <h2>{t('ap.advance')}</h2>
-        <Field label={t('ap.advanceSel')} name="advanceId" error={error}><select name="advanceId" value={adv.advanceId} onChange={(e) => setAdv({ ...adv, advanceId: e.target.value })} style={big}><option value="">—</option>{x.advances.map((a) => <option key={a.id} value={a.id}>{a.docNo} · {money(a.available)}</option>)}</select></Field>
-        <Field label={t('ap.amount')} name="amount" error={error}><input name="amount" inputMode="decimal" value={adv.amount} onChange={(e) => setAdv({ ...adv, amount: e.target.value })} style={big} /></Field>
-        <div className="actions-row"><button type="submit" className="btn btn-primary" style={big} disabled={busy}>{t('ap.adjust')}</button></div></form>}
-      {x.payments?.length > 0 && <div className="table-scroll" data-testid="ap-bill-payments"><table className="data-table"><caption>{t('pm.payments')}</caption><tbody>
-        {x.payments.map((p) => <tr key={p.id}><td><Link to={`/finance/payments?id=${p.id}`}>{p.docNo}</Link></td><td>{p.mode}{p.utr ? ` · UTR ${p.utr}` : p.chequeNo ? ` · ${t('pm.cheque')} ${p.chequeNo}` : ''}</td><td>{p.paidOn ?? p.releasedOn}</td><td>{t(`pm.ps.${p.status}`)}</td><td className="num">{money(p.amount)}</td></tr>)}</tbody></table></div>}
+        <Field label={t('ap.advanceSel')} name="advanceId" error={error}><select className="fin-control" name="advanceId" value={adv.advanceId} onChange={(e) => setAdv({ ...adv, advanceId: e.target.value })}><option value="">—</option>{x.advances.map((a) => <option key={a.id} value={a.id}>{a.docNo} · {money(a.available)}</option>)}</select></Field>
+        <Field label={t('ap.amount')} name="amount" error={error}><input className="fin-control" name="amount" inputMode="decimal" value={adv.amount} onChange={(e) => setAdv({ ...adv, amount: e.target.value })} /></Field>
+        <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary fin-control" disabled={busy}>{t('ap.adjust')}</button></div></form>}
+      {x.payments?.length > 0 && <FinanceTable title={t('pm.payments')} rows={x.payments} newest="paidOn" testId="ap-bill-payments" caption={t('pm.payments')}
+        columns={[
+          { key: 'docNo', label: t('pm.payment') },
+          { key: 'mode', label: t('pm.mode') },
+          { key: 'paidOn', label: t('jn.date'), type: 'date', value: p => p.paidOn ?? p.releasedOn },
+          { key: 'status', label: t('pm.status'), type: 'status', value: p => t(`pm.ps.${p.status}`) },
+          { key: 'amount', label: t('pm.amount'), type: 'money' },
+        ]}>
+        {(p) => <tr key={p.id}><td data-label={t('pm.payment')}><Link to={`/finance/payments?id=${p.id}`}>{p.docNo}</Link></td><td data-label={t('pm.mode')}>{p.mode}{p.utr ? ` · UTR ${p.utr}` : p.chequeNo ? ` · ${t('pm.cheque')} ${p.chequeNo}` : ''}</td><td data-label={t('jn.date')}>{p.paidOn ?? p.releasedOn}</td><td data-label={t('pm.status')}>{t(`pm.ps.${p.status}`)}</td><td className="num" data-label={t('pm.amount')}>{money(p.amount)}</td></tr>}
+      </FinanceTable>}
       {(x.adjustments?.length > 0 || x.debitNotes?.length > 0) && <div className="table-scroll"><table className="data-table"><caption>{t('ap.adjustments')}</caption><tbody>
-        {x.adjustments.map((a) => <tr key={`a${a.id}`}><td>{a.kind === 'ADVANCE' ? t('py.e.ADVANCE') : t('py.e.DEBIT_NOTE')}</td><td>{a.on}</td><td className="num">{money(a.amount)}</td></tr>)}
-        {x.debitNotes.map((n) => <tr key={`n${n.id}`}><td><Link to={`/finance/debit-notes?id=${n.id}`}>{n.docNo}</Link></td><td>{t(`dn.r.${n.reason}`)}</td><td className="num">{money(n.total)}</td></tr>)}</tbody></table></div>}
+        {x.adjustments.map((a) => <tr key={`a${a.id}`}><td data-label={t('py.entry')}>{a.kind === 'ADVANCE' ? t('py.e.ADVANCE') : t('py.e.DEBIT_NOTE')}</td><td data-label={t('jn.date')}>{a.on}</td><td data-label={t('pm.amount')} className="num">{money(a.amount)}</td></tr>)}
+        {x.debitNotes.map((n) => <tr key={`n${n.id}`}><td data-label={t('dn.title')}><Link to={`/finance/debit-notes?id=${n.id}`}>{n.docNo}</Link></td><td data-label={t('dn.reason')}>{t(`dn.r.${n.reason}`)}</td><td data-label={t('pm.amount')} className="num">{money(n.total)}</td></tr>)}</tbody></table></div>}
       <div className="actions-row no-print">
         {c.edit && <span className="muted">{t('jn.edit')}</span>}
-        {c.submit && <button type="button" className="btn btn-primary" style={big} disabled={busy} onClick={() => run(() => ap.billAct(x.id, 'submit'), t('jn.submitted'))} data-testid="ap-submit">{t('act.submit')}</button>}
+        {c.submit && <button type="button" className="btn btn-primary fin-control" disabled={busy} onClick={() => run(() => ap.billAct(x.id, 'submit'), t('jn.submitted'))} data-testid="ap-submit">{t('act.submit')}</button>}
         {c.withdraw && <button type="button" className="btn" disabled={busy} aria-expanded={ask === 'withdraw'} onClick={() => setAsk('withdraw')} data-testid="ap-withdraw">{t('act.withdraw')}</button>}
         {c.cancel && <button type="button" className="btn" disabled={busy} aria-expanded={ask === 'cancel'} onClick={() => setAsk('cancel')} data-testid="ap-cancel">{t('act.cancel')}</button>}
         {c.delete && <button type="button" className="btn" disabled={busy} aria-expanded={ask === 'delete'} onClick={() => setAsk('delete')} data-testid="ap-delete">{t('jn.delete')}</button>}
@@ -126,11 +135,11 @@ function Bill({ id }) {
 
 export function ApBillsPage() {
   const t = useT('fin'); usePageTitle(t('ap.title')); const sp = useSearch(); const id = Number(sp.get('id')) || null; const session = useSession();
-  if (id) return <section aria-labelledby="ap-h"><Bill id={id} /></section>;
+  if (id) return <section className="fin-view" aria-labelledby="ap-h"><Bill id={id} /></section>;
   // P650: the direct bill form is offered only to who may make one (the CFO, who may not, was shown the form)
-  if (sp.get('new')) return <section aria-labelledby="apn-h" className="fin-masters"><PageHeader id="apn-h" title={t('ap.new')} subtitle={t('ap.newIntro')} meta={<Link to="/finance/ap-bills">{t('ap.title')}</Link>} />{!session.data ? <Skeleton label={t('ap.new')} rows={5} /> : can(session.data, 'fin.bill.create') ? <DirectForm /> : <NoPermission what={t('ap.new')} permission="fin.bill.create" />}</section>;
+  if (sp.get('new')) return <section aria-labelledby="apn-h" className="fin-masters fin-view"><PageHeader id="apn-h" title={t('ap.new')} subtitle={t('ap.newIntro')} meta={<Link to="/finance/ap-bills">{t('ap.title')}</Link>} />{!session.data ? <Skeleton label={t('ap.new')} rows={5} /> : can(session.data, 'fin.bill.create') ? <DirectForm /> : <NoPermission what={t('ap.new')} permission="fin.bill.create" />}</section>;
   return (
-    <section aria-labelledby="aps-h" data-testid="ap-bills" className="fin-masters"><PageHeader id="aps-h" title={t('ap.title')} subtitle={t('ap.intro')} meta={<><Link to="/finance/debit-notes">{t('dn.title')}</Link> · <Link to="/finance/payables">{t('py.title')}</Link></>} />
+    <section aria-labelledby="aps-h" data-testid="ap-bills" className="fin-masters fin-view"><PageHeader id="aps-h" title={t('ap.title')} subtitle={t('ap.intro')} meta={<><Link to="/finance/debit-notes">{t('dn.title')}</Link> · <Link to="/finance/payables">{t('py.title')}</Link></>} />
       <ListReport listCode="fin.ap_bills" endpoint="/fin/bills" exportEndpoint="/ui/lists/fin.ap_bills/export" csvExportEndpoint="/fin/bills/export" exportPermission="fin.bill.export" address clampPage title={t('ap.title')} session={session.data} rowHref={(r) => `/finance/ap-bills?id=${r.id}`} onOpen={(r) => navigateTo(`/finance/ap-bills?id=${r.id}`)} cardFields={['docNo', 'payee', 'dueDate', 'outstanding', 'hold', 'status']} statusKey="status" dateKey="dueDate"
         newAction={{ label: t('ap.new'), permission: 'fin.bill.create', onClick: () => navigateTo('/finance/ap-bills?new=1') }} empty={{ title: t('ap.emptyTitle'), text: t('ap.emptyBody') }} />
     </section>
@@ -156,18 +165,18 @@ function NoteForm() {
     <form className="mdm-panel" data-testid="ap-note-form" onSubmit={(e) => { e.preventDefault(); save(); }} noValidate>
       <FormErrors error={error} labels={labels} testid="dn-form-errors" />
       <div className="form-grid">
-        <Field label={t('dn.kind')} name="kind" error={error}><select name="kind" value={f.kind} onChange={set('kind')} style={big}>{['DEBIT', 'VENDOR_CREDIT'].map((k) => <option key={k} value={k}>{t(`dn.kind.${k}`)}</option>)}</select></Field>
-        <Field label={t('ap.vendor')} name="partnerId" error={error}><select name="partnerId" value={f.partnerId} onChange={set('partnerId')} style={big} data-testid="dn-partner"><option value="">—</option>{partners.data.map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select></Field>
-        {ledger.isError ? <Field label={t('dn.bill')} name="billId" error={error}><input name="billId" inputMode="numeric" value={f.billId} onChange={set('billId')} style={big} data-testid="dn-bill" /></Field>
-          : <Field label={t('dn.bill')} name="billId" error={error} hint={!f.partnerId ? t('dnx.pickVendorFirst') : ledger.isSuccess && billsOf.length === 0 ? t('dnx.noBills') : undefined}><select name="billId" value={f.billId} onChange={set('billId')} style={big} disabled={!f.partnerId || ledger.isFetching} aria-busy={ledger.isFetching || undefined} data-testid="dn-bill"><option value="">{t('dnx.noBill')}</option>{billsOf.map((b) => <option key={b.id} value={b.id}>{b.ref}{b.theirRef ? ` · ${b.theirRef}` : ''} · {b.d} · {money(b.credit)}</option>)}</select></Field>}
-        <Field label={t('dn.reason')} name="reason" error={error}><select name="reason" value={f.reason} onChange={set('reason')} style={big}>{['RTV', 'RATE_DIFFERENCE', 'BACK_CHARGE', 'PENALTY', 'SHORT_SUPPLY', 'OTHER'].map((k) => <option key={k} value={k}>{t(`dn.r.${k}`)}</option>)}</select></Field>
-        <Field label={t('dn.date')} name="noteDate" error={error}><input name="noteDate" type="date" max={today()} value={f.noteDate} onChange={set('noteDate')} style={big} /></Field>
-        <Field label={t('dn.vendorNo')} name="vendorNoteNo" error={error}><input name="vendorNoteNo" value={f.vendorNoteNo} onChange={set('vendorNoteNo')} style={big} maxLength={60} /></Field>
-        <Field label={t('ap.for')} name="description" error={error}><input name="description" value={f.description} onChange={set('description')} style={big} maxLength={300} data-testid="dn-desc" /></Field>
-        <Field label={t('ap.amount')} name="amount" error={error}><input name="amount" inputMode="decimal" value={f.amount} onChange={set('amount')} style={big} data-testid="dn-amount" /></Field>
-        <Field label={t('ap.gst')} name="gst" error={error}><input name="gst" inputMode="decimal" value={f.gst} onChange={set('gst')} style={big} /></Field>
+        <Field label={t('dn.kind')} name="kind" error={error}><select className="fin-control" name="kind" value={f.kind} onChange={set('kind')}>{['DEBIT', 'VENDOR_CREDIT'].map((k) => <option key={k} value={k}>{t(`dn.kind.${k}`)}</option>)}</select></Field>
+        <Field label={t('ap.vendor')} name="partnerId" error={error}><select className="fin-control" name="partnerId" value={f.partnerId} onChange={set('partnerId')} data-testid="dn-partner"><option value="">—</option>{partners.data.map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select></Field>
+        {ledger.isError ? <Field label={t('dn.bill')} name="billId" error={error}><input className="fin-control" name="billId" inputMode="numeric" value={f.billId} onChange={set('billId')} data-testid="dn-bill" /></Field>
+          : <Field label={t('dn.bill')} name="billId" error={error} hint={!f.partnerId ? t('dnx.pickVendorFirst') : ledger.isSuccess && billsOf.length === 0 ? t('dnx.noBills') : undefined}><select className="fin-control" name="billId" value={f.billId} onChange={set('billId')} disabled={!f.partnerId || ledger.isFetching} aria-busy={ledger.isFetching || undefined} data-testid="dn-bill"><option value="">{t('dnx.noBill')}</option>{billsOf.map((b) => <option key={b.id} value={b.id}>{b.ref}{b.theirRef ? ` · ${b.theirRef}` : ''} · {b.d} · {money(b.credit)}</option>)}</select></Field>}
+        <Field label={t('dn.reason')} name="reason" error={error}><select className="fin-control" name="reason" value={f.reason} onChange={set('reason')}>{['RTV', 'RATE_DIFFERENCE', 'BACK_CHARGE', 'PENALTY', 'SHORT_SUPPLY', 'OTHER'].map((k) => <option key={k} value={k}>{t(`dn.r.${k}`)}</option>)}</select></Field>
+        <Field label={t('dn.date')} name="noteDate" error={error}><input className="fin-control" name="noteDate" type="date" max={today()} value={f.noteDate} onChange={set('noteDate')} /></Field>
+        <Field label={t('dn.vendorNo')} name="vendorNoteNo" error={error}><input className="fin-control" name="vendorNoteNo" value={f.vendorNoteNo} onChange={set('vendorNoteNo')} maxLength={60} /></Field>
+        <Field label={t('ap.for')} name="description" error={error}><input className="fin-control" name="description" value={f.description} onChange={set('description')} maxLength={300} data-testid="dn-desc" /></Field>
+        <Field label={t('ap.amount')} name="amount" error={error}><input className="fin-control" name="amount" inputMode="decimal" value={f.amount} onChange={set('amount')} data-testid="dn-amount" /></Field>
+        <Field label={t('ap.gst')} name="gst" error={error}><input className="fin-control" name="gst" inputMode="decimal" value={f.gst} onChange={set('gst')} /></Field>
       </div>
-      <div className="actions-row"><button type="submit" className="btn btn-primary" style={big} disabled={busy} aria-busy={busy || undefined} data-testid="dn-save">{busy ? t('gl.saving') : t('jn.saveDraft')}</button></div>
+      <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary fin-control" disabled={busy} aria-busy={busy || undefined} data-testid="dn-save">{busy ? t('gl.saving') : t('jn.saveDraft')}</button></div>
     </form>
   );
 }
@@ -183,7 +192,7 @@ function Note({ id }) {
       <p>{x.description}{x.billId ? <> · <Link to={`/finance/ap-bills?id=${x.billId}`}>{t('dn.bill')}</Link></> : null}{x.journalId ? <> · <Link to={`/finance/journals?id=${x.journalId}`}>{t('jn.voucher')}</Link></> : null}</p>
       <GlError error={error} />{note && <p className="mdm-banner" role="status" data-testid="dn-note">{note}</p>}
       <div className="actions-row no-print">
-        {c.submit && <button type="button" className="btn btn-primary" style={big} disabled={busy} onClick={() => run(() => ap.noteAct(x.id, 'submit'), t('jn.submitted'))} data-testid="dn-submit">{t('act.submit')}</button>}
+        {c.submit && <button type="button" className="btn btn-primary fin-control" disabled={busy} onClick={() => run(() => ap.noteAct(x.id, 'submit'), t('jn.submitted'))} data-testid="dn-submit">{t('act.submit')}</button>}
         {c.withdraw && <button type="button" className="btn" disabled={busy} aria-expanded={ask === 'withdraw'} onClick={() => setAsk('withdraw')} data-testid="dn-withdraw">{t('act.withdraw')}</button>}
         {c.cancel && <button type="button" className="btn" disabled={busy} aria-expanded={ask === 'cancel'} onClick={() => setAsk('cancel')} data-testid="dn-cancel">{t('act.cancel')}</button>}
       </div>
@@ -194,11 +203,11 @@ function Note({ id }) {
 }
 export function DebitNotesPage() {
   const t = useT('fin'); usePageTitle(t('dn.title')); const sp = useSearch(); const id = Number(sp.get('id')) || null; const session = useSession();
-  if (id) return <section aria-labelledby="dn-h"><Note id={id} /></section>;
+  if (id) return <section className="fin-view" aria-labelledby="dn-h"><Note id={id} /></section>;
   // P651: the form is offered only to who may make a note (the CFO, who may not, was shown the form)
-  if (sp.get('new')) return <section aria-labelledby="dnn-h" className="fin-masters"><PageHeader id="dnn-h" title={t('dn.new')} meta={<Link to="/finance/debit-notes">{t('dn.title')}</Link>} />{!session.data ? <Skeleton label={t('dn.new')} rows={5} /> : can(session.data, 'fin.debit_note.create') ? <NoteForm /> : <NoPermission what={t('dn.new')} permission="fin.debit_note.create" />}</section>;
+  if (sp.get('new')) return <section aria-labelledby="dnn-h" className="fin-masters fin-view"><PageHeader id="dnn-h" title={t('dn.new')} meta={<Link to="/finance/debit-notes">{t('dn.title')}</Link>} />{!session.data ? <Skeleton label={t('dn.new')} rows={5} /> : can(session.data, 'fin.debit_note.create') ? <NoteForm /> : <NoPermission what={t('dn.new')} permission="fin.debit_note.create" />}</section>;
   return (
-    <section aria-labelledby="dns-h" data-testid="ap-notes" className="fin-masters"><PageHeader id="dns-h" title={t('dn.title')} subtitle={t('dn.intro')} meta={<Link to="/finance/ap-bills">{t('ap.title')}</Link>} />
+    <section aria-labelledby="dns-h" data-testid="ap-notes" className="fin-masters fin-view"><PageHeader id="dns-h" title={t('dn.title')} subtitle={t('dn.intro')} meta={<Link to="/finance/ap-bills">{t('ap.title')}</Link>} />
       <ListReport listCode="fin.debit_notes" endpoint="/fin/debit-notes" exportEndpoint="/ui/lists/fin.debit_notes/export" csvExportEndpoint="/fin/debit-notes/export" exportPermission="fin.debit_note.export" address clampPage title={t('dn.title')} session={session.data} rowHref={(r) => `/finance/debit-notes?id=${r.id}`} onOpen={(r) => navigateTo(`/finance/debit-notes?id=${r.id}`)} cardFields={['docNo', 'partner', 'reason', 'total', 'status']} statusKey="status" dateKey="noteDate"
         newAction={{ label: t('dn.new'), permission: 'fin.debit_note.create', onClick: () => navigateTo('/finance/debit-notes?new=1') }} empty={{ title: t('dn.emptyTitle'), text: t('dn.emptyBody') }} />
     </section>
@@ -224,7 +233,7 @@ function VendorLedger({ session }) {
   const x = q.data; const L = { d: t('jn.date'), kind: t('py.entry'), ref: t('jn.voucher'), debit: t('jn.debit'), credit: t('jn.credit'), balance: t('led.balance') };
   return (
     <div data-testid="ap-vledger">
-      <div className="form-grid"><Field label={t('ap.vendor')} name="partnerId" error={null}><select name="partnerId" value={pid} onChange={(e) => setPid(e.target.value)} style={big} data-testid="ap-ledger-partner"><option value="">—</option>{(partners.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select></Field></div>
+      <div className="form-grid"><Field label={t('ap.vendor')} name="partnerId" error={null}><select className="fin-control" name="partnerId" value={pid} onChange={(e) => setPid(e.target.value)} data-testid="ap-ledger-partner"><option value="">—</option>{(partners.data ?? []).map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select></Field></div>
       {!pid ? <EmptyState title={t('py.tab.ledger')} message={t('py.pick')} /> : q.error?.status === 404 ? <EmptyState title={t('pyx.noVendor')} message={t('py.pick')} /> : q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : !x ? <Skeleton label={t('py.tab.ledger')} rows={4} /> : <>
         <p className="muted" data-testid="ap-ledger-context">{t('pyx.ledgerContext', { name: x.partner.name, to: x.to })}</p>
         <KpiRow label={t('py.tab.ledger')}><KpiTile label={t('led.opening')} value={money(x.opening)} amount={x.opening} kind="money" /><KpiTile label={t('py.balance')} value={money(x.closing)} amount={x.closing} kind="money" valueTestid="ap-ledger-closing" /></KpiRow>
@@ -244,9 +253,19 @@ function Ageing({ session }) {
     <div data-testid="ap-ageing"><p className="muted" data-testid="ap-report-context">{t('pyx.asOf', { date: x.asOf })}</p>
       <ReportExport session={session} kind="ageing" query={`asOf=${x.asOf}`} name={`ageing-${x.asOf}.csv`} testid="ap-ageing-export" />
       {x.rows.length > 0 && <div className="mdm-panel"><Chart type="bar" data={chart} title={t('py.tab.ageing')} exportName={`ageing-${x.asOf}`} tableSwitch /></div>}
-      {x.rows.length === 0 ? <EmptyState title={t('py.tab.ageing')} message={t('ap.emptyBody')} /> : <div className="table-scroll"><table className="data-table gl-figures" aria-label={t('py.tab.ageing')}><thead><tr><th scope="col">{L.payee}</th><th scope="col" className="num">{L.b0}</th><th scope="col" className="num">{L.b31}</th><th scope="col" className="num">{L.b61}</th><th scope="col" className="num">{L.b91}</th><th scope="col" className="num">{L.total}</th><th scope="col" className="num">{L.overdue}</th></tr></thead>
-        <tbody>{x.rows.map((r, i) => <tr key={i}><td data-label={L.payee}>{r.partnerId ? <Link to={`/finance/payables?tab=ledger&partnerId=${r.partnerId}`}>{r.payee}</Link> : r.payee}</td><td data-label={L.b0} className="num">{money(r.b0)}</td><td data-label={L.b31} className="num">{money(r.b31)}</td><td data-label={L.b61} className="num">{money(r.b61)}</td><td data-label={L.b91} className="num">{money(r.b91)}</td><td data-label={L.total} className="num"><strong>{money(r.total)}</strong></td><td data-label={L.overdue} className="num">{money(r.overdue)}</td></tr>)}</tbody>
-        <tfoot data-testid="ap-ageing-totals"><tr><th scope="row">{t('tb.total')}</th><td data-label={L.b0} className="num">{money(x.totals.b0)}</td><td data-label={L.b31} className="num">{money(x.totals.b31)}</td><td data-label={L.b61} className="num">{money(x.totals.b61)}</td><td data-label={L.b91} className="num">{money(x.totals.b91)}</td><td data-label={L.total} className="num"><strong>{money(x.totals.total)}</strong></td><td data-label={L.overdue} className="num">{money(x.rows.reduce((a, r) => a + r.overdue, 0))}</td></tr></tfoot></table></div>}
+      {x.rows.length === 0 ? <EmptyState title={t('py.tab.ageing')} message={t('ap.emptyBody')} /> : <FinanceTable title={t('py.tab.ageing')} rows={x.rows}
+        columns={[
+          { key: 'payee', label: L.payee },
+          { key: 'b0', label: L.b0, type: 'money' },
+          { key: 'b31', label: L.b31, type: 'money' },
+          { key: 'b61', label: L.b61, type: 'money' },
+          { key: 'b91', label: L.b91, type: 'money' },
+          { key: 'total', label: L.total, type: 'money' },
+          { key: 'overdue', label: L.overdue, type: 'money' },
+        ]}
+        footer={<tfoot data-testid="ap-ageing-totals"><tr><th scope="row">{t('tb.total')}</th><td data-label={L.b0} className="num">{money(x.totals.b0)}</td><td data-label={L.b31} className="num">{money(x.totals.b31)}</td><td data-label={L.b61} className="num">{money(x.totals.b61)}</td><td data-label={L.b91} className="num">{money(x.totals.b91)}</td><td data-label={L.total} className="num"><strong>{money(x.totals.total)}</strong></td><td data-label={L.overdue} className="num">{money(x.rows.reduce((a, r) => a + r.overdue, 0))}</td></tr></tfoot>}>
+        {(r, i) => <tr key={i}><td data-label={L.payee}>{r.partnerId ? <Link to={`/finance/payables?tab=ledger&partnerId=${r.partnerId}`}>{r.payee}</Link> : r.payee}</td><td data-label={L.b0} className="num">{money(r.b0)}</td><td data-label={L.b31} className="num">{money(r.b31)}</td><td data-label={L.b61} className="num">{money(r.b61)}</td><td data-label={L.b91} className="num">{money(r.b91)}</td><td data-label={L.total} className="num"><strong>{money(r.total)}</strong></td><td data-label={L.overdue} className="num">{money(r.overdue)}</td></tr>}
+      </FinanceTable>}
     </div>
   );
 }
@@ -258,8 +277,17 @@ function Msme({ session }) {
     <div data-testid="ap-msme"><p className="muted" data-testid="ap-report-context">{t('pyx.asOf', { date: x.asOf })}</p>
       <KpiRow label={t('py.tab.msme')}><KpiTile label={t('py.state.OVERDUE')} value={money(x.overdue)} amount={x.overdue} kind="money" tone={x.overdue ? 'danger' : 'neutral'} /><KpiTile label={t('py.state.DUE_SOON')} value={money(x.dueSoon)} amount={x.dueSoon} kind="money" /></KpiRow>
       <ReportExport session={session} kind="msme" query={`asOf=${x.asOf}`} name={`msme-${x.asOf}.csv`} testid="ap-msme-export" />
-      {x.rows.length === 0 ? <EmptyState title={t('py.tab.msme')} message={t('ap.emptyBody')} /> : <div className="table-scroll"><table className="data-table gl-figures" aria-label={t('py.tab.msme')}><thead><tr><th scope="col">{L.doc}</th><th scope="col">{L.payee}</th><th scope="col">{L.due}</th><th scope="col" className="num">{L.left}</th><th scope="col" className="num">{L.out}</th><th scope="col">{L.state}</th></tr></thead>
-        <tbody>{x.rows.map((r) => <tr key={r.id}><td data-label={L.doc}><Link to={`/finance/ap-bills?id=${r.id}`}>{r.docNo}</Link></td><td data-label={L.payee}>{r.payee}</td><td data-label={L.due}>{r.msmeDue}</td><td data-label={L.left} className="num">{r.daysLeft}</td><td data-label={L.out} className="num">{money(r.outstanding)}</td><td data-label={L.state}><StatusBadge status={tone[r.state]} label={t(`py.state.${r.state}`)} /></td></tr>)}</tbody></table></div>}
+      {x.rows.length === 0 ? <EmptyState title={t('py.tab.msme')} message={t('ap.emptyBody')} /> : <FinanceTable title={t('py.tab.msme')} rows={x.rows} newest="msmeDue"
+        columns={[
+          { key: 'docNo', label: L.doc },
+          { key: 'payee', label: L.payee },
+          { key: 'msmeDue', label: L.due, type: 'date' },
+          { key: 'daysLeft', label: L.left, type: 'number' },
+          { key: 'outstanding', label: L.out, type: 'money' },
+          { key: 'state', label: L.state, type: 'status', value: r => t(`py.state.${r.state}`) },
+        ]}>
+        {(r) => <tr key={r.id}><td data-label={L.doc}><Link to={`/finance/ap-bills?id=${r.id}`}>{r.docNo}</Link></td><td data-label={L.payee}><Truncate text={r.payee} /></td><td data-label={L.due}>{r.msmeDue}</td><td data-label={L.left} className="num">{r.daysLeft}</td><td data-label={L.out} className="num">{money(r.outstanding)}</td><td data-label={L.state}><StatusBadge status={tone[r.state]} label={t(`py.state.${r.state}`)} /></td></tr>}
+      </FinanceTable>}
     </div>
   );
 }
@@ -276,17 +304,36 @@ function Tds({ session }) {
     <div data-testid="ap-tds">
       <form className="form-grid" onSubmit={show} noValidate data-testid="ap-tds-range">
         <FormErrors error={err} labels={{ from: t('led.from'), to: t('led.to') }} testid="ap-tds-errors" />
-        <Field label={t('led.from')} name="from" error={err}><input type="date" name="from" value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} style={big} data-testid="ap-tds-from" /></Field><Field label={t('led.to')} name="to" error={err}><input type="date" name="to" value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} style={big} data-testid="ap-tds-to" /></Field>
-        <div className="actions-row"><button type="submit" className="btn" style={big} data-testid="ap-tds-show">{t('pyx.show')}</button></div>
+        <Field label={t('led.from')} name="from" error={err}><input className="fin-control" type="date" name="from" value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} data-testid="ap-tds-from" /></Field><Field label={t('led.to')} name="to" error={err}><input className="fin-control" type="date" name="to" value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} data-testid="ap-tds-to" /></Field>
+        <div className="actions-row ff-actionbar"><button type="submit" className="btn fin-control" data-testid="ap-tds-show">{t('pyx.show')}</button></div>
       </form>
       <p className="muted" data-testid="ap-report-context">{t('pyx.range', { from: x.from, to: x.to })}</p>
       <KpiRow label={t('py.tab.tds')}><KpiTile label={t('ap.tds')} value={money(x.total)} amount={x.total} kind="money" valueTestid="ap-tds-total" /></KpiRow>
       <ReportExport session={session} kind="tds" query={`from=${x.from}&to=${x.to}`} name={`tds-${x.to}.csv`} testid="ap-tds-export" />
       {x.rows.length === 0 ? <EmptyState compact title={t('py.tab.tds')} message={t('pyx.noTds')} /> : <>
-      <div className="table-scroll"><table className="data-table gl-figures" aria-label={t('py.bySection')}><thead><tr><th scope="col">{S.section}</th><th scope="col">{S.nature}</th><th scope="col" className="num">{S.base}</th><th scope="col" className="num">{S.tds}</th></tr></thead><tbody>{x.bySection.map((s) => <tr key={`${s.section}${s.nature}`}><td data-label={S.section}>{s.section} ({s.act})</td><td data-label={S.nature}>{t(`ap.n.${s.nature}`)}</td><td data-label={S.base} className="num">{money(s.base)}</td><td data-label={S.tds} className="num">{money(s.tds)}</td></tr>)}</tbody>
-        <tfoot><tr><th scope="row" colSpan={3}>{t('tb.total')}</th><td data-label={S.tds} className="num"><strong>{money(x.total)}</strong></td></tr></tfoot></table></div>
-      <div className="table-scroll"><table className="data-table gl-figures" aria-label={t('py.tab.tds')}><thead><tr><th scope="col">{L.doc}</th><th scope="col">{L.quarter}</th><th scope="col">{L.payee}</th><th scope="col">{L.pan}</th><th scope="col">{L.section}</th><th scope="col" className="num">{L.base}</th><th scope="col" className="num">{L.tds}</th><th scope="col">{L.cert}</th></tr></thead>
-        <tbody>{x.rows.map((r) => <tr key={r.id}><td data-label={L.doc}><Link to={`/finance/ap-bills?id=${r.id}`}>{r.docNo}</Link></td><td data-label={L.quarter}>{r.quarter}</td><td data-label={L.payee}>{r.payee}</td><td data-label={L.pan}>{r.pan}</td><td data-label={L.section}>{r.section}</td><td data-label={L.base} className="num">{money(r.base)}</td><td data-label={L.tds} className="num">{money(r.tds)}</td><td data-label={L.cert}>{r.certificate ?? ''}{r.paymentCode ? ` · ${r.paymentCode}` : ''}</td></tr>)}</tbody></table></div></>}
+      <FinanceTable title={t('py.bySection')} rows={x.bySection}
+        columns={[
+          { key: 'section', label: S.section },
+          { key: 'nature', label: S.nature, value: s => t(`ap.n.${s.nature}`) },
+          { key: 'base', label: S.base, type: 'money' },
+          { key: 'tds', label: S.tds, type: 'money' },
+        ]}
+        footer={<tfoot><tr><th scope="row" colSpan={3}>{t('tb.total')}</th><td data-label={S.tds} className="num"><strong>{money(x.total)}</strong></td></tr></tfoot>}>
+        {(s) => <tr key={`${s.section}${s.nature}`}><td data-label={S.section}>{s.section} ({s.act})</td><td data-label={S.nature}>{t(`ap.n.${s.nature}`)}</td><td data-label={S.base} className="num">{money(s.base)}</td><td data-label={S.tds} className="num">{money(s.tds)}</td></tr>}
+      </FinanceTable>
+      <FinanceTable title={t('py.tab.tds')} rows={x.rows}
+        columns={[
+          { key: 'docNo', label: L.doc },
+          { key: 'quarter', label: L.quarter },
+          { key: 'payee', label: L.payee },
+          { key: 'pan', label: L.pan },
+          { key: 'section', label: L.section },
+          { key: 'base', label: L.base, type: 'money' },
+          { key: 'tds', label: L.tds, type: 'money' },
+          { key: 'certificate', label: L.cert, value: r => [r.certificate, r.paymentCode].filter(Boolean).join(' ') },
+        ]}>
+        {(r) => <tr key={r.id}><td data-label={L.doc}><Link to={`/finance/ap-bills?id=${r.id}`}>{r.docNo}</Link></td><td data-label={L.quarter}>{r.quarter}</td><td data-label={L.payee}><Truncate text={r.payee} /></td><td data-label={L.pan}>{r.pan}</td><td data-label={L.section}>{r.section}</td><td data-label={L.base} className="num">{money(r.base)}</td><td data-label={L.tds} className="num">{money(r.tds)}</td><td data-label={L.cert}>{r.certificate ?? ''}{r.paymentCode ? ` · ${r.paymentCode}` : ''}</td></tr>}
+      </FinanceTable></>}
     </div>
   );
 }
@@ -296,7 +343,7 @@ export function PayablesPage() {
   const setTab = (k) => { setTabState(k); keepInAddress({ tab: k === 'ledger' ? '' : k, ...(k !== 'ledger' ? { partnerId: '' } : {}), ...(k !== 'tds' ? { from: '', to: '' } : {}) }); };
   if (session.data && !can(session.data, 'fin.bill.view')) return <NoPermission what={t('py.title')} permission="fin.bill.view" />;
   return (
-    <section aria-labelledby="py-h" data-testid="ap-payables" className="fin-masters"><PageHeader id="py-h" title={t('py.title')} subtitle={t('py.intro')} meta={<><Link to="/finance/ap-bills">{t('ap.title')}</Link> · {t('pyx.units')}</>} />
+    <section aria-labelledby="py-h" data-testid="ap-payables" className="fin-masters fin-view"><PageHeader id="py-h" title={t('py.title')} subtitle={t('py.intro')} meta={<><Link to="/finance/ap-bills">{t('ap.title')}</Link> · {t('pyx.units')}</>} />
       <Tabs tabs={PY_TABS.map((k) => [k, t(`py.tab.${k}`)])} value={tab} onChange={setTab} label={t('py.title')} prefix="ap" />
       <div id="ap-panel" role="tabpanel" aria-labelledby={`ap-tab-${tab}`}>
         {tab === 'ledger' && <VendorLedger session={session.data} />}{tab === 'ageing' && <Ageing session={session.data} />}{tab === 'msme' && <Msme session={session.data} />}{tab === 'tds' && <Tds session={session.data} />}

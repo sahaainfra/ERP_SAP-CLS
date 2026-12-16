@@ -1,3 +1,21 @@
+# Prompt 18 · Finance
+
+The goal is to complete the existing light UI across the 47 finance routes on a dedicated branch from the merge of PR #168. Preserve accounting behavior, role restrictions, public routes, named fields and accessibility identifiers. See the Prompt 18 section of [NOTES-ui.md](NOTES-ui.md) for implementation choices, checks and carry-over. Earlier handoff entries below this section record the pre-merge history.
+
+## Verification in progress
+
+The working branch is `ui-light-18-finance-046fb63c2`. The prior approval and CI caveats from Prompt 17 remain recorded in NOTES-ui.md. Code is in the finance client modules, the shared finance CSS and the English, Hindi and Telugu catalogues. The three-language probe, initial 141 before and 141 after captures, production build, bundle budget, lint, type checking, translation checks and secret scan passed. Browser workflows, the review of original visual references, the full Node run and follow-up measurements are still in progress. Two high-volume BI tests have exceeded timing limits under load. Do not merge on this interim record.
+
+The latest local run uses temporary scripts and logs in `/tmp/fin18` and a separate test checkout under that folder. Use `bash /tmp/fin18/watch` to inspect progress in the same environment. Processes do not resume after a machine reset. Use the commands below for a new machine. The next step is to check the tablet depreciation cancellation and finish the running suites.
+
+## Reproducing the finance checks
+
+Use Node 24, npm 11, the checked-in lockfile and Chrome or Chromium. Run `npm ci --no-audit --no-fund` for a fresh checkout. Run `npm run dev` for the development API and Vite client. Build with `NODE_ENV=production npm run build` before running Playwright. Use disposable test databases only. The test launchers recreate their SQLite files. Local finance checks used synthetic data and development headers, with no production credentials.
+
+Run `npm run lint`, `npm run typecheck`, `ERP_TEST_TIME_FACTOR=3 npm test`, `npm run erp:bundle-budget` and `npm run erp:secret-scan`. Use `node scripts/i18n_coverage.mjs --check` and `node scripts/i18n_hardcoded.mjs --check`. From the generated `reports/ui-coverage.md`, select module fin and prompt 18. Put the 47 route paths one per line in a temporary file. Use the union of the specs column for the three test projects, with a fresh database per project to avoid collisions. Limit the sweeps with `PAGES_ROUTES_FILE`, `VISUAL_ROUTES_FILE`, `MAN_ROUTES` and `A11Y_ROUTES`. Set `UI_SHOTS_ROUTES` to the same list and use `UI_SHOTS_TAG=18-after npm run ui:shots`. For the pre-change comparison, use the base commit and the tag `18-before`. Keep screenshots in separate review output until approved.
+
+---
+
 # Prompt 17 · CI follow-up
 
 ## Prompt 17 · PR #168 browser fixes · 16 December 2026

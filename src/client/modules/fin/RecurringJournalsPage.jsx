@@ -1,3 +1,4 @@
+import FinanceTable from './FinanceTable.jsx';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -16,7 +17,6 @@ import { FormErrors, check } from './masterParts.jsx';
 
 // Part 23.01 FR-03: recurring journals. A template (lines, how often, the next date, an optional last date) makes a journal on each due date, sent for approval in
 // the owner's name by the morning job; it can be paused, resumed or ended. The journals it made are listed under it.
-const big = { minHeight: 'var(--erp-target-large)', fontSize: '1rem' };
 const TONE = { ACTIVE: 'APPROVED', PAUSED: 'RETURNED', ENDED: 'CANCELLED' };
 const toBody = (lines) => lines.filter((l) => l.accountId).map((l) => Object.fromEntries(Object.entries(l).filter(([, v]) => v !== '' && v != null).map(([k, v]) => [k, ['debit', 'credit', 'narration'].includes(k) ? v : Number(v)])));
 
@@ -40,17 +40,17 @@ function TemplateForm({ x, onReload }) {
     <form className="mdm-panel" data-testid="gl-rc-form" onSubmit={submit} noValidate aria-label={x ? t('jn.edit') : t('rc.new')}>
       <FormErrors error={error} labels={labels} testid="gl-rc-errors" action={error?.status === 409 && onReload ? <button type="button" className="btn" onClick={async () => { await onReload(); setError(null); }} data-testid="gl-rc-reload">{t('masters.reload')}</button> : null} />
       <div className="form-grid">
-        <Field label={t('rc.name')} name="name" error={E}><input name="name" value={h.name} onChange={set('name')} style={big} maxLength={120} data-testid="gl-rc-name" /></Field>
-        <Field label={t('jn.type')} name="voucherType" error={E}><select name="voucherType" value={h.voucherType} onChange={set('voucherType')} style={big}>{opt.data.voucherTypes.filter((v) => v.code !== 'OB').map((v) => <option key={v.code} value={v.code}>{t(`vt.${v.code}`)}</option>)}</select></Field>
-        <Field label={t('rc.frequency')} name="frequency" error={E}><select name="frequency" value={h.frequency} onChange={set('frequency')} style={big} data-testid="gl-rc-frequency">{['MONTHLY', 'QUARTERLY', 'YEARLY'].map((k) => <option key={k} value={k}>{t(`freq.${k}`)}</option>)}</select></Field>
-        <Field label={t('rc.next')} name="nextRunOn" error={E}><input name="nextRunOn" type="date" value={h.nextRunOn} onChange={set('nextRunOn')} style={big} data-testid="gl-rc-next" /></Field>
-        <Field label={t('rc.end')} name="endOn" error={E}><input name="endOn" type="date" value={h.endOn} onChange={set('endOn')} style={big} /></Field>
-        <Field label={t('jn.narration')} name="narration" error={E}><input name="narration" value={h.narration} onChange={set('narration')} style={big} maxLength={500} data-testid="gl-rc-narration" /></Field>
+        <Field label={t('rc.name')} name="name" error={E}><input className="fin-control" name="name" value={h.name} onChange={set('name')} maxLength={120} data-testid="gl-rc-name" /></Field>
+        <Field label={t('jn.type')} name="voucherType" error={E}><select className="fin-control" name="voucherType" value={h.voucherType} onChange={set('voucherType')}>{opt.data.voucherTypes.filter((v) => v.code !== 'OB').map((v) => <option key={v.code} value={v.code}>{t(`vt.${v.code}`)}</option>)}</select></Field>
+        <Field label={t('rc.frequency')} name="frequency" error={E}><select className="fin-control" name="frequency" value={h.frequency} onChange={set('frequency')} data-testid="gl-rc-frequency">{['MONTHLY', 'QUARTERLY', 'YEARLY'].map((k) => <option key={k} value={k}>{t(`freq.${k}`)}</option>)}</select></Field>
+        <Field label={t('rc.next')} name="nextRunOn" error={E}><input className="fin-control" name="nextRunOn" type="date" value={h.nextRunOn} onChange={set('nextRunOn')} data-testid="gl-rc-next" /></Field>
+        <Field label={t('rc.end')} name="endOn" error={E}><input className="fin-control" name="endOn" type="date" value={h.endOn} onChange={set('endOn')} /></Field>
+        <Field label={t('jn.narration')} name="narration" error={E}><input className="fin-control" name="narration" value={h.narration} onChange={set('narration')} maxLength={500} data-testid="gl-rc-narration" /></Field>
       </div>
       {lines.map((l, i) => <LineEditor key={i} i={i} line={l} set={(nl) => setLines(lines.map((y, k) => (k === i ? nl : y)))} remove={() => setLines(lines.filter((_, k) => k !== i))} opt={opt.data} errors={f} canRemove={lines.length > 2} opening={false} />)}
       {f.lines && <p className="field-error" id="lines" tabIndex={-1}>{f.lines}</p>}
       <p className="muted" data-testid="gl-rc-totals" data-balanced={dr === cr && dr > 0 ? 'yes' : 'no'}>{t('jn.debit')} <strong>{money(dr / 100)}</strong> · {t('jn.credit')} <strong>{money(cr / 100)}</strong> · {dr === cr && dr > 0 ? t('jn.balanced') : `${t('jn.notBalanced')} · ${t('jn.difference')} ${money(Math.abs(dr - cr) / 100)}`}</p>
-      <div className="actions-row"><button type="button" className="btn" style={big} onClick={() => setLines([...lines, blank()])} data-testid="gl-rc-add-line">{t('jn.addLine')}</button><button type="submit" className="btn btn-primary" style={big} disabled={busy} aria-busy={busy || undefined} data-testid="gl-rc-save">{busy ? t('gl.saving') : t('rc.save')}</button></div>
+      <div className="actions-row ff-actionbar"><button type="button" className="btn fin-control" onClick={() => setLines([...lines, blank()])} data-testid="gl-rc-add-line">{t('jn.addLine')}</button><button type="submit" className="btn btn-primary fin-control" disabled={busy} aria-busy={busy || undefined} data-testid="gl-rc-save">{busy ? t('gl.saving') : t('rc.save')}</button></div>
     </form>
   );
 }
@@ -75,22 +75,36 @@ function Template({ id }) {
         {x.status !== 'ENDED' && <button type="button" className="btn" disabled={busy} aria-expanded={ask === 'ENDED'} onClick={() => setAsk('ENDED')} data-testid="gl-rc-end">{t('rc.end2')}</button>}</div>}
       {ask && <AskPanel key={ask} testid="gl-rc-ask" title={label[ask]} question={t('gl.reasonQuestion', { doc: `${x.docNo} · ${x.name}` })} needReason confirm={label[ask]} busy={busy} onConfirm={status} onClose={() => setAsk(null)} />}
       {editing ? <TemplateForm x={x} onReload={q.refetch} /> : (
-        <div className="table-scroll"><table className="data-table gl-figures"><caption>{t('jn.lines')}</caption><thead><tr><th scope="col">{t('jn.account')}</th><th scope="col">{t('jn.dims')}</th><th scope="col" className="num">{t('jn.debit')}</th><th scope="col" className="num">{t('jn.credit')}</th></tr></thead>
-          <tbody>{x.lines.map((l, i) => <tr key={i}><td>{l.account ?? l.accountId}</td><td>{DIM_KEYS.filter((k) => l[k]).map((k) => `${t(`dim.${k}`)} ${l[k]}`).join(' · ')}</td><td className="num">{l.debit ? money(l.debit) : ''}</td><td className="num">{l.credit ? money(l.credit) : ''}</td></tr>)}</tbody></table></div>
+        <FinanceTable title={t('jn.lines')} rows={x.lines} caption={t('jn.lines')}
+          columns={[
+            { key: 'account', label: t('jn.account'), value: l => l.account ?? l.accountId },
+            { key: 'dims', label: t('jn.dims'), value: l => DIM_KEYS.filter(k => l[k]).map(k => `${t(`dim.${k}`)} ${l[k]}`).join(' · ') },
+            { key: 'debit', label: t('jn.debit'), type: 'money' },
+            { key: 'credit', label: t('jn.credit'), type: 'money' },
+          ]}>
+          {(l, i) => <tr key={i}><td data-label={t('jn.account')}>{l.account ?? l.accountId}</td><td data-label={t('jn.dims')}>{DIM_KEYS.filter((k) => l[k]).map((k) => `${t(`dim.${k}`)} ${l[k]}`).join(' · ')}</td><td className="num" data-label={t('jn.debit')}>{l.debit ? money(l.debit) : ''}</td><td className="num" data-label={t('jn.credit')}>{l.credit ? money(l.credit) : ''}</td></tr>}
+        </FinanceTable>
       )}
-      <div className="table-scroll" data-testid="gl-rc-journals"><table className="data-table"><caption>{t('rc.made')}</caption><thead><tr><th scope="col">{t('jn.voucher')}</th><th scope="col">{t('jn.date')}</th><th scope="col" className="num">{t('jn.total')}</th><th scope="col">{t('st.SUBMITTED')}</th></tr></thead>
-        <tbody>{x.journals.map((j) => <tr key={j.id}><td><Link to={`/finance/journals?id=${j.id}`}>{j.docNo}</Link></td><td>{j.date}</td><td className="num">{money(j.total)}</td><td><StatusBadge status={JN_TONE[j.status]} label={t(`st.${j.status}`)} /></td></tr>)}</tbody></table></div>
+      <FinanceTable title={t('rc.made')} rows={x.journals} newest="date" testId="gl-rc-journals" caption={t('rc.made')}
+        columns={[
+          { key: 'docNo', label: t('jn.voucher') },
+          { key: 'date', label: t('jn.date'), type: 'date' },
+          { key: 'total', label: t('jn.total'), type: 'money' },
+          { key: 'status', label: t('pm.status'), type: 'status', value: j => t(`st.${j.status}`) },
+        ]}>
+        {(j) => <tr key={j.id}><td data-label={t('jn.voucher')}><Link to={`/finance/journals?id=${j.id}`}>{j.docNo}</Link></td><td data-label={t('jn.date')}>{j.date}</td><td className="num" data-label={t('jn.total')}>{money(j.total)}</td><td data-label={t('pm.status')}><StatusBadge status={JN_TONE[j.status]} label={t(`st.${j.status}`)} /></td></tr>}
+      </FinanceTable>
     </div>
   );
 }
 
 export default function RecurringJournalsPage() {
   const t = useT('fin'); usePageTitle(t('rc.title')); const sp = useSearch(); const id = Number(sp.get('id')) || null; const session = useSession();
-  if (id) return <section className="fin-masters" aria-labelledby="rc-h"><Template id={id} /></section>;
+  if (id) return <section className="fin-masters fin-view" aria-labelledby="rc-h"><Template id={id} /></section>;
   // P645: a template is set up only with fin.recurring.manage (a direct ?new=1 showed the form to every reader)
-  if (sp.get('new')) return holds(session, 'fin.recurring.manage') ? <section className="fin-masters" aria-labelledby="rcn-h"><PageHeader id="rcn-h" title={t('rc.new')} meta={<Link to="/finance/recurring-journals">{t('rc.title')}</Link>} /><TemplateForm x={null} /></section> : session.isPending ? <Skeleton label={t('rc.title')} rows={4} /> : <NoPermission what={t('rc.new')} permission="fin.recurring.manage" />;
+  if (sp.get('new')) return holds(session, 'fin.recurring.manage') ? <section className="fin-masters fin-view" aria-labelledby="rcn-h"><PageHeader id="rcn-h" title={t('rc.new')} meta={<Link to="/finance/recurring-journals">{t('rc.title')}</Link>} /><TemplateForm x={null} /></section> : session.isPending ? <Skeleton label={t('rc.title')} rows={4} /> : <NoPermission what={t('rc.new')} permission="fin.recurring.manage" />;
   return (
-    <section className="fin-masters" aria-labelledby="rcs-h" data-testid="gl-recurring">
+    <section className="fin-masters fin-view" aria-labelledby="rcs-h" data-testid="gl-recurring">
       <PageHeader id="rcs-h" title={t('rc.title')} subtitle={t('rc.intro')} />
       <ListReport listCode="fin.recurring_journals" endpoint="/fin/recurring-journals" exportEndpoint="/ui/lists/fin.recurring_journals/export" exportPermission="fin.journal.export" address clampPage title={t('rc.title')} session={session.data} rowHref={(r) => `/finance/recurring-journals?id=${r.id}`} onOpen={(r) => navigateTo(`/finance/recurring-journals?id=${r.id}`)}
         cardFields={['docNo', 'name', 'frequency', 'nextRunOn', 'total', 'status']} statusKey="status"
