@@ -621,3 +621,13 @@ Finish device suites, page and accessibility checks, visual comparisons, before/
 ### Carry over
 
 Finish the 755-route crawl and desktop rerun. Check the latest PR jobs and the full run. GitHub reports that dependency review is unsupported. Both fixed-clock jobs, performance smoke and E2E shards 1, 4, 6 and 7 also failed on main. Do not assume identical root causes without logs. Keep the independent visual review and merge on hold until their requirements are met.
+
+### Browser follow-up · 05:24 UTC
+
+The phone crawl passed all 755 registered pages in 29.2 minutes with no reported findings. The desktop repeat passed Licence Register. The only failure among 163 desktop cases was an ambiguous locator when the Data Health skeleton and the result were both live status regions (161 passed, one skipped). In `e2e/data-health.spec.js`, the run assertions now identify the status with the existing notice class. This preserves the pending, completion and integrity assertions. All 12 Data Health cases passed separately on each device profile with fresh fixtures, 36 total. A combined desktop repeat is running.
+
+The updated PR jobs at `497fbb348` passed 11 checks, including security and verify. Dependency review failed again. Full CI on this revision is separate and still in progress. The checkpoint run finished with 14 passes, 8 failures including verify, 4 cancellations and 3 skips, matching the main run counts. Individual failure logs are not available here.
+
+### Carry over
+
+Check the last desktop repeat and newest CI results. Keep Prompt 18 blocked until the regression gates and second-person visual review are complete.
