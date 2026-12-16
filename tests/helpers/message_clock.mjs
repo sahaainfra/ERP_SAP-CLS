@@ -1,8 +1,8 @@
 import { DatabaseSync } from 'node:sqlite';
 
-// Leaving a conversation and sending a message use JavaScript time. Joining
-// and rejoining use SQLite defaults and triggers, whose 'now' ignores the CI
-// clock. Keep the two timelines together on this case's in-memory DB only.
+// Message delivery, departures and call expiry use JavaScript time. Joining,
+// rejoining and starting a call use SQLite defaults and triggers, whose 'now'
+// ignores the CI clock. Align them only on this test's in-memory database.
 export function useMessageClock(t, db) {
   if (!Date.__erpTestClock) return;
   // Use a second connection for native formatting to avoid calling ourselves.

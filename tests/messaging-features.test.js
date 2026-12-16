@@ -255,8 +255,9 @@ test('FR-09 legal hold and retention: a held conversation keeps everything; rete
   assert.ok(api.db.prepare("SELECT 1 FROM core_audit_log WHERE entity = 'msg_holds' AND action = 'place'").get());
 });
 
-test('FR-08 BR-02 calls: ringing, joining, signalling between the two, decline, end with the duration in the conversation, a missed call, a limit, TURN credentials, never recorded', async () => {
+test('FR-08 BR-02 calls: ringing, joining, signalling between the two, decline, end with the duration in the conversation, a missed call, a limit, TURN credentials, never recorded', async (t) => {
   const { api, call, group, events, setConfig, msgs, say } = await setup();
+  useMessageClock(t, api.db);
   const dm = (await call(pd, 'POST', '/conversations', { type: 'DIRECT', members: ['pm1'] })).json.data.id;
   const started = await call(pd, 'POST', `/conversations/${dm}/calls`, { type: 'VIDEO' });
   assert.equal(started.status, 201, JSON.stringify(started.json));
