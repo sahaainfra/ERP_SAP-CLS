@@ -72,10 +72,10 @@ function Header({ x, t, onSaved, onReload }) {
 function Forecast({ id }) {
   const t = useT('fc'); const q = useQuery({ queryKey: ['gl', 'fc', id], queryFn: () => fc.get(id), retry: false }); const { error, setError, note, busy, run } = useGlRunner(); const [edit, setEdit] = useState(null); const [mode, setMode] = useState(null); const [sent, setSent] = useState(null); usePageTitle(t('fc.title'));
   const dl = useDownload();
-  const g = guardOf(q, t('fc.title'), 'fin.forecast.view', back(t)); if (g) return <section aria-labelledby="fc-h" className="fin-masters">{g}</section>; const x = q.data; const c = x.can;
+  const g = guardOf(q, t('fc.title'), 'fin.forecast.view', back(t)); if (g) return <section aria-labelledby="fc-h" className="fin-masters fin-view">{g}</section>; const x = q.data; const c = x.can;
   const ask = (m) => { setError(null); setSent(null); setMode(m); };
   return (
-    <section aria-labelledby="fc-h" data-testid="fc-forecast" data-status={x.status} className="fin-masters">
+    <section aria-labelledby="fc-h" data-testid="fc-forecast" data-status={x.status} className="fin-masters fin-view">
       <PageHeader id="fc-h" title={`${x.docNo} · ${x.project}`} subtitle={`${t('fc.month')} ${x.period} · v${x.versionNo}`} meta={<StatusBadge status={JN_TONE[x.status] ?? 'CANCELLED'} label={t(`fc.st.${x.status}`)} />} />
       <p><Link to={`/finance/cost-forecasts?period=${x.period}`}>{t('fc.back')}</Link></p>
       {!mode && <FormErrors error={error} testid="fc-errors" />}{(note ?? sent) && <p className="mdm-banner" role="status" data-testid="fc-note">{note ?? sent}</p>}
@@ -115,7 +115,7 @@ export function ForecastWorkbenchPage() {
   const q = useQuery({ queryKey: ['gl', 'fc-cand', period], queryFn: () => fc.candidates({ period }), retry: false, enabled: !id });
   if (id) return <Forecast key={id} id={id} />;
   const g = guardOf(q, t('fc.title'), 'fin.forecast.view'); const rows = q.data ?? []; const writer = can(session.data, 'fin.forecast.create');
-  return (<section aria-labelledby="fcw-h" data-testid="fc-page" className="fin-masters"><PageHeader id="fcw-h" title={t('fc.title')} subtitle={t('fc.intro')} meta={<Link to="/finance/forecast-reports">{t('fr.title')}</Link>} />
+  return (<section aria-labelledby="fcw-h" data-testid="fc-page" className="fin-masters fin-view"><PageHeader id="fcw-h" title={t('fc.title')} subtitle={t('fc.intro')} meta={<Link to="/finance/forecast-reports">{t('fr.title')}</Link>} />
     <FormErrors error={error} testid="fc-errors" />{note && <p className="mdm-banner" role="status" data-testid="fc-note">{note}</p>}
     <div className="form-grid"><Field label={t('fc.month')} name="period" error={m.valid ? null : { fields: { period: t('cx.v.month') } }}><input name="period" type="month" value={m.typed} max={istToday().slice(0, 7)} onChange={(e) => m.setTyped(e.target.value)} data-testid="fc-period" /></Field></div>
     <p className="muted small" data-testid="fc-scope">{t('cx.scope', { period })}{writer ? '' : ` ${t('cx.readOnly')}`}</p>
@@ -153,7 +153,7 @@ export function ForecastReportsPage() {
   const [tab, setTabRaw] = useState(sp.get('tab') === 'trend' ? 'trend' : 'variance');
   // each tab keeps its own value in the address: the next one starts from its default
   const setTab = (k) => { setTabRaw(k); keepInAddress({ tab: k === 'variance' ? '' : k, period: '', project: '' }); };
-  return (<section aria-labelledby="fr-h" data-testid="fr-page" className="fin-masters"><PageHeader id="fr-h" title={t('fr.title')} subtitle={t('fr.intro')} meta={can(session.data, 'fin.forecast.view') ? <Link to="/finance/cost-forecasts">{t('fc.title')}</Link> : null} />
+  return (<section aria-labelledby="fr-h" data-testid="fr-page" className="fin-masters fin-view"><PageHeader id="fr-h" title={t('fr.title')} subtitle={t('fr.intro')} meta={can(session.data, 'fin.forecast.view') ? <Link to="/finance/cost-forecasts">{t('fc.title')}</Link> : null} />
     <Tabs tabs={[['variance', t('fr.variance')], ['trend', t('fr.trend')]]} tab={tab} setTab={setTab} label={t('fr.title')} prefix="fr-tab" />
     <div role="tabpanel" id="fr-tab-panel" aria-labelledby={`fr-tab-${tab}`}>{tab === 'variance' ? <Variance /> : <Trend />}</div></section>);
 }

@@ -26,8 +26,8 @@ const monthEnd = (period) => `${period}-${String(new Date(Date.UTC(Number(period
 
 function Snapshot({ id }) {
   const t = useT('pl'); const q = useQuery({ queryKey: ['gl', 'pls', id], queryFn: () => pl.snapshot(id), retry: false }); const { error, note, busy, run } = useGlRunner(); usePageTitle(t('pl.snapshot')); const dl = useDownload();
-  const g = guardOf(q, t('pl.snapshot'), 'fin.pl_snapshot.view', { testid: 'pl-missing', title: t('lx.missing'), body: t('lx.missingBody'), to: '/finance/project-pl', back: t('pl.back') }); if (g) return <section aria-labelledby="pls-h" className="fin-masters">{g}</section>; const x = q.data; const c = x.can;
-  return (<section aria-labelledby="pls-h" data-testid="pl-snapshot" data-status={x.status} className="fin-masters">
+  const g = guardOf(q, t('pl.snapshot'), 'fin.pl_snapshot.view', { testid: 'pl-missing', title: t('lx.missing'), body: t('lx.missingBody'), to: '/finance/project-pl', back: t('pl.back') }); if (g) return <section aria-labelledby="pls-h" className="fin-masters fin-view">{g}</section>; const x = q.data; const c = x.can;
+  return (<section aria-labelledby="pls-h" data-testid="pl-snapshot" data-status={x.status} className="fin-masters fin-view">
     <PageHeader id="pls-h" title={`${x.docNo} · ${x.project}`} subtitle={`${t('pl.month')} ${x.period}`} meta={<StatusBadge status={JN_TONE[x.status] ?? 'CANCELLED'} label={x.frozenAt ? t('pl.frozen') : t(`pl.st.${x.status}`)} />} />
     <p><Link to={`/finance/project-pl?projectId=${x.projectId}&period=${x.period}`}>{t('pl.back')}</Link></p>
     <FormErrors error={error} testid="pl-errors" />{note && <p className="mdm-banner" role="status" data-testid="pl-note">{note}</p>}
@@ -62,7 +62,7 @@ export function ProjectPlPage() {
   if (snap) return <Snapshot key={snap} id={snap} />;
   const x = q.data; const cols = x ? [['month', t('pl.c.month'), x.month], ['ytd', t('pl.c.ytd'), x.ytd], ['cumulative', t('pl.c.cumulative'), x.cumulative], ...(x.budget ? [['budget', t('pl.c.budget'), x.budget.lines]] : []), ...(x.forecast ? [['forecast', t('pl.c.forecast'), x.forecast.lines]] : [])] : [];
   const shown = cols.some((c) => c[0] === col) ? col : 'month'; const lines = cols.find((c) => c[0] === shown)?.[2] ?? x?.month ?? []; const drillable = ['month', 'ytd', 'cumulative'].includes(shown);
-  return (<section aria-labelledby="pl-h" data-testid="pl-page" className="fin-masters"><PageHeader id="pl-h" title={t('pl.title')} subtitle={t('pl.intro')} meta={<Link to="/finance/profitability">{t('pf.title')}</Link>} />
+  return (<section aria-labelledby="pl-h" data-testid="pl-page" className="fin-masters fin-view"><PageHeader id="pl-h" title={t('pl.title')} subtitle={t('pl.intro')} meta={<Link to="/finance/profitability">{t('pf.title')}</Link>} />
     <FormErrors error={error} testid="pl-errors" />{note && <p className="mdm-banner" role="status" data-testid="pl-note">{note}</p>}
     <div className="form-grid"><Field label={t('pl.project')} name="project" error={null}><select name="project" value={projectId} onChange={(e) => setProjectId(e.target.value)} data-testid="pl-project"><option value="">{t('pl.choose')}</option>{(pq.data ?? []).map((p) => <option key={p.projectId} value={p.projectId}>{p.project}</option>)}</select></Field>
       <Field label={t('pl.month')} name="period" error={m.valid ? null : { fields: { period: t('lx.v.month') } }}><input name="period" type="month" value={m.typed} max={istToday().slice(0, 7)} onChange={(e) => { m.setTyped(e.target.value); setDrill(null); }} data-testid="pl-period" /></Field></div>
@@ -94,7 +94,7 @@ export function ProfitabilityPage() {
   const [seg, setSegRaw] = useState(['sector', 'region', 'client'].includes(sp.get('segment')) ? sp.get('segment') : 'sector'); const setSeg = (k) => { setSegRaw(k); keepInAddress({ segment: k === 'sector' ? '' : k }); };
   const q = useQuery({ queryKey: ['gl', 'pf', f], queryFn: () => pl.portfolio(f), retry: false }); const g = guardOf(q, t('pf.title'), 'fin.pl.view'); const x = q.data;
   const toPl = (projectId) => `/finance/project-pl?projectId=${projectId}&period=${f.to.slice(0, 7) < istToday().slice(0, 7) ? f.to.slice(0, 7) : lastMonth()}`;
-  return (<section aria-labelledby="pf-h" data-testid="pf-page" className="fin-masters"><PageHeader id="pf-h" title={t('pf.title')} subtitle={t('pf.intro')} meta={<Link to="/finance/project-pl">{t('pl.title')}</Link>} />
+  return (<section aria-labelledby="pf-h" data-testid="pf-page" className="fin-masters fin-view"><PageHeader id="pf-h" title={t('pf.title')} subtitle={t('pf.intro')} meta={<Link to="/finance/project-pl">{t('pl.title')}</Link>} />
     {g ?? (x.rows.length === 0 ? <EmptyState compact title={t('pf.none')} message={t('pf.noneBody')} /> : <>
       <p className="muted small" role="status" data-testid="pf-scope">{t('lx.pfScope', { from: x.from, to: x.to, n: x.rows.length })}</p>
       <KpiRow label={t('pf.title')}><KpiTile label={t('pl.revenue')} value={money(x.kpis.revenue)} amount={x.kpis.revenue} kind="money" valueTestid="pf-revenue" /><KpiTile label={t('pl.grossMargin')} value={pct(x.kpis.grossMarginPct)} /><KpiTile label={t('pl.operatingProfit')} value={amt(x.kpis.operatingProfit, t)} /><KpiTile label={t('pf.lossMaking')} value={String(x.kpis.lossMaking)} valueTestid="pf-loss" /></KpiRow>

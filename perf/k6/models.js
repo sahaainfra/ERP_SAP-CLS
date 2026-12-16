@@ -48,6 +48,6 @@ export function dpr() {
 }
 export function monthEnd() {
   const h = { headers: headers(`k6me${__VU}`, 'SYSADM,CFO,HRMGR,PM') };
-  const paths = [`/api/v1/att/register?period=${TODAY.slice(0, 7)}-01&siteId=${SITE}`, '/api/v1/fin/trial-balance', `/api/v1/att/daily?date=${TODAY}`, '/api/v1/core/events?page=1&pageSize=100'];
+  const paths = [`/api/v1/att/register?period=${TODAY.slice(0, 7)}-01&siteId=${SITE}`, '/api/v1/fin/trial-balance', `/api/v1/att/daily?filter%5BworkDate%5D=${TODAY}`, '/api/v1/core/events?page=1&pageSize=100'];
   report.add(ok(http.get(BASE + pick(paths), h)).timings.duration);
 }

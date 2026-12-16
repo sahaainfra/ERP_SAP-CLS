@@ -1,3 +1,5 @@
+import Truncate from '../../platform/design/Truncate.jsx';
+import FinanceTable from './FinanceTable.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -14,7 +16,6 @@ import { todayIst } from '../../platform/forms/dates.js';
 import { FormErrors, check } from './masterParts.jsx';
 
 // Part 23.01: the journals of the book (List Report) and one journal (its lines with their dimensions, its source document, its reversal, its approval).
-const big = { minHeight: 'var(--erp-target-large)', fontSize: '1rem' };
 
 /** The call runner of the general ledger pages: the error (form and fields), a note when done, and the lists refreshed. */
 export function useGlRunner() {
@@ -56,12 +57,19 @@ export function DownloadError({ dl, testid }) { return dl.failed ? <p className=
 // takes up to 50 characters); `serverError` shows the server's refusal inside the panel. Without them the panel is as before.
 /** Gives the focus back to the element that opened a panel, or to its re-rendered twin when the page replaced it while the panel was open. */
 export function refocus(el) { const id = el?.getAttribute?.('data-testid'); requestAnimationFrame(() => (el?.isConnected ? el : id ? document.querySelector(`[data-testid="${id}"]`) : null)?.focus?.()); }
-export function AskPanel({ title, question, needReason = false, reasonLabel = null, reasonError = null, reasonMin = 5, reasonMax = 300, dateLabel = null, dateDefault = '', confirm, busy, onConfirm, onClose, serverError = null, testid }) {
+export function AskPanel({ title, question, returnFocus, needReason = false, reasonLabel = null, reasonError = null, reasonMin = 5, reasonMax = 300, dateLabel = null, dateDefault = '', confirm, busy, onConfirm, onClose, serverError = null, testid }) {
   const t = useT('fin'); const [reason, setReason] = useState(''); const [date, setDate] = useState(dateDefault); const [err, setErr] = useState(null);
   const head = useRef(null); const opener = useRef(typeof document === 'undefined' ? null : document.activeElement);
-  useEffect(() => { head.current?.focus(); }, []);
-  // the button that opened the question takes the focus back; a page that hid it while asking renders it again, found by its test id (P661)
-  const close = () => { onClose(); refocus(opener.current); };
+  const cancelled = useRef(false);
+  useEffect(() => {
+    head.current?.focus();
+    // A cancelling action can recreate the opener. Wait for React to commit
+    // its replacement before returning focus, including with a touch keyboard.
+    return () => {
+      if (cancelled.current) refocus(returnFocus?.current ?? opener.current);
+    };
+  }, [returnFocus]);
+  const close = () => { cancelled.current = true; onClose(); };
   const go = (e) => { e.preventDefault(); if (!check(setErr, { reason: needReason && reason.trim().length < reasonMin && (reasonError ?? t('gl.v.reason')), date: Boolean(dateLabel) && !date && t('gl.v.date') }, (n) => t('masters.v.summary', { n }))) return; setErr(null); onConfirm({ reason: reason.trim(), date }); };
   const shown = err ?? serverError;
   return (
@@ -73,7 +81,7 @@ export function AskPanel({ title, question, needReason = false, reasonLabel = nu
         {needReason && <Field label={reasonLabel ?? t('gl.reason')} name="reason" error={shown}>{reasonLabel ? <input name="reason" maxLength={reasonMax} value={reason} onChange={(e) => setReason(e.target.value)} data-testid={`${testid}-reason`} /> : <textarea name="reason" rows={2} maxLength={reasonMax} value={reason} onChange={(e) => setReason(e.target.value)} data-testid={`${testid}-reason`} />}</Field>}
         {dateLabel && <Field label={dateLabel} name="date" error={err}><input type="date" name="date" value={date} onChange={(e) => setDate(e.target.value)} data-testid={`${testid}-date`} /></Field>}
       </div>
-      <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={busy} data-testid={`${testid}-ok`}>{confirm}</button><button type="button" className="btn" onClick={close} data-testid={`${testid}-cancel`}>{t('masters.notNow')}</button></div>
+      <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary" disabled={busy} data-testid={`${testid}-ok`}>{confirm}</button><button type="button" className="btn" onClick={close} data-testid={`${testid}-cancel`}>{t('masters.notNow')}</button></div>
     </form>
   );
 }
@@ -83,14 +91,21 @@ export function JStatus({ x }) { const t = useT('fin'); return <StatusBadge stat
 function Lines({ x }) {
   const t = useT('fin');
   return (
-    <div className="table-scroll" data-testid="gl-lines"><table className="data-table gl-figures"><caption>{t('jn.lines')}</caption>
-      <thead><tr><th scope="col">#</th><th scope="col">{t('jn.account')}</th><th scope="col">{t('jn.dims')}</th><th scope="col">{t('jn.lineNarration')}</th><th scope="col" className="num">{t('jn.debit')}</th><th scope="col" className="num">{t('jn.credit')}</th></tr></thead>
-      <tbody>{x.lines.map((l) => (
-        <tr key={l.id} data-testid={`gl-line-${l.lineNo}`}><td>{l.lineNo}</td><td><Link to={`/finance/ledger?accountId=${l.accountId}&to=${x.voucherDate}`}>{l.account}</Link></td>
-          <td>{Object.entries(l.labels).filter(([, v]) => v).map(([k, v]) => <span key={k} className="chip">{v}</span>)}</td><td>{l.narration ?? ''}</td>
-          <td className="num">{l.debit ? money(l.debit) : ''}</td><td className="num">{l.credit ? money(l.credit) : ''}</td></tr>))}</tbody>
-      <tfoot><tr><th scope="row" colSpan={4}>{t('tb.total')}</th><td className="num" data-label={t('jn.debit')}><strong data-testid="gl-debit">{money(x.debit)}</strong></td><td className="num" data-label={t('jn.credit')}><strong data-testid="gl-credit">{money(x.credit)}</strong></td></tr></tfoot>
-    </table></div>
+    <FinanceTable title={t('jn.lines')} rows={x.lines} testId="gl-lines" caption={t('jn.lines')}
+      columns={[
+        { key: 'lineNo', label: '#', type: 'number' },
+        { key: 'account', label: t('jn.account') },
+        { key: 'labels', label: t('jn.dims'), value: l => Object.values(l.labels).filter(Boolean).join(' ') },
+        { key: 'narration', label: t('jn.lineNarration') },
+        { key: 'debit', label: t('jn.debit'), type: 'money' },
+        { key: 'credit', label: t('jn.credit'), type: 'money' },
+      ]}
+      footer={<tfoot><tr><th scope="row" colSpan={4}>{t('tb.total')}</th><td className="num" data-label={t('jn.debit')}><strong data-testid="gl-debit">{money(x.debit)}</strong></td><td className="num" data-label={t('jn.credit')}><strong data-testid="gl-credit">{money(x.credit)}</strong></td></tr></tfoot>}>
+      {(l) => (
+        <tr key={l.id} data-testid={`gl-line-${l.lineNo}`}><td data-label={'#'}>{l.lineNo}</td><td data-label={t('jn.account')}><Link to={`/finance/ledger?accountId=${l.accountId}&to=${x.voucherDate}`}>{l.account}</Link></td>
+          <td data-label={t('jn.dims')}>{Object.entries(l.labels).filter(([, v]) => v).map(([k, v]) => <span key={k} className="chip"><Truncate text={v} /></span>)}</td><td data-label={t('jn.lineNarration')}><Truncate text={l.narration ?? ''} /></td>
+          <td className="num" data-label={t('jn.debit')}>{l.debit ? money(l.debit) : ''}</td><td className="num" data-label={t('jn.credit')}>{l.credit ? money(l.credit) : ''}</td></tr>)}
+    </FinanceTable>
   );
 }
 
@@ -111,7 +126,7 @@ function Actions({ x }) {
       <GlError error={error} />{note && <p className="mdm-banner" role="status" data-testid="gl-note">{note}</p>}
       <div className="actions-row no-print">
         {can.edit && <Link className="btn" to={`/finance/journal-entry?id=${x.id}`} data-testid="gl-edit">{t('jn.edit')}</Link>}
-        {can.submit && <button type="button" className="btn btn-primary" style={big} disabled={busy} onClick={() => run(() => gl.act(x.id, 'submit'), t('jn.submitted'))} data-testid="gl-submit">{t('act.submit')}</button>}
+        {can.submit && <button type="button" className="btn btn-primary fin-control" disabled={busy} onClick={() => run(() => gl.act(x.id, 'submit'), t('jn.submitted'))} data-testid="gl-submit">{t('act.submit')}</button>}
         {can.withdraw && <button type="button" className="btn" disabled={busy} aria-expanded={ask === 'withdraw'} onClick={open('withdraw')} data-testid="gl-withdraw">{t('act.withdraw')}</button>}
         {can.cancel && <button type="button" className="btn" disabled={busy} aria-expanded={ask === 'cancel'} onClick={open('cancel')} data-testid="gl-cancel">{t('act.cancel')}</button>}
         {can.delete && <button type="button" className="btn" disabled={busy} aria-expanded={ask === 'delete'} onClick={open('delete')} data-testid="gl-delete">{t('jn.delete')}</button>}
@@ -126,13 +141,20 @@ function Actions({ x }) {
         confirm={ask === 'delete' ? t('jn.delete') : ask === 'reverse' ? t('jn.reverse') : t(`act.${ask}`)} />}
       {x.approve && x.taskId && (
         <div className="mdm-panel no-print" data-testid="gl-decide"><h2>{t('act.decision')}</h2>
-          <Field label={t('act.comment')} name="comment" error={error}><textarea name="comment" value={comment} onChange={(ev) => setComment(ev.target.value)} rows={2} style={{ width: '100%', fontSize: '1rem' }} data-testid="gl-comment" /></Field>
-          <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy} onClick={() => decide('approve')} data-testid="gl-approve">{t('act.approve')}</button><button type="button" className="btn" style={big} disabled={busy} onClick={() => decide('return')} data-testid="gl-return">{t('act.return')}</button><button type="button" className="btn" style={big} disabled={busy} onClick={() => decide('reject')} data-testid="gl-reject">{t('act.reject')}</button></div>
+          <Field label={t('act.comment')} name="comment" error={error}><textarea className="fin-comment" name="comment" value={comment} onChange={(ev) => setComment(ev.target.value)} rows={2} data-testid="gl-comment" /></Field>
+          <div className="actions-row"><button type="button" className="btn btn-primary fin-control" disabled={busy} onClick={() => decide('approve')} data-testid="gl-approve">{t('act.approve')}</button><button type="button" className="btn fin-control" disabled={busy} onClick={() => decide('return')} data-testid="gl-return">{t('act.return')}</button><button type="button" className="btn fin-control" disabled={busy} onClick={() => decide('reject')} data-testid="gl-reject">{t('act.reject')}</button></div>
         </div>
       )}
       {hq.data && (
-        <div className="table-scroll" data-testid="gl-history"><table className="data-table"><caption>{t('act.history')}</caption><thead><tr><th scope="col">{t('act.when')}</th><th scope="col">{t('act.who')}</th><th scope="col">{t('act.event')}</th><th scope="col">{t('act.comment')}</th></tr></thead>
-          <tbody>{[...hq.data.approvals.map((a) => ({ at: a.at, who: a.actor, what: `${a.event}${a.step_code ? ` (${a.step_code})` : ''}`, c: a.comment })), ...hq.data.audit.map((a) => ({ at: a.at, who: a.actor, what: a.action, c: a.reason }))].sort((a, b) => String(a.at).localeCompare(String(b.at))).map((h, i) => <tr key={i}><td>{String(h.at).slice(0, 16).replace('T', ' ')}</td><td>{h.who}</td><td>{h.what}</td><td>{h.c ?? ''}</td></tr>)}</tbody></table></div>
+        <FinanceTable title={t('act.history')} rows={[...hq.data.approvals.map((a) => ({ at: a.at, who: a.actor, what: `${a.event}${a.step_code ? ` (${a.step_code})` : ''}`, c: a.comment })), ...hq.data.audit.map((a) => ({ at: a.at, who: a.actor, what: a.action, c: a.reason }))]} newest="at" testId="gl-history" caption={t('act.history')}
+          columns={[
+            { key: 'at', label: t('act.when'), type: 'date' },
+            { key: 'who', label: t('act.who') },
+            { key: 'what', label: t('act.event') },
+            { key: 'c', label: t('act.comment') },
+          ]}>
+          {(h, i) => <tr key={i}><td data-label={t('act.when')}>{String(h.at).slice(0, 16).replace('T', ' ')}</td><td data-label={t('act.who')}>{h.who}</td><td data-label={t('act.event')}>{h.what}</td><td data-label={t('act.comment')}>{h.c ?? ''}</td></tr>}
+        </FinanceTable>
       )}
     </>
   );
@@ -165,10 +187,10 @@ function Journal({ id }) {
 
 export default function JournalsPage() {
   const t = useT('fin'); usePageTitle(t('jn.title')); const sp = useSearch(); const id = Number(sp.get('id')) || null; const session = useSession();
-  if (id) return <section className="fin-masters" aria-labelledby="jn-h"><Journal id={id} /></section>;
+  if (id) return <section className="fin-masters fin-view" aria-labelledby="jn-h"><Journal id={id} /></section>;
   // P641: the search, filters, sort and page follow the address (Back from a journal keeps them); Export only with fin.journal.export, every row the list selects
   return (
-    <section className="fin-masters" aria-labelledby="jns-h" data-testid="gl-journals">
+    <section className="fin-masters fin-view" aria-labelledby="jns-h" data-testid="gl-journals">
       <PageHeader id="jns-h" title={t('jn.title')} subtitle={t('jn.intro')} />
       <ListReport listCode="fin.journals" endpoint="/fin/journals" title={t('jn.title')} session={session.data} address clampPage
         exportPermission="fin.journal.export" exportEndpoint="/ui/lists/fin.journals/export" csvExportEndpoint="/fin/journals/export" rowHref={(r) => `/finance/journals?id=${r.id}`} onOpen={(r) => navigateTo(`/finance/journals?id=${r.id}`)}

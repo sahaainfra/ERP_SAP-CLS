@@ -1,5 +1,6 @@
+import { useShellWidth } from '../../platform/shell/useShellWidth.js';
 import { DashboardFilters, MonthPresets } from '../../platform/dashboard/DashboardTools.jsx';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
@@ -37,14 +38,6 @@ const ended = (v) => MONTH.test(v ?? '') && v < istToday().slice(0, 7);
 const when = (at) => String(at).slice(0, 16).replace('T', ' ');
 /** A figure below nil: red and bold, and named for who cannot see the colour. */
 const Neg = ({ v, t, children }) => (v < 0 ? <span className="num-neg">{children}<span className="sr-only"> ({t('px.negative')})</span></span> : children);
-/** A screen too narrow for the three columns of the board. */
-function useNarrow() {
-  const query = '(max-width: 47.9375rem)';
-  const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches);
-  useEffect(() => { const m = window.matchMedia(query); const on = (e) => setNarrow(e.matches); m.addEventListener('change', on); return () => m.removeEventListener('change', on); }, []);
-  return narrow;
-}
-
 /** The evidence of a task done: as much as its check asks for (none when it passes, a reason when it fails or is checked by hand or does not apply). */
 function DoneForm({ x, tk, t, onClose, onDone }) {
   const tf = useT('fin'); const { error, setError, busy, run } = useGlRunner(); const { head, back } = useOpened(); const [note, setNote] = useState(''); const [na, setNa] = useState(false);
@@ -61,7 +54,7 @@ function DoneForm({ x, tk, t, onClose, onDone }) {
       <FormErrors error={error} labels={{ note: t('pc.evidenceNote') }} testid={`pc-errors-${tk.code}`} />
       <Field label={t('pc.evidenceNote')} name="note" error={error} hint={min ? t('px.u.atLeast', { n: min }) : t('px.u.optional')}><textarea name="note" value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={2000} data-testid={`pc-note-${tk.code}`} /></Field>
       {!tk.mandatory && <label className="check"><input type="checkbox" checked={na} onChange={(e) => setNa(e.target.checked)} data-testid={`pc-na-${tk.code}`} />{t('pc.notApplicable')}</label>}
-      <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid={`pc-save-${tk.code}`}>{t('pc.save')}</button><button type="button" className="btn" onClick={() => { onClose(); back(); }} data-testid={`pc-cancel-${tk.code}`}>{tf('masters.notNow')}</button></div>
+      <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid={`pc-save-${tk.code}`}>{t('pc.save')}</button><button type="button" className="btn" onClick={() => { onClose(); back(); }} data-testid={`pc-cancel-${tk.code}`}>{tf('masters.notNow')}</button></div>
     </form>
   );
 }
@@ -96,16 +89,16 @@ function AddTask({ x, t, onNote }) {
   return (<form className="mdm-panel" onSubmit={go} noValidate aria-labelledby="pc-add-h" data-testid="pc-add"><h2 id="pc-add-h">{t('pc.addTask')}</h2>
     <FormErrors error={error} labels={{ name: t('pc.taskName') }} testid="pc-add-errors" />
     <div className="form-grid"><Field label={t('pc.taskName')} name="name" error={error} hint={t('px.u.addTask')}><input name="name" value={name} maxLength={200} onChange={(e) => setName(e.target.value)} data-testid="pc-task-name" /></Field></div>
-    <div className="actions-row"><button type="submit" className="btn" disabled={busy} aria-busy={busy || undefined} data-testid="pc-add-save">{t('pc.add')}</button></div>
+    <div className="actions-row ff-actionbar"><button type="submit" className="btn" disabled={busy} aria-busy={busy || undefined} data-testid="pc-add-save">{t('pc.add')}</button></div>
   </form>);
 }
 
 function Reopen({ id }) {
   const t = useT('pc'); const q = useQuery({ queryKey: ['gl', 'pc-ro', id], queryFn: () => pc.reopenGet(id), retry: false }); const { error, note, busy, run } = useGlRunner(); usePageTitle(t('pc.reopen'));
   const g = guardOf(q, t('pc.reopen'), 'fin.period_reopen.view', { testid: 'pc-missing', title: t('px.reopenMissing'), body: t('px.reopenMissingBody'), to: '/finance/close', back: t('pc.allCloses') });
-  if (g) return <section aria-label={t('pc.reopen')} className="fin-masters">{g}</section>;
+  if (g) return <section aria-label={t('pc.reopen')} className="fin-masters fin-view">{g}</section>;
   const x = q.data;
-  return (<section aria-labelledby="ro-h" data-testid="pc-reopen" data-status={x.status} className="fin-masters"><PageHeader id="ro-h" title={`${x.docNo} · ${t('pc.reopenOf', { period: x.period })}`} subtitle={x.reason} meta={<StatusBadge status={JN_TONE[x.status] ?? 'CANCELLED'} label={t(`pc.st.${x.status}`)} />} />
+  return (<section aria-labelledby="ro-h" data-testid="pc-reopen" data-status={x.status} className="fin-masters fin-view"><PageHeader id="ro-h" title={`${x.docNo} · ${t('pc.reopenOf', { period: x.period })}`} subtitle={x.reason} meta={<StatusBadge status={JN_TONE[x.status] ?? 'CANCELLED'} label={t(`pc.st.${x.status}`)} />} />
     <p><Link to={`/finance/close?id=${x.closeId}`}>{t('pc.backClose')}</Link></p><GlError error={error} />{note && <p className="mdm-banner" role="status">{note}</p>}
     <div className="mdm-panel"><Rows rows={[[t('pc.modules'), x.modules.map((m) => t(`pc.mod.${m}`)).join(', ')], [t('pc.reopenAs'), x.targetStatus], [t('pc.requestedBy'), x.requestedBy]]} /></div>
     <Decide x={x} run={run} busy={busy} t={t} p="pc" testid="ro-decide" />
@@ -113,15 +106,15 @@ function Reopen({ id }) {
 }
 
 function Close({ id }) {
-  const t = useT('pc'); const session = useSession(); const narrow = useNarrow(); const q = useQuery({ queryKey: ['gl', 'pc', id], queryFn: () => pc.get(id), retry: false });
+  const t = useT('pc'); const session = useSession(); const narrow = !useShellWidth(600); const q = useQuery({ queryKey: ['gl', 'pc', id], queryFn: () => pc.get(id), retry: false });
   const { error, note, setNote, busy, run } = useGlRunner(); const dl = useDownload(); const [col, setCol] = useState('OPEN'); const [asking, setAsking] = useState(false); usePageTitle(t('pc.title'));
   const g = guardOf(q, t('pc.title'), 'fin.period.view', { testid: 'pc-missing', title: t('px.missing'), body: t('px.missingBody'), to: '/finance/close', back: t('pc.allCloses') });
-  if (g) return <section aria-label={t('pc.title')} className="fin-masters">{g}</section>;
+  if (g) return <section aria-label={t('pc.title')} className="fin-masters fin-view">{g}</section>;
   const x = q.data; const c = x.can; const f = x.figures ?? {};
   const column = (k) => { const list = x.tasks.filter((tk) => colOf(tk) === k); return (
     <div key={k} data-testid={`pc-col-${k}`} {...(narrow ? { role: 'tabpanel', id: 'pc-pill-panel', 'aria-labelledby': `pc-pill-${k}` } : {})}><h2 className="small">{t(`pc.col.${k}`)} ({list.length})</h2>
       {list.length ? <ul className="lp-list">{list.map((tk) => <TaskCard key={tk.id} x={x} t={t} tk={tk} run={run} busy={busy} error={error} onNote={setNote} />)}</ul> : <p className="muted small">{t('px.colEmpty')}</p>}</div>); };
-  return (<section aria-labelledby="pc-h" data-testid="pc-close" data-status={x.status} data-state={x.closeState} className="fin-masters">
+  return (<section aria-labelledby="pc-h" data-testid="pc-close" data-status={x.status} data-state={x.closeState} className="fin-masters fin-view">
     <PageHeader id="pc-h" title={`${x.docNo} · ${t('pc.closeOf', { period: x.period })}`} subtitle={t('pc.progress', { done: x.progress.done, total: x.progress.total, open: x.progress.mandatoryOpen })} meta={<StatusBadge status={JN_TONE[x.status] ?? 'CANCELLED'} label={t(`pc.state.${x.closeState}`)} />} />
     <p className="actions-row"><Link to="/finance/close">{t('pc.allCloses')}</Link>{can(session.data, 'fin.statements.view') && <Link to={`/finance/statements?period=${x.period}`}>{t('st.title')}</Link>}</p>
     <GlError error={asking ? null : error} />{note && <p className="mdm-banner" role="status">{note}</p>}
@@ -147,7 +140,7 @@ function Close({ id }) {
 function CloseList() {
   const t = useT('pc'); const tf = useT('fin'); const session = useSession(); const [period, setPeriod] = useState(lastMonth()); const { error, setError, note, busy, run } = useGlRunner();
   const q = useQuery({ queryKey: ['gl', 'pc-list'], queryFn: () => pc.list({ pageSize: 25 }), retry: false });
-  const g = guardOf(q, t('pc.title'), 'fin.period.view'); if (g) return <section aria-label={t('pc.title')} className="fin-masters">{g}</section>;
+  const g = guardOf(q, t('pc.title'), 'fin.period.view'); if (g) return <section aria-label={t('pc.title')} className="fin-masters fin-view">{g}</section>;
   const starts = can(session.data, 'fin.period.create');
   // a month that has ended, as the server checks it; a month already in progress or closed is said by the server in the same summary
   const start = async (e) => {
@@ -155,12 +148,12 @@ function CloseList() {
     if (!check(setError, { period: !MONTH.test(period) ? t('px.v.month') : !ended(period) && t('px.v.ended') }, summary(tf))) return;
     const r = await run(() => pc.create({ period }), t('pc.created')); if (r) navigateTo(`/finance/close?id=${r.id}`);
   };
-  return (<section aria-labelledby="pcl-h" data-testid="pc-page" className="fin-masters"><PageHeader id="pcl-h" title={t('pc.title')} subtitle={t('pc.intro')} meta={<Link to="/finance/year-end">{t('ye.title')}</Link>} />
+  return (<section aria-labelledby="pcl-h" data-testid="pc-page" className="fin-masters fin-view"><PageHeader id="pcl-h" title={t('pc.title')} subtitle={t('pc.intro')} meta={<Link to="/finance/year-end">{t('ye.title')}</Link>} />
     {note && <p className="mdm-banner" role="status">{note}</p>}
     {starts && <form className="mdm-panel" onSubmit={start} noValidate aria-labelledby="pc-start-h" data-testid="pc-start"><h2 id="pc-start-h">{t('px.startTitle')}</h2>
       <FormErrors error={error} labels={{ period: t('pc.month') }} testid="pc-start-errors" />
       <div className="form-grid"><Field label={t('pc.month')} name="period" error={error} hint={t('px.u.ended')}><input type="month" name="period" value={period} max={lastMonth()} onChange={(e) => setPeriod(e.target.value)} data-testid="pc-period" /></Field></div>
-      <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="pc-create">{busy ? t('px.starting') : t('pc.start')}</button></div></form>}
+      <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="pc-create">{busy ? t('px.starting') : t('pc.start')}</button></div></form>}
     <h2>{t('px.closes')}</h2>
     {q.data.length === 0 ? <EmptyState compact title={t('pc.none')} message={starts ? t('pc.noneBody') : t('px.noneBodyRead')} /> : <ul className="lp-list" data-testid="pc-list">{q.data.map((x) => <li key={x.id} className="mdm-panel gst-card"><Link to={`/finance/close?id=${x.id}`} className="fin-row pf-link" data-testid={`pc-open-${x.id}`}><span className="gst-card-head"><strong>{x.docNo} · {x.period}</strong><StatusBadge status={JN_TONE[x.status] ?? 'CANCELLED'} label={t(`pc.st.${x.status}`)} /></span><span className="small">{t(`pc.state.${x.closeState}`)}</span></Link></li>)}</ul>}
   </section>);
@@ -188,7 +181,7 @@ export function StatementsPage() {
   const q = useQuery({ queryKey: ['gl', 'st', period, basis], queryFn: () => pc.statements({ period, basis }), retry: false }); const x = q.data;
   const ledger = can(session.data, 'fin.ledger.view');
   const body = q.error?.status === 422 ? <div data-testid="st-no-year"><EmptyState compact title={t('px.noYear', { period })} message={t('px.noYearBody')} /></div> : guardOf(q, t('st.title'), 'fin.statements.view');
-  return (<section aria-labelledby="st-h" data-testid="st-page" className="fin-masters"><PageHeader id="st-h" title={t('st.title')} subtitle={t('st.intro')} meta={can(session.data, 'fin.dashboard.view') ? <Link to="/finance/dashboard">{t('db.title')}</Link> : null} />
+  return (<section aria-labelledby="st-h" data-testid="st-page" className="fin-masters fin-view"><PageHeader id="st-h" title={t('st.title')} subtitle={t('st.intro')} meta={can(session.data, 'fin.dashboard.view') ? <Link to="/finance/dashboard">{t('db.title')}</Link> : null} />
     <div className="form-grid"><Field label={t('pc.month')} name="period" error={valid ? null : { fields: { period: t('px.v.monthAny') } }} hint={t('px.u.month')}><input type="month" name="period" value={typed} max={istToday().slice(0, 7)} onChange={(e) => setTyped(e.target.value)} data-testid="st-period" /></Field>
       <Field label={t('st.basis')} name="basis" error={null}><select name="basis" value={basis} onChange={(e) => setBasis(e.target.value)} data-testid="st-basis">{BASES.map((b) => <option key={b} value={b}>{t(`st.b.${b}`)}</option>)}</select></Field></div>
     {body ?? <>
@@ -218,7 +211,7 @@ export function FinanceDashboardPage() {
     : guardOf(q, t('db.title'), 'fin.dashboard.view') ?? (empty ? <div data-testid="db-empty"><EmptyState compact title={t('px.noData', { date: x.asOf })} message={t('px.noDataBody', { fy: x.fy })} /></div> : null);
   const days = (n) => (n == null ? '—' : t('db.days', { n }));
   const exact = x && !empty ? [[t('pc.cash'), money(k.cash)], [t('db.revenueYtd'), money(k.revenueYtd)], [t('db.grossMarginPct'), pct(k.grossMarginPct)], [t('db.ebitda'), money(k.ebitdaYtd)], [t('db.receivables'), money(k.receivables)], [tt('closePages.dso'), days(k.dso)], [t('db.payables'), money(k.payables)], [tt('closePages.dpo'), days(k.dpo)], [t('db.workingCapital'), money(k.workingCapital)], [t('db.grossMargin'), money(k.grossMargin)], [t('db.debt'), money(k.debt)], [t('db.debtEquity'), k.debtEquity == null ? '—' : String(k.debtEquity)]] : [];
-  return (<section aria-labelledby="db-h" data-testid="db-page" className="fin-masters db-detail"><PageHeader id="db-h" title={t('db.title')} subtitle={t('db.intro')} meta={may('fin.statements.view') ? <Link to="/finance/statements">{t('st.title')}</Link> : null} />
+  return (<section aria-labelledby="db-h" data-testid="db-page" className="fin-masters db-detail fin-view"><PageHeader id="db-h" title={t('db.title')} subtitle={t('db.intro')} meta={may('fin.statements.view') ? <Link to="/finance/statements">{t('st.title')}</Link> : null} />
     {body ?? <>
       <p className="muted small" role="status" data-testid="db-asof">{t('px.asOf', { date: x.asOf, fy: x.fy })}</p>
       <h2 className="small">{t('px.decision')}</h2>
@@ -236,7 +229,7 @@ export function FinanceDashboardPage() {
       <div className="mdm-panel"><Chart type="bar" data={{ categories: x.receivablesAgeing.buckets.map((b) => t(`db.age.${b.bucket}`)), series: [{ name: t('db.receivables'), values: x.receivablesAgeing.buckets.map((b) => b.amount) }, { name: t('db.payables'), values: x.payablesAgeing.buckets.map((b) => b.amount) }], unit: '₹' }} title={t('db.ageing')} exportName={`ageing-${period}`} tableSwitch /></div>
       <div className="mdm-panel" data-testid="db-exceptions"><h2>{t('db.exceptions')}</h2>{x.exceptions.length === 0 ? <p className="muted">{t('db.noExceptions')}</p> : <ul className="lp-list gst-log">{x.exceptions.map((e, i) => <li key={i}>{e.link ? <Link to={e.link}>{e.text}</Link> : e.text}</li>)}</ul>}<p><Link to="/finance/close">{t('db.viewAll')} ›</Link></p></div>
       <p className="small" data-testid="db-reconciled">{x.reconciled.tbBalanced && x.reconciled.balanceSheetBalances ? t('db.reconciled', { dr: money(x.reconciled.tbDebit), cr: money(x.reconciled.tbCredit) }) : t('db.notReconciled')}</p>
-      <details className="mdm-panel" data-testid="db-exact"><summary>{t('px.exact')}</summary><div className="table-scroll"><table className="data-table gl-figures"><caption className="sr-only">{t('px.exactCaption', { date: x.asOf })}</caption><thead><tr><th scope="col">{t('px.figure')}</th><th scope="col" className="num">{t('px.value')}</th></tr></thead><tbody>{exact.map(([label, v]) => <tr key={label}><th scope="row">{label}</th><td className="num">{v}</td></tr>)}</tbody></table></div></details>
+      <details className="mdm-panel" data-testid="db-exact"><summary>{t('px.exact')}</summary><div className="table-scroll"><table className="data-table gl-figures"><caption className="sr-only">{t('px.exactCaption', { date: x.asOf })}</caption><thead><tr><th scope="col">{t('px.figure')}</th><th scope="col" className="num">{t('px.value')}</th></tr></thead><tbody>{exact.map(([label, v]) => <tr key={label}><th scope="row" data-label={t('px.figure')}>{label}</th><td className="num" data-label={t('px.value')}>{v}</td></tr>)}</tbody></table></div></details>
       <div className="mdm-panel"><h2>{t('db.pending')}</h2>{x.pending.length === 0 ? <p className="muted">{t('db.noPending')}</p> : <ul className="lp-list gst-log">{x.pending.map((e, i) => <li key={i}><Link to={e.link}>{e.text}</Link> · {e.due}</li>)}</ul>}</div>
     </>}</section>);
 }
@@ -250,7 +243,7 @@ export function YearEndPage() {
   // no financial year of the company covers today (a company not yet set up for accounts): say so, not "no access" (the server answers 404)
   const g = !fyId && q.error?.status === 404 && q.error?.code !== 'FORBIDDEN' ? <EmptyState title={t('ye.noYear')} message={t('ye.noYearBody')} />
     : guardOf(q, t('ye.title'), 'fin.period.view', { testid: 'ye-missing', title: t('px.yearMissing'), body: t('px.yearMissingBody'), action: <button type="button" className="btn" onClick={() => setFy('')}>{t('px.thisYear')}</button> });
-  return (<section aria-labelledby="ye-h" data-testid="ye-page" className="fin-masters"><PageHeader id="ye-h" title={t('ye.title')} subtitle={t('ye.intro')} meta={<Link to="/finance/close">{t('pc.title')}</Link>} />
+  return (<section aria-labelledby="ye-h" data-testid="ye-page" className="fin-masters fin-view"><PageHeader id="ye-h" title={t('ye.title')} subtitle={t('ye.intro')} meta={<Link to="/finance/close">{t('pc.title')}</Link>} />
     <GlError error={asking ? null : error} />{note && <p className="mdm-banner" role="status">{note}</p>}
     {g ?? <>
       <div className="form-grid"><Field label={t('ye.year')} name="fy" error={null}><select name="fy" value={fyId || x.fy.id} onChange={(e) => setFy(e.target.value)} data-testid="ye-fy">{x.years.map((y) => <option key={y.id} value={y.id}>{y.code} · {y.status}</option>)}</select></Field></div>

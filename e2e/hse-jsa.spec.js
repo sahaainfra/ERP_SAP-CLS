@@ -1,14 +1,14 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
-import { api, company, noOverflow, open, world } from './hse-helpers.js';
+import { api, company, hseViewport, noOverflow, open, world } from './hse-helpers.js';
 import { menu } from './shell-helpers.js';
 import { evidence } from './output.js';
 
 for (const tablet of [false, true]) {
   test('P545 JSA list and record' + (tablet ? ' on tablet' : ''), async ({ browser, request }, info) => {
     test.skip(tablet && info.project.name === 'mobile');
-    const device = tablet ? 'tablet' : info.project.name;
-    const c = await company(request, 'J545' + device[0].toUpperCase());
+    const { device, companySuffix } = hseViewport(info, tablet);
+    const c = await company(request, 'J545' + companySuffix);
     const s = world(c, device, [['he', 'HSEE'], ['se', 'SE'], ['cs', 'CSUP']]);
     const path = '/hse/jsa';
     const record = await api(request, c, 'SE', s.u('se'), 'post', path, {

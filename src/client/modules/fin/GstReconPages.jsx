@@ -1,3 +1,4 @@
+import Pills from './FinanceTabs.jsx';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -33,11 +34,6 @@ const summary = (tf) => (n) => tf('masters.v.summary', { n });
 // a record that does not exist (404) says so with the way back; only a refusal (403) is a missing right
 const guardOf = (q, what, permission, missing) => (q.error?.status === 403 || (q.error?.status === 404 && !missing) ? <NoPermission what={what} permission={permission} /> : q.error?.status === 404 ? <div data-testid="gst-missing"><EmptyState title={missing.title} message={missing.body} action={missing.action} /></div> : q.isPending ? <Skeleton label={what} rows={4} /> : q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : null);
 // Left and Right (and Home, End) move between the tabs; each tab names the panel it shows
-const Pills = ({ tabs, tab, setTab, label, prefix }) => {
-  const keys = tabs.map(([k]) => k);
-  const move = (e) => { const i = keys.indexOf(tab); const next = e.key === 'ArrowRight' ? keys[(i + 1) % keys.length] : e.key === 'ArrowLeft' ? keys[(i - 1 + keys.length) % keys.length] : e.key === 'Home' ? keys[0] : e.key === 'End' ? keys.at(-1) : null; if (next == null) return; e.preventDefault(); setTab(next); requestAnimationFrame(() => document.getElementById(`${prefix}-${next}`)?.focus()); };
-  return <div className="actions-row" role="tablist" aria-label={label} onKeyDown={move}>{tabs.map(([k, l, n]) => <button key={k} id={`${prefix}-${k}`} type="button" role="tab" aria-selected={tab === k} aria-controls={`${prefix}-panel`} tabIndex={tab === k ? 0 : -1} className={`btn${tab === k ? ' btn-primary' : ''}`} onClick={() => setTab(k)} data-testid={`${prefix}-${k}`}>{l}{n != null ? ` (${n})` : ''}</button>)}</div>;
-};
 const SLA = { LATE: 'REJECTED', DUE: 'RETURNED', OK: 'IN_REVIEW', DONE: 'APPROVED' };
 const MTONE = { MATCHED: 'APPROVED', MISMATCH_AMOUNT: 'REJECTED', MISMATCH_DATE: 'RETURNED', MISMATCH_NUMBER: 'RETURNED', MISSING_IN_BOOKS: 'IN_REVIEW', MISSING_IN_2B: 'IN_REVIEW' };
 const CATS = ['MISMATCH', 'MISSING_IN_BOOKS', 'MISSING_IN_2B', 'MATCHED'];
@@ -133,7 +129,7 @@ function Review({ id, onAll }) {
         </li>))}</ul></div>)}
       {c.approve && c.taskId && <form className="mdm-panel no-print" data-testid="itc-decide" onSubmit={(e) => e.preventDefault()} noValidate><h3>{t('set.decision')}</h3>
         <Field label={t('set.comment')} name="comment" error={error}><textarea name="comment" value={comment} onChange={(e) => setComment(e.target.value)} rows={2} data-testid="itc-comment" /></Field>
-        <div className="actions-row"><button type="button" className="btn btn-primary" disabled={busy} onClick={() => decide('approve')} data-testid="itc-approve">{t('set.approve')}</button><button type="button" className="btn" disabled={busy} onClick={() => decide('return')} data-testid="itc-return">{t('set.return')}</button></div></form>}
+        <div className="actions-row ff-actionbar"><button type="button" className="btn btn-primary" disabled={busy} onClick={() => decide('approve')} data-testid="itc-approve">{t('set.approve')}</button><button type="button" className="btn" disabled={busy} onClick={() => decide('return')} data-testid="itc-return">{t('set.return')}</button></div></form>}
       {asking === 'withdraw' && <AskPanel title={`${t('set.withdraw')} · ${x.docNo}`} question={t('gx.withdrawItcQ')} needReason confirm={t('set.withdraw')} busy={busy} serverError={error} onClose={() => setAsking(null)} onConfirm={({ reason }) => run(() => gr.reviewAct(x.id, 'withdraw', { reason }), t('set.withdrawn')).then(done)} testid="itc-ask" />}
       <div className="actions-row ff-actionbar">
         {c.recompute && <button type="button" className="btn" disabled={busy} onClick={() => run(() => gr.reviewAct(x.id, 'recompute'), t('itc.recomputed'))} data-testid="itc-recompute">{t('itc.recompute')}</button>}
@@ -166,7 +162,7 @@ export function GstReconPage() {
   const [open, setOpenRaw] = useState(Number(sp.get('review')) || null); const setOpen = (v) => { setOpenRaw(v); keepInAddress({ review: v ?? '' }); };
   const setTab = (k) => { setWant(k); setOpenRaw(null); keepInAddress({ tab: k === 'recon' ? '' : k, review: '', cat: '' }); };
   return (
-    <section aria-labelledby="rec-h" data-testid="gst-recon" className="fin-masters">
+    <section aria-labelledby="rec-h" data-testid="gst-recon" className="fin-masters fin-view">
       <PageHeader id="rec-h" title={t('rec.title')} subtitle={t('rec.intro')} meta={can(session.data, 'fin.gst_return.view') ? <Link to="/finance/gst-returns">{t('ret.title')}</Link> : null} />
       <MonthField m={m} t={t} testid="rec-period" />
       <Pills tabs={tabs} tab={tab} setTab={setTab} label={t('rec.title')} prefix="rec-tab" />
@@ -230,7 +226,7 @@ function Tds() {
           {asking && <AskPanel title={`${t('ret.markFiled')} · ${quarter}`} question={t('gx.fileTdsQ')} needReason reasonLabel={t('tds.tokenPrompt')} reasonError={t('gx.v.token')} reasonMax={30} confirm={t('ret.markFiled')} busy={busy} serverError={error} onClose={() => setAsking(false)} onConfirm={({ reason }) => run(() => gr.fileTds({ quarter, tokenNo: reason, filedOn: istToday() }, kind), t('tds.filed')).then((r) => { if (r) setAsking(false); })} testid="tds-ask" />}
           {x.can.prepare && x.status !== 'FILED' && <form className="mdm-panel" onSubmit={prepare} noValidate data-testid="tds-form-prepare">
             <div className="form-grid"><Field label={t('tds.tan')} name="tan" error={shownError}><input name="tan" value={tan} onChange={(e) => setTan(e.target.value.toUpperCase())} maxLength={10} placeholder={tt('gstReconPages.hyda12345b')} data-testid="tds-tan" /></Field><Field label={t('tds.deposit')} name="journalId" error={shownError}><select name="journalId" value={ch.journalId} onChange={(e) => { const d = deposits.find((r) => String(r.journalId) === e.target.value); setCh({ ...ch, journalId: e.target.value, ...(d ? { date: d.date, amount: String(d.amount) } : {}) }); }} data-testid="tds-deposit"><option value="">{t('tds.noDeposit')}</option>{deposits.map((r) => <option key={r.journalId} value={r.journalId}>{r.voucherNo} · {r.date} · {money(r.amount)}</option>)}</select></Field><Field label={t('tds.bsr')} name="bsr" error={shownError}><input name="bsr" inputMode="numeric" value={ch.bsr} onChange={(e) => setCh({ ...ch, bsr: e.target.value })} maxLength={7} data-testid="tds-bsr" /></Field><Field label={t('tds.date')} name="date" error={shownError}><input name="date" type="date" value={ch.date} max={istToday()} onChange={(e) => setCh({ ...ch, date: e.target.value })} /></Field><Field label={t('tds.serial')} name="serial" error={shownError}><input name="serial" inputMode="numeric" value={ch.serial} onChange={(e) => setCh({ ...ch, serial: e.target.value })} maxLength={5} data-testid="tds-serial" /></Field><Field label={t('tds.amount')} name="amount" error={shownError} hint={t('gx.u.rupees')}><input name="amount" inputMode="decimal" value={ch.amount} onChange={(e) => setCh({ ...ch, amount: e.target.value })} data-testid="tds-amount" /></Field></div>
-            <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="tds-prepare">{t('tds.prepare')}</button>{x.can.file && x.status === 'PREPARED' && !asking && <button type="button" className="btn" disabled={busy} onClick={() => { setError(null); setAsking(true); }} data-testid="tds-file">{t('ret.markFiled')}</button>}{['PREPARED', 'FILED'].includes(x.status) && can(session.data, 'fin.tds_return.export') && <DownloadButton dl={dl} path={`/${kind}-returns/text?quarter=${quarter}`} name={`tds-${x.form}-${quarter}.txt`} label={t('tds.text')} testid="tds-text" />}</div></form>}
+            <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="tds-prepare">{t('tds.prepare')}</button>{x.can.file && x.status === 'PREPARED' && !asking && <button type="button" className="btn" disabled={busy} onClick={() => { setError(null); setAsking(true); }} data-testid="tds-file">{t('ret.markFiled')}</button>}{['PREPARED', 'FILED'].includes(x.status) && can(session.data, 'fin.tds_return.export') && <DownloadButton dl={dl} path={`/${kind}-returns/text?quarter=${quarter}`} name={`tds-${x.form}-${quarter}.txt`} label={t('tds.text')} testid="tds-text" />}</div></form>}
           <DownloadError dl={dl} testid="gst-file-error" />
           {kind === 'tds' && x.tcs && <p className="muted small">{t('tds.tcsNow', { n: x.tcs.collections, amount: money(x.tcs.collected) })}</p>}
         </>}
@@ -255,7 +251,7 @@ export function GstReturnsPage() {
   const [want, setWant] = useState(sp.get('tab') ?? 'gst'); const tab = tabs.some(([k]) => k === want) ? want : 'gst';
   const setTab = (k) => { setWant(k); keepInAddress({ tab: k === 'gst' ? '' : k, ...(k === 'tds' ? {} : { quarter: '', kind: '' }) }); };
   return (
-    <section aria-labelledby="ret-h" data-testid="gst-returns" className="fin-masters">
+    <section aria-labelledby="ret-h" data-testid="gst-returns" className="fin-masters fin-view">
       <PageHeader id="ret-h" title={t('ret.title')} subtitle={t('ret.intro')} meta={can(session.data, 'fin.gst_recon.view') ? <Link to="/finance/gst-reconciliation">{t('rec.title')}</Link> : null} />
       <Pills tabs={tabs} tab={tab} setTab={setTab} label={t('ret.title')} prefix="ret-tab" />
       <div role="tabpanel" id="ret-tab-panel" aria-labelledby={`ret-tab-${tab}`}>

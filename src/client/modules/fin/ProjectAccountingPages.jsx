@@ -36,12 +36,12 @@ function Figures({ x, t }) {
 function Record({ id }) {
   const t = useT('pa'); const q = useQuery({ queryKey: ['gl', 'rr', id], queryFn: () => pa.get(id), retry: false }); const { error, setError, note, busy, run } = useGlRunner(); const [mode, setMode] = useState(null); usePageTitle(t('rr.title'));
   const dl = useDownload();
-  const g = guardOf(q, t('rr.title'), 'fin.revenue_recognition.view', back(t)); if (g) return <section aria-labelledby="rr-h" className="fin-masters">{g}</section>; const x = q.data; const c = x.can;
+  const g = guardOf(q, t('rr.title'), 'fin.revenue_recognition.view', back(t)); if (g) return <section aria-labelledby="rr-h" className="fin-masters fin-view">{g}</section>; const x = q.data; const c = x.can;
   const ask = (m) => { setError(null); setMode(m); };
   const act = (a, msg, body) => run(() => pa.act(x.id, a, body), t(msg)).then((r) => { if (!r) return; setMode(null); if (a === 'amend') navigateTo(`/finance/revenue-recognition?id=${r.id}`); });
   const reload = error?.status === 409 ? <button type="button" className="btn" onClick={() => { setError(null); q.refetch(); }} data-testid="rr-reload">{t('px.reload')}</button> : null;
   return (
-    <section aria-labelledby="rr-h" data-testid="rr-record" className="fin-masters">
+    <section aria-labelledby="rr-h" data-testid="rr-record" className="fin-masters fin-view">
       <PageHeader id="rr-h" title={`${x.docNo} · ${x.project}`} subtitle={`${t('rr.month')} ${x.period}`} meta={<StatusBadge status={JN_TONE[x.status] ?? 'CANCELLED'} label={t(`rr.st.${x.status}`)} />} />
       <p><Link to="/finance/revenue-recognition?tab=list">{t('rr.back')}</Link></p>
       {!mode && <FormErrors error={error} testid="rr-errors" action={reload} />}{note && <p className="mdm-banner" role="status" data-testid="rr-note">{note}</p>}
@@ -123,7 +123,7 @@ export function RevenueRecognitionPage() {
   const writer = can(session.data, 'fin.revenue_recognition.create'); const [want, setWant] = useState(sp.get('tab') ?? ''); const tab = want === 'list' || !writer ? 'list' : 'run';
   const setTab = (k) => { setWant(k); keepInAddress({ tab: k === 'run' ? '' : k, period: '', month: '' }); };
   if (id) return <Record key={id} id={id} />;
-  return (<section aria-labelledby="rrp-h" data-testid="rr-page" className="fin-masters"><PageHeader id="rrp-h" title={t('rr.title')} subtitle={t('rr.intro')} meta={can(session.data, 'fin.project_ledger.view') ? <Link to="/finance/project-accounts">{t('pa.title')}</Link> : null} />
+  return (<section aria-labelledby="rrp-h" data-testid="rr-page" className="fin-masters fin-view"><PageHeader id="rrp-h" title={t('rr.title')} subtitle={t('rr.intro')} meta={can(session.data, 'fin.project_ledger.view') ? <Link to="/finance/project-accounts">{t('pa.title')}</Link> : null} />
     <Tabs tabs={[...(writer ? [['run', t('rr.run')]] : []), ['list', t('rr.records')]]} tab={tab} setTab={setTab} label={t('rr.title')} prefix="rr-tab" />
     <div role="tabpanel" id="rr-tab-panel" aria-labelledby={`rr-tab-${tab}`}>{tab === 'run' ? <Run /> : <List />}</div></section>);
 }
@@ -185,7 +185,7 @@ export function ProjectAccountsPage() {
   const [tab, setTabRaw] = useState(tabs.some(([k]) => k === sp.get('tab')) ? sp.get('tab') : 'tb');
   // each tab keeps its own values in the address: the next one starts from its defaults
   const setTab = (k) => { setTabRaw(k); keepInAddress({ tab: k === 'tb' ? '' : k, project: '', from: '', to: '', period: '', ofrom: '', oto: '' }); };
-  return (<section aria-labelledby="pa-h" data-testid="pa-page" className="fin-masters"><PageHeader id="pa-h" title={t('pa.title')} subtitle={t('pa.intro')} meta={can(session.data, 'fin.revenue_recognition.view') ? <Link to="/finance/revenue-recognition">{t('rr.title')}</Link> : null} />
+  return (<section aria-labelledby="pa-h" data-testid="pa-page" className="fin-masters fin-view"><PageHeader id="pa-h" title={t('pa.title')} subtitle={t('pa.intro')} meta={can(session.data, 'fin.revenue_recognition.view') ? <Link to="/finance/revenue-recognition">{t('rr.title')}</Link> : null} />
     <Tabs tabs={tabs} tab={tab} setTab={setTab} label={t('pa.title')} prefix="pa-tab" />
     <div role="tabpanel" id="pa-tab-panel" aria-labelledby={`pa-tab-${tab}`}>{tab === 'tb' && <TrialBalance />}{tab === 'wip' && <Wip />}{tab === 'oh' && <Overheads />}</div></section>);
 }

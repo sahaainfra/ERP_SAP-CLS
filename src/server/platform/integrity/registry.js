@@ -18,6 +18,7 @@ export function createIntegrityRegistry() {
     companyOptional: new Set(),
     statuses: new Map(),
     allowNegative: new Set(),
+    signedDifferences: new Map(),
     headerLines: [],
     journals: [],
     uniqueKeys: [],
@@ -33,6 +34,10 @@ export function createIntegrityRegistry() {
       for (const tc of m.allowNegative ?? []) {
         const [t, c] = tc.split('.');
         rules.allowNegative.add(`${ident(t)}.${ident(c)}`);
+      }
+      for (const d of m.signedDifferences ?? []) {
+        const key = `${ident(d.table)}.${ident(d.column)}`;
+        rules.signedDifferences.set(key, { actual: ident(d.actual), expected: ident(d.expected) });
       }
       for (const h of m.headerLines ?? []) {
         rules.headerLines.push({

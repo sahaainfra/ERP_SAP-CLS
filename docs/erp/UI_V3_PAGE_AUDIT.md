@@ -20,9 +20,9 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 |---|---|
 | List report | 236 |
 | Object page | 2 |
-| Form | 349 |
+| Form | 351 |
 | Overview page | 49 |
-| Report | 120 |
+| Report | 118 |
 
 ## Pages
 | Route | Page | Module | Pattern | Components | Status | Reason / closing part | Phone check | Screenshots |
@@ -276,12 +276,12 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/finance/journals` | Journals | fin | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/finance/journal-entry` | Manual Journal | fin | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/finance/ledger` | Account Ledger | fin | List report | PageHeader, KpiRow | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
-| `/finance/trial-balance` | Trial Balance | fin | Report | PageHeader, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/finance/trial-balance` | Trial Balance | fin | Form | PageHeader, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/finance/recurring-journals` | Recurring Journals | fin | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/finance/posting-rules` | Posting Rules | fin | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/finance/failed-postings` | Failed Postings | fin | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/finance/posting-replay` | Replay Events | fin | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
-| `/finance/reconciliation` | Sub-ledger vs GL | fin | Report | PageHeader, KpiRow, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/finance/reconciliation` | Sub-ledger vs GL | fin | Form | PageHeader, KpiRow, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/finance/ap-bills` | AP Bills | fin | List report | PageHeader, ListReport, KpiRow | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/finance/debit-notes` | Debit Notes | fin | List report | PageHeader, ListReport, KpiRow, Chart | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/finance/payables` | Vendor Ledger & Payables Reports | fin | Report | PageHeader, KpiRow, Chart | Migrated |  | e2e/ui-v3.spec.js |  |

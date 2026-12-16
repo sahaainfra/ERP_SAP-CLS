@@ -1,7 +1,7 @@
 // Part 27 (briefs P722–P725): the variance explainer, the monthly close, daily execution intelligence and the morning report.
 import { test, expect } from '@playwright/test';
 import { H, db, noOverflow, open } from './hse-helpers.js';
-import { menu } from './shell-helpers.js';
+import { menu, openSecondaryActions } from './shell-helpers.js';
 import { bxWorld } from './bx-fixture.js';
 
 // P722–P725 at desktop, tablet and phone on the fixture of e2e/bx-fixture.js (HWY with control facts, CVRs, last month's close records, today's
@@ -140,6 +140,7 @@ test('P724 execution: site rows = tiles; the valuation = the overview = export; 
   await expect(page.getByTestId('ex-planned')).toContainText(rs(ov.tiles.planned)); await expect(page.getByTestId('ex-sites-total')).toContainText(rs(ov.tiles.planned));
   await expect(page.getByTestId('ex-nodata')).toHaveCount(0);
   // recompute (valid action): queued and said
+  await openSecondaryActions(page);
   await tall(page.getByTestId('ex-recompute')); await page.getByTestId('ex-recompute').click();
   await expect(page.getByTestId('ex-queued')).toContainText('was queued');
   await noOverflow(page);

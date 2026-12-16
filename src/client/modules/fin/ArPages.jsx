@@ -1,3 +1,6 @@
+import Truncate from '../../platform/design/Truncate.jsx';
+import Tabs from './FinanceTabs.jsx';
+import FinanceTable from './FinanceTable.jsx';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -19,7 +22,6 @@ import { FormErrors, check, keepInAddress } from './masterParts.jsx';
 // P656/P657: the sections carry fin-masters (44 px targets); each form checks itself before it is sent (a summary that takes the focus, the values typed
 // kept); the questions of withdraw and cancel are asked on the page, not in a browser prompt; the tabs, the bucket, the client and the date of the
 // collections and the tab of the receivables are kept in the address.
-const big = { minHeight: 'var(--erp-target-large)', fontSize: '1rem' };
 const today = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 const can = (session, p) => Boolean(session?.permissions?.includes(p));
 const SLA_TONE = { RED: 'REJECTED', AMBER: 'RETURNED', YELLOW: 'IN_REVIEW', GREEN: 'APPROVED' };
@@ -30,11 +32,6 @@ const amountOk = (v) => v === '' || AMOUNT.test(String(v).trim());
 // P656: a record that does not exist (404) says so with the way back to its list; only a refusal (403) is a missing right
 const guardOf = (q, what, permission, missing) => (q.error?.status === 403 || (q.error?.status === 404 && !missing) ? <NoPermission what={what} permission={permission} /> : q.error?.status === 404 ? <div data-testid={missing.testid}><EmptyState title={missing.title} message={missing.body} action={<Link className="btn" to={missing.to}>{missing.back}</Link>} /></div> : q.isPending ? <Skeleton label={what} rows={4} /> : q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : null);
 // Left and Right (and Home, End) move between the tabs; the panel is named by its tab
-const Tabs = ({ tabs, tab, setTab, label, prefix }) => {
-  const keys = tabs.map(([k]) => k);
-  const move = (e) => { const i = keys.indexOf(tab); const next = e.key === 'ArrowRight' ? keys[(i + 1) % keys.length] : e.key === 'ArrowLeft' ? keys[(i - 1 + keys.length) % keys.length] : e.key === 'Home' ? keys[0] : e.key === 'End' ? keys.at(-1) : null; if (next == null) return; e.preventDefault(); setTab(next); requestAnimationFrame(() => document.getElementById(`${prefix}-${next}`)?.focus()); };
-  return <div className="actions-row" role="tablist" aria-label={label} onKeyDown={move}>{tabs.map(([k, l]) => <button key={k} id={`${prefix}-${k}`} type="button" role="tab" aria-selected={tab === k} aria-controls={`${prefix}-panel`} tabIndex={tab === k ? 0 : -1} className={`btn${tab === k ? ' btn-primary' : ''}`} onClick={() => setTab(k)} data-testid={`${prefix}-${k}`}>{l}</button>)}</div>;
-};
 // a list's own state (search, sort, page, filters) belongs to the list of the tab it was set on
 const clearListAddress = () => { const p = new URLSearchParams(window.location.search); for (const k of [...p.keys()]) if (['q', 'sort', 'page', 'pageSize'].includes(k) || k.startsWith('filter[')) p.delete(k); const s = p.toString(); window.history.replaceState(window.history.state, '', `${window.location.pathname}${s ? `?${s}` : ''}`); };
 
@@ -45,8 +42,8 @@ function Decide({ x, run, busy }) {
   return (
     <form className="mdm-panel no-print" data-testid="ar-decide" onSubmit={(e) => e.preventDefault()} noValidate><h2>{t('act.decision')}</h2>
       <FormErrors error={err} labels={{ comment: t('act.comment') }} testid="ar-decide-errors" />
-      <Field label={t('act.comment')} name="comment" error={err}><textarea name="comment" value={comment} onChange={(e) => setComment(e.target.value)} rows={2} style={{ width: '100%', fontSize: '1rem' }} data-testid="ar-decide-comment" /></Field>
-      <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy} onClick={() => decide('approve')} data-testid="ar-approve">{t('act.approve')}</button><button type="button" className="btn" style={big} disabled={busy} onClick={() => decide('return')} data-testid="ar-return">{t('act.return')}</button><button type="button" className="btn" style={big} disabled={busy} onClick={() => decide('reject')} data-testid="ar-reject">{t('act.reject')}</button></div>
+      <Field label={t('act.comment')} name="comment" error={err}><textarea className="fin-comment" name="comment" value={comment} onChange={(e) => setComment(e.target.value)} rows={2} data-testid="ar-decide-comment" /></Field>
+      <div className="actions-row ff-actionbar"><button type="button" className="btn btn-primary fin-control" disabled={busy} onClick={() => decide('approve')} data-testid="ar-approve">{t('act.approve')}</button><button type="button" className="btn fin-control" disabled={busy} onClick={() => decide('return')} data-testid="ar-return">{t('act.return')}</button><button type="button" className="btn fin-control" disabled={busy} onClick={() => decide('reject')} data-testid="ar-reject">{t('act.reject')}</button></div>
     </form>
   );
 }
@@ -81,15 +78,15 @@ function ReceiptForm({ partnerId: startPartner }) {
     <form className="mdm-panel" data-testid="ar-receipt-form" onSubmit={(e) => { e.preventDefault(); save(false); }} noValidate>
       <FormErrors error={error} labels={labels} testid="ar-receipt-errors" />
       <div className="form-grid">
-        <Field label={t('ar.client')} name="partnerId" error={error}><select name="partnerId" value={f.partnerId} onChange={set('partnerId')} style={big} data-testid="ar-client"><option value="">—</option>{clients.data.map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select></Field>
-        <Field label={t('ar.date')} name="receiptDate" error={error}><input name="receiptDate" type="date" value={f.receiptDate} max={today()} onChange={set('receiptDate')} style={big} /></Field>
-        <Field label={t('ar.bank')} name="bankAccountId" error={error}><select name="bankAccountId" value={f.bankAccountId} onChange={set('bankAccountId')} style={big} data-testid="ar-bank"><option value="">—</option>{banks.data.map((b) => <option key={b.id} value={b.id}>{b.name} {b.account}</option>)}</select></Field>
-        <Field label={t('ar.reference')} name="reference" error={error}><input name="reference" value={f.reference} onChange={set('reference')} style={big} maxLength={60} data-testid="ar-ref" /></Field>
-        <Field label={t('ar.received')} name="amount" error={error}><input name="amount" inputMode="decimal" value={f.amount} onChange={set('amount')} style={big} data-testid="ar-amount" /></Field>
-        <Field label={t('ar.tds')} name="tds" error={error}><input name="tds" inputMode="decimal" value={f.tds} onChange={set('tds')} style={big} data-testid="ar-tds" /></Field>
-        {n(f.tds) > 0 && <Field label={t('ar.tdsSection')} name="tdsSection" error={error}><input name="tdsSection" value={f.tdsSection} onChange={set('tdsSection')} style={big} maxLength={20} /></Field>}
-        <Field label={t('ar.gstTds')} name="gstTds" error={error}><input name="gstTds" inputMode="decimal" value={f.gstTds} onChange={set('gstTds')} style={big} data-testid="ar-gsttds" /></Field>
-        <Field label={t('ar.retention')} name="retention" error={error}><input name="retention" inputMode="decimal" value={f.retention} onChange={set('retention')} style={big} data-testid="ar-retention" /></Field>
+        <Field label={t('ar.client')} name="partnerId" error={error}><select className="fin-control" name="partnerId" value={f.partnerId} onChange={set('partnerId')} data-testid="ar-client"><option value="">—</option>{clients.data.map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select></Field>
+        <Field label={t('ar.date')} name="receiptDate" error={error}><input className="fin-control" name="receiptDate" type="date" value={f.receiptDate} max={today()} onChange={set('receiptDate')} /></Field>
+        <Field label={t('ar.bank')} name="bankAccountId" error={error}><select className="fin-control" name="bankAccountId" value={f.bankAccountId} onChange={set('bankAccountId')} data-testid="ar-bank"><option value="">—</option>{banks.data.map((b) => <option key={b.id} value={b.id}>{b.name} {b.account}</option>)}</select></Field>
+        <Field label={t('ar.reference')} name="reference" error={error}><input className="fin-control" name="reference" value={f.reference} onChange={set('reference')} maxLength={60} data-testid="ar-ref" /></Field>
+        <Field label={t('ar.received')} name="amount" error={error}><input className="fin-control" name="amount" inputMode="decimal" value={f.amount} onChange={set('amount')} data-testid="ar-amount" /></Field>
+        <Field label={t('ar.tds')} name="tds" error={error}><input className="fin-control" name="tds" inputMode="decimal" value={f.tds} onChange={set('tds')} data-testid="ar-tds" /></Field>
+        {n(f.tds) > 0 && <Field label={t('ar.tdsSection')} name="tdsSection" error={error}><input className="fin-control" name="tdsSection" value={f.tdsSection} onChange={set('tdsSection')} maxLength={20} /></Field>}
+        <Field label={t('ar.gstTds')} name="gstTds" error={error}><input className="fin-control" name="gstTds" inputMode="decimal" value={f.gstTds} onChange={set('gstTds')} data-testid="ar-gsttds" /></Field>
+        <Field label={t('ar.retention')} name="retention" error={error}><input className="fin-control" name="retention" inputMode="decimal" value={f.retention} onChange={set('retention')} data-testid="ar-retention" /></Field>
       </div>
       <h2 id="ar-alloc-h">{t('ar.allocation')}</h2>
       <label className="pe-check"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} data-testid="ar-auto" />{t('ar.oldestFirst')}</label>
@@ -97,11 +94,11 @@ function ReceiptForm({ partnerId: startPartner }) {
         <ul className="lp-list" aria-labelledby="ar-alloc-h" data-testid="ar-alloc" id="allocations" tabIndex={-1}>{plan.map((i) => (
           <li key={i.id} className="pm-row" data-testid="ar-alloc-row">
             <span className="pm-row-main"><strong>{i.invoiceNo ?? i.docNo}</strong> · {t('ar.due')} {i.dueDate}{i.daysOverdue ? ` · ${t('ar.overdueDays', { n: i.daysOverdue })}` : ''}<br /><span className="muted small">{t('ar.open')} {money(i.balance)}</span></span>
-            {auto ? <span className="num" data-testid={`ar-take-${i.id}`}>{money(i.take)}</span> : <input inputMode="decimal" aria-label={t('ar.allocateTo', { ref: i.invoiceNo ?? i.docNo })} value={alloc[i.id] ?? ''} onChange={(e) => setAlloc({ ...alloc, [i.id]: e.target.value })} style={{ ...big, width: '9rem' }} />}
+            {auto ? <span className="num" data-testid={`ar-take-${i.id}`}>{money(i.take)}</span> : <input className="fin-control fin-amount-input" inputMode="decimal" aria-label={t('ar.allocateTo', { ref: i.invoiceNo ?? i.docNo })} value={alloc[i.id] ?? ''} onChange={(e) => setAlloc({ ...alloc, [i.id]: e.target.value })} />}
           </li>))}</ul>)}
-      <div className="ff-actionbar" data-testid="ar-totals"><span>{t('ar.brings')} <strong data-testid="ar-brings">{money(brings)}</strong></span><span>{t('ar.allocated')} <strong>{money(allocated)}</strong></span><span>{t('ar.onAccount')} <strong data-testid="ar-onaccount" style={onAccount < 0 ? { color: 'var(--erp-color-status-error-fg)' } : undefined}>{money(onAccount)}</strong></span>
-        <button type="submit" className="btn" style={big} disabled={busy} aria-busy={busy || undefined} data-testid="ar-save">{t('jn.saveDraft')}</button>
-        <button type="button" className="btn btn-primary" style={big} disabled={busy} aria-busy={busy || undefined} onClick={() => save(true)} data-testid="ar-post">{t('ar.post')}</button></div>
+      <div className="ff-actionbar" data-testid="ar-totals"><span>{t('ar.brings')} <strong data-testid="ar-brings">{money(brings)}</strong></span><span>{t('ar.allocated')} <strong>{money(allocated)}</strong></span><span>{t('ar.onAccount')} <strong data-testid="ar-onaccount" className={onAccount < 0 ? 'fin-negative' : undefined}>{money(onAccount)}</strong></span>
+        <button type="submit" className="btn fin-control" disabled={busy} aria-busy={busy || undefined} data-testid="ar-save">{t('jn.saveDraft')}</button>
+        <button type="button" className="btn btn-primary fin-control" disabled={busy} aria-busy={busy || undefined} onClick={() => save(true)} data-testid="ar-post">{t('ar.post')}</button></div>
     </form>
   );
 }
@@ -127,17 +124,17 @@ function IncomeForm() {
     <form className="mdm-panel" data-testid="ar-income-form" onSubmit={(e) => { e.preventDefault(); save(false); }} noValidate>
       <FormErrors error={error} labels={labels} testid="ar-income-errors" />
       <div className="form-grid">
-        <Field label={t('ar.party')} name="partnerId" error={error}><select name="partnerId" value={f.partnerId} onChange={set('partnerId')} style={big} data-testid="ar-inc-party"><option value="">—</option>{parties.data.map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select></Field>
-        <Field label={t('ap.project')} name="projectId" error={error}><select name="projectId" value={f.projectId} onChange={set('projectId')} style={big}><option value="">—</option>{(clients.data?.projects ?? []).map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select></Field>
-        <Field label={t('ar.kind')} name="incomeKind" error={error}><select name="incomeKind" value={f.incomeKind} onChange={set('incomeKind')} style={big}>{['SCRAP', 'HIRE_OUT', 'RENT', 'OTHER'].map((k) => <option key={k} value={k}>{t(`ar.k.${k}`)}</option>)}</select></Field>
-        <Field label={t('ar.incomeAccount')} name="incomeAccountId" error={error}><select name="incomeAccountId" value={f.incomeAccountId} onChange={set('incomeAccountId')} style={big} data-testid="ar-inc-account"><option value="">—</option>{(clients.data?.accounts ?? []).filter((a) => String(a.code).startsWith('4') && !a.control).map((a) => <option key={a.id} value={a.id}>{a.code} {a.name}</option>)}</select></Field>
-        <Field label={t('ap.for')} name="description" error={error}><input name="description" value={f.description} onChange={set('description')} style={big} maxLength={300} data-testid="ar-inc-desc" /></Field>
-        <Field label={t('ar.invoiceNo')} name="invoiceNo" error={error}><input name="invoiceNo" value={f.invoiceNo} onChange={set('invoiceNo')} style={big} maxLength={60} /></Field>
-        <Field label={t('ar.date')} name="invoiceDate" error={error}><input name="invoiceDate" type="date" value={f.invoiceDate} onChange={set('invoiceDate')} style={big} /></Field>
-        <Field label={t('ap.amount')} name="amount" error={error}><input name="amount" inputMode="decimal" value={f.amount} onChange={set('amount')} style={big} data-testid="ar-inc-amount" /></Field>
-        <Field label={t('ap.gst')} name="gst" error={error}><input name="gst" inputMode="decimal" value={f.gst} onChange={set('gst')} style={big} /></Field>
+        <Field label={t('ar.party')} name="partnerId" error={error}><select className="fin-control" name="partnerId" value={f.partnerId} onChange={set('partnerId')} data-testid="ar-inc-party"><option value="">—</option>{parties.data.map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select></Field>
+        <Field label={t('ap.project')} name="projectId" error={error}><select className="fin-control" name="projectId" value={f.projectId} onChange={set('projectId')}><option value="">—</option>{(clients.data?.projects ?? []).map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select></Field>
+        <Field label={t('ar.kind')} name="incomeKind" error={error}><select className="fin-control" name="incomeKind" value={f.incomeKind} onChange={set('incomeKind')}>{['SCRAP', 'HIRE_OUT', 'RENT', 'OTHER'].map((k) => <option key={k} value={k}>{t(`ar.k.${k}`)}</option>)}</select></Field>
+        <Field label={t('ar.incomeAccount')} name="incomeAccountId" error={error}><select className="fin-control" name="incomeAccountId" value={f.incomeAccountId} onChange={set('incomeAccountId')} data-testid="ar-inc-account"><option value="">—</option>{(clients.data?.accounts ?? []).filter((a) => String(a.code).startsWith('4') && !a.control).map((a) => <option key={a.id} value={a.id}>{a.code} {a.name}</option>)}</select></Field>
+        <Field label={t('ap.for')} name="description" error={error}><input className="fin-control" name="description" value={f.description} onChange={set('description')} maxLength={300} data-testid="ar-inc-desc" /></Field>
+        <Field label={t('ar.invoiceNo')} name="invoiceNo" error={error}><input className="fin-control" name="invoiceNo" value={f.invoiceNo} onChange={set('invoiceNo')} maxLength={60} /></Field>
+        <Field label={t('ar.date')} name="invoiceDate" error={error}><input className="fin-control" name="invoiceDate" type="date" value={f.invoiceDate} onChange={set('invoiceDate')} /></Field>
+        <Field label={t('ap.amount')} name="amount" error={error}><input className="fin-control" name="amount" inputMode="decimal" value={f.amount} onChange={set('amount')} data-testid="ar-inc-amount" /></Field>
+        <Field label={t('ap.gst')} name="gst" error={error}><input className="fin-control" name="gst" inputMode="decimal" value={f.gst} onChange={set('gst')} /></Field>
       </div>
-      <div className="ff-actionbar"><span>{t('pm.total')} <strong>{money((Number(f.amount) || 0) + (Number(f.gst) || 0))}</strong></span><button type="submit" className="btn" style={big} disabled={busy} aria-busy={busy || undefined} data-testid="ar-inc-save">{t('jn.saveDraft')}</button><button type="button" className="btn btn-primary" style={big} disabled={busy} aria-busy={busy || undefined} onClick={() => save(true)} data-testid="ar-inc-submit">{t('jn.saveSubmit')}</button></div>
+      <div className="ff-actionbar"><span>{t('pm.total')} <strong>{money((Number(f.amount) || 0) + (Number(f.gst) || 0))}</strong></span><button type="submit" className="btn fin-control" disabled={busy} aria-busy={busy || undefined} data-testid="ar-inc-save">{t('jn.saveDraft')}</button><button type="button" className="btn btn-primary fin-control" disabled={busy} aria-busy={busy || undefined} onClick={() => save(true)} data-testid="ar-inc-submit">{t('jn.saveSubmit')}</button></div>
     </form>
   );
 }
@@ -179,50 +176,58 @@ function Invoice({ id }) {
         {x.journalId && row('jn.voucher', <Link to={`/finance/journals?id=${x.journalId}`}>{t('common.open')}</Link>)}
       </tbody></table></div>
       <div className="actions-row no-print">
-        {c.submit && <button type="button" className="btn btn-primary" style={big} disabled={busy} onClick={() => act(null, () => ar.invoiceAct(x.id, 'submit'), t('jn.submitted'))} data-testid="ar-submit">{t('act.submit')}</button>}
-        {c.withdraw && <button type="button" className="btn" style={big} disabled={busy} onClick={() => setAsk('withdraw')} data-testid="ar-withdraw">{t('act.withdraw')}</button>}
-        {c.cancel && <button type="button" className="btn" style={big} disabled={busy} onClick={() => setAsk('cancel')} data-testid="ar-cancel">{t('act.cancel')}</button>}
-        {c.receipt && <button type="button" className="btn btn-primary" style={big} onClick={() => navigateTo(`/finance/receivables?new=receipt&partnerId=${x.partnerId}`)} data-testid="ar-inv-receipt">{t('ar.newReceipt')}</button>}
-        {c.print && x.balance > 0 && x.daysOverdue > 0 && <button type="button" className="btn" style={big} disabled={dun.busy} aria-busy={dun.busy || undefined} onClick={() => dun.get(`/invoices/${x.id}/dunning`, `reminder-${x.docNo.replaceAll('/', '-')}.pdf`).then(() => q.refetch())} data-testid="ar-dunning">{dun.busy ? t('gl.exporting') : t('ar.dunning')}</button>}
+        {c.submit && <button type="button" className="btn btn-primary fin-control" disabled={busy} onClick={() => act(null, () => ar.invoiceAct(x.id, 'submit'), t('jn.submitted'))} data-testid="ar-submit">{t('act.submit')}</button>}
+        {c.withdraw && <button type="button" className="btn fin-control" disabled={busy} onClick={() => setAsk('withdraw')} data-testid="ar-withdraw">{t('act.withdraw')}</button>}
+        {c.cancel && <button type="button" className="btn fin-control" disabled={busy} onClick={() => setAsk('cancel')} data-testid="ar-cancel">{t('act.cancel')}</button>}
+        {c.receipt && <button type="button" className="btn btn-primary fin-control" onClick={() => navigateTo(`/finance/receivables?new=receipt&partnerId=${x.partnerId}`)} data-testid="ar-inv-receipt">{t('ar.newReceipt')}</button>}
+        {c.print && x.balance > 0 && x.daysOverdue > 0 && <button type="button" className="btn fin-control" disabled={dun.busy} aria-busy={dun.busy || undefined} onClick={() => dun.get(`/invoices/${x.id}/dunning`, `reminder-${x.docNo.replaceAll('/', '-')}.pdf`).then(() => q.refetch())} data-testid="ar-dunning">{dun.busy ? t('gl.exporting') : t('ar.dunning')}</button>}
         {c.print && <DownloadButton dl={dl} path={`/invoices/${x.id}/print`} name={`${x.docNo.replaceAll('/', '-')}.pdf`} label={t('act.print')} testid="ar-print" />}
       </div>
       <DownloadError dl={dl} testid="ar-print-error" /><DownloadError dl={dun} testid="ar-dunning-error" />
       {ask && <AskPanel title={`${t(`act.${ask}`)} · ${x.invoiceNo ?? x.docNo}`} question={t(`arx.${ask}Q`)} needReason confirm={t(`act.${ask}`)} busy={busy} onClose={() => setAsk(null)} onConfirm={({ reason }) => act(null, () => ar.invoiceAct(x.id, ask, { reason })).then((r) => { if (r) setAsk(null); })} testid="ar-ask" />}
       <Decide x={x} run={(fn, done) => act(null, fn, done)} busy={busy} />
-      {x.allocations?.length > 0 && <div className="table-scroll"><table className="data-table gl-figures"><caption>{t('ar.settledBy')}</caption><thead><tr><th scope="col">{t('ar.receipt')}</th><th scope="col">{t('ar.date')}</th><th scope="col">{t('ar.reference')}</th><th scope="col" className="num">{t('pm.amount')}</th></tr></thead><tbody>{x.allocations.map((a) => <tr key={a.id}><td data-label={t('ar.receipt')}><Link to={`/finance/receivables?receipt=${a.receiptId}`}>{a.receiptNo}</Link></td><td data-label={t('ar.date')}>{a.date}</td><td data-label={t('ar.reference')}>{a.reference ?? ''}</td><td className="num" data-label={t('pm.amount')}>{money(a.amount)}</td></tr>)}</tbody></table></div>}
+      {x.allocations?.length > 0 && <FinanceTable title={t('ar.settledBy')} rows={x.allocations} newest="date" caption={t('ar.settledBy')}
+        columns={[
+          { key: 'receiptNo', label: t('ar.receipt') },
+          { key: 'date', label: t('ar.date'), type: 'date' },
+          { key: 'reference', label: t('ar.reference') },
+          { key: 'amount', label: t('pm.amount'), type: 'money' },
+        ]}>
+        {(a) => <tr key={a.id}><td data-label={t('ar.receipt')}><Link to={`/finance/receivables?receipt=${a.receiptId}`}>{a.receiptNo}</Link></td><td data-label={t('ar.date')}>{a.date}</td><td data-label={t('ar.reference')}>{a.reference ?? ''}</td><td className="num" data-label={t('pm.amount')}>{money(a.amount)}</td></tr>}
+      </FinanceTable>}
       {(x.creditNotes?.length > 0 || x.writeOffs?.length > 0) && <ul className="lp-list" aria-label={t('ar.adjustments')}>{x.creditNotes.map((n) => <li key={`c${n.id}`}><Link to={`/finance/receivables?cn=${n.id}`}>{n.docNo}</Link> · {t(`ar.r.${n.reason}`)} · {money(n.total)} · {t(`pm.st.${n.status}`)}</li>)}{x.writeOffs.map((w) => <li key={`w${w.id}`}><Link to={`/finance/receivables?wo=${w.id}`}>{w.docNo}</Link> · {t('ar.writeOff')} · {money(w.amount)} · {t(`pm.st.${w.status}`)}</li>)}</ul>}
       {c.followup && <form className="mdm-panel no-print" data-testid="ar-followup" onSubmit={sendFu} noValidate>
         <h2>{t('ar.logFollowup')}</h2>
         <FormErrors error={errOf('fu')} labels={{ notes: t('ar.notes'), date: t('ar.date'), promised: t('ar.promisedAmount'), promisedDate: t('ar.promisedDate'), action: t('ar.action'), contact: t('ar.contact') }} testid="ar-fu-errors" />
         <div className="form-grid">
-          <Field label={t('ar.action')} name="action" error={errOf('fu')}><select name="action" value={fu.action} onChange={(e) => setFu({ ...fu, action: e.target.value })} style={big}>{['CALL', 'EMAIL', 'VISIT', 'LETTER', 'REMINDER'].map((k) => <option key={k} value={k}>{t(`ar.a.${k}`)}</option>)}</select></Field>
-          <Field label={t('ar.date')} name="date" error={errOf('fu')}><input name="date" type="date" value={fu.date} max={today()} onChange={(e) => setFu({ ...fu, date: e.target.value })} style={big} /></Field>
-          <Field label={t('ar.notes')} name="notes" error={errOf('fu')}><input name="notes" value={fu.notes} onChange={(e) => setFu({ ...fu, notes: e.target.value })} style={big} maxLength={500} data-testid="ar-fu-notes" /></Field>
-          <Field label={t('ar.contact')} name="contact" error={errOf('fu')}><input name="contact" value={fu.contact} onChange={(e) => setFu({ ...fu, contact: e.target.value })} style={big} maxLength={100} /></Field>
-          <Field label={t('ar.promisedDate')} name="promisedDate" error={errOf('fu')}><input name="promisedDate" type="date" value={fu.promisedDate} onChange={(e) => setFu({ ...fu, promisedDate: e.target.value })} style={big} data-testid="ar-fu-promise" /></Field>
-          <Field label={t('ar.promisedAmount')} name="promised" error={errOf('fu')}><input name="promised" inputMode="decimal" value={fu.promised} onChange={(e) => setFu({ ...fu, promised: e.target.value })} style={big} data-testid="ar-fu-amount" /></Field>
+          <Field label={t('ar.action')} name="action" error={errOf('fu')}><select className="fin-control" name="action" value={fu.action} onChange={(e) => setFu({ ...fu, action: e.target.value })}>{['CALL', 'EMAIL', 'VISIT', 'LETTER', 'REMINDER'].map((k) => <option key={k} value={k}>{t(`ar.a.${k}`)}</option>)}</select></Field>
+          <Field label={t('ar.date')} name="date" error={errOf('fu')}><input className="fin-control" name="date" type="date" value={fu.date} max={today()} onChange={(e) => setFu({ ...fu, date: e.target.value })} /></Field>
+          <Field label={t('ar.notes')} name="notes" error={errOf('fu')}><input className="fin-control" name="notes" value={fu.notes} onChange={(e) => setFu({ ...fu, notes: e.target.value })} maxLength={500} data-testid="ar-fu-notes" /></Field>
+          <Field label={t('ar.contact')} name="contact" error={errOf('fu')}><input className="fin-control" name="contact" value={fu.contact} onChange={(e) => setFu({ ...fu, contact: e.target.value })} maxLength={100} /></Field>
+          <Field label={t('ar.promisedDate')} name="promisedDate" error={errOf('fu')}><input className="fin-control" name="promisedDate" type="date" value={fu.promisedDate} onChange={(e) => setFu({ ...fu, promisedDate: e.target.value })} data-testid="ar-fu-promise" /></Field>
+          <Field label={t('ar.promisedAmount')} name="promised" error={errOf('fu')}><input className="fin-control" name="promised" inputMode="decimal" value={fu.promised} onChange={(e) => setFu({ ...fu, promised: e.target.value })} data-testid="ar-fu-amount" /></Field>
         </div>
-        <div className="actions-row"><button type="submit" className="btn btn-primary" style={big} disabled={busy} data-testid="ar-fu-save">{t('ar.log')}</button></div>
+        <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary fin-control" disabled={busy} data-testid="ar-fu-save">{t('ar.log')}</button></div>
       </form>}
       {x.followups?.length > 0 && <ul className="lp-list" aria-label={t('ar.followups')} data-testid="ar-followups">{x.followups.map((f) => <li key={f.id}>{f.date} · <strong>{t(`ar.a.${f.action}`)}</strong> · {f.notes}{f.contact ? ` · ${f.contact}` : ''}{f.promisedDate ? ` · ${t('ar.promised')} ${f.promisedDate}${f.promised ? ` ${money(f.promised)}` : ''}` : ''} · {f.by}{f.taskId ? <> · <Link to={`/tasks/task?id=${f.taskId}`} data-testid="ar-followup-task">{t('ar.followupTask')}</Link></> : null}</li>)}</ul>}
       {c.creditNote && <form className="mdm-panel no-print" data-testid="ar-cn-form" onSubmit={sendCn} noValidate>
         <h2>{t('ar.newCreditNote')}</h2>
         <FormErrors error={errOf('cn')} labels={{ taxable: t('ar.taxable'), description: t('ap.for'), reason: t('ar.reason') }} testid="ar-cn-errors" />
         <div className="form-grid">
-          <Field label={t('ar.reason')} name="reason" error={errOf('cn')}><select name="reason" value={cn.reason} onChange={(e) => setCn({ ...cn, reason: e.target.value })} style={big}>{['RATE_REVISION', 'DISPUTE', 'QUANTITY', 'OTHER'].map((k) => <option key={k} value={k}>{t(`ar.r.${k}`)}</option>)}</select></Field>
-          <Field label={t('ar.taxable')} name="taxable" error={errOf('cn')}><input name="taxable" inputMode="decimal" value={cn.taxable} onChange={(e) => setCn({ ...cn, taxable: e.target.value })} style={big} data-testid="ar-cn-taxable" /></Field>
-          <Field label={t('ap.for')} name="description" error={errOf('cn')}><input name="description" value={cn.description} onChange={(e) => setCn({ ...cn, description: e.target.value })} style={big} maxLength={300} data-testid="ar-cn-desc" /></Field>
+          <Field label={t('ar.reason')} name="reason" error={errOf('cn')}><select className="fin-control" name="reason" value={cn.reason} onChange={(e) => setCn({ ...cn, reason: e.target.value })}>{['RATE_REVISION', 'DISPUTE', 'QUANTITY', 'OTHER'].map((k) => <option key={k} value={k}>{t(`ar.r.${k}`)}</option>)}</select></Field>
+          <Field label={t('ar.taxable')} name="taxable" error={errOf('cn')}><input className="fin-control" name="taxable" inputMode="decimal" value={cn.taxable} onChange={(e) => setCn({ ...cn, taxable: e.target.value })} data-testid="ar-cn-taxable" /></Field>
+          <Field label={t('ap.for')} name="description" error={errOf('cn')}><input className="fin-control" name="description" value={cn.description} onChange={(e) => setCn({ ...cn, description: e.target.value })} maxLength={300} data-testid="ar-cn-desc" /></Field>
         </div>
-        <div className="actions-row"><button type="submit" className="btn" style={big} disabled={busy} data-testid="ar-cn-save">{t('jn.saveDraft')}</button></div>
+        <div className="actions-row ff-actionbar"><button type="submit" className="btn fin-control" disabled={busy} data-testid="ar-cn-save">{t('jn.saveDraft')}</button></div>
       </form>}
       {c.writeOff && <form className="mdm-panel no-print" data-testid="ar-wo-form" onSubmit={sendWo} noValidate>
         <h2>{t('ar.proposeWriteOff')}</h2>
         <FormErrors error={errOf('wo')} labels={{ amount: t('pm.amount'), reason: t('ar.reason') }} testid="ar-wo-errors" />
         <div className="form-grid">
-          <Field label={t('pm.amount')} name="amount" error={errOf('wo')}><input name="amount" inputMode="decimal" value={wo.amount} onChange={(e) => setWo({ ...wo, amount: e.target.value })} style={big} data-testid="ar-wo-amount" /></Field>
-          <Field label={t('ar.reason')} name="reason" error={errOf('wo')}><input name="reason" value={wo.reason} onChange={(e) => setWo({ ...wo, reason: e.target.value })} style={big} maxLength={300} data-testid="ar-wo-reason" /></Field>
+          <Field label={t('pm.amount')} name="amount" error={errOf('wo')}><input className="fin-control" name="amount" inputMode="decimal" value={wo.amount} onChange={(e) => setWo({ ...wo, amount: e.target.value })} data-testid="ar-wo-amount" /></Field>
+          <Field label={t('ar.reason')} name="reason" error={errOf('wo')}><input className="fin-control" name="reason" value={wo.reason} onChange={(e) => setWo({ ...wo, reason: e.target.value })} maxLength={300} data-testid="ar-wo-reason" /></Field>
         </div>
-        <div className="actions-row"><button type="submit" className="btn" style={big} disabled={busy} data-testid="ar-wo-save">{t('ar.sendWriteOff')}</button></div>
+        <div className="actions-row ff-actionbar"><button type="submit" className="btn fin-control" disabled={busy} data-testid="ar-wo-save">{t('ar.sendWriteOff')}</button></div>
       </form>}
     </div>
   );
@@ -238,13 +243,20 @@ function Receipt({ id }) {
       <FormErrors error={error} testid="ar-errors" />{note && <p className="mdm-banner" role="status" data-testid="ar-note">{note}</p>}
       <div className="table-scroll"><table className="data-table gl-figures"><tbody>{row('ar.reference', x.reference ?? '—')}{row('ar.tds', `${money(x.tds)}${x.tdsSection ? ` · ${x.tdsSection} · ${x.tdsQuarter}` : ''}${x.tds ? ` · ${x.tdsMatched ? t('ar.in26as') : t('ar.not26as')}` : ''}`)}{row('ar.gstTds', money(x.gstTds))}{row('ar.retention', money(x.retention))}{x.journalId && row('jn.voucher', <Link to={`/finance/journals?id=${x.journalId}`}>{t('common.open')}</Link>)}</tbody></table></div>
       <div className="actions-row no-print">
-        {c.post && <button type="button" className="btn btn-primary" style={big} disabled={busy} onClick={() => run(() => ar.receiptAct(x.id, 'submit'), t('ar.posted'))} data-testid="ar-r-post">{t('ar.post')}</button>}
-        {c.allocate && <button type="button" className="btn" style={big} disabled={busy} onClick={() => run(() => ar.receiptAct(x.id, 'allocate', { auto: true }), t('ar.allocatedDone'))} data-testid="ar-r-allocate">{t('ar.allocateOldest')}</button>}
-        {c.tdsMatch && <button type="button" className="btn" style={big} disabled={busy} onClick={() => run(() => ar.receiptAct(x.id, 'tds-matched', { matched: !x.tdsMatched }))} data-testid="ar-r-26as">{x.tdsMatched ? t('ar.unmark26as') : t('ar.mark26as')}</button>}
-        {c.cancel && <button type="button" className="btn" style={big} disabled={busy} onClick={() => setAsk(true)} data-testid="ar-r-cancel">{t('act.cancel')}</button>}
+        {c.post && <button type="button" className="btn btn-primary fin-control" disabled={busy} onClick={() => run(() => ar.receiptAct(x.id, 'submit'), t('ar.posted'))} data-testid="ar-r-post">{t('ar.post')}</button>}
+        {c.allocate && <button type="button" className="btn fin-control" disabled={busy} onClick={() => run(() => ar.receiptAct(x.id, 'allocate', { auto: true }), t('ar.allocatedDone'))} data-testid="ar-r-allocate">{t('ar.allocateOldest')}</button>}
+        {c.tdsMatch && <button type="button" className="btn fin-control" disabled={busy} onClick={() => run(() => ar.receiptAct(x.id, 'tds-matched', { matched: !x.tdsMatched }))} data-testid="ar-r-26as">{x.tdsMatched ? t('ar.unmark26as') : t('ar.mark26as')}</button>}
+        {c.cancel && <button type="button" className="btn fin-control" disabled={busy} onClick={() => setAsk(true)} data-testid="ar-r-cancel">{t('act.cancel')}</button>}
       </div>
       {ask && <AskPanel title={`${t('act.cancel')} · ${x.docNo}`} question={t('arx.recCancelQ')} needReason confirm={t('act.cancel')} busy={busy} onClose={() => setAsk(false)} onConfirm={({ reason }) => run(() => ar.receiptAct(x.id, 'cancel', { reason })).then((r) => { if (r) setAsk(false); })} testid="ar-ask" />}
-      {x.allocations?.length > 0 && <div className="table-scroll"><table className="data-table gl-figures"><caption>{t('ar.allocation')}</caption><thead><tr><th scope="col">{t('ar.invoiceNo')}</th><th scope="col">{t('ar.date')}</th><th scope="col" className="num">{t('pm.amount')}</th></tr></thead><tbody>{x.allocations.map((a) => <tr key={a.id}><td data-label={t('ar.invoiceNo')}><Link to={`/finance/receivables?id=${a.invoiceId}`}>{a.invoiceNo ?? a.docNo}</Link></td><td data-label={t('ar.date')}>{a.on}</td><td className="num" data-label={t('pm.amount')}>{money(a.amount)}</td></tr>)}</tbody></table></div>}
+      {x.allocations?.length > 0 && <FinanceTable title={t('ar.allocation')} rows={x.allocations} newest="on" caption={t('ar.allocation')}
+        columns={[
+          { key: 'invoiceNo', label: t('ar.invoiceNo'), value: a => a.invoiceNo ?? a.docNo },
+          { key: 'on', label: t('ar.date'), type: 'date' },
+          { key: 'amount', label: t('pm.amount'), type: 'money' },
+        ]}>
+        {(a) => <tr key={a.id}><td data-label={t('ar.invoiceNo')}><Link to={`/finance/receivables?id=${a.invoiceId}`}>{a.invoiceNo ?? a.docNo}</Link></td><td data-label={t('ar.date')}>{a.on}</td><td className="num" data-label={t('pm.amount')}>{money(a.amount)}</td></tr>}
+      </FinanceTable>}
     </div>
   );
 }
@@ -260,9 +272,9 @@ function Approvable({ id, kind }) {
       {kind === 'cn' && <p>{x.description}{x.irnRequired ? ` · ${t('ar.irnBy', { date: x.irnDueDate })}` : ''}</p>}
       <FormErrors error={error} testid="ar-errors" />{note && <p className="mdm-banner" role="status" data-testid="ar-note">{note}</p>}
       <div className="actions-row no-print">
-        {c.submit && <button type="button" className="btn btn-primary" style={big} disabled={busy} onClick={() => run(() => actor(x.id, 'submit'), t('jn.submitted'))} data-testid="ar-x-submit">{t('act.submit')}</button>}
-        {c.withdraw && <button type="button" className="btn" style={big} disabled={busy} onClick={() => setAsk('withdraw')} data-testid="ar-x-withdraw">{t('act.withdraw')}</button>}
-        {c.cancel && <button type="button" className="btn" style={big} disabled={busy} onClick={() => setAsk('cancel')} data-testid="ar-x-cancel">{t('act.cancel')}</button>}
+        {c.submit && <button type="button" className="btn btn-primary fin-control" disabled={busy} onClick={() => run(() => actor(x.id, 'submit'), t('jn.submitted'))} data-testid="ar-x-submit">{t('act.submit')}</button>}
+        {c.withdraw && <button type="button" className="btn fin-control" disabled={busy} onClick={() => setAsk('withdraw')} data-testid="ar-x-withdraw">{t('act.withdraw')}</button>}
+        {c.cancel && <button type="button" className="btn fin-control" disabled={busy} onClick={() => setAsk('cancel')} data-testid="ar-x-cancel">{t('act.cancel')}</button>}
       </div>
       {ask && <AskPanel title={`${t(`act.${ask}`)} · ${x.docNo}`} question={t(`arx.doc${ask === 'cancel' ? 'Cancel' : 'Withdraw'}Q`, { what })} needReason confirm={t(`act.${ask}`)} busy={busy} onClose={() => setAsk(null)} onConfirm={({ reason }) => run(() => actor(x.id, ask, { reason })).then((r) => { if (r) setAsk(null); })} testid="ar-ask" />}
       <Decide x={x} run={run} busy={busy} />
@@ -276,7 +288,7 @@ function AgeingTiles() {
 }
 function CreditNoteList() {
   const t = useT('fin'); const q = useQuery({ queryKey: ['gl', 'ar-cns'], queryFn: ar.creditNotes, retry: false }); const g = guardOf(q, t('ar.creditNotes'), 'fin.credit_note.view'); if (g) return g;
-  return q.data.length === 0 ? <EmptyState compact title={t('ar.noCreditNotes')} message={t('ar.noCreditNotesBody')} /> : <ul className="lp-list" aria-label={t('ar.creditNotes')} data-testid="ar-cn-list">{q.data.map((n) => <li key={n.id} style={{ minHeight: 'var(--erp-target-min)' }}><Link to={`/finance/receivables?cn=${n.id}`}>{n.docNo}</Link> · {n.client} · {t(`ar.r.${n.reason}`)} · {money(n.total)} · {t(`pm.st.${n.status}`)}</li>)}</ul>;
+  return q.data.length === 0 ? <EmptyState compact title={t('ar.noCreditNotes')} message={t('ar.noCreditNotesBody')} /> : <ul className="lp-list" aria-label={t('ar.creditNotes')} data-testid="ar-cn-list">{q.data.map((n) => <li className="fin-target" key={n.id}><Link to={`/finance/receivables?cn=${n.id}`}>{n.docNo}</Link> · {n.client} · {t(`ar.r.${n.reason}`)} · {money(n.total)} · {t(`pm.st.${n.status}`)}</li>)}</ul>;
 }
 const AR_TABS = ['invoices', 'receipts', 'notes', 'ageing'];
 export function ReceivablesPage() {
@@ -286,14 +298,14 @@ export function ReceivablesPage() {
   const n = (k) => Number(sp.get(k)) || null;
   // a form opened by its link is offered only to who may save it (the server checks again)
   const may = (permission, el, what) => (session.isPending ? <Skeleton label={what} rows={4} /> : can(session.data, permission) ? el : <NoPermission what={what} permission={permission} />);
-  if (n('id')) return <section aria-labelledby="ar-h" className="fin-masters"><Invoice id={n('id')} /></section>;
-  if (n('receipt')) return <section aria-labelledby="arr-h" className="fin-masters"><Receipt id={n('receipt')} /></section>;
-  if (n('cn')) return <section aria-labelledby="arx-h" className="fin-masters"><Approvable id={n('cn')} kind="cn" /></section>;
-  if (n('wo')) return <section aria-labelledby="arx-h" className="fin-masters"><Approvable id={n('wo')} kind="wo" /></section>;
-  if (sp.get('new') === 'receipt') return <section aria-labelledby="arn-h" className="fin-masters"><PageHeader id="arn-h" title={t('ar.newReceipt')} subtitle={t('ar.newReceiptIntro')} meta={<Link to="/finance/receivables">{t('ar.title')}</Link>} />{may('fin.receipt.create', <ReceiptForm partnerId={n('partnerId')} />, t('ar.newReceipt'))}</section>;
-  if (sp.get('new') === 'income') return <section aria-labelledby="ari-h" className="fin-masters"><PageHeader id="ari-h" title={t('ar.newIncome')} subtitle={t('ar.newIncomeIntro')} meta={<Link to="/finance/receivables">{t('ar.title')}</Link>} />{may('fin.invoice.create', <IncomeForm />, t('ar.newIncome'))}</section>;
+  if (n('id')) return <section aria-labelledby="ar-h" className="fin-masters fin-view"><Invoice id={n('id')} /></section>;
+  if (n('receipt')) return <section aria-labelledby="arr-h" className="fin-masters fin-view"><Receipt id={n('receipt')} /></section>;
+  if (n('cn')) return <section aria-labelledby="arx-h" className="fin-masters fin-view"><Approvable id={n('cn')} kind="cn" /></section>;
+  if (n('wo')) return <section aria-labelledby="arx-h" className="fin-masters fin-view"><Approvable id={n('wo')} kind="wo" /></section>;
+  if (sp.get('new') === 'receipt') return <section aria-labelledby="arn-h" className="fin-masters fin-view"><PageHeader id="arn-h" title={t('ar.newReceipt')} subtitle={t('ar.newReceiptIntro')} meta={<Link to="/finance/receivables">{t('ar.title')}</Link>} />{may('fin.receipt.create', <ReceiptForm partnerId={n('partnerId')} />, t('ar.newReceipt'))}</section>;
+  if (sp.get('new') === 'income') return <section aria-labelledby="ari-h" className="fin-masters fin-view"><PageHeader id="ari-h" title={t('ar.newIncome')} subtitle={t('ar.newIncomeIntro')} meta={<Link to="/finance/receivables">{t('ar.title')}</Link>} />{may('fin.invoice.create', <IncomeForm />, t('ar.newIncome'))}</section>;
   return (
-    <section aria-labelledby="ars-h" data-testid="ar-receivables" className="fin-masters"><PageHeader id="ars-h" title={t('ar.title')} subtitle={t('ar.intro')} meta={<Link to="/finance/collections">{t('ar.collections')}</Link>} actions={can(session.data, 'fin.receipt.create') ? <button type="button" className="btn btn-primary" style={big} onClick={() => navigateTo('/finance/receivables?new=receipt')} data-testid="ar-new-receipt">{t('ar.newReceipt')}</button> : null} />
+    <section aria-labelledby="ars-h" data-testid="ar-receivables" className="fin-masters fin-view"><PageHeader id="ars-h" title={t('ar.title')} subtitle={t('ar.intro')} meta={<Link to="/finance/collections">{t('ar.collections')}</Link>} actions={can(session.data, 'fin.receipt.create') ? <button type="button" className="btn btn-primary fin-control" onClick={() => navigateTo('/finance/receivables?new=receipt')} data-testid="ar-new-receipt">{t('ar.newReceipt')}</button> : null} />
       <AgeingTiles />
       <Tabs tabs={[['invoices', t('ar.title')], ['receipts', t('ar.receipts')], ['notes', t('ar.creditNotes')], ['ageing', t('ar.ageingDso')]]} tab={tab} setTab={setTab} label={t('ar.title')} prefix="ar-tab" />
       <div role="tabpanel" id="ar-tab-panel" aria-labelledby={`ar-tab-${tab}`}>
@@ -318,13 +330,13 @@ function Worklist() {
   return (
     <div data-testid="ar-worklist">
       <KpiRow label={t('ar.collections')}><KpiTile label={t('ar.overdueTotal')} value={money(x.overdue)} amount={x.overdue} kind="money" valueTestid="ar-overdue" /><KpiTile label={t('ar.toFollow')} value={String(x.count)} /><KpiTile label={t('ar.broken')} value={String(x.brokenPromises)} /></KpiRow>
-      <div className="form-grid"><Field label={t('ar.bucket')} name="bucket" error={null}><select name="bucket" value={bucket} onChange={(e) => setBucket(e.target.value)} style={big} data-testid="ar-bucket"><option value="">{t('common.all')}</option>{BUCKETS.map((b) => <option key={b} value={b}>{t(`ar.bk.${b}`)}</option>)}</select></Field></div>
+      <div className="form-grid"><Field label={t('ar.bucket')} name="bucket" error={null}><select className="fin-control" name="bucket" value={bucket} onChange={(e) => setBucket(e.target.value)} data-testid="ar-bucket"><option value="">{t('common.all')}</option>{BUCKETS.map((b) => <option key={b} value={b}>{t(`ar.bk.${b}`)}</option>)}</select></Field></div>
       {x.rows.length === 0 ? <EmptyState title={t('ar.nothingOverdue')} message={t('ar.nothingOverdueBody')} /> : <ul className="lp-list" aria-label={t('ar.collections')}>{x.rows.map((r) => (
-        <li key={r.id} data-testid="ar-work-card" className="mdm-panel pm-confirm-row" style={{ padding: 'var(--erp-space-3)', margin: 'var(--erp-space-2) 0' }}>
-          <div className="pm-row" style={{ justifyContent: 'space-between', paddingBlock: 0 }}><Link to={`/finance/receivables?id=${r.id}`}><strong>{r.invoiceNo ?? r.docNo}</strong></Link><StatusBadge status={SLA_TONE[r.sla]} label={r.daysOverdue > 0 ? t('ar.overdueDays', { n: r.daysOverdue }) : t('ar.promisedOn', { date: r.promisedDate })} /></div>
+        <li key={r.id} data-testid="ar-work-card" className="mdm-panel pm-confirm-row fin-inset">
+          <div className="pm-row fin-split"><Link to={`/finance/receivables?id=${r.id}`}><strong>{r.invoiceNo ?? r.docNo}</strong></Link><StatusBadge status={SLA_TONE[r.sla]} label={r.daysOverdue > 0 ? t('ar.overdueDays', { n: r.daysOverdue }) : t('ar.promisedOn', { date: r.promisedDate })} /></div>
           <span>{r.client}</span>
           <span className="muted small">{t('ar.due')} {r.dueDate} · {t('ar.balance')} {money(r.balance)}{r.interest ? ` · ${t('ar.interest')} ${money(r.interest)}` : ''}{r.promisedDate ? ` · ${t('ar.promised')} ${r.promisedDate}${r.promiseBroken ? ` (${t('ar.notKept')})` : ''}` : ''}</span>
-          <div className="actions-row"><button type="button" className="btn btn-primary" style={big} onClick={() => navigateTo(`/finance/receivables?id=${r.id}`)} data-testid={`ar-follow-${r.id}`}>{t('ar.logFollowup')}</button></div>
+          <div className="actions-row"><button type="button" className="btn btn-primary fin-control" onClick={() => navigateTo(`/finance/receivables?id=${r.id}`)} data-testid={`ar-follow-${r.id}`}>{t('ar.logFollowup')}</button></div>
         </li>))}</ul>}
     </div>
   );
@@ -336,7 +348,7 @@ function Statement() {
   const g = guardOf(clients, t('ar.statement'), 'fin.invoice.view'); if (g) return g; const x = q.data;
   return (
     <div data-testid="ar-statement">
-      <div className="form-grid"><Field label={t('ar.client')} name="partnerId" error={null}><select name="partnerId" value={pid} onChange={(e) => setPid(e.target.value)} style={big} data-testid="ar-st-client"><option value="">—</option>{clients.data.map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select></Field></div>
+      <div className="form-grid"><Field label={t('ar.client')} name="partnerId" error={null}><select className="fin-control" name="partnerId" value={pid} onChange={(e) => setPid(e.target.value)} data-testid="ar-st-client"><option value="">—</option>{clients.data.map((p) => <option key={p.id} value={p.id}>{p.code} {p.name}</option>)}</select></Field></div>
       {!pid ? <EmptyState title={t('ar.statement')} message={t('ar.pickClient')} /> : q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : !x ? <Skeleton label={t('ar.statement')} rows={4} /> : <>
         <KpiRow label={t('ar.statement')}><KpiTile label={t('led.opening')} value={money(x.opening)} amount={x.opening} kind="money" /><KpiTile label={t('ar.balanceDue')} value={money(x.closing)} amount={x.closing} kind="money" valueTestid="ar-st-closing" /></KpiRow>
         {can(session.data, 'fin.invoice.export') && <div className="actions-row no-print"><DownloadButton dl={dl} path={`/receivables/statement/pdf?partnerId=${pid}`} name={`client-statement-${x.client.code}.pdf`} label={t('ar.statementPdf')} testid="ar-st-pdf" /></div>}
@@ -359,11 +371,16 @@ function Ageing({ projectId = null } = {}) {
   const err = valid ? null : { fields: { asOf: t('arx.v.asOf') } };
   return (
     <div data-testid="ar-ageing">
-      <div className="form-grid"><Field label={t('ar.asOf')} name="asOf" error={err}><input name="asOf" type="date" value={asOf} max={today()} onChange={(e) => setAsOfRaw(e.target.value)} style={big} data-testid="ar-asof" /></Field></div>
+      <div className="form-grid"><Field label={t('ar.asOf')} name="asOf" error={err}><input className="fin-control" name="asOf" type="date" value={asOf} max={today()} onChange={(e) => setAsOfRaw(e.target.value)} data-testid="ar-asof" /></Field></div>
       <KpiRow label={t('ar.ageing')}><KpiTile label={t('arPages.dso')} value={x.dso == null ? '—' : t('ar.days', { n: x.dso })} valueTestid="ar-dso" /><KpiTile label={t('ar.salesOf', { n: x.dsoDays })} value={money(x.sales)} amount={x.sales} kind="money" /><KpiTile label={t('ar.totalOpen')} value={money(x.totals.total)} amount={x.totals.total} kind="money" /></KpiRow>
-      {x.rows.length === 0 ? <EmptyState compact title={t('ar.nothingOpen')} message={t('ar.nothingOpenBody')} /> : <div className="table-scroll"><table className="data-table gl-figures" aria-label={`${t('ar.ageing')} · ${t('ar.asOf')} ${shown}`}><thead><tr><th scope="col">{t('ar.client')}</th>{COLS.map((k) => <th key={k} scope="col" className="num">{t(`ar.col.${k}`)}</th>)}</tr></thead>
-        <tbody>{x.rows.map((r) => <tr key={r.partnerId} data-testid="ar-ageing-row"><th scope="row" data-label={t('ar.client')}>{r.client}</th>{COLS.map((k) => <td key={k} className="num" data-label={t(`ar.col.${k}`)}>{money(r[k])}</td>)}</tr>)}</tbody>
-        <tfoot><tr data-testid="ar-ageing-total"><th scope="row" data-label={t('ar.client')}>{t('arx.total')}</th>{COLS.map((k) => <td key={k} className="num" data-label={t(`ar.col.${k}`)}><strong>{money(x.totals[k])}</strong></td>)}</tr></tfoot></table></div>}
+      {x.rows.length === 0 ? <EmptyState compact title={t('ar.nothingOpen')} message={t('ar.nothingOpenBody')} /> : <FinanceTable title={`${t('ar.ageing')} · ${t('ar.asOf')} ${shown}`} rows={x.rows}
+        columns={[
+          { key: 'client', label: t('ar.client') },
+          ...COLS.map(k => ({ key: k, label: t(`ar.col.${k}`), type: 'money' })),
+        ]}
+        footer={<tfoot><tr data-testid="ar-ageing-total"><th scope="row" data-label={t('ar.client')}>{t('arx.total')}</th>{COLS.map((k) => <td key={k} className="num" data-label={t(`ar.col.${k}`)}><strong>{money(x.totals[k])}</strong></td>)}</tr></tfoot>}>
+        {(r) => <tr key={r.partnerId} data-testid="ar-ageing-row"><th scope="row" data-label={t('ar.client')}><Truncate text={r.client} /></th>{COLS.map((k) => <td key={k} className="num" data-label={t(`ar.col.${k}`)}>{money(r[k])}</td>)}</tr>}
+      </FinanceTable>}
     </div>
   );
 }
@@ -383,7 +400,7 @@ export function CollectionsPage() {
   const [want, setWant] = useState(sp.get('tab') ?? 'work'); const tab = tabs.some(([k]) => k === want) ? want : session.isPending && want === 'tds' ? null : 'work';
   const setTab = (k) => { setWant(k); keepInAddress({ tab: k === 'work' ? '' : k, bucket: '', partnerId: '', asOf: '' }); };
   return (
-    <section aria-labelledby="arc-h" data-testid="ar-collections" className="fin-masters"><PageHeader id="arc-h" title={t('ar.collections')} subtitle={t('ar.collectionsIntro')} meta={<Link to="/finance/receivables">{t('ar.title')}</Link>} />
+    <section aria-labelledby="arc-h" data-testid="ar-collections" className="fin-masters fin-view"><PageHeader id="arc-h" title={t('ar.collections')} subtitle={t('ar.collectionsIntro')} meta={<Link to="/finance/receivables">{t('ar.title')}</Link>} />
       <Tabs tabs={tabs} tab={tab} setTab={setTab} label={t('ar.collections')} prefix="arc-tab" />
       <div role="tabpanel" id="arc-tab-panel" aria-labelledby={tab ? `arc-tab-${tab}` : undefined}>
         {tab == null && <Skeleton label={t('ar.collections')} rows={3} />}{tab === 'work' && <Worklist />}{tab === 'statement' && <Statement />}{tab === 'ageing' && <Ageing />}{tab === 'tds' && <TdsByClients />}

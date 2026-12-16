@@ -1,3 +1,4 @@
+import Tabs from './FinanceTabs.jsx';
 import { useFlagOn } from '../../platform/shell/api.js';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -23,7 +24,6 @@ import { FormErrors, check, keepInAddress } from './masterParts.jsx';
 // P658–P660: the sections carry fin-masters (44 px targets); the bank, the step and the date of the reconciliation, the tab of the imprest and the date of the
 // position are kept in the address; each form checks itself before it is sent (a summary that takes the focus, the values typed kept, the offline path
 // of the voucher unchanged); setting a line aside and cancelling a voucher are asked on the page, not in a browser prompt.
-const big = { minHeight: 'var(--erp-target-large)', fontSize: '1rem' };
 const today = () => new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
 const can = (session, p) => Boolean(session?.permissions?.includes(p));
 const transport = browserTransport(authHeaders);
@@ -34,11 +34,6 @@ const summary = (t) => (n) => t('masters.v.summary', { n });
 // a record that does not exist (404) says so with the way back; only a refusal (403) is a missing right
 const guardOf = (q, what, permission, missing) => (q.error?.status === 403 || (q.error?.status === 404 && !missing) ? <NoPermission what={what} permission={permission} /> : q.error?.status === 404 ? <div data-testid={missing.testid}><EmptyState title={missing.title} message={missing.body} action={<Link className="btn" to={missing.to}>{missing.back}</Link>} /></div> : q.isPending ? <Skeleton label={what} rows={4} /> : q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : null);
 // Left and Right (and Home, End) move between the tabs; the panel is named by its tab
-const Tabs = ({ tabs, tab, setTab, label, prefix }) => {
-  const keys = tabs.map(([k]) => k);
-  const move = (e) => { const i = keys.indexOf(tab); const next = e.key === 'ArrowRight' ? keys[(i + 1) % keys.length] : e.key === 'ArrowLeft' ? keys[(i - 1 + keys.length) % keys.length] : e.key === 'Home' ? keys[0] : e.key === 'End' ? keys.at(-1) : null; if (next == null) return; e.preventDefault(); setTab(next); requestAnimationFrame(() => document.getElementById(`${prefix}-${next}`)?.focus()); };
-  return <div className="actions-row" role="tablist" aria-label={label} onKeyDown={move}>{tabs.map(([k, l]) => <button key={k} id={`${prefix}-${k}`} type="button" role="tab" aria-selected={tab === k} aria-controls={`${prefix}-panel`} tabIndex={tab === k ? 0 : -1} className={`btn${tab === k ? ' btn-primary' : ''}`} onClick={() => setTab(k)} data-testid={`${prefix}-${k}`}>{l}</button>)}</div>;
-};
 function Decide({ x, run, busy, ns = 'fin' }) {
   const t = useT(ns); const tf = useT('fin'); const [comment, setComment] = useState(''); const [err, setErr] = useState(null);
   if (!x?.approve || !x.taskId) return null;
@@ -46,8 +41,8 @@ function Decide({ x, run, busy, ns = 'fin' }) {
   return (
     <form className="mdm-panel no-print" data-testid="cb-decide" onSubmit={(e) => e.preventDefault()} noValidate><h2>{t('act.decision')}</h2>
       <FormErrors error={err} labels={{ comment: t('act.comment') }} testid="cb-decide-errors" />
-      <Field label={t('act.comment')} name="comment" error={err}><textarea name="comment" value={comment} onChange={(e) => setComment(e.target.value)} rows={2} style={{ width: '100%', fontSize: '1rem' }} data-testid="cb-decide-comment" /></Field>
-      <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy} onClick={() => decide('approve')} data-testid="cb-approve">{t('act.approve')}</button><button type="button" className="btn" style={big} disabled={busy} onClick={() => decide('return')} data-testid="cb-return">{t('act.return')}</button><button type="button" className="btn" style={big} disabled={busy} onClick={() => decide('reject')} data-testid="cb-reject">{t('act.reject')}</button></div>
+      <Field label={t('act.comment')} name="comment" error={err}><textarea className="fin-comment" name="comment" value={comment} onChange={(e) => setComment(e.target.value)} rows={2} data-testid="cb-decide-comment" /></Field>
+      <div className="actions-row ff-actionbar"><button type="button" className="btn btn-primary fin-control" disabled={busy} onClick={() => decide('approve')} data-testid="cb-approve">{t('act.approve')}</button><button type="button" className="btn fin-control" disabled={busy} onClick={() => decide('return')} data-testid="cb-return">{t('act.return')}</button><button type="button" className="btn fin-control" disabled={busy} onClick={() => decide('reject')} data-testid="cb-reject">{t('act.reject')}</button></div>
     </form>
   );
 }
@@ -80,9 +75,9 @@ function ImportStep({ bankId, onDone }) {
   return (
     <div className="mdm-panel" data-testid="cb-import"><FormErrors error={error} labels={{ file: t('cb.chooseFile'), content: t('cb.chooseFile') }} testid="cb-import-errors" />{note && <p className="mdm-banner" role="status">{note}</p>}
       <p className="muted">{t('cb.importIntro')} {workbookEnabled && t('cb.xlsxHint')}</p>
-      <label className="btn pm-upload" style={big}>{file ? file.name : t('cb.chooseFile')}<input type="file" id="file" name="file" className="sr-only" accept={workbookEnabled ? '.xlsx,.csv,.txt,.sta,.mt940,text/csv,text/plain' : '.csv,.txt,.sta,.mt940,text/csv,text/plain'} onChange={(e) => setFile(e.target.files?.[0] ?? null)} data-testid="cb-file" /></label>
+      <label className="btn pm-upload fin-control">{file ? file.name : t('cb.chooseFile')}<input type="file" id="file" name="file" className="sr-only" accept={workbookEnabled ? '.xlsx,.csv,.txt,.sta,.mt940,text/csv,text/plain' : '.csv,.txt,.sta,.mt940,text/csv,text/plain'} onChange={(e) => setFile(e.target.files?.[0] ?? null)} data-testid="cb-file" /></label>
       {res && <KpiRow label={t('cb.result')}><KpiTile label={t('cb.linesRead')} value={String(res.lines)} /><KpiTile label={t('cb.matchedAuto')} value={String(res.matched)} valueTestid="cb-matched" /><KpiTile label={t('cb.toMatch')} value={String(res.unmatched)} /><KpiTile label={t('cb.duplicates')} value={String(res.duplicates)} /></KpiRow>}
-      <div className="ff-actionbar"><button type="button" className="btn btn-primary" style={big} disabled={busy || !bankId} aria-busy={busy || undefined} onClick={go} data-testid="cb-import-go">{t('cb.import')}</button></div>
+      <div className="ff-actionbar"><button type="button" className="btn btn-primary fin-control" disabled={busy || !bankId} aria-busy={busy || undefined} onClick={go} data-testid="cb-import-go">{t('cb.import')}</button></div>
     </div>
   );
 }
@@ -95,19 +90,19 @@ function MatchStep({ bankId }) {
     <div data-testid="cb-match">{open == null && <FormErrors error={error} testid="cb-match-errors" />}{note && <p className="mdm-banner" role="status" data-testid="cb-note">{note}</p>}
       <KpiRow label={t('cb.match')}><KpiTile label={t('cb.autoRate')} value={x.autoRate == null ? '—' : `${x.autoRate}%`} valueTestid="cb-auto-rate" /><KpiTile label={t('cb.reconciled')} value={x.reconciledRate == null ? '—' : `${x.reconciledRate}%`} /><KpiTile label={t('cb.toMatch')} value={String(x.counts.UNMATCHED ?? 0)} /></KpiRow>
       {x.rows.length === 0 ? <EmptyState title={t('cb.allMatched')} message={t('cb.allMatchedBody')} /> : <ul className="lp-list" aria-label={t('cb.match')}>{x.rows.map((l) => (
-        <li key={l.id} className="mdm-panel pm-confirm-row" data-testid="cb-line" style={{ padding: 'var(--erp-space-3)', margin: 'var(--erp-space-2) 0' }}>
-          <div className="pm-row" style={{ justifyContent: 'space-between', paddingBlock: 0 }}><strong>{l.date}</strong><span className="num">{l.debit ? `− ${money(l.debit)}` : `+ ${money(l.credit)}`}</span></div>
+        <li key={l.id} className="mdm-panel pm-confirm-row fin-inset" data-testid="cb-line">
+          <div className="pm-row fin-split"><strong>{l.date}</strong><span className="num">{l.debit ? `− ${money(l.debit)}` : `+ ${money(l.credit)}`}</span></div>
           <span>{l.description}{l.ref ? ` · ${l.ref}` : ''}{l.chequeNo ? ` · ${t('pm.cheque')} ${l.chequeNo}` : ''}</span>
-          {open !== l.id ? <div className="actions-row"><button type="button" className="btn btn-primary" style={big} onClick={() => show(l)} data-testid={`cb-open-${l.id}`}>{t('cb.settle')}</button></div> : <>
+          {open !== l.id ? <div className="actions-row"><button type="button" className="btn btn-primary fin-control" onClick={() => show(l)} data-testid={`cb-open-${l.id}`}>{t('cb.settle')}</button></div> : <>
             {cand.length > 0 && <ul className="lp-list" aria-label={t('cb.candidates')}>{cand.map((c) => <li key={`${c.entity}${c.id}`} className="pm-row"><span className="pm-row-main">{c.date} · {c.label} · {money(c.amount)}</span><button type="button" className="btn" disabled={busy} aria-label={`${t('cb.thisOne')}: ${c.label} ${money(c.amount)}`} onClick={() => run(() => cb.lineAct(l.id, 'match', { entity: c.entity, id: c.id }), t('cb.matched')).then((r) => { if (r) setOpen(null); })}>{t('cb.thisOne')}</button></li>)}</ul>}
             <form onSubmit={(e) => { e.preventDefault(); if (!check(setError, { accountId: !post.accountId && t('cbx.v.account'), narration: post.narration.trim().length < 3 && t('cbx.v.narration') }, summary(t))) return; run(() => cb.lineAct(l.id, 'post', { accountId: Number(post.accountId), narration: post.narration }), t('cb.posted')).then((r) => { if (r) setOpen(null); }); }} noValidate>
             <FormErrors error={error} labels={{ accountId: t('cb.postTo'), narration: t('jn.narration'), id: t('cb.candidates') }} testid="cb-line-errors" />
             <div className="form-grid">
-              <Field label={t('cb.postTo')} name="accountId" error={error}><select name="accountId" value={post.accountId} onChange={(e) => setPost({ ...post, accountId: e.target.value })} style={big} data-testid="cb-post-account"><option value="">—</option>{(opt.data?.accounts ?? []).filter((a) => !a.control && /^[45]/.test(a.code)).map((a) => <option key={a.id} value={a.id}>{a.code} {a.name}</option>)}</select></Field>
-              <Field label={t('jn.narration')} name="narration" error={error}><input name="narration" value={post.narration} onChange={(e) => setPost({ ...post, narration: e.target.value })} style={big} maxLength={200} /></Field>
+              <Field label={t('cb.postTo')} name="accountId" error={error}><select className="fin-control" name="accountId" value={post.accountId} onChange={(e) => setPost({ ...post, accountId: e.target.value })} data-testid="cb-post-account"><option value="">—</option>{(opt.data?.accounts ?? []).filter((a) => !a.control && /^[45]/.test(a.code)).map((a) => <option key={a.id} value={a.id}>{a.code} {a.name}</option>)}</select></Field>
+              <Field label={t('jn.narration')} name="narration" error={error}><input className="fin-control" name="narration" value={post.narration} onChange={(e) => setPost({ ...post, narration: e.target.value })} maxLength={200} /></Field>
             </div>
-            <div className="actions-row"><button type="submit" className="btn" style={big} disabled={busy} data-testid="cb-post">{t('cb.post')}</button>
-              <button type="button" className="btn" style={big} disabled={busy} onClick={() => setAside(l.id)} data-testid="cb-aside">{t('cb.aside')}</button></div></form>
+            <div className="actions-row ff-actionbar"><button type="submit" className="btn fin-control" disabled={busy} data-testid="cb-post">{t('cb.post')}</button>
+              <button type="button" className="btn fin-control" disabled={busy} onClick={() => setAside(l.id)} data-testid="cb-aside">{t('cb.aside')}</button></div></form>
             {aside === l.id && <AskPanel title={`${t('cb.aside')} · ${l.date} ${l.debit ? `− ${money(l.debit)}` : `+ ${money(l.credit)}`}`} question={t('cb.asideWhy')} needReason confirm={t('cb.aside')} busy={busy} onClose={() => setAside(null)} onConfirm={({ reason }) => run(() => cb.lineAct(l.id, 'ignore', { reason }), t('cb.setAside')).then((r) => { if (r) { setAside(null); setOpen(null); } })} testid="cb-ask" />}</>}
         </li>))}</ul>}
     </div>
@@ -123,12 +118,12 @@ function BrsStep({ bankId }) {
   const row = (k, v, tid) => <tr><th scope="row">{t(k)}</th><td className="num" data-label={t(k)} data-testid={tid}>{v}</td></tr>;
   return (
     <div data-testid="cb-brs"><FormErrors error={error} testid="cb-brs-errors" />{note && <p className="mdm-banner" role="status" data-testid="cb-note">{note}</p>}
-      <div className="form-grid"><Field label={t('ar.asOf')} name="asOf" error={valid ? null : { fields: { asOf: t('arx.v.asOf') } }}><input name="asOf" type="date" value={typed} max={today()} onChange={(e) => setTyped(e.target.value)} style={big} data-testid="cb-asof" /></Field></div>
+      <div className="form-grid"><Field label={t('ar.asOf')} name="asOf" error={valid ? null : { fields: { asOf: t('arx.v.asOf') } }}><input className="fin-control" name="asOf" type="date" value={typed} max={today()} onChange={(e) => setTyped(e.target.value)} data-testid="cb-asof" /></Field></div>
       <div className="table-scroll"><table className="data-table gl-figures" aria-label={`${t('cb.brs')} · ${t('ar.asOf')} ${asOf}`}><tbody>
         {row('cb.bookBalance', money(x.book))}{row('cb.addUnpresented', money(x.unpresented.total))}{row('cb.lessUncredited', money(x.uncredited.total))}{row('cb.lessBankDebits', money(x.bankOnly.debit))}{row('cb.addBankCredits', money(x.bankOnly.credit))}{row('cb.computed', money(x.computed))}{row('cb.statementBalance', x.statement == null ? '—' : money(x.statement))}{row('cb.difference', x.difference == null ? '—' : money(x.difference), 'cb-diff')}
       </tbody></table></div>
       {x.balanced ? <StatusBadge status="APPROVED" label={t('cb.balances')} /> : <StatusBadge status="RETURNED" label={t('cb.notBalanced')} />}
-      {x.signed ? <p data-testid="cb-signed">{t('cb.signedBy', { who: x.signed.by, at: x.signed.at.slice(0, 16).replace('T', ' ') })}</p> : can(session.data, 'fin.brs.sign') && <div className="actions-row"><button type="button" className="btn btn-primary" style={big} disabled={busy || !x.can.sign} onClick={() => run(() => cb.signBrs({ bankAccountId: Number(bankId), asOf }), t('cb.signed'))} data-testid="cb-sign">{t('cb.sign')}</button></div>}
+      {x.signed ? <p data-testid="cb-signed">{t('cb.signedBy', { who: x.signed.by, at: x.signed.at.slice(0, 16).replace('T', ' ') })}</p> : can(session.data, 'fin.brs.sign') && <div className="actions-row"><button type="button" className="btn btn-primary fin-control" disabled={busy || !x.can.sign} onClick={() => run(() => cb.signBrs({ bankAccountId: Number(bankId), asOf }), t('cb.signed'))} data-testid="cb-sign">{t('cb.sign')}</button></div>}
       {x.unpresented.rows.length > 0 && <><h2>{t('cb.unpresented')}</h2><ul className="lp-list">{x.unpresented.rows.map((r) => <li key={`${r.entity}${r.id}`}>{r.date} · {r.label} · {money(r.amount)}</li>)}</ul></>}
       {x.uncredited.rows.length > 0 && <><h2>{t('cb.uncredited')}</h2><ul className="lp-list">{x.uncredited.rows.map((r) => <li key={`${r.entity}${r.id}`}>{r.date} · {r.label} · {money(r.amount)}</li>)}</ul></>}
     </div>
@@ -141,9 +136,9 @@ export function BankReconciliationPage() {
   // a bank of the address that is not one of the company's falls back to the first
   const g = guardOf(banks, t('cb.recon'), 'fin.bank.view'); const chosen = (bid && banks.data?.some((b) => String(b.id) === bid) ? bid : '') || String(banks.data?.[0]?.id ?? '');
   return (
-    <section aria-labelledby="cbr-h" data-testid="cb-recon" className="fin-masters"><PageHeader id="cbr-h" title={t('cb.recon')} subtitle={t('cb.reconIntro')} meta={<Link to="/finance/cash-position">{t('cb.position')}</Link>} />
+    <section aria-labelledby="cbr-h" data-testid="cb-recon" className="fin-masters fin-view"><PageHeader id="cbr-h" title={t('cb.recon')} subtitle={t('cb.reconIntro')} meta={<Link to="/finance/cash-position">{t('cb.position')}</Link>} />
       {g ?? (banks.data.length === 0 ? <EmptyState title={t('pm.noBank')} message={t('pm.noBankBody')} /> : <>
-        <div className="form-grid"><Field label={t('pm.bank')} name="bank" error={null}><select name="bank" value={chosen} onChange={(e) => setBid(e.target.value)} style={big} data-testid="cb-bank">{banks.data.map((b) => <option key={b.id} value={b.id}>{b.name} {b.account}</option>)}</select></Field></div>
+        <div className="form-grid"><Field label={t('pm.bank')} name="bank" error={null}><select className="fin-control" name="bank" value={chosen} onChange={(e) => setBid(e.target.value)} data-testid="cb-bank">{banks.data.map((b) => <option key={b.id} value={b.id}>{b.name} {b.account}</option>)}</select></Field></div>
         <Tabs tabs={[['import', `1 · ${t('cb.import')}`], ['match', `2 · ${t('cb.match')}`], ['brs', `3 · ${t('cb.brs')}`]]} tab={step} setTab={setStep} label={t('cb.recon')} prefix="cb-step" />
         <div role="tabpanel" id="cb-step-panel" aria-labelledby={`cb-step-${step}`}>{step === 'import' && <ImportStep key={chosen} bankId={chosen} />}{step === 'match' && <MatchStep bankId={chosen} />}{step === 'brs' && <BrsStep bankId={chosen} />}</div>
       </>)}
@@ -171,15 +166,15 @@ function VoucherForm({ imp, onDone }) {
     <form className="mdm-panel" data-testid="cb-voucher-form" onSubmit={(e) => { e.preventDefault(); save(); }} noValidate>
       <h2>{t('cb.newVoucher')}</h2><FormErrors error={error} labels={labels} testid="cb-voucher-errors" />{note && <p className="mdm-banner" role="status" data-testid="cb-note">{note}</p>}
       {off?.online === false && <p className="mdm-banner" role="status">{t('cb.offline')}</p>}
-      <Field label={t('pm.amount')} name="amount" error={error}><input name="amount" inputMode="decimal" value={f.amount} onChange={set('amount')} style={{ ...big, fontSize: '1.5rem' }} data-testid="cb-v-amount" /></Field>
+      <Field label={t('pm.amount')} name="amount" error={error}><input className="fin-control fin-entry-amount" name="amount" inputMode="decimal" value={f.amount} onChange={set('amount')} data-testid="cb-v-amount" /></Field>
       <div className="actions-row" role="group" aria-label={t('cb.category')}>{CATS.map((c) => <button key={c} type="button" className={`btn${f.category === c ? ' btn-primary' : ''}`} aria-pressed={f.category === c} onClick={() => setF({ ...f, category: c })}>{t(`cb.c.${c}`)}</button>)}</div>
-      <Field label={t('cb.payee')} name="payee" error={error}><input name="payee" value={f.payee} onChange={set('payee')} style={big} maxLength={100} data-testid="cb-v-payee" /></Field>
-      <Field label={t('ap.for')} name="description" error={error}><input name="description" value={f.description} onChange={set('description')} style={big} maxLength={300} data-testid="cb-v-desc" /></Field>
-      <Field label={t('cb.head')} name="expenseAccountId" error={error}><select name="expenseAccountId" value={f.expenseAccountId || String(imp.defaultHead ?? '')} onChange={set('expenseAccountId')} style={big}>{heads.length === 0 && <option value="">{t('cb.siteOverheads')}</option>}{heads.map((a) => <option key={a.id} value={a.id}>{a.code} {a.name}</option>)}</select></Field>
-      <Field label={t('ap.gst')} name="gst" error={error}><input name="gst" inputMode="decimal" value={f.gst} onChange={set('gst')} style={big} /></Field>
-      <Field label={t('ar.date')} name="date" error={error}><input name="date" type="date" value={f.date} max={today()} onChange={set('date')} style={big} /></Field>
-      <label className="btn pm-upload" style={{ ...big, justifyContent: 'center' }} data-testid="cb-photo-label">{photo ? `✓ ${photo.name}` : t('cb.billPhoto')}<input type="file" id="photo" name="photo" className="sr-only" accept="image/*" capture="environment" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} data-testid="cb-photo" /></label>{error?.fields?.photo && <span className="field-error" data-testid="cb-photo-error">{error.fields.photo}</span>}
-      <div className="ff-actionbar"><span>{t('cb.inHand')} <strong>{money(imp.available)}</strong></span><button type="submit" className="btn btn-primary" style={{ ...big, flex: '1 1 100%' }} disabled={busy} aria-busy={busy || undefined} data-testid="cb-v-save">{off?.online === false ? t('cb.saveOffline') : t('cb.saveSend')}</button></div>
+      <Field label={t('cb.payee')} name="payee" error={error}><input className="fin-control" name="payee" value={f.payee} onChange={set('payee')} maxLength={100} data-testid="cb-v-payee" /></Field>
+      <Field label={t('ap.for')} name="description" error={error}><input className="fin-control" name="description" value={f.description} onChange={set('description')} maxLength={300} data-testid="cb-v-desc" /></Field>
+      <Field label={t('cb.head')} name="expenseAccountId" error={error}><select className="fin-control" name="expenseAccountId" value={f.expenseAccountId || String(imp.defaultHead ?? '')} onChange={set('expenseAccountId')}>{heads.length === 0 && <option value="">{t('cb.siteOverheads')}</option>}{heads.map((a) => <option key={a.id} value={a.id}>{a.code} {a.name}</option>)}</select></Field>
+      <Field label={t('ap.gst')} name="gst" error={error}><input className="fin-control" name="gst" inputMode="decimal" value={f.gst} onChange={set('gst')} /></Field>
+      <Field label={t('ar.date')} name="date" error={error}><input className="fin-control" name="date" type="date" value={f.date} max={today()} onChange={set('date')} /></Field>
+      <label className="btn pm-upload fin-control fin-center" data-testid="cb-photo-label">{photo ? `✓ ${photo.name}` : t('cb.billPhoto')}<input type="file" id="photo" name="photo" className="sr-only" accept="image/*" capture="environment" onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} data-testid="cb-photo" /></label>{error?.fields?.photo && <span className="field-error" data-testid="cb-photo-error">{error.fields.photo}</span>}
+      <div className="ff-actionbar"><span>{t('cb.inHand')} <strong>{money(imp.available)}</strong></span><button type="submit" className="btn btn-primary fin-control fin-stretch" disabled={busy} aria-busy={busy || undefined} data-testid="cb-v-save">{off?.online === false ? t('cb.saveOffline') : t('cb.saveSend')}</button></div>
     </form>
   );
 }
@@ -191,7 +186,7 @@ function Voucher({ id }) {
       <PageHeader id="cbv-h" title={<>{x.docNo} <StatusBadge status={JN_TONE[x.status]} label={t(`pm.st.${x.status}`)} /></>} subtitle={`${x.payee} · ${money(x.total)}`} meta={<Link to="/finance/imprest">{t('cb.imprest')}</Link>} />
       <p>{x.categoryLabel} · {x.description} · {x.date}{x.photos.length ? ` · ${t('cb.photos', { n: x.photos.length })}` : ''}</p>
       <FormErrors error={error} testid="cb-errors" />{note && <p className="mdm-banner" role="status" data-testid="cb-note">{note}</p>}
-      <div className="actions-row no-print">{x.can.submit && <button type="button" className="btn btn-primary" style={big} disabled={busy} onClick={() => run(() => cb.voucherAct(x.id, 'submit'), t('cb.voucherSent'))} data-testid="cb-v-submit">{t('act.submit')}</button>}{x.can.cancel && <button type="button" className="btn" style={big} disabled={busy} onClick={() => setAsk(true)} data-testid="cb-v-cancel">{t('act.cancel')}</button>}</div>
+      <div className="actions-row no-print">{x.can.submit && <button type="button" className="btn btn-primary fin-control" disabled={busy} onClick={() => run(() => cb.voucherAct(x.id, 'submit'), t('cb.voucherSent'))} data-testid="cb-v-submit">{t('act.submit')}</button>}{x.can.cancel && <button type="button" className="btn fin-control" disabled={busy} onClick={() => setAsk(true)} data-testid="cb-v-cancel">{t('act.cancel')}</button>}</div>
       {ask && <AskPanel title={`${t('act.cancel')} · ${x.docNo}`} question={tf('cbx.voucherCancelQ')} needReason confirm={t('act.cancel')} busy={busy} onClose={() => setAsk(false)} onConfirm={({ reason }) => run(() => cb.voucherAct(x.id, 'cancel', { reason })).then((r) => { if (r) setAsk(false); })} testid="cb-ask" />}
       <Decide x={x} run={run} busy={busy} ns="cash" />
     </div>
@@ -215,8 +210,8 @@ export function ImprestPage() {
   const chosen = (sel && list.data?.some((i) => String(i.id) === sel) ? sel : '') || String(list.data?.find((i) => i.mine)?.id ?? list.data?.[0]?.id ?? '');
   const one = useQuery({ queryKey: ['gl', 'cb-imprest', chosen], queryFn: () => cb.imprest(chosen), enabled: Boolean(chosen), retry: false });
   const repls = useQuery({ queryKey: ['gl', 'cb-repls'], queryFn: cb.replenishments, retry: false, enabled: can(session.data, 'fin.imprest_replenishment.view') });
-  if (Number(sp.get('voucher'))) return <section aria-labelledby="cbv-h" className="fin-masters"><Voucher id={Number(sp.get('voucher'))} /></section>;
-  if (Number(sp.get('replenishment'))) return <section aria-labelledby="cbp-h" className="fin-masters"><Replenishment id={Number(sp.get('replenishment'))} /></section>;
+  if (Number(sp.get('voucher'))) return <section aria-labelledby="cbv-h" className="fin-masters fin-view"><Voucher id={Number(sp.get('voucher'))} /></section>;
+  if (Number(sp.get('replenishment'))) return <section aria-labelledby="cbp-h" className="fin-masters fin-view"><Replenishment id={Number(sp.get('replenishment'))} /></section>;
   const g = guardOf(list, t('cb.imprest'), 'fin.imprest.view'); const x = one.data;
   const DENS = ['500', '200', '100', '50', '20', '10', '5', '2', '1'];
   const saveCount = (e) => {
@@ -226,29 +221,29 @@ export function ImprestPage() {
   };
   const replenish = (e) => { e.preventDefault(); const b = bank || String(banks.data?.[0]?.id ?? ''); if (!check(setError, { bank: !b && tf('cbx.v.bank') }, summary(tf))) return; run(() => cb.replenish({ imprestId: x.id, bankAccountId: Number(b) }), t('cb.replenishSent')).then((r) => { if (r) { one.refetch(); repls.refetch(); } }); };
   return (
-    <section aria-labelledby="cbi-h" data-testid="cb-imprest" className="fin-masters"><PageHeader id="cbi-h" title={t('cb.imprest')} subtitle={t('cb.imprestIntro')} />
+    <section aria-labelledby="cbi-h" data-testid="cb-imprest" className="fin-masters fin-view"><PageHeader id="cbi-h" title={t('cb.imprest')} subtitle={t('cb.imprestIntro')} />
       {g ?? (list.data.length === 0 ? <EmptyState title={t('cb.noImprest')} message={t('cb.noImprestBody')} /> : <>
-        {list.data.length > 1 && <div className="form-grid"><Field label={t('cb.imprest')} name="imprest" error={null}><select name="imprest" value={chosen} onChange={(e) => setSel(e.target.value)} style={big} data-testid="cb-imprest-pick">{list.data.map((i) => <option key={i.id} value={i.id}>{i.name} · {i.custodian}</option>)}</select></Field></div>}
+        {list.data.length > 1 && <div className="form-grid"><Field label={t('cb.imprest')} name="imprest" error={null}><select className="fin-control" name="imprest" value={chosen} onChange={(e) => setSel(e.target.value)} data-testid="cb-imprest-pick">{list.data.map((i) => <option key={i.id} value={i.id}>{i.name} · {i.custodian}</option>)}</select></Field></div>}
         {!x ? <Skeleton label={t('cb.imprest')} rows={3} /> : <>
           <KpiRow label={x.name}><KpiTile label={t('cb.inHand')} value={money(x.balance)} amount={x.balance} kind="money" valueTestid="cb-balance" /><KpiTile label={t('cb.limit')} value={money(x.limit)} amount={x.limit} kind="money" /><KpiTile label={t('cb.toReplenish')} value={money(x.toReplenish)} amount={x.toReplenish} kind="money" /><KpiTile label={t('cb.pending')} value={money(x.pending)} amount={x.pending} kind="money" /></KpiRow>
           <Tabs tabs={[['voucher', t('cb.newVoucher')], ['vouchers', t('cb.vouchers')], ['repl', t('cb.replenishments')], ['count', t('cb.count')]]} tab={tab} setTab={setTab} label={t('cb.imprest')} prefix="cb-tab" />
           <div role="tabpanel" id="cb-tab-panel" aria-labelledby={`cb-tab-${tab}`}>
           {tab !== 'count' && tab !== 'repl' && <FormErrors error={error} testid="cb-errors" />}{note && <p className="mdm-banner" role="status" data-testid="cb-note">{note}</p>}
           {tab === 'voucher' && (x.mine || can(session.data, 'fin.imprest.manage') ? <VoucherForm imp={x} onDone={() => one.refetch()} /> : <p className="muted">{t('cb.custodianOnly', { who: x.custodian })}</p>)}
-          {tab === 'vouchers' && (x.vouchers.length === 0 ? <EmptyState compact title={t('cb.noVouchers')} message={t('cb.noVouchersBody')} /> : <ul className="lp-list" aria-label={t('cb.vouchers')} data-testid="cb-vouchers">{x.vouchers.map((v) => <li key={v.id} className="mdm-panel pm-confirm-row" style={{ padding: 'var(--erp-space-3)', margin: 'var(--erp-space-2) 0' }}><div className="pm-row" style={{ justifyContent: 'space-between', paddingBlock: 0 }}><Link to={`/finance/imprest?voucher=${v.id}`}><strong>{v.docNo}</strong></Link><StatusBadge status={JN_TONE[v.status]} label={t(`pm.st.${v.status}`)} /></div><span>{v.payee} · {money(v.total)}</span><span className="muted small">{v.date} · {v.categoryLabel}{v.photos.length ? ` · ${t('cb.photos', { n: v.photos.length })}` : ''}{v.replenishmentId ? ` · ${t('cb.inReplenishment')}` : ''}</span></li>)}</ul>)}
+          {tab === 'vouchers' && (x.vouchers.length === 0 ? <EmptyState compact title={t('cb.noVouchers')} message={t('cb.noVouchersBody')} /> : <ul className="lp-list" aria-label={t('cb.vouchers')} data-testid="cb-vouchers">{x.vouchers.map((v) => <li key={v.id} className="mdm-panel pm-confirm-row fin-inset"><div className="pm-row fin-split"><Link to={`/finance/imprest?voucher=${v.id}`}><strong>{v.docNo}</strong></Link><StatusBadge status={JN_TONE[v.status]} label={t(`pm.st.${v.status}`)} /></div><span>{v.payee} · {money(v.total)}</span><span className="muted small">{v.date} · {v.categoryLabel}{v.photos.length ? ` · ${t('cb.photos', { n: v.photos.length })}` : ''}{v.replenishmentId ? ` · ${t('cb.inReplenishment')}` : ''}</span></li>)}</ul>)}
           {tab === 'repl' && <div data-testid="cb-repls">
             {x.mine && x.vouchersToReplenish > 0 && <form className="mdm-panel" onSubmit={replenish} noValidate data-testid="cb-replenish-form">
               <p>{t('cb.replenishWhat', { n: x.vouchersToReplenish, amount: money(x.toReplenish) })}</p>
               <FormErrors error={error} labels={{ bank: t('cb.fromBank') }} testid="cb-repl-errors" />
-              <Field label={t('cb.fromBank')} name="bank" error={error}><select name="bank" value={bank || String(banks.data?.[0]?.id ?? '')} onChange={(e) => setBank(e.target.value)} style={big}>{(banks.data ?? []).map((b) => <option key={b.id} value={b.id}>{b.name} {b.account}</option>)}</select></Field>
-              <div className="actions-row"><button type="submit" className="btn btn-primary" style={big} disabled={busy} data-testid="cb-replenish">{t('cb.askReplenish')}</button></div></form>}
+              <Field label={t('cb.fromBank')} name="bank" error={error}><select className="fin-control" name="bank" value={bank || String(banks.data?.[0]?.id ?? '')} onChange={(e) => setBank(e.target.value)}>{(banks.data ?? []).map((b) => <option key={b.id} value={b.id}>{b.name} {b.account}</option>)}</select></Field>
+              <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary fin-control" disabled={busy} data-testid="cb-replenish">{t('cb.askReplenish')}</button></div></form>}
             {!(x.mine && x.vouchersToReplenish > 0) && <FormErrors error={error} testid="cb-repl-errors" />}
-            {(repls.data ?? []).length === 0 ? <EmptyState compact title={t('cb.noRepl')} message={t('cb.noReplBody')} /> : <ul className="lp-list">{(repls.data ?? []).map((r) => <li key={r.id} style={{ minHeight: 'var(--erp-target-min)' }}><Link to={`/finance/imprest?replenishment=${r.id}`}>{r.docNo}</Link> · {t('cb.vouchersN', { n: r.vouchers })} · {money(r.amount)} · {t(`pm.st.${r.status}`)}</li>)}</ul>}
+            {(repls.data ?? []).length === 0 ? <EmptyState compact title={t('cb.noRepl')} message={t('cb.noReplBody')} /> : <ul className="lp-list">{(repls.data ?? []).map((r) => <li className="fin-target" key={r.id}><Link to={`/finance/imprest?replenishment=${r.id}`}>{r.docNo}</Link> · {t('cb.vouchersN', { n: r.vouchers })} · {money(r.amount)} · {t(`pm.st.${r.status}`)}</li>)}</ul>}
           </div>}
           {tab === 'count' && <form className="mdm-panel" data-testid="cb-count" onSubmit={saveCount} noValidate>
             <FormErrors error={error} labels={Object.fromEntries(DENS.map((dn) => [`d${dn}`, `₹${dn} ×`]))} testid="cb-count-errors" />
-            <div className="form-grid">{DENS.map((dn) => <Field key={dn} label={`₹${dn} ×`} name={`d${dn}`} error={error}><input name={`d${dn}`} inputMode="numeric" data-testid={`cb-d${dn}`} value={den[dn] ?? ''} onChange={(e) => setDen({ ...den, [dn]: e.target.value })} style={big} /></Field>)}</div>
-            <div className="ff-actionbar"><span>{t('cb.counted')} <strong>{money(Object.entries(den).reduce((s, [k, v]) => s + Number(k) * (Number(v) || 0), 0))}</strong></span><button type="submit" className="btn btn-primary" style={big} disabled={busy} data-testid="cb-count-save">{t('cb.saveCount')}</button></div>
+            <div className="form-grid">{DENS.map((dn) => <Field key={dn} label={`₹${dn} ×`} name={`d${dn}`} error={error}><input className="fin-control" name={`d${dn}`} inputMode="numeric" data-testid={`cb-d${dn}`} value={den[dn] ?? ''} onChange={(e) => setDen({ ...den, [dn]: e.target.value })} /></Field>)}</div>
+            <div className="ff-actionbar"><span>{t('cb.counted')} <strong>{money(Object.entries(den).reduce((s, [k, v]) => s + Number(k) * (Number(v) || 0), 0))}</strong></span><button type="submit" className="btn btn-primary fin-control" disabled={busy} data-testid="cb-count-save">{t('cb.saveCount')}</button></div>
             {x.counts.length > 0 && <ul className="lp-list" aria-label={t('cb.count')} data-testid="cb-counts">{x.counts.map((c) => <li key={c.id}>{c.date} · {money(c.counted)} · {t('cb.diff')} {money(c.difference)} · {c.by}</li>)}</ul>}
           </form>}
           </div>
@@ -263,8 +258,8 @@ function ContraForm({ banks, imprests, onDone, onClose }) {
   const t = useT('fin'); const [f, setF] = useState({ kind: 'WITHDRAWAL', date: today(), fromBankId: '', toBankId: '', fromImprestId: '', toImprestId: '', amount: '', reference: '', purpose: '' }); const { error, setError, busy, run } = useGlRunner();
   const head = useRef(null); useEffect(() => { head.current?.focus(); }, []);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value }); const n = (v) => (v ? Number(v) : null);
-  const bankSel = (k) => <select name={k} value={f[k]} onChange={set(k)} style={big}><option value="">—</option>{banks.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select>;
-  const impSel = (k) => <select name={k} value={f[k]} onChange={set(k)} style={big}><option value="">—</option>{imprests.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</select>;
+  const bankSel = (k) => <select className="fin-control" name={k} value={f[k]} onChange={set(k)}><option value="">—</option>{banks.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select>;
+  const impSel = (k) => <select className="fin-control" name={k} value={f[k]} onChange={set(k)}><option value="">—</option>{imprests.map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</select>;
   return (
     <form className="mdm-panel" data-testid="cb-contra-form" aria-labelledby="cb-contra-h" noValidate onSubmit={(e) => { e.preventDefault();
       const fromK = f.kind === 'DEPOSIT' ? 'fromImprestId' : 'fromBankId'; const toK = f.kind === 'WITHDRAWAL' ? 'toImprestId' : 'toBankId';
@@ -272,15 +267,15 @@ function ContraForm({ banks, imprests, onDone, onClose }) {
       run(async () => { const r = await cb.createContra({ kind: f.kind, date: f.date, fromBankId: n(f.fromBankId), toBankId: n(f.toBankId), fromImprestId: n(f.fromImprestId), toImprestId: n(f.toImprestId), amount: f.amount || '0', reference: f.reference || null, purpose: f.purpose }); await cb.contraAct(r.id, 'submit'); return r; }, t('jn.submitted')).then((r) => { if (r) onDone(); }); }}>
       <h2 id="cb-contra-h" tabIndex={-1} ref={head}>{t('cb.newContra')}</h2><FormErrors error={error} labels={{ kind: t('cb.kind'), fromBankId: t('cb.fromBankAcc'), toBankId: t('cb.toBankAcc'), fromImprestId: t('cb.fromCash'), toImprestId: t('cb.toCash'), amount: t('pm.amount'), date: t('ar.date'), reference: t('ar.reference'), purpose: t('pm.purpose') }} testid="cb-contra-errors" />
       <div className="form-grid">
-        <Field label={t('cb.kind')} name="kind" error={error}><select name="kind" value={f.kind} onChange={set('kind')} style={big} data-testid="cb-contra-kind">{['WITHDRAWAL', 'DEPOSIT', 'TRANSFER'].map((k) => <option key={k} value={k}>{t(`cb.k.${k}`)}</option>)}</select></Field>
+        <Field label={t('cb.kind')} name="kind" error={error}><select className="fin-control" name="kind" value={f.kind} onChange={set('kind')} data-testid="cb-contra-kind">{['WITHDRAWAL', 'DEPOSIT', 'TRANSFER'].map((k) => <option key={k} value={k}>{t(`cb.k.${k}`)}</option>)}</select></Field>
         {f.kind === 'DEPOSIT' ? <Field label={t('cb.fromCash')} name="fromImprestId" error={error}>{impSel('fromImprestId')}</Field> : <Field label={t('cb.fromBankAcc')} name="fromBankId" error={error}>{bankSel('fromBankId')}</Field>}
         {f.kind === 'WITHDRAWAL' ? <Field label={t('cb.toCash')} name="toImprestId" error={error}>{impSel('toImprestId')}</Field> : <Field label={t('cb.toBankAcc')} name="toBankId" error={error}>{bankSel('toBankId')}</Field>}
-        <Field label={t('pm.amount')} name="amount" error={error}><input name="amount" inputMode="decimal" value={f.amount} onChange={set('amount')} style={big} data-testid="cb-contra-amount" /></Field>
-        <Field label={t('ar.date')} name="date" error={error}><input name="date" type="date" value={f.date} max={today()} onChange={set('date')} style={big} /></Field>
-        <Field label={t('ar.reference')} name="reference" error={error}><input name="reference" value={f.reference} onChange={set('reference')} style={big} maxLength={60} /></Field>
-        <Field label={t('pm.purpose')} name="purpose" error={error}><input name="purpose" value={f.purpose} onChange={set('purpose')} style={big} maxLength={200} data-testid="cb-contra-purpose" /></Field>
+        <Field label={t('pm.amount')} name="amount" error={error}><input className="fin-control" name="amount" inputMode="decimal" value={f.amount} onChange={set('amount')} data-testid="cb-contra-amount" /></Field>
+        <Field label={t('ar.date')} name="date" error={error}><input className="fin-control" name="date" type="date" value={f.date} max={today()} onChange={set('date')} /></Field>
+        <Field label={t('ar.reference')} name="reference" error={error}><input className="fin-control" name="reference" value={f.reference} onChange={set('reference')} maxLength={60} /></Field>
+        <Field label={t('pm.purpose')} name="purpose" error={error}><input className="fin-control" name="purpose" value={f.purpose} onChange={set('purpose')} maxLength={200} data-testid="cb-contra-purpose" /></Field>
       </div>
-      <div className="actions-row"><button type="submit" className="btn btn-primary" style={big} disabled={busy} aria-busy={busy || undefined} data-testid="cb-contra-save">{t('jn.saveSubmit')}</button><button type="button" className="btn" style={big} onClick={onClose} data-testid="cb-contra-cancel">{t('masters.notNow')}</button></div>
+      <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary fin-control" disabled={busy} aria-busy={busy || undefined} data-testid="cb-contra-save">{t('jn.saveSubmit')}</button><button type="button" className="btn fin-control" onClick={onClose} data-testid="cb-contra-cancel">{t('masters.notNow')}</button></div>
     </form>
   );
 }
@@ -297,22 +292,22 @@ export function CashPositionPage() {
   // the button that opened the contra form takes the focus back when it closes
   useEffect(() => { if (back && !adding) { document.querySelector('[data-testid="cb-new-contra"]')?.focus(); setBack(false); } }, [back, adding]);
   const q = useQuery({ queryKey: ['gl', 'cb-position', date], queryFn: () => cb.position(date), retry: false }); const contras = useQuery({ queryKey: ['gl', 'cb-contras'], queryFn: cb.contras, retry: false, enabled: can(session.data, 'fin.contra.view') });
-  if (Number(sp.get('contra'))) return <section aria-labelledby="cbc-h" className="fin-masters"><Contra id={Number(sp.get('contra'))} /></section>;
+  if (Number(sp.get('contra'))) return <section aria-labelledby="cbc-h" className="fin-masters fin-view"><Contra id={Number(sp.get('contra'))} /></section>;
   const g = guardOf(q, t('cb.position'), 'fin.cash_position.view'); const x = q.data;
   const chart = x ? { categories: [...x.banks.map((b) => b.name), ...x.cash.map((c) => c.name)], series: [{ name: t('cb.balance'), values: [...x.banks.map((b) => Math.round(b.book)), ...x.cash.map((c) => Math.round(c.balance))] }], unit: '₹' } : null;
   return (
-    <section aria-labelledby="cbpos-h" data-testid="cb-position" className="fin-masters"><PageHeader id="cbpos-h" title={t('cb.position')} subtitle={t('cb.positionIntro')} meta={<Link to="/finance/bank-reconciliation">{t('cb.recon')}</Link>} actions={can(session.data, 'fin.contra.create') && !adding ? <button type="button" className="btn btn-primary" style={big} onClick={() => setAdding(true)} data-testid="cb-new-contra">{t('cb.newContra')}</button> : null} />
-      <div className="form-grid"><Field label={t('ar.date')} name="date" error={valid ? null : { fields: { date: t('arx.v.asOf') } }}><input name="date" type="date" value={typed} max={today()} onChange={(e) => setTyped(e.target.value)} style={big} data-testid="cb-pos-date" /></Field></div>
+    <section aria-labelledby="cbpos-h" data-testid="cb-position" className="fin-masters fin-view"><PageHeader id="cbpos-h" title={t('cb.position')} subtitle={t('cb.positionIntro')} meta={<Link to="/finance/bank-reconciliation">{t('cb.recon')}</Link>} actions={can(session.data, 'fin.contra.create') && !adding ? <button type="button" className="btn btn-primary fin-control" onClick={() => setAdding(true)} data-testid="cb-new-contra">{t('cb.newContra')}</button> : null} />
+      <div className="form-grid"><Field label={t('ar.date')} name="date" error={valid ? null : { fields: { date: t('arx.v.asOf') } }}><input className="fin-control" name="date" type="date" value={typed} max={today()} onChange={(e) => setTyped(e.target.value)} data-testid="cb-pos-date" /></Field></div>
       {adding && x && <ContraForm banks={x.banks} imprests={x.cash} onDone={() => { setAdding(false); setBack(true); contras.refetch(); }} onClose={() => { setAdding(false); setBack(true); }} />}
       {g ?? <>
         {chart && chart.categories.length > 0 && <div className="mdm-panel"><Chart type="bar" data={chart} title={t('cb.position')} exportName={`cash-position-${date}`} tableSwitch /></div>}
         <KpiRow label={t('cb.position')}><KpiTile label={t('cb.available')} value={money(x.totals.available)} amount={x.totals.available} kind="money" valueTestid="cb-available" /><KpiTile label={t('cb.inBanks')} value={money(x.totals.bank)} amount={x.totals.bank} kind="money" /><KpiTile label={t('cb.inCash')} value={money(x.totals.cash)} amount={x.totals.cash} kind="money" /><KpiTile label={t('cb.toMatch')} value={String(x.totals.unmatched)} /></KpiRow>
         {x.banks.length + x.cash.length === 0 ? <EmptyState title={t('pm.noBank')} message={t('pm.noBankBody')} /> : <ul className="lp-list" aria-label={t('cb.position')}>
-          {x.banks.map((b) => <li key={`b${b.id}`} className="mdm-panel pm-confirm-row" data-testid="cb-pos-bank" style={{ padding: 'var(--erp-space-3)', margin: 'var(--erp-space-2) 0' }}><div className="pm-row" style={{ justifyContent: 'space-between', paddingBlock: 0 }}><strong>{b.name} {b.account}</strong><span className="num">{money(b.book)}</span></div><span className="muted small">{b.kindLabel} · {t('cb.inToday')} {money(b.received)} · {t('cb.outToday')} {money(b.paid)}{b.statement ? ` · ${t('cb.bankSays', { date: b.statement.date, amount: money(b.statement.balance) })}` : ''}{b.odLimit ? ` · ${t('cb.odLimit')} ${money(b.odLimit)}` : ''}{b.unmatched ? ` · ${t('cb.unmatchedN', { n: b.unmatched })}` : ''}</span></li>)}
-          {x.cash.map((c) => <li key={`c${c.id}`} className="mdm-panel pm-confirm-row" data-testid="cb-pos-cash" style={{ padding: 'var(--erp-space-3)', margin: 'var(--erp-space-2) 0' }}><div className="pm-row" style={{ justifyContent: 'space-between', paddingBlock: 0 }}><strong>{c.name}</strong><span className="num">{money(c.balance)}</span></div><span className="muted small">{c.custodian} · {t('cb.limit')} {money(c.limit)}{c.lastCount ? ` · ${t('cb.lastCount', { date: c.lastCount.date })}` : ''}</span></li>)}
+          {x.banks.map((b) => <li key={`b${b.id}`} className="mdm-panel pm-confirm-row fin-inset" data-testid="cb-pos-bank"><div className="pm-row fin-split"><strong>{b.name} {b.account}</strong><span className="num">{money(b.book)}</span></div><span className="muted small">{b.kindLabel} · {t('cb.inToday')} {money(b.received)} · {t('cb.outToday')} {money(b.paid)}{b.statement ? ` · ${t('cb.bankSays', { date: b.statement.date, amount: money(b.statement.balance) })}` : ''}{b.odLimit ? ` · ${t('cb.odLimit')} ${money(b.odLimit)}` : ''}{b.unmatched ? ` · ${t('cb.unmatchedN', { n: b.unmatched })}` : ''}</span></li>)}
+          {x.cash.map((c) => <li key={`c${c.id}`} className="mdm-panel pm-confirm-row fin-inset" data-testid="cb-pos-cash"><div className="pm-row fin-split"><strong>{c.name}</strong><span className="num">{money(c.balance)}</span></div><span className="muted small">{c.custodian} · {t('cb.limit')} {money(c.limit)}{c.lastCount ? ` · ${t('cb.lastCount', { date: c.lastCount.date })}` : ''}</span></li>)}
         </ul>}
         <div className="ff-actionbar" data-testid="cb-pos-totals" role="group" aria-label={`${t('cb.position')} · ${date}`}><span>{t('cb.inBanks')} <strong>{money(x.totals.bank)}</strong></span><span>{t('cb.inCash')} <strong>{money(x.totals.cash)}</strong></span><span>{t('cb.available')} <strong>{money(x.totals.available)}</strong></span></div>
-        {(contras.data ?? []).length > 0 && <><h2 id="cb-contras-h">{t('cb.contras')}</h2><ul className="lp-list" aria-labelledby="cb-contras-h" data-testid="cb-contras">{contras.data.map((k) => <li key={k.id} style={{ minHeight: 'var(--erp-target-min)' }}><Link to={`/finance/cash-position?contra=${k.id}`}>{k.docNo}</Link> · {k.kindLabel} · {money(k.amount)} · {t(`pm.st.${k.status}`)}</li>)}</ul></>}
+        {(contras.data ?? []).length > 0 && <><h2 id="cb-contras-h">{t('cb.contras')}</h2><ul className="lp-list" aria-labelledby="cb-contras-h" data-testid="cb-contras">{contras.data.map((k) => <li className="fin-target" key={k.id}><Link to={`/finance/cash-position?contra=${k.id}`}>{k.docNo}</Link> · {k.kindLabel} · {money(k.amount)} · {t(`pm.st.${k.status}`)}</li>)}</ul></>}
       </>}
     </section>
   );

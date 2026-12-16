@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/feedback/states.jsx';
 import { Field, Link, errorInfo, usePageTitle } from '../core/pages/ui.jsx';
@@ -29,14 +29,21 @@ export default function CategoryMappingPage() {
   const [error, setError] = useState(null);
   const [note, setNote] = useState(null);
   const [busy, setBusy] = useState(false);
+  const { stockOptions, consumptionOptions, codesOptions } = useMemo(() => {
+    const accounts = (chart.data?.accounts ?? []).filter((a) => a.status === 'ACTIVE');
+    const stock = accounts.filter((a) => ['INVENTORY', 'WIP'].includes(a.type));
+    const consumption = accounts.filter((a) => !a.isControl && ['EXPENSE', 'FIXED_ASSET', 'WIP'].includes(a.type));
+    const codes = (costs.data?.codes ?? []).filter((c) => c.status === 'ACTIVE');
+    return {
+      stockOptions: stock.map((a) => <option key={a.id} value={a.id}>{a.code} {a.name}</option>),
+      consumptionOptions: consumption.map((a) => <option key={a.id} value={a.id}>{a.code} {a.name}</option>),
+      codesOptions: codes.map((c) => <option key={c.id} value={c.id}>{c.code} {c.name}</option>),
+    };
+  }, [chart.data, costs.data]);
   if (q.error?.status === 403) return <NoPermission what={t('categoryMapping.itemCategoryGlCost')} permission="fin.coa.view" />;
   if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
   if (q.isPending) return <Skeleton label={t('categoryMapping.loadingTheMapping')} rows={6} />;
   const m = q.data;
-  const accounts = (chart.data?.accounts ?? []).filter((a) => a.status === 'ACTIVE');
-  const stock = accounts.filter((a) => ['INVENTORY', 'WIP'].includes(a.type));
-  const consumption = accounts.filter((a) => !a.isControl && ['EXPENSE', 'FIXED_ASSET', 'WIP'].includes(a.type));
-  const codes = (costs.data?.codes ?? []).filter((c) => c.status === 'ACTIVE');
   const cur = (r) => edits[r.categoryId] ?? { inventoryAccountId: r.inherited ? '' : r.mapping?.inventory?.id ?? '', expenseAccountId: r.inherited ? '' : r.mapping?.expense?.id ?? '', costCodeId: r.inherited ? '' : r.mapping?.costCode?.id ?? '' };
   const set = (r, p) => setEdits({ ...edits, [r.categoryId]: { ...cur(r), ...p } });
   const ids = Object.keys(edits).map(Number);
@@ -67,7 +74,7 @@ export default function CategoryMappingPage() {
   const err = (id, k) => fieldErr(id, k) && <div className="field-error" id={`${k}-${id}-error`}>{fieldErr(id, k)}</div>;
   const status = (r) => (r.pendingChangeId ? <Link to="/finance/chart-of-accounts?tab=changes">{t('cmx.waiting', { id: r.pendingChangeId })}</Link> : r.mapping ? (r.inherited ? t('cmx.from', { code: r.inheritedFrom }) : t('cmx.since', { date: r.mapping.effectiveFrom })) : <strong>{t('categoryMapping.missing')}</strong>);
   return (
-    <section aria-labelledby="cm-title" data-testid="category-mapping" className="fin-page fin-masters">
+    <section aria-labelledby="cm-title" data-testid="category-mapping" className="fin-page fin-masters fin-view">
       <PageHeader id="cm-title" title={t('categoryMapping.itemCategoryGlCost')} subtitle={t('cmx.intro')} />
       <p className={`mdm-banner ${m.complete ? '' : 'is-warning'}`} role="status" data-testid="cm-status">{m.complete ? t('cmx.complete', { total: m.total }) : t('cmx.incomplete', { n: m.missing.length, total: m.total, names: m.missing.map((x) => x.name).join(', ') })}</p>
       {!m.canEdit && <p className="muted small" data-testid="cm-readonly">{t('cmx.readOnly')}</p>}
@@ -79,9 +86,9 @@ export default function CategoryMappingPage() {
           <tbody>{m.rows.map((r) => { const x = cur(r); const id = r.categoryId; const edit = m.canEdit && !r.pendingChangeId; return (
             <tr key={id} className={!r.mapping && r.status === 'ACTIVE' ? 'is-overdue' : ''} data-testid="cm-row">
               <th scope="row" data-label={t('categoryMapping.category')} className={r.parentId ? 'cm-child' : undefined}>{r.code} {r.name}{r.status !== 'ACTIVE' && <div className="muted small">{t('categoryMapping.notInUse')}</div>}</th>
-              <td data-label={t('categoryMapping.stockAccount')}>{edit ? <select aria-label={labelOf.stock(r.name)} {...fieldProps(id, 'inventoryAccountId')} value={x.inventoryAccountId} onChange={(e) => set(r, { inventoryAccountId: e.target.value })}><option value="">{r.inherited ? t('cmx.inherit', { code: r.mapping?.inventory?.code ?? t('categoryMapping.none'), from: r.inheritedFrom }) : t('categoryMapping.notStocked')}</option>{stock.map((a) => <option key={a.id} value={a.id}>{a.code} {a.name}</option>)}</select> : r.mapping?.inventory ? `${r.mapping.inventory.code} ${r.mapping.inventory.name}` : '—'}{err(id, 'inventoryAccountId')}</td>
-              <td data-label={t('categoryMapping.consumptionAccount')}>{edit ? <select aria-label={labelOf.expense(r.name)} {...fieldProps(id, 'expenseAccountId')} value={x.expenseAccountId} onChange={(e) => set(r, { expenseAccountId: e.target.value })} data-testid="cm-expense"><option value="">{r.inherited ? t('cmx.inherit', { code: r.mapping?.expense?.code, from: r.inheritedFrom }) : t('categoryMapping.choose')}</option>{consumption.map((a) => <option key={a.id} value={a.id}>{a.code} {a.name}</option>)}</select> : r.mapping?.expense ? `${r.mapping.expense.code} ${r.mapping.expense.name}` : '—'}{err(id, 'expenseAccountId')}</td>
-              <td data-label={t('categoryMapping.costCode')}>{edit ? <select aria-label={labelOf.code(r.name)} {...fieldProps(id, 'costCodeId')} value={x.costCodeId} onChange={(e) => set(r, { costCodeId: e.target.value })} data-testid="cm-costcode"><option value="">{r.inherited ? t('cmx.inherit', { code: r.mapping?.costCode?.code ?? t('categoryMapping.none'), from: r.inheritedFrom }) : t('categoryMapping.none')}</option>{codes.map((c) => <option key={c.id} value={c.id}>{c.code} {c.name}</option>)}</select> : r.mapping?.costCode ? `${r.mapping.costCode.code} ${r.mapping.costCode.name}` : '—'}{err(id, 'costCodeId')}</td>
+              <td data-label={t('categoryMapping.stockAccount')}>{edit ? <select aria-label={labelOf.stock(r.name)} {...fieldProps(id, 'inventoryAccountId')} value={x.inventoryAccountId} onChange={(e) => set(r, { inventoryAccountId: e.target.value })}><option value="">{r.inherited ? t('cmx.inherit', { code: r.mapping?.inventory?.code ?? t('categoryMapping.none'), from: r.inheritedFrom }) : t('categoryMapping.notStocked')}</option>{stockOptions}</select> : r.mapping?.inventory ? `${r.mapping.inventory.code} ${r.mapping.inventory.name}` : '—'}{err(id, 'inventoryAccountId')}</td>
+              <td data-label={t('categoryMapping.consumptionAccount')}>{edit ? <select aria-label={labelOf.expense(r.name)} {...fieldProps(id, 'expenseAccountId')} value={x.expenseAccountId} onChange={(e) => set(r, { expenseAccountId: e.target.value })} data-testid="cm-expense"><option value="">{r.inherited ? t('cmx.inherit', { code: r.mapping?.expense?.code, from: r.inheritedFrom }) : t('categoryMapping.choose')}</option>{consumptionOptions}</select> : r.mapping?.expense ? `${r.mapping.expense.code} ${r.mapping.expense.name}` : '—'}{err(id, 'expenseAccountId')}</td>
+              <td data-label={t('categoryMapping.costCode')}>{edit ? <select aria-label={labelOf.code(r.name)} {...fieldProps(id, 'costCodeId')} value={x.costCodeId} onChange={(e) => set(r, { costCodeId: e.target.value })} data-testid="cm-costcode"><option value="">{r.inherited ? t('cmx.inherit', { code: r.mapping?.costCode?.code ?? t('categoryMapping.none'), from: r.inheritedFrom }) : t('categoryMapping.none')}</option>{codesOptions}</select> : r.mapping?.costCode ? `${r.mapping.costCode.code} ${r.mapping.costCode.name}` : '—'}{err(id, 'costCodeId')}</td>
               <td data-label={t('categoryMapping.status')}>{status(r)}{edits[id] ? <div className="small">{t('categoryMapping.changed')}</div> : null}</td>
             </tr>); })}</tbody></table></div>
         {m.canEdit && changed > 0 && <div className="mdm-panel" data-testid="cm-send">
@@ -90,7 +97,7 @@ export default function CategoryMappingPage() {
             <Field label={t('categoryMapping.appliesFromTodayWhen')} name="effectiveFrom" error={error} hint={t('cmx.u.from')}><input type="date" name="effectiveFrom" value={from} onChange={(e) => setFrom(e.target.value)} data-testid="cm-from" /></Field>
             <Field label={t('cmx.reason')} name="reason" error={error} hint={t('cmx.u.reason')}><textarea name="reason" rows={2} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} data-testid="cm-reason" /></Field>
           </div>
-          <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="cm-save">{busy ? t('cmx.sending') : t('cmx.send', { n: changed })}</button><button type="button" className="btn" disabled={busy} onClick={() => { setEdits({}); setError(null); }} data-testid="cm-discard">{t('categoryMapping.discard')}</button></div>
+          <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="cm-save">{busy ? t('cmx.sending') : t('cmx.send', { n: changed })}</button><button type="button" className="btn" disabled={busy} onClick={() => { setEdits({}); setError(null); }} data-testid="cm-discard">{t('categoryMapping.discard')}</button></div>
         </div>}
       </form>)}
       <p className="small actions-row"><Link to="/admin/items/categories">{t('categoryMapping.itemCategories')}</Link><Link to="/finance/chart-of-accounts?tab=changes">{t('categoryMapping.changesWaitingForApproval')}</Link></p>

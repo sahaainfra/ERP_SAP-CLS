@@ -20,7 +20,7 @@
 .fin-masters .gl-filters > summary, .fin-masters .gl-params > summary { display: flex; align-items: center; cursor: pointer; }
 /* On a phone the List Report's menus (Views, Columns, Export) were a fixed sheet with no bottom offset: on a short list its buttons sat under
    the bottom navigation and could not be tapped. As on the billing registers, the open menu takes its own row and opens in place. */
-@media (max-width: 47.9375rem) {
+@media (width < 600px) {
   .fin-masters .lr-menu[open] { flex-basis: 100%; }
   .fin-masters .lr-pop { position: static; inline-size: fit-content; min-inline-size: 0; max-inline-size: 100%; }
 }
@@ -47,7 +47,7 @@
 .fin-masters .gst-kv { display: grid; grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr); gap: var(--erp-space-1) var(--erp-space-3); margin: 0; }
 .fin-masters .gst-kv-row { display: contents; }
 .fin-masters .gst-kv dd { margin: 0; overflow-wrap: anywhere; }
-@media (max-width: 30rem) {
+@media (width < 600px) {
   .fin-masters .gst-kv { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .fin-masters .gst-kv dd { margin-block-end: var(--erp-space-2); }
 }
@@ -70,12 +70,12 @@
 .fin-masters .pl-subtotal { font-weight: 700; }
 .fin-masters .pf-link { min-block-size: var(--erp-target-min); padding-block: var(--erp-space-1); }
 /* a page's action bar is not pinned on a phone when the page also holds a form: pinned, it would sit over the fields above the keyboard */
-@media (max-width: 40rem) { .fin-masters .fin-unpin-phone { position: static; } }
+@media (width < 600px) { .fin-masters .fin-unpin-phone { position: static; } }
 
 /* P676–P680: the close checklist is three columns (one on a phone, where tabs pick the column) of task cards; a statement line is one button
    the width of the card that opens its accounts; the inter-company list rows are whole-card links. Tokens only, as above. */
 .fin-masters .pc-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--erp-space-3); }
-@media (max-width: 47.9375rem) { .fin-masters .pc-board { grid-template-columns: minmax(0, 1fr); } }
+@media (width < 600px) { .fin-masters .pc-board { grid-template-columns: minmax(0, 1fr); } }
 .fin-masters .pc-task { display: grid; gap: var(--erp-space-2); padding: var(--erp-space-3); margin-block: var(--erp-space-2); }
 .fin-masters .pc-task p { margin: 0; }
 .fin-masters .pc-locks { display: flex; flex-wrap: wrap; gap: var(--erp-space-2); }
@@ -104,7 +104,7 @@
 .fin-masters .pay-amount { inline-size: 8rem; }
 .fin-masters .pay-neg { color: var(--erp-color-status-error-fg); font-weight: 700; }
 .fin-masters .pay-total { font-weight: 700; }
-@media (max-width: 47.9375rem) { .fin-masters .pay-unpin.ff-actionbar { position: static; } }
+@media (width < 600px) { .fin-masters .pay-unpin.ff-actionbar { position: static; } }
 /* P691–P695: the wage run, the wage register, contractor wage verification, the statutory calendar and the registers */
 .fin-masters .pay-grow { flex: 1 1 auto; min-inline-size: 0; }
 .fin-masters .pay-pick { display: inline-flex; align-items: center; justify-content: center; min-block-size: var(--erp-target-min); min-inline-size: var(--erp-target-min); }
@@ -122,7 +122,7 @@
 .fin-masters.close-tnc .data-table td { vertical-align: middle; }
 /* P708: the client asset register keeps its filters in a row on a wide screen and in a sheet from the bottom on a phone */
 .fin-masters.close-ca .ca-sheet-row { display: none; }
-@media (max-width: 47.9375em) {
+@media (width < 600px) {
   .fin-masters.close-ca .ca-inline-filters { display: none; }
   .fin-masters.close-ca .ca-sheet-row { display: flex; }
   .fin-masters.close-ca .ca-filter-sheet[open] { display: grid; gap: var(--erp-space-3); width: 100%; max-width: 100%; height: auto; max-height: 90dvh; inset: auto 0 0; margin: 0; border-radius: var(--erp-radius-lg) var(--erp-radius-lg) 0 0; }
@@ -164,4 +164,126 @@
 .fin-masters.adm-hd .hd-search .btn { min-block-size: var(--erp-target-min); }
 .fin-masters:is(.adm-hd, .adm-sd) .hd-list a { display: inline-flex; align-items: center; min-block-size: var(--erp-target-min); }
 /* on a phone the wizard's and the editor's actions are not pinned: pinned to the bottom they slid under the dock (and the keyboard) */
-@media (max-width: 37.4375rem) { .fin-masters:is(.adm-hd, .adm-sd) .hd-footer { position: static; padding: 0; } }
+@media (width < 600px) { .fin-masters:is(.adm-hd, .adm-sd) .hd-footer { position: static; padding: 0; } }
+
+/* Finance only. Other modules reuse the older .fin-masters container. */
+.fin-view {
+  min-inline-size: 0;
+  --fin-border: 1px solid var(--erp-color-border-subtle);
+}
+.fin-view :is(.mdm-panel, .fin-form, .table-wrap) {
+  background: var(--erp-color-bg-surface);
+  border: var(--fin-border);
+  border-radius: var(--erp-radius-2xl);
+  min-inline-size: 0;
+}
+.fin-view :is(.actions-row, .actions, .filters, .form-grid, .mdm-fields) > * { min-inline-size: 0; max-inline-size: 100%; }
+.fin-view .fin-target { min-block-size: var(--erp-target-min); }
+.fin-view .fin-control { min-block-size: var(--erp-target-large); font-size: var(--erp-font-size-body-lg); }
+.fin-view .fin-negative { color: var(--erp-color-status-error-fg); }
+.fin-view .fin-comment { inline-size: 100%; font-size: var(--erp-font-size-body-lg); }
+.fin-view .fin-inset { padding: var(--erp-space-3); margin-block: var(--erp-space-2); }
+.fin-view .fin-split { justify-content: space-between; padding-block: 0; }
+.fin-view .fin-amount-input { inline-size: 9rem; max-inline-size: 100%; }
+.fin-view .fin-entry-amount { font-size: var(--erp-font-size-kpi); }
+.fin-view :is(.fin-amount-input, .fin-entry-amount, [inputmode="decimal"]) { text-align: end; font-variant-numeric: tabular-nums; }
+.fin-view .fin-stretch { flex: 1 1 100%; }
+.fin-view .fin-center { justify-content: center; }
+.fin-view .fin-payload { inline-size: 100%; font-family: monospace; font-size: var(--erp-font-size-body); }
+.fin-view .fin-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.fin-view .fin-definition { margin: 0; overflow-wrap: anywhere; }
+.fin-view :is(.table-scroll, .table-wrap, .plain-table) { min-inline-size: 0; max-inline-size: 100%; }
+.fin-view table caption { text-align: start; padding: var(--erp-space-3); font-weight: 600; }
+.fin-view .plain-grid { inline-size: 100%; }
+.fin-view .plain-grid thead .lr-sort { min-block-size: var(--erp-target-min); }
+.fin-view :is(td, th).num, .fin-view .lr-cardtotals {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.fin-view :is(td, th).num { white-space: nowrap; }
+.fin-view tfoot :is(th, td) { font-weight: 700; background: var(--erp-color-brand-primary-tint); }
+.fin-view :is(.lr-cardtotals, .ff-actionbar) { font-variant-numeric: tabular-nums; }
+.fin-view .ff-actionbar { grid-column: 1 / -1; }
+.fin-view[data-testid="category-mapping"] :is(select, .table-wrap) { inline-size: 100%; min-inline-size: 0; }
+.fin-view .coa-tree { padding-inline-start: 0; margin-block: 0; list-style: none; }
+.fin-view .coa-group { background: var(--erp-color-bg-surface-sunken); border-radius: var(--erp-radius-control); }
+.fin-view [data-testid="coa-account"] { border-block-end: var(--fin-border); }
+.fin-view [data-testid="coa-account"] a { max-inline-size: 100%; overflow-wrap: anywhere; }
+.fin-view .filters > label { flex: 1 1 10rem; }
+.fin-view .filters > label:first-child { flex-grow: 2; }
+.fin-view .filters :is(input, select) { inline-size: 100%; min-inline-size: 0; }
+:root[data-ui-v3] main .fin-view :is(.actions-row, .actions, .seg) > :is(.btn, a) {
+  min-inline-size: var(--erp-target-min);
+  min-block-size: var(--erp-target-min);
+}
+.fin-view table :is(th, td) > .t-clamp-1 { max-inline-size: min(100%, 26rem); }
+.fin-view [data-testid="coa-account"] .chip { max-inline-size: 100%; }
+.fin-view[data-testid="category-mapping"] select { text-overflow: ellipsis; }
+.fin-view[data-testid="category-mapping"] .actions-row { gap: var(--erp-space-5); }
+.fin-view [role="tablist"] .t-clamp-1 { min-inline-size: 0; max-inline-size: 100%; }
+.fin-view [role="tab"] { max-inline-size: 100%; }
+@media (width >= 600px) {
+  .fin-view :is(.table-scroll, .table-wrap):has(tfoot) { max-block-size: 70dvh; scroll-padding-block-end: var(--erp-target-large); }
+  .fin-view tfoot :is(th, td) { position: sticky; inset-block-end: 0; z-index: 1; border-block-start: var(--fin-border); }
+  .fin-view[data-testid="gl-entry"] .form-grid, .fin-view .mdm-panel.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--erp-space-4);
+  }
+  .fin-view .ff-actionbar { position: static; margin-block: var(--erp-space-4); }
+  .fin-view[data-testid="gl-entry"] .form-grid { max-inline-size: none; }
+  .fin-view[data-testid="gl-entry"] .mdm-panel.form-grid > :has([name="narration"]) { grid-column: 1 / -1; }
+  .fin-view[data-testid="category-mapping"] table { inline-size: 100%; table-layout: fixed; }
+  .fin-view[data-testid="category-mapping"] :is(th, td) { overflow-wrap: anywhere; }
+}
+@media (width < 600px) {
+  :root main .fin-view :is(input:not([type=checkbox],[type=radio]), select, textarea) {
+    font-size: max(1rem, var(--erp-font-size-body-lg));
+    max-inline-size: 100%;
+    min-inline-size: 0;
+  }
+  /* Use the card's existing checkbox footprint as the entire tap target. */
+  .fin-view .lr-card > input[type="checkbox"] {
+    min-inline-size: var(--erp-target-min);
+    min-block-size: var(--erp-target-min);
+    margin: 0;
+  }
+  .fin-view .ff-actionbar { bottom: var(--sh-clearance, 0px); }
+  .fin-view .ff-actionbar .btn-primary { min-block-size: var(--erp-target-large); }
+  .fin-view form :is(input, textarea, select) { scroll-margin-block-end: calc(var(--sh-clearance, 0px) + 3 * var(--erp-target-large)); }
+  .fin-view :is(.table-scroll, .table-wrap) { border: 0; overflow: visible; background: transparent; }
+  .fin-view :is(table, tbody, tfoot, caption) { display: block; inline-size: 100%; }
+  .fin-view table thead { display: none; }
+  .fin-view table :is(tbody, tfoot) > tr {
+    display: block;
+    padding: var(--erp-space-4);
+    margin-block: var(--erp-space-3);
+    border: var(--fin-border);
+    border-radius: var(--erp-radius-2xl);
+    background: var(--erp-color-bg-surface);
+  }
+  .fin-view table tr > :is(th, td) {
+    display: block;
+    inline-size: 100%;
+    min-inline-size: 0;
+    padding: var(--erp-space-2) 0;
+    border: none;
+    overflow-wrap: anywhere;
+  }
+  .fin-view table tr > :is(th, td).num { white-space: nowrap; text-align: end; }
+  .fin-view table tr > [data-label]::before {
+    content: attr(data-label);
+    display: block;
+    text-align: start;
+    white-space: normal;
+    font: var(--erp-type-caption);
+    color: var(--erp-color-text-secondary);
+  }
+  .fin-view table tfoot > tr, .fin-view table tfoot tr > :is(th, td), .fin-view .lr-cardtotals { background: var(--erp-color-bg-surface-sunken); }
+  .fin-view .lr-cardtotals { border-radius: var(--erp-radius-2xl); padding: var(--erp-space-4); }
+  .fin-view .filters > label { flex-basis: 100%; }
+}
+@media print {
+  .fin-view :is(.table-scroll, .table-wrap):has(tfoot) { max-block-size: none; overflow: visible; }
+  .fin-view tfoot :is(th, td) { position: static; }
+}

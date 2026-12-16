@@ -1,7 +1,7 @@
 // Parts 25.01 and 26.01 (briefs P701–P704): the portal invitation form, the commissioning register, a commissioning system and the test pack report.
 import { test, expect } from '@playwright/test';
 import { H, noOverflow, open } from './hse-helpers.js';
-import { menu } from './shell-helpers.js';
+import { menu, openSecondaryActions } from './shell-helpers.js';
 import { DATES, tncWorld } from './tnc-fixture.js';
 
 // P701–P704 at desktop, tablet and phone on the fixture of e2e/tnc-fixture.js (two projects; systems FW-01 ready for MC, HV-01 with a failed and an
@@ -25,6 +25,7 @@ test('P701 invite a portal user: checked fields in a summary, a current invitati
   const { page, context } = await as(browser, info, w, 'PROCMGR', '/admin/portal-invite');
   await expect(page.getByTestId('pi-page')).toBeVisible();
   await expect((await menu(page)).locator('a[href="/admin/portal-invite"]')).toHaveCount(1);
+  if (await page.locator('.sh-drawer[open]').isVisible()) await page.keyboard.press('Escape');
   // untouched: nothing is saved as a draft
   await page.getByTestId('pi-partner').focus(); await page.getByTestId('pi-role').focus();
   await page.waitForTimeout(2_000); expect(await draftOf(request, w, 'PROCMGR', 'portal.invitation')).toBeNull();
@@ -114,6 +115,7 @@ test('P703 commissioning system: a failure needs its note at the row, each test 
   await page.getByTestId(`pack-witness-${w.packFunc}`).fill('R. Iyer'); await page.getByTestId(`pack-date-${w.packFunc}`).fill(DATES.passed);
   await page.getByTestId(`pack-pass-${w.packFunc}`).click(); await expect(page.locator('[data-testid="pack-row"]').nth(2)).toHaveAttribute('data-status', 'PASSED');
   // the way back is the register, with the system's project
+  await openSecondaryActions(page);
   await page.getByTestId('sys-back').click(); await expect(page.getByTestId('close-commissioning')).toBeVisible();
   expect(new URL(page.url()).searchParams.get('projectId')).toBe(String(w.projectA));
   // a system that does not exist; no system chosen

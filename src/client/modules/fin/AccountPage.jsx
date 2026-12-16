@@ -1,3 +1,4 @@
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
@@ -5,7 +6,7 @@ import { EmptyState, ErrorState, NoPermission, Skeleton } from '../../platform/f
 import { formatDateTime } from '../../platform/format.js';
 import { Field, Link, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import { FormErrors, Tabs, check, failure, keepInAddress } from './masterParts.jsx';
-import { CHANGE_STATUS, CONTROLS, NATURE, REQ, TYPES, TYPE_LABEL, fin } from './api.js';
+import { CHANGE_STATUS, CONTROLS, REQ, TYPES, fin } from './api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { useT } from '../../platform/i18n/index.js';
 
@@ -15,9 +16,9 @@ import { useT } from '../../platform/i18n/index.js';
 // P639: the tab is kept in the address and names its panel; a missing account says so with the way back; block and delete need the reason
 // (checked before they are sent) and delete asks first on the page; a change refused because someone else changed the account offers to reload
 // it, keeping what was typed, and the error summary of each form takes the focus and links to its fields.
-const TABS = [['properties', 'Properties'], ['dimensions', 'Dimension rules'], ['mapping', 'Mapping'], ['history', 'Changes']];
 export default function AccountPage() {
   const t = useT('fin');
+  const tabs = [['properties', t('financeTab.properties')], ['dimensions', t('financeTab.dimensions')], ['mapping', t('financeTab.mapping')], ['history', t('financeTab.history')]];
   const id = Number(new URLSearchParams(window.location.search).get('id'));
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['fin', 'account', id], queryFn: () => fin.account(id), enabled: id > 0, retry: false });
@@ -32,14 +33,20 @@ export default function AccountPage() {
   const [note, setNote] = useState(null);
   const [probe, setProbe] = useState({ source: 'MANUAL', PROJECT: '', SITE: '', WBS: '', result: null });
   const groups = useGroups(Boolean(edit));
-  if (!(id > 0)) return <EmptyState title={t('account.noAccountChosen')} message="Open an account from the chart of accounts." />;
-  if (q.error?.status === 403) return <NoPermission what="the chart of accounts" permission="fin.coa.view" />;
-  if (q.error?.status === 404) return <section className="fin-page fin-masters" data-testid="account-missing"><EmptyState title={t('masters.accountMissing')} message={t('masters.accountMissingBody')} action={<Link to="/finance/chart-of-accounts">{t('account.chartOfAccounts')}</Link>} /></section>;
+  if (!(id > 0)) return (
+    <section className="fin-page fin-masters fin-view" aria-labelledby="acc-title">
+      <PageHeader id="acc-title" title={t('account.account')} />
+      <EmptyState title={t('account.noAccountChosen')} message={t('finance.choose')}
+        action={{ label: t('account.chartOfAccounts'), onClick: () => navigateTo('/finance/chart-of-accounts') }} />
+    </section>
+  );
+  if (q.error?.status === 403) return <NoPermission what={t('finance.chart')} permission="fin.coa.view" />;
+  if (q.error?.status === 404) return <section className="fin-page fin-masters fin-view" data-testid="account-missing"><EmptyState title={t('masters.accountMissing')} message={t('masters.accountMissingBody')} action={<Link to="/finance/chart-of-accounts">{t('account.chartOfAccounts')}</Link>} /></section>;
   if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
   if (q.isPending) return <Skeleton label={t('account.loadingTheAccount')} rows={5} />;
   const a = q.data;
   const pending = Boolean(a.pendingChangeId);
-  const sent = (out) => { setNote(`${out.what} was sent to the CFO for approval (change #${out.id}).`); setEdit(null); setRules(null); setReason(''); setError(null); qc.invalidateQueries({ queryKey: ['fin'] }); };
+  const sent = (out) => { setNote(t('cmx.sent', { what: out.what, id: out.id })); setEdit(null); setRules(null); setReason(''); setError(null); qc.invalidateQueries({ queryKey: ['fin'] }); };
   const run = async (fn) => { setError(null); try { sent(await fn()); } catch (err) { setError(failure(err)); } };
   const summary = (n) => t('masters.v.summary', { n });
   const reasonOk = () => check(setError, { reason: !reason.trim() && t('masters.v.reason') }, summary);
@@ -50,26 +57,26 @@ export default function AccountPage() {
   const remove = async () => { setError(null); try { await fin.remove(a.id, reason); qc.invalidateQueries({ queryKey: ['fin'] }); navigateTo('/finance/chart-of-accounts'); } catch (err) { setConfirming(false); setError(failure(err)); } };
   const probeCheck = async () => { const dims = Object.fromEntries(['PROJECT', 'SITE', 'WBS'].filter((k) => probe[k]).map((k) => [k, k === 'WBS' ? probe[k] : Number(probe[k])])); try { setProbe({ ...probe, result: await fin.checkPosting({ accountId: a.id, source: probe.source, dimensions: dims }) }); } catch (err) { setError(failure(err)); } };
   return (
-    <section aria-labelledby="acc-title" data-testid="account-page" className="fin-page fin-masters">
+    <section aria-labelledby="acc-title" data-testid="account-page" className="fin-page fin-masters fin-view">
       <p className="small"><Link to="/finance/chart-of-accounts">{t('account.chartOfAccounts')}</Link> › {a.group.path.map((p) => p.name).join(' › ')}</p>
       <PageHeader id="acc-title" title={<>{a.code} {a.name}</>} status={<StatusBadge status={a.status === 'ACTIVE' ? 'ACTIVE' : 'SUSPENDED'} label={a.status === 'ACTIVE' ? t('account.active') : t('account.blocked')} />} actions={<>{a.isControl && <span className="chip">{t('account.control', { controlLabel: a.controlLabel ?? '' })}</span>}</>} />
       {pending && <p className="mdm-banner" data-testid="acc-pending">{t('account.aChangeOfThis', { pendingChangeId: a.pendingChangeId ?? '' })}).</p>}
       {a.status === 'BLOCKED' && <p className="mdm-banner is-warning">{t('account.blocked')}{a.blockReason ? `: ${a.blockReason}` : ''}{t('account.itTakesNoPostings')}</p>}
       {note && <p className="mdm-banner" role="status" data-testid="acc-note">{note}</p>}
-      <Tabs tabs={TABS} value={tab} onChange={(k) => { setTab(k); setError(null); setConfirming(false); }} label={t('account.sections')} prefix="acc" />
+      <Tabs tabs={tabs} value={tab} onChange={(k) => { setTab(k); setError(null); setConfirming(false); }} label={t('account.sections')} prefix="acc" />
       <div id="acc-panel" role="tabpanel" aria-labelledby={`acc-tab-${tab}`}>
       {tab === 'properties' && (!edit ? (
         <div data-testid="acc-props">
           <dl className="mdm-dl">
-            <dt>{t('account.group')}</dt><dd>{a.group.code} {a.group.name} ({NATURE[a.nature]}){a.group.schedule3Label ? ` · Schedule III: ${a.group.schedule3Label}` : ''}</dd>
-            <dt>{t('account.type')}</dt><dd>{TYPE_LABEL[a.type]}</dd><dt>{t('account.normalSide')}</dt><dd>{a.normalBalance === 'DR' ? t('account.debit') : t('account.credit')}</dd><dt>{t('account.currency')}</dt><dd>{a.currency}</dd>
-            <dt>{t('account.controlAccount')}</dt><dd>{a.isControl ? `${a.controlLabel}: postings from the posting engine only${a.manualPosting ? ', manual journals allowed as an exception' : ''}` : t('account.no')}</dd>
+            <dt>{t('account.group')}</dt><dd>{a.group.code} {a.group.name} ({t(`nature.${a.nature}`)}){a.group.schedule3Label ? ` · ${t('financeTab.schedule')}: ${a.group.schedule3Label}` : ''}</dd>
+            <dt>{t('account.type')}</dt><dd>{t(`typeLabel.${a.type}`)}</dd><dt>{t('account.normalSide')}</dt><dd>{a.normalBalance === 'DR' ? t('account.debit') : t('account.credit')}</dd><dt>{t('account.currency')}</dt><dd>{a.currency}</dd>
+            <dt>{t('account.controlAccount')}</dt><dd>{a.isControl ? t(a.manualPosting ? 'finance.manual' : 'finance.auto', { name: a.controlLabel }) : t('account.no')}</dd>
             <dt>{t('account.manualJournals')}</dt><dd data-testid="acc-manual">{a.manualPosting ? t('account.allowed') : t('account.notAllowed')}</dd><dt>{t('account.postings')}</dt><dd data-testid="acc-postings">{a.postings}</dd>
           </dl>
           {a.canEdit && !pending && <form className="mdm-fields" noValidate aria-label={t('account.reasonForBlockUnblock')} onSubmit={(e) => e.preventDefault()}>
             <FormErrors error={error} testid="acc-error-summary" labels={{ reason: t('account.reasonForBlockUnblock') }} action={error?.status === 409 ? reload : null} />
             <Field label={t('account.reasonForBlockUnblock')} name="reason" error={error}><input name="reason" value={reason} onChange={(e) => setReason(e.target.value)} data-testid="acc-reason" /></Field>
-            <div className="actions-row"><button type="button" className="btn btn-primary btn-small" onClick={() => { setError(null); setEdit({ name: a.name, groupId: a.groupId, type: a.type, normalBalance: a.normalBalance, controlKind: a.controlKind ?? '', manualPosting: a.manualPosting, contra: false }); }} data-testid="acc-edit">{t('account.change')}</button>
+            <div className="actions-row ff-actionbar"><button type="button" className="btn btn-primary btn-small" onClick={() => { setError(null); setEdit({ name: a.name, groupId: a.groupId, type: a.type, normalBalance: a.normalBalance, controlKind: a.controlKind ?? '', manualPosting: a.manualPosting, contra: false }); }} data-testid="acc-edit">{t('account.change')}</button>
               <button type="button" className="btn btn-small" onClick={block} data-testid="acc-block">{a.status === 'BLOCKED' ? t('account.unblock') : t('account.block')}</button>
               {a.canDelete ? <button type="button" className="btn btn-small" onClick={() => reasonOk() && setConfirming(true)} aria-expanded={confirming} data-testid="acc-delete">{t('account.delete')}</button> : <span className="muted small">{a.postings ? t('account.hasPostingsItCan') : a.isControl ? t('account.aControlAccountIs') : t('account.usedByACost')}</span>}</div>
             {confirming && <div className="mdm-banner is-warning" role="alertdialog" aria-labelledby="acc-del-q" data-testid="acc-delete-confirm"><p id="acc-del-q">{t('masters.deleteQuestion', { account: `${a.code} ${a.name}` })}</p><div className="actions-row"><button type="button" className="btn btn-small btn-primary" onClick={remove} autoFocus data-testid="acc-delete-ok">{t('account.delete')}</button><button type="button" className="btn btn-small" onClick={() => setConfirming(false)}>{t('masters.notNow')}</button></div></div>}</form>}
@@ -90,13 +97,13 @@ export default function AccountPage() {
           <div className="mdm-fields">
             <Field label={t('account.name')} name="name" error={error}><input name="name" value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} data-testid="acc-f-name" /></Field>
             <Field label={t('account.group')} name="groupId" error={error}><select name="groupId" value={edit.groupId} onChange={(e) => setEdit({ ...edit, groupId: e.target.value })}>{(groups ?? [a.group]).filter((g) => g.parentId).map((g) => <option key={g.id} value={g.id}>{g.code} {g.name}</option>)}</select></Field>
-            <Field label={t('account.type')} name="type" error={error}><select name="type" value={edit.type} onChange={(e) => setEdit({ ...edit, type: e.target.value })}>{TYPES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+            <Field label={t('account.type')} name="type" error={error}><select name="type" value={edit.type} onChange={(e) => setEdit({ ...edit, type: e.target.value })}>{TYPES.map(([k]) => <option key={k} value={k}>{t(`typeLabel.${k}`)}</option>)}</select></Field>
             <Field label={t('account.normalSide')} name="normalBalance" error={error}><select name="normalBalance" value={edit.normalBalance} onChange={(e) => setEdit({ ...edit, normalBalance: e.target.value, contra: e.target.value !== a.normalBalance })}><option value="DR">{t('account.debit')}</option><option value="CR">{t('account.credit')}</option></select></Field>
-            <Field label={t('account.controlAccount')} name="controlKind" error={error}><select name="controlKind" value={edit.controlKind} onChange={(e) => setEdit({ ...edit, controlKind: e.target.value })}><option value="">{t('account.no')}</option>{CONTROLS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+            <Field label={t('account.controlAccount')} name="controlKind" error={error}><select name="controlKind" value={edit.controlKind} onChange={(e) => setEdit({ ...edit, controlKind: e.target.value })}><option value="">{t('account.no')}</option>{CONTROLS.map(([k]) => <option key={k} value={k}>{t(`controlLabel.${k}`)}</option>)}</select></Field>
             <label className="check"><input type="checkbox" checked={edit.manualPosting} onChange={(e) => setEdit({ ...edit, manualPosting: e.target.checked })} data-testid="acc-f-manual" />{' '}{t('account.manualJournalsMayPost')}{edit.controlKind ? " " + t('account.anExceptionForA') : ''}</label>
             <Field label={t('account.reasonRequired')} name="reason" error={error}><input name="reason" value={reason} onChange={(e) => setReason(e.target.value)} data-testid="acc-f-reason" /></Field>
           </div>
-          <div className="actions"><button type="button" className="btn" onClick={() => { setEdit(null); setError(null); }}>{t('account.cancel')}</button><button type="submit" className="btn btn-primary" data-testid="acc-f-save">{t('account.sendForApproval')}</button></div>
+          <div className="actions ff-actionbar"><button type="button" className="btn" onClick={() => { setEdit(null); setError(null); }}>{t('account.cancel')}</button><button type="submit" className="btn btn-primary" disabled={q.isFetching} data-testid="acc-f-save">{t('account.sendForApproval')}</button></div>
         </form>
       ))}
       {tab === 'dimensions' && (
@@ -104,9 +111,9 @@ export default function AccountPage() {
           <FormErrors error={error} testid="acc-error-summary" labels={{ reason: t('account.reasonRequired') }} action={error?.status === 409 ? reload : null} />
           <p className="small">{t('account.companyIsAlwaysSet')}</p>
           <div className="table-wrap" tabIndex={0} role="region" aria-label={t('account.rules')}><table className="grid"><thead><tr><th>{t('account.dimension')}</th><th>{t('account.rule')}</th></tr></thead>
-            <tbody>{a.dimensionsList.map((dm) => { const cur = (rules ?? a.dimensions)[dm.code] ?? ''; return <tr key={dm.code} data-testid="acc-dim"><th scope="row" data-label="Dimension">{dm.label}</th><td data-label="Rule">{a.canEdit && !pending ? <select aria-label={`${dm.label} rule`} value={cur} onChange={(e) => setRules({ ...(rules ?? a.dimensions), [dm.code]: e.target.value })} data-testid={`acc-dim-${dm.code}`}><option value="">{t('account.notUsedOptional')}</option>{REQ.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select> : (REQ.find(([k]) => k === cur)?.[1] ?? t('account.notUsed'))}</td></tr>; })}</tbody></table></div>
+            <tbody>{a.dimensionsList.map((dm) => { const cur = (rules ?? a.dimensions)[dm.code] ?? ''; return <tr key={dm.code} data-testid="acc-dim"><th scope="row" data-label={t('account.dimension')}><Truncate text={dm.label} /></th><td data-label={t('account.rule')}>{a.canEdit && !pending ? <select aria-label={`${dm.label} rule`} value={cur} onChange={(e) => setRules({ ...(rules ?? a.dimensions), [dm.code]: e.target.value })} data-testid={`acc-dim-${dm.code}`}><option value="">{t('account.notUsedOptional')}</option>{REQ.map(([k]) => <option key={k} value={k}>{t(`requirement.${k}`)}</option>)}</select> : (REQ.some(([k]) => k === cur) ? t(`requirement.${cur}`) : t('account.notUsed'))}</td></tr>; })}</tbody></table></div>
           {rules && <div className="mdm-fields"><Field label={t('account.reasonRequired')} name="reason" error={error}><input name="reason" value={reason} onChange={(e) => setReason(e.target.value)} data-testid="acc-dims-reason" /></Field>
-            <div className="actions"><button type="button" className="btn" onClick={() => setRules(null)}>{t('account.cancel')}</button><button type="submit" className="btn btn-primary" data-testid="acc-dims-save">{t('account.sendForApproval')}</button></div></div>}
+            <div className="actions ff-actionbar"><button type="button" className="btn" onClick={() => setRules(null)}>{t('account.cancel')}</button><button type="submit" className="btn btn-primary" disabled={q.isFetching} data-testid="acc-dims-save">{t('account.sendForApproval')}</button></div></div>}
         </form>
       )}
       {tab === 'mapping' && (
@@ -116,8 +123,8 @@ export default function AccountPage() {
           <p className="small"><Link to="/finance/category-mapping">{t('account.itemCategoryMapping')}</Link></p>
         </div>
       )}
-      {tab === 'history' && (a.changes.length === 0 ? <EmptyState title={t('account.noChangeYet')} message="Approved and waiting changes of this account show here." /> : (
-        <ul className="mdm-list" data-testid="acc-history">{a.changes.map((c) => <li key={c.id}>#{c.id} {c.what} · {c.requestedBy} · {formatDateTime(c.createdAt)} · <StatusBadge status={CHANGE_STATUS[c.status][0]} label={CHANGE_STATUS[c.status][1]} />{c.reason ? ` · ${c.reason}` : ''}</li>)}</ul>))}
+      {tab === 'history' && (a.changes.length === 0 ? <EmptyState title={t('account.noChangeYet')} message={t('finance.history')} /> : (
+        <ul className="mdm-list" data-testid="acc-history">{a.changes.map((c) => <li key={c.id}>#{c.id} {c.what} · {c.requestedBy} · {formatDateTime(c.createdAt)} · <StatusBadge status={CHANGE_STATUS[c.status][0]} label={t(`financeStatus.${c.status}`)} />{c.reason ? ` · ${c.reason}` : ''}</li>)}</ul>))}
       </div>
     </section>
   );

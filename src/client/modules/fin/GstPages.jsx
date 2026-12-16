@@ -1,3 +1,4 @@
+import Tabs from './FinanceTabs.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -11,7 +12,7 @@ import { useSession } from '../core/api/index.js';
 import { useSearch } from '../site/parts.jsx';
 import { gstinProblem } from '../../../shared/gst.js';
 import { JN_TONE, gl, gst, money } from './api.js';
-import { AskPanel, refocus, DownloadButton, DownloadError, useDownload, useGlRunner } from './JournalsPage.jsx';
+import { AskPanel, DownloadButton, DownloadError, useDownload, useGlRunner } from './JournalsPage.jsx';
 import { FormErrors, check, keepInAddress } from './masterParts.jsx';
 
 // Part 23.07: the GST pages — the e-invoice and e-way bill register (e-invoices with their status, error and retry; the IRN-due worklist; e-way bills with their
@@ -39,11 +40,6 @@ const guardOf = (q, what, permission, missing) => (q.error?.status === 403 || (q
 const TONE = { PENDING: 'IN_REVIEW', GENERATED: 'APPROVED', ACTIVE: 'APPROVED', PART_A: 'IN_REVIEW', FAILED: 'REJECTED', BLOCKED: 'REJECTED', CANCELLED: 'CANCELLED', EXPIRED: 'CANCELLED' };
 const LEVEL = { GREEN: 'APPROVED', AMBER: 'IN_REVIEW', RED: 'RETURNED', BLOCKED: 'REJECTED' };
 // Left and Right (and Home, End) move between the tabs; each tab names the panel it shows
-const Tabs = ({ tabs, tab, setTab, label }) => {
-  const keys = tabs.map(([k]) => k);
-  const move = (e) => { const i = keys.indexOf(tab); const next = e.key === 'ArrowRight' ? keys[(i + 1) % keys.length] : e.key === 'ArrowLeft' ? keys[(i - 1 + keys.length) % keys.length] : e.key === 'Home' ? keys[0] : e.key === 'End' ? keys.at(-1) : null; if (next == null) return; e.preventDefault(); setTab(next); requestAnimationFrame(() => document.getElementById(`gst-tab-${next}`)?.focus()); };
-  return <div className="actions-row" role="tablist" aria-label={label} onKeyDown={move}>{tabs.map(([k, l]) => <button key={k} id={`gst-tab-${k}`} type="button" role="tab" aria-selected={tab === k} aria-controls="gst-tab-panel" tabIndex={tab === k ? 0 : -1} className={`btn${tab === k ? ' btn-primary' : ''}`} onClick={() => setTab(k)} data-testid={`gst-tab-${k}`}>{l}</button>)}</div>;
-};
 const Rows = ({ rows }) => <dl className="gst-kv">{rows.filter(([, v]) => v != null && v !== '').map(([k, v]) => <div key={k} className="gst-kv-row"><dt className="muted">{k}</dt><dd>{v}</dd></div>)}</dl>;
 // the list's own search, filters, sort and page belong to one tab: they are not carried into the next
 const clearListAddress = () => { const p = new URLSearchParams(window.location.search); for (const k of [...p.keys()]) if (['q', 'sort', 'page', 'pageSize'].includes(k) || k.startsWith('filter[')) p.delete(k); const s = p.toString(); window.history.replaceState(window.history.state, '', `${window.location.pathname}${s ? `?${s}` : ''}`); };
@@ -148,8 +144,7 @@ function EwbForm({ onDone, onClose }) {
 /** The vehicle of Part B and an extension: asked on the page with the place the vehicle is at and the reason the portal records (3 to 50 characters each). */
 function EwbAction({ kind, x, busy, run, onClose, onReload }) {
   const t = useT('gst'); const tf = useT('fin'); const [f, setF] = useState({ value: '', place: '', remark: '' }); const [err, setErr] = useState(null);
-  const head = useRef(null); const opener = useRef(document.activeElement); useEffect(() => { head.current?.focus(); }, []);
-  const close = () => { onClose(); refocus(opener.current); };
+  const head = useRef(null); useEffect(() => { head.current?.focus(); }, []);
   const vehicle = kind === 'vehicle'; const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const labels = { value: vehicle ? t('ewb.vehicle') : t('ewb.kmLeft'), place: t('gx.fromPlace'), remark: t('gx.remark'), vehicleNo: t('ewb.vehicle'), remainingKm: t('ewb.kmLeft'), fromPlace: t('gx.fromPlace') };
   const go = async (e) => {
@@ -169,12 +164,21 @@ function EwbAction({ kind, x, busy, run, onClose, onReload }) {
         <Field label={t('gx.fromPlace')} name="place" error={err}><input name="place" value={f.place} onChange={set('place')} maxLength={50} data-testid={`gst-ewb-${kind}-place`} /></Field>
         <Field label={t('gx.remark')} name="remark" error={err}><input name="remark" value={f.remark} onChange={set('remark')} maxLength={50} data-testid={`gst-ewb-${kind}-remark`} /></Field>
       </div>
-      <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid={vehicle ? 'gst-ewb-partb' : 'gst-ewb-extend-go'}>{vehicle ? t('ewb.updateVehicle') : t('ewb.extend')}</button><button type="button" className="btn" onClick={close} data-testid={`gst-ewb-${kind}-cancel`}>{tf('masters.notNow')}</button></div>
+      <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid={vehicle ? 'gst-ewb-partb' : 'gst-ewb-extend-go'}>{vehicle ? t('ewb.updateVehicle') : t('ewb.extend')}</button><button type="button" className="btn" onClick={() => onClose(kind)} data-testid={`gst-ewb-${kind}-cancel`}>{tf('masters.notNow')}</button></div>
     </form>
   );
 }
 function Ewb({ id, base }) {
   const t = useT('gst'); const q = useQuery({ queryKey: ['gl', 'gst-ewb', id], queryFn: () => gst.ewb(id), retry: false }); const { error, setError, note, busy, run } = useGlRunner(); const [open, setOpen] = useState(null); usePageTitle(t('ewb.one'));
+  // Part B replaces its opener while the form is shown. Return focus only
+  // after the corresponding button has mounted again following cancellation.
+  const returnTo = useRef(null);
+  const restoreFocus = kind => button => {
+    if (button && returnTo.current === kind) {
+      returnTo.current = null;
+      button.focus();
+    }
+  };
   const g = guardOf(q, t('ewb.one'), 'fin.ewaybill.view', { title: t('gx.missingEwb'), body: t('gx.missingBody'), to: base, back: t('gx.backEwb') }); if (g) return g; const x = q.data;
   const opening = (k) => { setError(null); setOpen(k); };
   return (
@@ -183,11 +187,11 @@ function Ewb({ id, base }) {
       {!open && <FormErrors error={error} testid="gst-ewb-errors" />}{note && <p className="mdm-banner" role="status" data-testid="gst-note">{note}</p>}{x.error && x.status === 'FAILED' && <p className="field-error" role="alert">{x.error}</p>}
       <KpiRow label={t('ewb.one')}><KpiTile label={t('ewb.validUntil')} value={x.validUntil ? new Date(x.validUntil).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : '—'} valueTestid="gst-ewb-valid" /><KpiTile label={t('ewb.hoursLeft')} value={x.hoursLeft == null ? '—' : String(Math.round(x.hoursLeft))} /><KpiTile label={t('ewb.extensions')} value={String(x.extensions)} /></KpiRow>
       <div className="mdm-panel"><Rows rows={[[t('ewb.fromGstin'), x.fromGstin], [t('ewb.toGstin'), x.toGstin ?? 'URP'], [t('ewb.pins'), `${x.fromPin} → ${x.toPin}`], [t('ewb.hsn'), x.hsn], [t('ewb.valueL'), money(x.value)], [t('ewb.vehicle'), x.vehicleNo ?? t('ewb.noVehicle')], [t('ewb.generatedAt'), x.ewbDate?.slice(0, 19).replace('T', ' ')]]} /></div>
-      {open === 'vehicle' || open === 'extend' ? <EwbAction kind={open} x={{ ...x, runError: error }} busy={busy} run={run} onClose={() => setOpen(null)} onReload={() => { setError(null); q.refetch(); }} />
+      {open === 'vehicle' || open === 'extend' ? <EwbAction kind={open} x={{ ...x, runError: error }} busy={busy} run={run} onClose={cancelled => { returnTo.current = cancelled; setOpen(null); }} onReload={() => { setError(null); q.refetch(); }} />
         : open === 'cancel' ? <AskPanel title={`${t('ewb.cancel')} · ${x.ewbNo ?? x.docNo}`} question={t('gx.cancelEwbQ')} needReason reasonMax={50} confirm={t('ewb.cancel')} busy={busy} serverError={error} onClose={() => setOpen(null)} onConfirm={({ reason }) => run(() => gst.ewbAct(x.id, 'cancel', { reasonCode: '4', remark: reason }), t('ewb.cancelledNote')).then((r) => { if (r) setOpen(null); })} testid="gst-ask" />
           : <div className="actions-row ff-actionbar">
-            {x.can.vehicle && <button type="button" className="btn btn-primary" disabled={busy} onClick={() => opening('vehicle')} data-testid="gst-ewb-vehicle-open">{t('ewb.updateVehicle')}</button>}
-            {x.can.extend && <button type="button" className="btn" disabled={busy} onClick={() => opening('extend')} data-testid="gst-ewb-extend">{t('ewb.extend')}</button>}
+            {x.can.vehicle && <button type="button" className="btn btn-primary" disabled={busy} ref={restoreFocus('vehicle')} onClick={() => opening('vehicle')} data-testid="gst-ewb-vehicle-open">{t('ewb.updateVehicle')}</button>}
+            {x.can.extend && <button type="button" className="btn" disabled={busy} ref={restoreFocus('extend')} onClick={() => opening('extend')} data-testid="gst-ewb-extend">{t('ewb.extend')}</button>}
             {x.can.retry && <button type="button" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} onClick={() => run(() => gst.ewbAct(x.id, 'retry'), t('ei.retried'))}>{t('ei.retry')}</button>}
             {x.can.cancel && <button type="button" className="btn" disabled={busy} onClick={() => opening('cancel')} data-testid="gst-ewb-cancel">{t('ewb.cancel')}</button>}
           </div>}
@@ -214,9 +218,9 @@ function EwbList({ base, session, adding, setAdding }) {
 export function EwayBillRegisterPage() {
   const t = useT('gst'); usePageTitle(t('ewb.title')); const sp = useSearch(); const session = useSession(); const base = '/finance/e-way-bills';
   const [adding, setAdding0] = useState(Boolean(sp.get('new'))); const setAdding = (v) => { setAdding0(v); keepInAddress({ new: v ? '1' : '' }); };
-  if (Number(sp.get('ewb'))) return <section aria-labelledby="gew-h" className="fin-masters"><Ewb id={Number(sp.get('ewb'))} base={base} /></section>;
+  if (Number(sp.get('ewb'))) return <section aria-labelledby="gew-h" className="fin-masters fin-view"><Ewb id={Number(sp.get('ewb'))} base={base} /></section>;
   return (
-    <section aria-labelledby="gst-h" data-testid="gst-register" className="fin-masters">
+    <section aria-labelledby="gst-h" data-testid="gst-register" className="fin-masters fin-view">
       <PageHeader id="gst-h" title={t('ewb.title')} subtitle={t('gx.ewbIntro')} meta={can(session.data, 'fin.einvoice.view') ? <Link to="/finance/e-invoices">{t('ei.title')}</Link> : null} />
       <EwbList base={base} session={session} adding={adding} setAdding={setAdding} />
     </section>
@@ -229,12 +233,12 @@ export function EinvoiceRegisterPage() {
   const [want, setWant] = useState(sp.get('tab') ?? 'einv'); const tab = tabs.some(([k]) => k === want) ? want : (tabs[0]?.[0] ?? 'einv');
   const [adding, setAdding0] = useState(Boolean(sp.get('new'))); const setAdding = (v) => { setAdding0(v); keepInAddress({ new: v ? '1' : '' }); };
   const setTab = (k) => { if (k !== tab) clearListAddress(); setWant(k); setAdding0(false); keepInAddress({ tab: k === 'einv' ? '' : k, new: '' }); };
-  if (Number(sp.get('id'))) return <section aria-labelledby="gei-h" className="fin-masters"><Einvoice id={Number(sp.get('id'))} base={base} /></section>;
-  if (Number(sp.get('ewb'))) return <section aria-labelledby="gew-h" className="fin-masters"><Ewb id={Number(sp.get('ewb'))} base={`${base}?tab=ewb`} /></section>;
+  if (Number(sp.get('id'))) return <section aria-labelledby="gei-h" className="fin-masters fin-view"><Einvoice id={Number(sp.get('id'))} base={base} /></section>;
+  if (Number(sp.get('ewb'))) return <section aria-labelledby="gew-h" className="fin-masters fin-view"><Ewb id={Number(sp.get('ewb'))} base={`${base}?tab=ewb`} /></section>;
   return (
-    <section aria-labelledby="gst-h" data-testid="gst-register" className="fin-masters">
+    <section aria-labelledby="gst-h" data-testid="gst-register" className="fin-masters fin-view">
       <PageHeader id="gst-h" title={t('ei.title')} subtitle={t('ei.intro')} meta={can(session.data, 'fin.gst_setting.view') ? <Link to="/finance/gst-settings">{t('set.title')}</Link> : null} />
-      <Tabs tabs={tabs} tab={tab} setTab={setTab} label={t('ei.title')} />
+      <Tabs prefix="gst-tab" tabs={tabs} tab={tab} setTab={setTab} label={t('ei.title')} />
       <div role="tabpanel" id="gst-tab-panel" aria-labelledby={`gst-tab-${tab}`}>
         {tab === 'einv' && <ListReport listCode="fin.einvoices" endpoint="/fin/einvoices" exportEndpoint="/ui/lists/fin.einvoices/export" csvExportEndpoint="/fin/einvoices/export" exportPermission="fin.einvoice.export" address clampPage title={t('ei.tab')} session={session.data} rowHref={(r) => `${base}?id=${r.id}`} onOpen={(r) => navigateTo(`${base}?id=${r.id}`)} cardFields={['documentNo', 'documentDate', 'total', 'irn', 'status']} statusKey="status" dateKey="documentDate" empty={{ title: t('ei.emptyTitle'), text: t('ei.emptyBody') }} />}
         {tab === 'due' && <Due base={base} />}
@@ -293,7 +297,7 @@ function Version({ id }) {
       {SET_FIELDS.map(([grp, fs]) => <div key={grp} className="mdm-panel"><h2>{t(`set.g.${grp}`)}</h2><Rows rows={fs.map(([k, ty]) => [t(`set.f.${k}`), shown(t, k, ty, x[k])])} /></div>)}
       {x.can.approve && x.can.taskId && <form className="mdm-panel no-print" onSubmit={(e) => e.preventDefault()} noValidate data-testid="gst-set-decide"><h2>{t('set.decision')}</h2>
         <Field label={t('set.comment')} name="comment" error={error}><textarea name="comment" value={comment} onChange={(e) => setComment(e.target.value)} rows={2} data-testid="gst-set-comment" /></Field>
-        <div className="actions-row"><button type="button" className="btn btn-primary" disabled={busy} onClick={() => decide('approve')} data-testid="gst-set-approve">{t('set.approve')}</button><button type="button" className="btn" disabled={busy} onClick={() => decide('return')} data-testid="gst-set-return">{t('set.return')}</button><button type="button" className="btn" disabled={busy} onClick={() => decide('reject')} data-testid="gst-set-reject">{t('set.reject')}</button></div></form>}
+        <div className="actions-row ff-actionbar"><button type="button" className="btn btn-primary" disabled={busy} onClick={() => decide('approve')} data-testid="gst-set-approve">{t('set.approve')}</button><button type="button" className="btn" disabled={busy} onClick={() => decide('return')} data-testid="gst-set-return">{t('set.return')}</button><button type="button" className="btn" disabled={busy} onClick={() => decide('reject')} data-testid="gst-set-reject">{t('set.reject')}</button></div></form>}
       {asking === 'withdraw' ? <AskPanel title={`${t('set.withdraw')} · ${x.docNo}`} question={t('gx.withdrawQ')} needReason confirm={t('set.withdraw')} busy={busy} serverError={error} onClose={() => setAsking(null)} onConfirm={({ reason }) => run(() => gst.settingsAct(x.id, 'withdraw', { reason }), t('set.withdrawn')).then((r) => { if (r) setAsking(null); })} testid="gst-ask" />
         : asking === 'delete' ? <AskPanel title={`${t('set.delete')} · ${x.docNo}`} question={t('gx.deleteQ')} confirm={t('set.delete')} busy={busy} serverError={error} onClose={() => setAsking(null)} onConfirm={() => run(async () => { await gst.removeSettings(x.id); navigateTo('/finance/gst-settings'); return true; })} testid="gst-ask" />
           : <div className="actions-row">{x.can.withdraw && <button type="button" className="btn" disabled={busy} onClick={() => { setError(null); setAsking('withdraw'); }} data-testid="gst-set-withdraw">{t('set.withdraw')}</button>}{x.can.submit && <button type="button" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} onClick={() => run(() => gst.settingsAct(x.id, 'submit'), t('set.sent'))} data-testid="gst-set-submit">{t('set.send')}</button>}{x.can.delete && <button type="button" className="btn" disabled={busy} onClick={() => { setError(null); setAsking('delete'); }} data-testid="gst-set-delete">{t('set.delete')}</button>}</div>}
@@ -320,7 +324,7 @@ function Resolver() {
         <Field label={t('res.hsn')} name="hsn" error={shownError}><input name="hsn" inputMode="numeric" value={f.hsn} onChange={set('hsn')} maxLength={8} data-testid="gst-res-hsn" /></Field>
         <Field label={t('res.taxable')} name="taxable" error={shownError} hint={t('gx.u.rupees')}><input name="taxable" inputMode="decimal" value={f.taxable} onChange={set('taxable')} data-testid="gst-res-taxable" /></Field>
       </div>
-      <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="gst-res-go">{t('res.go')}</button></div>
+      <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="gst-res-go">{t('res.go')}</button></div>
       {out && <div data-testid="gst-resolved" role="status"><Rows rows={[[t('res.pos'), out.placeOfSupply], [t('res.heads'), out.taxHeads], [t('res.rate'), `${out.lines[0].gstRate}% (${out.lines[0].rateCode}, ${out.lines[0].rateDate})`], ['CGST', money(out.lines[0].cgst)], ['SGST', money(out.lines[0].sgst)], ['IGST', money(out.lines[0].igst)], [t('res.rcm'), out.lines[0].reverseCharge ? t('set.on') : t('set.off')], [t('res.value'), money(out.totals.invoiceValue)]]} /><ul className="muted small">{out.basis.map((b) => <li key={b}>{b}</li>)}</ul></div>}
     </form>
   );
@@ -328,14 +332,14 @@ function Resolver() {
 export function GstSettingsPage() {
   const t = useT('gst'); usePageTitle(t('set.title')); const sp = useSearch(); const session = useSession(); const [adding, setAdding] = useState(false); const q = useQuery({ queryKey: ['gl', 'gst-settings'], queryFn: gst.settings, retry: false }); const { error, setError, note, busy, run } = useGlRunner();
   const dl = useDownload(); const [sent, setSent] = useState(null);
-  if (Number(sp.get('id'))) return <section aria-labelledby="gsv-h" className="fin-masters"><Version id={Number(sp.get('id'))} /></section>;
+  if (Number(sp.get('id'))) return <section aria-labelledby="gsv-h" className="fin-masters fin-view"><Version id={Number(sp.get('id'))} /></section>;
   const g = guardOf(q, t('set.title'), 'fin.gst_setting.view'); const x = q.data;
   // a file that is not settings exported from here is said on the page (it used to fail without a word)
   const importFile = async (file) => { let content; try { content = JSON.parse(await file.text()); } catch { setError({ form: t('gx.v.importBad') }); return; } if (content?.kind !== 'erp.gst_settings' || typeof content.settings !== 'object') { setError({ form: t('gx.v.importBad') }); return; }
     const r = await run(() => gst.importSettings({ content, effectiveFrom: istToday(), changeNote: file.name.slice(0, 100) }), t('set.imported')); if (r) navigateTo(`/finance/gst-settings?id=${r.id}`); };
   const close = () => { setAdding(false); requestAnimationFrame(() => document.querySelector('[data-testid="gst-set-new"]')?.focus()); };
   return (
-    <section aria-labelledby="gset-h" data-testid="gst-settings" className="fin-masters">
+    <section aria-labelledby="gset-h" data-testid="gst-settings" className="fin-masters fin-view">
       <PageHeader id="gset-h" title={t('set.title')} subtitle={t('set.intro')} meta={can(session.data, 'fin.einvoice.view') ? <Link to="/finance/e-invoices">{t('ei.title')}</Link> : null} actions={x?.canCreate && !adding ? <button type="button" className="btn btn-primary" onClick={() => { setSent(null); setError(null); setAdding(true); }} data-testid="gst-set-new">{t('set.new')}</button> : null} />
       <FormErrors error={error} testid="gst-page-errors" />{(note ?? sent) && <p className="mdm-banner" role="status" data-testid="gst-note">{note ?? sent}</p>}
       {g ?? <>

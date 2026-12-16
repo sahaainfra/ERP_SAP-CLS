@@ -138,13 +138,16 @@ async function monthEnd() {
     ['Attendance register of the month', () => `/api/v1/att/register?period=${period}&siteId=${s1}`],
     ['Event log (last 100)', () => '/api/v1/core/events?page=1&pageSize=100'],
     ['Trial balance', () => '/api/v1/fin/trial-balance'],
-    ['Daily attendance summary', () => `/api/v1/att/daily?date=${TODAY}`],
+    ['Daily attendance summary', () => `/api/v1/att/daily?filter%5BworkDate%5D=${TODAY}`],
   ];
   await Promise.all(Array.from({ length: P.monthEndConc }, async (_, i) => {
-    const h = as(`lme${i}`, 'SYSADM,CFO,HRMGR,PM'); let k = 0;
+    const h = as(`lme${i}`, 'SYSADM,CFO,HRMGR,PM');
+    // Every fourth operation is a post. Advance the report rotation on reads only.
+    let k = 0;
+    let nextReport = 0;
     while (Date.now() < end) {
       if (k % 4 === 3) note('MONTH_END', 'Post a bill (calculation engine, trace, audit, event)', 'SAVE', await call('POST', '/api/v1/core/sample-bills', h, { title: `Month-end bill ${i}-${k}`, quantity: '10', unitRate: '1250.00', gstPercent: '18', supply: 'intra' }));
-      else { const [label, path] = reports[k % reports.length]; note('MONTH_END', label, 'REPORT', await call('GET', path(), h)); }
+      else { const [label, path] = reports[nextReport++ % reports.length]; note('MONTH_END', label, 'REPORT', await call('GET', path(), h)); }
       k += 1;
       await new Promise((r) => setTimeout(r, P.monthEndThink ?? 0));
     }
@@ -171,7 +174,7 @@ async function probes() {
   for (let k = 0; k < 3; k += 1) for (const [, , path] of browse) await call('GET', path(), h);
   for (let k = 0; k < SPARE; k += 1) await call('POST', '/api/v1/att/punches', as(`lw${EMPLOYEES - 1 - k}`, 'EMP'), { siteId: s1, punchType: 'IN', deviceTime: new Date().toISOString(), lat: LAT, lng: LNG, accuracyM: 12, deviceId: `warm-${k}`, clientUuid: `warm-${process.pid}-${k}` });
   for (let k = 0; k < 3; k += 1) await call('POST', '/api/v1/site/dprs', as('lse-warm', 'SE'), { siteId: sites[sites.length - 1 - k], dprDate: TODAY, supervisor: 'Warm-up' });
-  for (const path of ['/api/v1/att/register?period=' + `${TODAY.slice(0, 7)}-01&siteId=${s1}`, '/api/v1/fin/trial-balance', `/api/v1/att/daily?date=${TODAY}`, '/api/v1/core/events?page=1&pageSize=100']) await call('GET', path, as('lme-warm', 'SYSADM,CFO,HRMGR,PM'));
+  for (const path of ['/api/v1/att/register?period=' + `${TODAY.slice(0, 7)}-01&siteId=${s1}`, '/api/v1/fin/trial-balance', `/api/v1/att/daily?filter%5BworkDate%5D=${TODAY}`, '/api/v1/core/events?page=1&pageSize=100']) await call('GET', path, as('lme-warm', 'SYSADM,CFO,HRMGR,PM'));
 }
 
 // ---------------------------------------------------------------- the run

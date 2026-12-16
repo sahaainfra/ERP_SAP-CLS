@@ -31,11 +31,7 @@ export const guardOf = (q, what, permission, missing) => (q.error?.status === 40
     : q.isPending ? <Skeleton label={what} rows={4} /> : q.isError ? <ErrorState error={q.error} onRetry={q.refetch} /> : null);
 
 /** Tabs: Left and Right (and Home, End) move between them; each names the panel it shows (`${prefix}-panel`). The test ids stay `${prefix}-${key}`. */
-export function Tabs({ tabs, tab, setTab, label, prefix }) {
-  const keys = tabs.map(([k]) => k);
-  const move = (e) => { const i = keys.indexOf(tab); const next = e.key === 'ArrowRight' ? keys[(i + 1) % keys.length] : e.key === 'ArrowLeft' ? keys[(i - 1 + keys.length) % keys.length] : e.key === 'Home' ? keys[0] : e.key === 'End' ? keys.at(-1) : null; if (next == null) return; e.preventDefault(); setTab(next); requestAnimationFrame(() => document.getElementById(`${prefix}-${next}`)?.focus()); };
-  return <div className="actions-row" role="tablist" aria-label={label} onKeyDown={move}>{tabs.map(([k, l]) => <button key={k} id={`${prefix}-${k}`} type="button" role="tab" aria-selected={tab === k} aria-controls={`${prefix}-panel`} tabIndex={tab === k ? 0 : -1} className={`btn${tab === k ? ' btn-primary' : ''}`} onClick={() => setTab(k)} data-testid={`${prefix}-${k}`}>{l}</button>)}</div>;
-}
+export { default as Tabs } from './FinanceTabs.jsx';
 export const Rows = ({ rows }) => <dl className="gst-kv">{rows.filter(([, v]) => v != null && v !== '').map(([k, v]) => <div key={k} className="gst-kv-row"><dt className="muted">{k}</dt><dd>{v}</dd></div>)}</dl>;
 
 /** The list's own search, filters, sort and page belong to one tab: they are not carried into the next. */

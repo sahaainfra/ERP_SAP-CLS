@@ -67,7 +67,11 @@ test('FR-61 P221 workers register: the count the server\'s, the search in the ad
   await expect(rows).toHaveCount(1);
   await search.fill('zzqx-none');
   await expect(rows).toHaveCount(0);
-  await expect(page.getByTestId('workers')).toContainText(/match/i);
+  const empty = page.getByTestId('workers').getByTestId('empty-state');
+  await expect(empty.getByRole('heading', { name: 'No results for these filters', exact: true })).toBeVisible();
+  await empty.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(search).toHaveValue('');
+  await expect(rows).toHaveCount(all);
   // a site engineer sees the register (the workers of his sites) without Register worker
   const se = await open(browser, info, g.c, 'SE', g.u.se, '/labour/workers');
   await expect(se.page.getByTestId('list-count')).toBeVisible();

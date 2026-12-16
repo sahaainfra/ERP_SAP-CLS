@@ -11,14 +11,27 @@ export function watch(page) {
   page.on('pageerror', (e) => errors.push(String(e)));
   return errors;
 }
+// The CI shard shares a loopback address. Only synthetic setup may wait for
+// the server's window. Reuse the exact same idempotency key on a retry.
+async function send(request, method, path, options, setup = false) {
+  let res = await request[method](`/api/v1${path}`, options);
+  for (let attempt = 0; setup && res.status() === 429 && attempt < 2; attempt++) {
+    const seconds = Number(res.headers()['retry-after']);
+    if (!Number.isInteger(seconds) || seconds < 1 || seconds > 60) break;
+    await new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+    res = await request[method](`/api/v1${path}`, options);
+  }
+  return res;
+}
 export const api = async (request, c, roles, user, method, path, data, ok = true) => {
-  const res = await request[method](`/api/v1${path}`, { headers: H(roles, c, user), data });
+  const res = await send(request, method, path, { headers: H(roles, c, user), data }, ok && user === 'e2e-setup');
   if (ok) expect(res.status(), `${method} ${path}: ${await res.text()}`).toBeLessThan(300);
   return ok ? (await res.json()).data : res;
 };
 export async function company(request, code) {
   const id = (await api(request, 1, 'SYSADM', 'e2e-setup', 'post', '/iam/org/companies', { code, legalName: `${code} Infra Pvt Ltd`, shortName: code })).id;
-  const get = await request.get('/api/v1/core/company-settings', { headers: H('SYSADM', id, 'e2e-setup') });
+  const get = await send(request, 'get', '/core/company-settings', { headers: H('SYSADM', id, 'e2e-setup') }, true);
+  expect(get.status(), 'company settings lookup remained rate-limited').not.toBe(429);
   const version = get.ok() ? (await get.json()).data?.version : undefined;
   await api(request, id, 'SYSADM', 'e2e-setup', 'put', '/core/company-settings', { legalName: `${code} Infra Pvt Ltd`, reason: 'initial set-up', ...(version ? { version } : {}) });
   await api(request, id, 'SYSADM', 'e2e-setup', 'post', '/core/financial-years', { startDate: '2026-04-01' });

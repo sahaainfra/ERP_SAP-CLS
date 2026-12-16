@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
@@ -70,7 +70,7 @@ function TransferForm({ x, onDone, onClose, onReload }) {
         <Field label={t('fa.toCustodian')} name="toCustodian" error={error}><input name="toCustodian" value={to.custodian} onChange={set('custodian')} maxLength={100} data-testid="fa-to-custodian" /></Field>
         <Field label={t('fa.reason')} name="reason" error={error}><input name="reason" value={to.reason} onChange={set('reason')} maxLength={300} required data-testid="fa-transfer-reason" /></Field>
       </div>
-      <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="fa-transfer-go">{t('fa.transfer')}</button><button type="button" className="btn" onClick={close} data-testid="fa-transfer-close">{tf('masters.notNow')}</button></div>
+      <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="fa-transfer-go">{t('fa.transfer')}</button><button type="button" className="btn" onClick={close} data-testid="fa-transfer-close">{tf('masters.notNow')}</button></div>
     </form>
   );
 }
@@ -119,7 +119,7 @@ function Verify() {
     return (
       <div data-testid="fa-verification" data-status={v.status}>{!closing && <FormErrors error={error} labels={{ code: t('fa.tag') }} testid="fa-verify-errors" />}{note && <p className="mdm-banner" role="status" data-testid="fa-note">{note}</p>}
         <KpiRow label={t('fa.verify')}><KpiTile label={t('fa.expected')} value={String(v.expected)} /><KpiTile label={t('fa.found')} value={String(v.found)} valueTestid="fa-found" /></KpiRow>
-        {v.can.scan && !closing && <form className="mdm-panel" onSubmit={scan} noValidate><Field label={t('fa.tag')} name="code" error={error}><input name="code" value={code} onChange={(e) => setCode(e.target.value)} maxLength={60} autoCapitalize="characters" data-testid="fa-scan" /></Field><div className="actions-row"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="fa-scan-go">{t('fa.record')}</button><button type="button" className="btn" disabled={busy} onClick={() => { setError(null); setClosing(true); }} data-testid="fa-verify-close">{t('fa.close')}</button></div></form>}
+        {v.can.scan && !closing && <form className="mdm-panel" onSubmit={scan} noValidate><Field label={t('fa.tag')} name="code" error={error}><input name="code" value={code} onChange={(e) => setCode(e.target.value)} maxLength={60} autoCapitalize="characters" data-testid="fa-scan" /></Field><div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="fa-scan-go">{t('fa.record')}</button><button type="button" className="btn" disabled={busy} onClick={() => { setError(null); setClosing(true); }} data-testid="fa-verify-close">{t('fa.close')}</button></div></form>}
         {closing && <AskPanel title={`${t('fa.close')} · ${v.docNo ?? ''}`} question={t('fx.closeQ', { found: v.found, expected: v.expected })} confirm={t('fa.close')} busy={busy} serverError={error} onClose={() => setClosing(false)} onConfirm={() => run(() => fa.closeVerification(v.id), t('fa.closed')).then((r) => { if (r) { setClosing(false); one.refetch(); } })} testid="fa-ask" />}
         <ul className="lp-list" aria-label={t('fa.verify')}>{v.lines.map((l) => <li key={l.assetId} className="mdm-panel gst-card"><div className="gst-card-head"><strong>{l.docNo}</strong><StatusBadge status={l.status === 'FOUND' ? 'APPROVED' : l.status === 'MISSING' ? 'REJECTED' : l.status === 'FOUND_ELSEWHERE' ? 'RETURNED' : 'DRAFT'} label={t(`fa.v.${l.status}`)} /></div><span className="muted small">{l.description}{l.custodian ? ` · ${l.custodian}` : ''}</span></li>)}</ul>
         <button type="button" className="btn" onClick={() => setId(null)} data-testid="fa-verify-all">{t('fa.allVerifications')}</button>
@@ -128,7 +128,7 @@ function Verify() {
   const start = async (e) => { e.preventDefault(); if (!check(setError, { project: project.trim() !== '' && !ID.test(project.trim()) && t('fx.v.id') }, summary(tf))) return; const r = await run(() => fa.createVerification({ projectId: project.trim() ? Number(project) : null, date: istToday() }), t('fa.started')); if (r) setId(r.id); };
   return (
     <div data-testid="fa-verifications">
-      {can(session.data, 'fin.asset.verify') && <form className="mdm-panel" onSubmit={start} noValidate><p className="muted small">{t('fa.verifyIntro')}</p><FormErrors error={error} labels={{ project: t('fa.projectId') }} testid="fa-verify-errors" /><Field label={t('fa.projectId')} name="project" error={error} hint={t('fx.u.allProjects')}><input name="project" inputMode="numeric" value={project} onChange={(e) => setProject(e.target.value)} /></Field><div className="actions-row"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="fa-verify-start">{t('fa.startVerify')}</button></div></form>}
+      {can(session.data, 'fin.asset.verify') && <form className="mdm-panel" onSubmit={start} noValidate><p className="muted small">{t('fa.verifyIntro')}</p><FormErrors error={error} labels={{ project: t('fa.projectId') }} testid="fa-verify-errors" /><Field label={t('fa.projectId')} name="project" error={error} hint={t('fx.u.allProjects')}><input name="project" inputMode="numeric" value={project} onChange={(e) => setProject(e.target.value)} /></Field><div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="fa-verify-start">{t('fa.startVerify')}</button></div></form>}
       {list.data.length === 0 ? <EmptyState compact title={t('fa.noVerifications')} message={t('fa.noVerificationsBody')} /> : <ul className="lp-list" aria-label={t('fa.verify')}>{list.data.map((v) => <li key={v.id} className="pm-row"><button type="button" className="btn" onClick={() => setId(v.id)}>{v.docNo} · {v.date}</button><span className="muted small pm-row-main">{v.found}/{v.expected} · {t(`fa.vs.${v.status}`)}</span></li>)}</ul>}
     </div>
   );
@@ -141,10 +141,10 @@ export function AssetRegisterPage() {
   const disp = Number(sp.get('disposal')) || null; const dq = useQuery({ queryKey: ['gl', 'fa-disp', disp], queryFn: () => fa.disposal(disp), enabled: Boolean(disp), retry: false });
   // the accounting page is offered to who may use one of its steps
   const accounting = ['fin.asset.create', 'fin.depreciation.view'].some((p) => can(session.data, p));
-  if (Number(sp.get('id'))) return <section aria-labelledby="faa-h" className="fin-masters"><Asset id={Number(sp.get('id'))} /></section>;
-  if (disp) return <section aria-labelledby="faa-h" className="fin-masters">{dq.data ? <Asset id={dq.data.assetId} /> : guardOf(dq, t('fa.asset'), 'fin.disposal.view', { ...missing(t), title: t('fx.missingDisposal') })}</section>;
+  if (Number(sp.get('id'))) return <section aria-labelledby="faa-h" className="fin-masters fin-view"><Asset id={Number(sp.get('id'))} /></section>;
+  if (disp) return <section aria-labelledby="faa-h" className="fin-masters fin-view">{dq.data ? <Asset id={dq.data.assetId} /> : guardOf(dq, t('fa.asset'), 'fin.disposal.view', { ...missing(t), title: t('fx.missingDisposal') })}</section>;
   return (
-    <section aria-labelledby="fa-h" data-testid="fa-register" className="fin-masters">
+    <section aria-labelledby="fa-h" data-testid="fa-register" className="fin-masters fin-view">
       <PageHeader id="fa-h" title={t('fa.register')} subtitle={t('fa.intro')} meta={accounting ? <Link to="/finance/asset-accounting">{t('fa.accounting')}</Link> : null} />
       <Tabs tabs={[['list', t('fa.tabList')], ['verify', t('fa.verify')]]} tab={tab} setTab={setTab} label={t('fa.register')} prefix="fa-reg" />
       <div role="tabpanel" id="fa-reg-panel" aria-labelledby={`fa-reg-${tab}`}>
@@ -202,6 +202,7 @@ function Capitalise() {
 function Depreciation() {
   const t = useT('fa'); const session = useSession(); const sp = useSearch(); const m = useKept(sp, 'period', lastMonth, monthOk); const period = m.value;
   const q = useQuery({ queryKey: ['gl', 'fa-dep', period], queryFn: () => fa.depreciation({ period }), retry: false }); const { error, note, busy, run } = useGlRunner(); const [asking, setAsking] = useState(false);
+  const runButton = useRef(null);
   const g = guardOf(q, t('fa.depreciation'), 'fin.depreciation.view'); const x = q.data;
   return (
     <div data-testid="fa-dep"><div className="form-grid"><Field label={t('fa.period')} name="period" error={m.valid ? null : { fields: { period: t('fx.v.month') } }}><input name="period" type="month" value={m.typed} max={istToday().slice(0, 7)} onChange={(e) => m.setTyped(e.target.value)} data-testid="fa-period" /></Field></div>
@@ -212,8 +213,8 @@ function Depreciation() {
         {x.done ? <p className="mdm-banner" data-testid="fa-dep-done">{t('fa.runDone', { doc: x.done.docNo, by: x.done.by })}</p> : <p className="muted small">{t('fa.preview')}</p>}
         {x.byClass.length > 0 && <div className="mdm-panel"><Chart type="bar" data={{ categories: x.byClass.map((c) => c.classCode), series: [{ name: t('fa.depTotal'), values: x.byClass.map((c) => Math.round(c.dep)) }], unit: '₹' }} title={t('fa.byClass')} exportName={`depreciation-${period}`} tableSwitch /></div>}
         {x.lines.length === 0 ? <EmptyState compact title={t('fa.nothingToDep')} message={t('fa.nothingToDepBody')} /> : <ul className="lp-list" aria-label={t('fa.depreciation')}>{x.lines.map((l) => <li key={l.assetId} className="mdm-panel gst-card"><div className="gst-card-head"><span><strong>{l.docNo}</strong> · {l.description} <span className="muted small">{l.from} – {l.to}</span></span><span className="num">{money(l.dep)} → {money(l.wdvAfter)}</span></div></li>)}</ul>}
-        {asking && <AskPanel title={t('fa.run', { period })} question={t('fx.runQ', { n: x.lines.length, total: money(x.total), period })} confirm={t('fa.run', { period })} busy={busy} serverError={error} onClose={() => setAsking(false)} onConfirm={() => run(() => fa.runDepreciation({ period }), t('fa.ran')).then((r) => { if (r) setAsking(false); })} testid="fa-ask" />}
-        <div className="ff-actionbar gst-totals" role="group" aria-label={t('fx.totals', { period })}><span>{t('fa.depTotal')} <strong>{money(x.total)}</strong></span>{x.canRun && can(session.data, 'fin.depreciation.run') && x.lines.length > 0 && !asking && <button type="button" className="btn btn-primary" disabled={busy} onClick={() => setAsking(true)} data-testid="fa-dep-run">{t('fa.run', { period })}</button>}</div>
+        {asking && <AskPanel returnFocus={runButton} title={t('fa.run', { period })} question={t('fx.runQ', { n: x.lines.length, total: money(x.total), period })} confirm={t('fa.run', { period })} busy={busy} serverError={error} onClose={() => setAsking(false)} onConfirm={() => run(() => fa.runDepreciation({ period }), t('fa.ran')).then((r) => { if (r) setAsking(false); })} testid="fa-ask" />}
+        <div className="ff-actionbar gst-totals" role="group" aria-label={t('fx.totals', { period })}><span>{t('fa.depTotal')} <strong>{money(x.total)}</strong></span>{x.canRun && can(session.data, 'fin.depreciation.run') && x.lines.length > 0 && !asking && <button type="button" className="btn btn-primary" disabled={busy} onClick={() => setAsking(true)} ref={runButton} data-testid="fa-dep-run">{t('fa.run', { period })}</button>}</div>
       </>}
     </div>
   );
@@ -246,7 +247,7 @@ function TaxOpenings({ fy }) {
     {rows.length > 0 && <ul className="lp-list gst-log" aria-label={t('fa.taxOpening')}>{rows.map((o) => <li key={o.id}><strong>{o.block}</strong><span className="pm-row-main">{o.fy} · {money(o.openingWdv)}</span>{edit && removing !== o.id && <button type="button" className="btn" disabled={busy} aria-label={`${t('fa.removeOpening')}: ${o.block} ${o.fy}`} onClick={() => { setError(null); setRemoving(o.id); }} data-testid={`fa-open-remove-${o.id}`}>{t('fa.removeOpening')}</button>}
       {removing === o.id && <AskPanel title={`${t('fa.removeOpening')} · ${o.block} ${o.fy}`} question={t('fx.removeOpeningQ')} confirm={t('fa.removeOpening')} busy={busy} serverError={error} onClose={() => setRemoving(null)} onConfirm={() => run(() => fa.removeTaxOpening(o.id), t('fa.removedOpening')).then((r) => { if (r) { setRemoving(null); q.refetch(); } })} testid="fa-ask" />}</li>)}</ul>}
     {edit && <form onSubmit={save} noValidate><div className="form-grid"><Field label={t('fa.block')} name="block" error={error}><input name="block" value={f.block} onChange={(e) => setF({ ...f, block: e.target.value.toUpperCase() })} maxLength={40} data-testid="fa-open-block" /></Field><Field label={t('fa.fy')} name="fy" error={error}><input name="fy" value={f.fy} onChange={(e) => setF({ ...f, fy: e.target.value.trim() })} maxLength={7} /></Field><Field label={t('fa.openingWdv')} name="openingWdv" error={error} hint={t('fx.u.rupees')}><input name="openingWdv" inputMode="decimal" value={f.openingWdv} onChange={(e) => setF({ ...f, openingWdv: e.target.value })} data-testid="fa-open-wdv" /></Field></div>
-      <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="fa-open-save">{t('fa.saveOpening')}</button></div></form>}</div>);
+      <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="fa-open-save">{t('fa.saveOpening')}</button></div></form>}</div>);
 }
 export function AssetAccountingPage() {
   const t = useT('fa'); usePageTitle(t('fa.accounting')); const sp = useSearch(); const session = useSession();
@@ -255,7 +256,7 @@ export function AssetAccountingPage() {
   const [want, setWant] = useState(sp.get('step') ?? ''); const step = steps.some(([k]) => k === want) ? want : (steps[0]?.[0] ?? '');
   const setStep = (k) => { setWant(k); keepInAddress({ step: k, period: '', fy: '', parent: k === 'capitalise' ? sp.get('parent') ?? '' : '' }); };
   return (
-    <section aria-labelledby="fac-h" data-testid="fa-accounting" className="fin-masters">
+    <section aria-labelledby="fac-h" data-testid="fa-accounting" className="fin-masters fin-view">
       <PageHeader id="fac-h" title={t('fa.accounting')} subtitle={t('fa.accountingIntro')} meta={<Link to="/finance/assets">{t('fa.register')}</Link>} />
       {session.isPending ? <Skeleton label={t('fa.accounting')} rows={4} /> : steps.length === 0 ? <NoPermission what={t('fa.accounting')} permission="fin.depreciation.view" /> : <>
         <Tabs tabs={steps} tab={step} setTab={setStep} label={t('fa.accounting')} prefix="fa-step" />

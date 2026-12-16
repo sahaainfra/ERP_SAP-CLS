@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
+import { trackPageRequests } from './page-requests.js';
 import { evidence } from './output.js';
 import { buildExifSegment, readExif } from '../src/client/platform/device/exif.js';
 import { menu, userMenu } from './shell-helpers.js';
@@ -17,13 +18,15 @@ function watch(page) {
   return errors;
 }
 const noOverflow = async (page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-const as = async (browser, info, company, roles, user, path, { geolocation, init } = {}) => {
+const as = async (browser, info, company, roles, user, path, { geolocation, init, waitForReady = false } = {}) => {
   const { baseURL, viewport, hasTouch } = info.project.use;
   const context = await browser.newContext({ baseURL, viewport, hasTouch, ...(geolocation ? { geolocation, permissions: ['geolocation'] } : {}) });
   const page = await context.newPage();
   await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company: String(company) });
   if (init) await page.addInitScript(init);
+  const settled = waitForReady && trackPageRequests(page);
   await page.goto(path);
+  if (settled) await expect.poll(settled, { message: 'Finish loading the scanner before disconnecting' }).toEqual([]);
   return page;
 };
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
@@ -372,7 +375,7 @@ test('FR-04 P057 history follows the company, person and roles and the scanner f
 
 test('FR-04 P057 a photo lookup can be retried after reconnecting', async ({ browser, request }, info) => {
   const w = await world(request, 'P57R' + info.project.name[0].toUpperCase());
-  const page = await as(browser, info, w.company, 'PM', 'field-photo-pm', '/field/scan', { init: () => {
+  const page = await as(browser, info, w.company, 'PM', 'field-photo-pm', '/field/scan', { waitForReady: true, init: () => {
     window.BarcodeDetector = class {
       async detect() {
         if (window.delayPhoto) await new Promise(resolve => { window.finishPhoto = resolve; });
@@ -386,8 +389,11 @@ test('FR-04 P057 a photo lookup can be retried after reconnecting', async ({ bro
   // The detector is stubbed. Use a local, decodable image so the offline
   // lookup does not depend on the browser finishing a screenshot.
   const png = await readFile(new URL('../public/icons/icon-192.png', import.meta.url));
+  const photo = page.getByTestId('code-scanner').locator('input[type=file]');
+  await expect(photo).toBeAttached();
   await page.context().setOffline(true);
-  await page.locator('.code-scanner input[type=file]').setInputFiles({ name: 'sample-code.png', mimeType: 'image/png', buffer: png });
+  await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(false);
+  await photo.setInputFiles({ name: 'sample-code.png', mimeType: 'image/png', buffer: png });
   await expect(page.getByTestId('scan-error')).toContainText('Reconnect to look up this code.');
   const retry = page.getByRole('button', { name: 'Retry lookup' });
   await expect(retry).toBeDisabled();
@@ -405,7 +411,7 @@ test('FR-04 P057 a photo lookup can be retried after reconnecting', async ({ bro
 
   await page.goBack();
   await page.evaluate(() => { window.delayPhoto = true; });
-  await page.locator('.code-scanner input[type=file]').setInputFiles({ name: 'late-photo.png', mimeType: 'image/png', buffer: png });
+  await photo.setInputFiles({ name: 'late-photo.png', mimeType: 'image/png', buffer: png });
   await page.waitForFunction(() => typeof window.finishPhoto === 'function');
   await (await menu(page)).locator('a[href="/field"]').click();
   await expect(page.getByTestId('field-band')).toBeVisible();

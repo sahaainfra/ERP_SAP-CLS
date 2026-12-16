@@ -1,3 +1,4 @@
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useEffect, useRef } from 'react';
 import { errorInfo } from '../core/pages/ui.jsx';
 import './masters.css';
@@ -51,7 +52,7 @@ export function Tabs({ tabs, value, onChange, label, prefix }) {
   };
   return (
     <div className="seg" role="tablist" aria-label={label} onKeyDown={move}>
-      {tabs.map(([k, l]) => <button key={k} id={`${prefix}-tab-${k}`} type="button" role="tab" aria-selected={value === k} aria-controls={`${prefix}-panel`} tabIndex={value === k ? 0 : -1} className={`btn btn-small ${value === k ? 'btn-primary' : ''}`} onClick={() => onChange(k)} data-testid={`${prefix}-tab-${k}`}>{l}</button>)}
+      {tabs.map(([k, l]) => <button key={k} id={`${prefix}-tab-${k}`} type="button" role="tab" aria-selected={value === k} aria-controls={`${prefix}-panel`} tabIndex={value === k ? 0 : -1} className={`btn btn-small ${value === k ? 'btn-primary' : ''}`} onClick={() => onChange(k)} data-testid={`${prefix}-tab-${k}`}><Truncate text={l} /></button>)}
     </div>
   );
 }

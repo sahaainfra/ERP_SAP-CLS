@@ -11,6 +11,16 @@ export function watch(page) {
 }
 export const noOverflow = async (page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 export const api = async (request, c, roles, user, method, path, data) => { const res = await request[method](`/api/v1${path}`, { headers: H(roles, c, user), data }); expect(res.status(), `${method} ${path}: ${await res.text()}`).toBeLessThan(300); return (await res.json()).data; };
+// These specs also exercise 768px inside both desktop and tablet projects.
+// Keep each synthetic company and its screenshots separate on a shared database.
+export function hseViewport(info, narrowTablet) {
+  const project = info.project.name;
+  const suffix = project[0].toUpperCase();
+  return narrowTablet
+    ? { device: `tablet-768-${project}`, companySuffix: `${suffix}768` }
+    : { device: project, companySuffix: suffix };
+}
+
 export async function company(request, code) {
   const id = (await api(request, 1, 'SYSADM', 'e2e-setup', 'post', '/iam/org/companies', { code, legalName: `${code} Infra Pvt Ltd`, shortName: code })).id;
   const get = await request.get('/api/v1/core/company-settings', { headers: H('SYSADM', id, 'e2e-setup') }); const version = get.ok() ? (await get.json()).data?.version : undefined;
