@@ -179,4 +179,8 @@ export default {
   "formDialog.cancel": "Cancel",
   "formDialog.reasonRequiredMin5": "Reason (required, min 5 characters)",
   "formDialog.saving": "Saving...",
+  "ui.pageTitle": "{title} - Administration - ERP",
+  "ui.genericFailure": "Something went wrong. Try again.",
+  "ui.correctFields": "Please correct the highlighted fields.",
+  "ui.loading": "Loading {what}",
 };

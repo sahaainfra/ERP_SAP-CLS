@@ -112,7 +112,7 @@ function Detail({ id, onClose, onChanged }) {
         <h2 id="pd-title" tabIndex={-1} ref={heading}>{p.policyNo} · {p.title}</h2>
         <button type="button" className="btn" onClick={onClose} data-testid="pd-close"><Truncate text={t('policyRegister.close')} /></button>
       </div>
-      <p className="muted small">{CATEGORIES.find(([k]) => k === p.category)?.[1]}{' '}{t('policyRegister.owner', { name: p.owner.name ?? '' })}{p.department ? ` · ${p.department}` : ''} · <StatusBadge status={STATUS[p.status]?.[0] ?? 'DRAFT'} label={STATUS[p.status]?.[1] ?? p.status} /> {p.reviewState && <StatusBadge status={REVIEW[p.reviewState][0]} label={REVIEW[p.reviewState][1]} />}</p>
+      <p className="muted small">{t(`policyArea.${p.category}`)}{' '}{t('policyRegister.owner', { name: p.owner.name ?? '' })}{p.department ? ` · ${p.department}` : ''} · <StatusBadge status={STATUS[p.status]?.[0] ?? 'DRAFT'} label={STATUS[p.status] ? t(`policyState.${p.status}`) : p.status} /> {p.reviewState && <StatusBadge status={REVIEW[p.reviewState][0]} label={t(`policyState.${p.reviewState}`)} />}</p>
       <p>{t('policyRegister.appliesTo')}{' '}{scopeText(p.applicability)}{t('policyRegister.effective')}{' '}{p.effectiveFrom ? formatDate(p.effectiveFrom) : '—'}{t('policyRegister.reviewBy')}{' '}{p.reviewDue ? formatDate(p.reviewDue) : '—'}.</p>
       {notice && <p role="status" className="notice" tabIndex={-1} ref={noticeRef} data-testid="pd-notice">{notice}</p>}
       {error?.form && <p className="field-error" role="alert" data-testid="pd-error">{error.form}{error.correlationId && <>{' '}{t('policyRegister.correlationId')}{' '}<code>{error.correlationId}</code>)</>}</p>}
@@ -133,7 +133,7 @@ function Detail({ id, onClose, onChanged }) {
       <h3>{t('policyRegister.versions')}</h3>
       <CollectionTable t={t} title={t('policyRegister.versions')} rows={p.versions}
         fields={pVersionsFields} className="grid">
-        {(v) => <tr key={v.id} className={shown?.id === v.id ? 'is-selected' : ''} data-testid="pd-version"><th scope="row" data-label={t('policyRegister.version')}><button type="button" className="link-button" aria-pressed={shown?.id === v.id} aria-label={t('policyRegister.showVersion', { version: v.version })} onClick={() => setVersionId(v.id)}>{v.version}</button></th><td data-label={t('policyRegister.status')}><StatusBadge status={STATUS[v.status]?.[0] ?? 'DRAFT'} label={STATUS[v.status]?.[1] ?? v.status} /></td><td data-label={t('policyRegister.effective2')}>{v.effectiveFrom ? formatDate(v.effectiveFrom) : '—'}</td>
+        {(v) => <tr key={v.id} className={shown?.id === v.id ? 'is-selected' : ''} data-testid="pd-version"><th scope="row" data-label={t('policyRegister.version')}><button type="button" className="link-button" aria-pressed={shown?.id === v.id} aria-label={t('policyRegister.showVersion', { version: v.version })} onClick={() => setVersionId(v.id)}>{v.version}</button></th><td data-label={t('policyRegister.status')}><StatusBadge status={STATUS[v.status]?.[0] ?? 'DRAFT'} label={STATUS[v.status] ? t(`policyState.${v.status}`) : v.status} /></td><td data-label={t('policyRegister.effective2')}>{v.effectiveFrom ? formatDate(v.effectiveFrom) : '—'}</td>
             <td data-label={t('policyRegister.recipients')}>{v.stats?.recipients ?? '—'}</td><td data-label={t('policyRegister.acknowledged')}>{v.stats ? <><span className="cc-bar" role="img" aria-label={`${v.stats.percent} percent`}><i style={{ width: `${v.stats.percent}%` }} /></span> {v.stats.acknowledged} ({v.stats.percent}%)</> : '—'}</td><td data-label={t('policyRegister.whatChanged')}>{v.changeSummary || (v.version === 1 ? t('policyRegister.firstVersion') : '—')}</td></tr>}
       </CollectionTable>
       {p.versions.length > 1 && (
@@ -207,15 +207,15 @@ export default function PolicyRegisterPage() {
       <p className="muted small" data-testid="pr-scope">{d.canSeeAll ? t('policyRegister.scopeAll') : t('policyRegister.scopeMine')}</p>
       <form className="srch-form pr-filters" role="search" aria-label={t('policyRegister.filterTheRegister')} onSubmit={(e) => e.preventDefault()}>
         <Field label={t('policyRegister.search')} name="q" error={null}><input type="search" value={typed} onChange={(e) => setTyped(e.target.value)} data-testid="pr-q" /></Field>
-        <Field label={t('policyRegister.category')} name="category" error={null}><select value={f.category} onChange={(e) => set({ category: e.target.value })} data-testid="pr-category"><option value="">{t('policyRegister.all')}</option>{CATEGORIES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
-        <Field label={t('policyRegister.status')} name="status" error={null}><select value={f.status} onChange={(e) => set({ status: e.target.value })} data-testid="pr-status"><option value="">{t('policyRegister.all')}</option>{STATUSES.map((s) => <option key={s} value={s}>{STATUS[s][1]}</option>)}</select></Field>
+        <Field label={t('policyRegister.category')} name="category" error={null}><select value={f.category} onChange={(e) => set({ category: e.target.value })} data-testid="pr-category"><option value="">{t('policyRegister.all')}</option>{CATEGORIES.map(([k]) => <option key={k} value={k}>{t(`policyArea.${k}`)}</option>)}</select></Field>
+        <Field label={t('policyRegister.status')} name="status" error={null}><select value={f.status} onChange={(e) => set({ status: e.target.value })} data-testid="pr-status"><option value="">{t('policyRegister.all')}</option>{STATUSES.map((s) => <option key={s} value={s}>{t(`policyState.${s}`)}</option>)}</select></Field>
         <Field label={t('policyRegister.review')} name="review" error={null}><select value={f.review} onChange={(e) => set({ review: e.target.value })} data-testid="pr-review"><option value="">{t('policyRegister.any')}</option><option value="due">{t('policyRegister.dueSoonOrOverdue')}</option><option value="overdue">{t('policyRegister.overdue')}</option></select></Field>
         <Field label={t('policyRegister.rows')} name="limit" error={null}><select value={f.limit} onChange={(e) => set({ limit: Number(e.target.value) })} data-testid="pr-limit">{SIZES.map((n) => <option key={n} value={n}>{n}</option>)}</select></Field>
         {filtered && <button type="button" className="btn" onClick={clear} data-testid="pr-clear"><Truncate text={t('policyRegister.clearFilters')} /></button>}
       </form>
       <dl className="pr-totals" aria-label={t('policyRegister.totalsFor')} data-testid="pr-totals">
         <div><dt>{t('policyRegister.totalLabel')}</dt><dd data-testid="pr-total-all">{total}</dd></div>
-        {STATUSES.map((s) => <div key={s}><dt>{STATUS[s][1]}</dt><dd data-testid={`pr-total-${s}`}>{d.counts[s] ?? 0}</dd></div>)}
+        {STATUSES.map((s) => <div key={s}><dt>{t(`policyState.${s}`)}</dt><dd data-testid={`pr-total-${s}`}>{d.counts[s] ?? 0}</dd></div>)}
       </dl>
       <p className="muted small" role="status" data-testid="pr-status-line">{total === 0 ? t('policyRegister.showingNone') : t('policyRegister.showing', { first, last, total })}{' '}{offline ? t('policyRegister.offline', { at: asOf }) : q.isError ? t('policyRegister.stale', { at: asOf }) : q.isFetching ? t('policyRegister.updating') : t('policyRegister.asOf', { at: asOf })}{' '}{(q.isError || offline) && <button type="button" className="btn btn-small" onClick={() => q.refetch()} data-testid="pr-retry"><Truncate text={t('policyRegister.tryAgain')} /></button>}</p>
       <h2 id="pr-results" className="sr-only" tabIndex={-1} ref={results}>{t('policyRegister.policies')}</h2>
@@ -225,8 +225,8 @@ export default function PolicyRegisterPage() {
             <tr key={r.id} className={f.id === r.id ? 'is-selected' : ''} data-testid="pr-row">
               <th scope="row" data-label={t('policyRegister.no')}>{r.policyNo}</th>
               <td data-label={t('policyRegister.title')}><button type="button" className="link-button" onClick={() => choose(r.id)} aria-current={f.id === r.id ? 'true' : undefined} data-testid="pr-open">{r.title}</button></td>
-              <td data-label={t('policyRegister.category')}>{CATEGORIES.find(([k]) => k === r.category)?.[1]}</td><td data-label={t('policyRegister.owner2')}>{r.owner.name}</td><td data-label={t('policyRegister.version')}>{r.currentVersion ?? '—'}</td>
-              <td data-label={t('policyRegister.status')}><StatusBadge status={STATUS[r.status]?.[0] ?? 'DRAFT'} label={STATUS[r.status]?.[1] ?? r.status} /></td>
+              <td data-label={t('policyRegister.category')}>{t(`policyArea.${r.category}`)}</td><td data-label={t('policyRegister.owner2')}>{r.owner.name}</td><td data-label={t('policyRegister.version')}>{r.currentVersion ?? '—'}</td>
+              <td data-label={t('policyRegister.status')}><StatusBadge status={STATUS[r.status]?.[0] ?? 'DRAFT'} label={STATUS[r.status] ? t(`policyState.${r.status}`) : r.status} /></td>
               <td data-label={t('policyRegister.effective2')}>{r.effectiveFrom ? formatDate(r.effectiveFrom) : '—'}</td>
               <td data-label={t('policyRegister.reviewBy2')}>{r.reviewDue ? formatDate(r.reviewDue) : '—'} {r.reviewState && <StatusBadge status={REVIEW[r.reviewState][0]} label={REVIEW[r.reviewState][1]} />}</td>
               <td data-label={t('policyRegister.acknowledged')}>{r.stats ? <><span className="cc-bar" role="img" aria-label={`${r.stats.percent} percent`}><i style={{ width: `${r.stats.percent}%` }} /></span> {r.stats.percent}{t('policyRegister.of2', { recipients: r.stats.recipients ?? '' })}</> : '—'}</td>

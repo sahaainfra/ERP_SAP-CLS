@@ -61,8 +61,8 @@ export default function ArchitecturePage() {
   };
 
   useEffect(() => {
-    document.title = 'Architecture & API Conventions - Technical Console - ERP';
-  }, []);
+    document.title = t('architecture.pageTitle');
+  }, [t]);
 
   const contents = useMemo(
     () => (d ? parseMarkdown(d.markdown).filter((b) => b.t === 'heading' && b.level === 2).map((b) => ({ text: headingText(b), id: slug(headingText(b)) })) : []),

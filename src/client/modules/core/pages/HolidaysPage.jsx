@@ -21,16 +21,15 @@ const isoDate = (v) => {
   return String(v ?? '').trim();
 };
 
-/** Read an .xlsx with columns Date, Name, Type (first row is the heading) into the rows the import API takes. */
-export async function rowsFromWorkbook(file) {
-  const sheet = await readSheet(file, 1);
-
 const calHolidaysFields = [
   { key: 'date', label: 'holidays.date', type: 'date' },
   { key: 'name', label: 'holidays.holiday' },
   { key: 'type', label: 'holidays.type', type: 'status' },
 ];
 
+/** Read an .xlsx with columns Date, Name, Type (first row is the heading) into the rows the import API takes. */
+export async function rowsFromWorkbook(file) {
+  const sheet = await readSheet(file, 1);
   return sheet.slice(1).filter((r) => r.some((c) => c != null && c !== '')).map((r) => ({ date: isoDate(r[0]), name: String(r[1] ?? '').trim(), type: String(r[2] ?? 'company').trim().toLowerCase() }));
 }
 

@@ -120,7 +120,7 @@ export default function ParametersPage({ session }) {
                 <td data-label={t('parameters.parameter')}><code>{d.key}</code><div className="muted small">{d.description}</div></td>
                 <td data-label={t('parameters.type')}>{d.dataType}</td>
                 <td data-label={t('parameters.default')}><code>{JSON.stringify(d.default)}</code></td>
-                <td data-label={t('parameters.allowedRange')}>{d.min != null || d.max != null ? `${d.min ?? '...'} to ${d.max ?? '...'}` : d.allowed ? d.allowed.join(', ') : '-'}</td>
+                <td data-label={t('parameters.allowedRange')}>{d.min != null || d.max != null ? t('parameters.range', { min: d.min ?? '...', max: d.max ?? '...' }) : d.allowed ? d.allowed.join(', ') : '-'}</td>
                 <td>
                   <button type="button" className="link" onClick={() => setKey(key === d.key ? '' : d.key)} aria-expanded={key === d.key} aria-controls={key === d.key ? 'parameter-history' : undefined} aria-label={`${key === d.key ? 'Hide' : 'Show'} history of ${d.key}`}>{key === d.key ? t('parameters.hideHistory') : t('parameters.history')}</button>
                   {d.scopes.some(permitted) && <button type="button" className="link" onClick={() => edit(d)} aria-label={`Set a value for ${d.key}`}><Truncate text={t('parameters.setValue')} /></button>}
@@ -151,7 +151,7 @@ export default function ParametersPage({ session }) {
         </div>
       )}
 
-      <FormDialog key={dialogKey} dialogRef={dialog} title={target ? `Set ${target.key}` : ''} error={error} busy={setParam.isPending} onSubmit={submit}>
+      <FormDialog key={dialogKey} dialogRef={dialog} title={target ? t('parameters.setKey', { key: target.key }) : ''} error={error} busy={setParam.isPending} onSubmit={submit}>
         {target && (
           <>
             <Field label={t('parameters.scope')} name="scopeType" error={error}>

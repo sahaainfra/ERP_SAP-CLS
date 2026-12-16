@@ -8,7 +8,7 @@ import { EmptyState, ErrorState, Skeleton } from '../../platform/feedback/states
 import { formatDate, formatDateTime } from '../../platform/format.js';
 import { fetchFileUrl } from '../core/api/index.js';
 import { errorInfo, usePageTitle } from '../core/pages/ui.jsx';
-import { CATEGORIES, keyMaker, pol } from './api.js';
+import { keyMaker, pol } from './api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { useT } from '../../platform/i18n/index.js';
 import './MyPoliciesPage.css';
@@ -60,14 +60,14 @@ function Reader({ versionId, onDone, onClose }) {
   return (
     <article className="card mp-reader" aria-labelledby="rd-title" data-testid="policy-reader">
       <div className="mp-reader-head"><h2 id="rd-title" tabIndex={-1} ref={heading}>{d.policy.policyNo} · {d.policy.title}</h2>{close}</div>
-      <p className="muted small">{t('myPolicies.version', { version: d.version.version ?? '' })} · {CATEGORIES.find(([k]) => k === d.policy.category)?.[1]}{' '}{t('myPolicies.owner', { owner: d.policy.owner ?? '' })}{d.version.effectiveFrom ? ` · effective ${formatDate(d.version.effectiveFrom)}` : ''}{d.readOnly ? " " + t('myPolicies.anEarlierVersionRead') : ''}</p>
+      <p className="muted small">{t('myPolicies.version', { version: d.version.version ?? '' })} · {t(`policyArea.${d.policy.category}`)}{' '}{t('myPolicies.owner', { owner: d.policy.owner ?? '' })}{d.version.effectiveFrom ? t('myPolicies.effectiveDate', { date: formatDate(d.version.effectiveFrom) }) : ''}{d.readOnly ? " " + t('myPolicies.anEarlierVersionRead') : ''}</p>
       {d.version.changeSummary && d.version.version > 1 && <p className="notice small">{t('myPolicies.whatChanged', { changeSummary: d.version.changeSummary ?? '' })}</p>}
       <div className="policy-body" data-testid="reader-body" dangerouslySetInnerHTML={{ __html: d.version.bodyHtml }} />
       {d.version.attachments.length > 0 && <ul aria-label={t('myPolicies.attachments')}>{d.version.attachments.map((a) => <li key={a.id}><button type="button" className="link-button" onClick={() => openFile(a)}>{a.name}</button></li>)}</ul>}
-      {d.mine?.acknowledgedAt && <p role="status" className="notice" data-testid="reader-done">{t('myPolicies.youAcknowledgedThisOn', { acknowledgedAt: formatDateTime(d.mine.acknowledgedAt) })}{' '}{t('myPolicies.ist')}{d.mine.quizScore !== null ? ` (knowledge check ${d.mine.quizScore}%)` : ''}.</p>}
+      {d.mine?.acknowledgedAt && <p role="status" className="notice" data-testid="reader-done">{t('myPolicies.youAcknowledgedThisOn', { acknowledgedAt: formatDateTime(d.mine.acknowledgedAt) })}{' '}{t('myPolicies.ist')}{d.mine.quizScore !== null ? t('myPolicies.quizResult', { score: d.mine.quizScore }) : ''}.</p>}
       {error?.form && !d.canAcknowledge && <p className="field-error" role="alert" data-testid="reader-error">{error.form}</p>}
       {d.canAcknowledge && (
-        <fieldset className="card" data-testid="reader-ack"><legend>{quiz.length ? `Knowledge check: pass mark ${d.version.passMark}%` : t('myPolicies.acknowledgeThisPolicy')}</legend>
+        <fieldset className="card" data-testid="reader-ack"><legend>{quiz.length ? t('myPolicies.quizPassMark', { mark: d.version.passMark }) : t('myPolicies.acknowledgeThisPolicy')}</legend>
           {quiz.map((qz, k) => <div key={k} role="radiogroup" aria-labelledby={`rd-q${k}`} className="mp-quiz"><p id={`rd-q${k}`}><strong>{k + 1}. {qz.q}</strong></p>{qz.options.map((o, i) => <label key={i} className="mp-option"><input type="radio" name={`q${k}`} checked={answers[k] === i} onChange={() => { const n = [...answers]; n[k] = i; setAnswers(n); }} data-testid={`rd-q${k}-${i}`} /><span>{o}</span></label>)}</div>)}
           {quiz.length > 0 && <p className="muted small" role="status" data-testid="reader-answered">{t('myPolicies.answered', { n: answers.filter((x) => x !== undefined).length, of: quiz.length })}</p>}
           {result && !result.passed && <p className="field-error" role="alert" data-testid="reader-wrong">{result.right}{' '}{t('myPolicies.ofRightThePass', { of: result.of ?? '', score: result.score ?? '', passMark: result.passMark ?? '' })}</p>}
@@ -118,8 +118,8 @@ export default function MyPoliciesPage() {
         {rows.length === 0 ? <EmptyState title={tab === 'todo' ? t('myPolicies.nothingToAcknowledge') : t('myPolicies.noPolicyHere')} message={tab === 'todo' ? t('myPolicies.whenAPolicyThat') : t('myPolicies.nothingToShow')} /> : (
           <CollectionTable t={t} title={t('myPolicies.policies')} rows={rows}
             fields={rowsFields} actions={t('myPolicies.open')} className="grid">
-            {(r) => <tr key={r.versionId} className={r.status === 'OVERDUE' ? 'is-overdue' : s.v === r.versionId ? 'is-selected' : ''} data-testid="mp-row"><th scope="row" data-label={t('myPolicies.policy')}>{r.policyNo} · {r.title}</th><td data-label={t('myPolicies.category')}>{CATEGORIES.find(([k]) => k === r.category)?.[1]}</td><td data-label={t('myPolicies.version2')}>{r.version}</td><td data-label={t('myPolicies.due')}>{r.acknowledgedAt ? '—' : r.dueAt ? formatDate(r.dueAt) : '—'}</td>
-                <td data-label={t('myPolicies.status')}><StatusBadge status={ST[r.status][0]} label={ST[r.status][1]} />{r.hasQuiz ? " " + t('myPolicies.quiz') : ''}</td><td><button type="button" className="btn btn-small btn-primary" onClick={() => open(r.versionId)} aria-label={`${r.status === 'ACKNOWLEDGED' || tab === 'history' ? t('myPolicies.read') : t('myPolicies.readAndAcknowledge')}: ${r.policyNo}, version ${r.version}`} aria-current={s.v === r.versionId ? 'true' : undefined} data-testid="mp-open">{r.status === 'ACKNOWLEDGED' || tab === 'history' ? t('myPolicies.read') : t('myPolicies.readAndAcknowledge')}</button></td></tr>}
+            {(r) => <tr key={r.versionId} className={r.status === 'OVERDUE' ? 'is-overdue' : s.v === r.versionId ? 'is-selected' : ''} data-testid="mp-row"><th scope="row" data-label={t('myPolicies.policy')}>{r.policyNo} · {r.title}</th><td data-label={t('myPolicies.category')}>{t(`policyArea.${r.category}`)}</td><td data-label={t('myPolicies.version2')}>{r.version}</td><td data-label={t('myPolicies.due')}>{r.acknowledgedAt ? '—' : r.dueAt ? formatDate(r.dueAt) : '—'}</td>
+                <td data-label={t('myPolicies.status')}><StatusBadge status={ST[r.status][0]} label={t(`policyState.${r.status}`)} />{r.hasQuiz ? " " + t('myPolicies.quiz') : ''}</td><td><button type="button" className="btn btn-small btn-primary" onClick={() => open(r.versionId)} aria-label={`${r.status === 'ACKNOWLEDGED' || tab === 'history' ? t('myPolicies.read') : t('myPolicies.readAndAcknowledge')}: ${r.policyNo}, version ${r.version}`} aria-current={s.v === r.versionId ? 'true' : undefined} data-testid="mp-open">{r.status === 'ACKNOWLEDGED' || tab === 'history' ? t('myPolicies.read') : t('myPolicies.readAndAcknowledge')}</button></td></tr>}
           </CollectionTable>
         )}
       </div>

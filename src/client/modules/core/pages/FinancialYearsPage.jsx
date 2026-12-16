@@ -174,12 +174,12 @@ export default function FinancialYearsPage({ session }) {
         </Field>
       </FormDialog>
 
-      <FormDialog dialogRef={closeDialog} title={fy ? `Close ${fy.code}` : ''} error={error} busy={closeFy.isPending} submitLabel={tt('ui.closeYear')}
+      <FormDialog dialogRef={closeDialog} title={fy ? tt('financialYears.closeYear', { code: fy.code }) : ''} error={error} busy={closeFy.isPending} submitLabel={tt('ui.closeYear')}
         onSubmit={(f) => run(() => closeFy.mutateAsync({ id: fy.id, reason: String(f.get('reason')), version: fy.version }), closeDialog, 'Financial year closed.')}>
         <p>{tt('financialYears.everyModuleMustBe')}</p>
       </FormDialog>
 
-      <FormDialog dialogRef={reopenDialog} title={target ? `Reopen ${target.module} for ${target.period.name}` : ''} error={error} busy={reopen.isPending} submitLabel={tt('ui.sendRequest')}
+      <FormDialog dialogRef={reopenDialog} title={target ? tt('financialYears.reopenModule', { module: target.module, period: target.period.name }) : ''} error={error} busy={reopen.isPending} submitLabel={tt('ui.sendRequest')}
         onSubmit={(f) => run(() => reopen.mutateAsync({ periodId: target.period.id, module: target.module, targetStatus: String(f.get('targetStatus')), reason: String(f.get('reason')) }), reopenDialog, 'Reopen request sent for approval by the Accounts Manager, then the CFO.')}>
         <Field label={tt('financialYears.reopenTo')} name="targetStatus" error={error}>
           <select name="targetStatus" defaultValue="Soft-closed"><option value="Soft-closed">{tt('financialYears.softClosed')}</option><option value="Open">{tt('financialYears.open')}</option></select>

@@ -5,22 +5,24 @@ import { ApiError } from '../../../platform/api/index.js';
 import { logExport } from '../../../platform/audit/index.js';
 import { confirmLeave } from '../../../platform/forms/guard.js';
 import { QueryError, Skeleton } from '../../../platform/feedback/states.jsx';
-import { useT } from '../../../platform/i18n/index.js';
+import { translate, useT } from '../../../platform/i18n/index.js';
 
 // Small pieces the configuration pages share: page title, load states, field errors and a modal form.
 
-export const usePageTitle = (title) =>
+export function usePageTitle(title) {
+  const t = useT('common');
   useEffect(() => {
-    document.title = `${title} - Administration - ERP`;
-  }, [title]);
+    document.title = t('ui.pageTitle', { title });
+  }, [t, title]);
+}
 
 /** { field: message } plus a form-level message and the correlation ID, from any thrown error. */
 export function errorInfo(err) {
-  if (!(err instanceof ApiError)) return { form: 'Something went wrong. Try again.', fields: {} };
+  if (!(err instanceof ApiError)) return { form: translate('common', 'ui.genericFailure'), fields: {} };
   const fields = {};
   for (const d of err.details ?? []) if (d.field && !fields[d.field]) fields[d.field] = d.message;
   const onlyFieldErrors = (err.details?.length ?? 0) > 0 && err.details.every((d) => d.field);
-  return { form: onlyFieldErrors ? 'Please correct the highlighted fields.' : err.message, fields, correlationId: err.correlationId };
+  return { form: onlyFieldErrors ? translate('common', 'ui.correctFields') : err.message, fields, correlationId: err.correlationId };
 }
 
 export function Loading({ label }) {
@@ -29,7 +31,7 @@ export function Loading({ label }) {
 
 /** Forbidden, error or nothing at all for a failed query; null while it is fine. Draws the standard states (part 03.04). */
 export function QueryState({ query, what, permission }) {
-  const t = useT('core');
+  const t = useT('common');
   if (query.isPending) return <Loading label={t('ui.loading', { what })} />;
   if (!query.isError) return null;
   return <QueryError error={query.error} what={what} permission={permission} onRetry={() => query.refetch()} />;

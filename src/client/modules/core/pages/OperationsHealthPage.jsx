@@ -97,7 +97,7 @@ function Alerts({ summary, canManage }) {
                   <td data-label={t('operationsHealth.severity')}>{a.severity}</td>
                   <td data-label={t('operationsHealth.whatHappened')}><Truncate text={a.message} lines={2} /></td>
                   <td data-label={t('operationsHealth.told')}>{a.notified.length === 0 ? '-' : a.notified.map((n) => `${n.channel}: ${n.status.replace('_', ' ')}`).join(', ')}</td>
-                  <td data-label={t('operationsHealth.state')}>{a.status === 'OPEN' ? (a.acknowledgedBy ? `Open, seen by ${a.acknowledgedBy}` : t('operationsHealth.open')) : `Resolved ${formatDateTime(a.resolvedAt)}`}</td>
+                  <td data-label={t('operationsHealth.state')}>{a.status === 'OPEN' ? (a.acknowledgedBy ? t('operationsHealth.seenBy', { person: a.acknowledgedBy }) : t('operationsHealth.open')) : t('operationsHealth.resolvedAt', { date: formatDateTime(a.resolvedAt) })}</td>
                   <td data-label={t('operationsHealth.acknowledge')}>{a.status === 'OPEN' && !a.acknowledgedBy && <button type="button" className="btn btn-small" aria-busy={ack.isPending && ack.variables === a.id} disabled={!canManage || ack.isPending} onClick={() => ack.mutate(a.id)}><Truncate text={t('operationsHealth.acknowledge')} /></button>}</td>
                 </tr>
               ))}
@@ -245,7 +245,7 @@ function Baseline() {
   const b = useOpsBaseline();
   return (
     <details className="card">
-      <summary><strong>{t('operationsHealth.performanceBaseline')}</strong> {b.data?.available ? `(recorded ${formatDateTime(b.data.generatedAt)})` : ''}</summary>
+      <summary><strong>{t('operationsHealth.performanceBaseline')}</strong> {b.data?.available ? t('operationsHealth.recordedAt', { date: formatDateTime(b.data.generatedAt) }) : ''}</summary>
       <QueryState query={b} what={t('ui.theBaseline')} permission="core.ops.view" />
       {b.data && !b.data.available && <p className="muted">{t('operationsHealth.noBaselineIsStored')}{' '}<code>npm run erp:perf-baseline -- --save</code>.</p>}
       {b.data?.available && (
@@ -335,7 +335,7 @@ export default function OperationsHealthPage({ session }) {
             <Tile label={t('operationsHealth.jobsQueuedRunning')} value={`${s.system.queues.jobsQueued} / ${s.system.queues.jobsRunning}`} hint={t('operationsHealth.jobScope')} to={can(session, 'core.jobs.view') ? '/admin/operations/jobs' : undefined} testId="tile-jobs" />
             <Tile label={t('operationsHealth.database')} value={`${s.system.database.sizeMb} MB`} hint={`${s.system.database.queries} queries, ${s.system.database.slowQueries} slow`} testId="tile-db" />
             <Tile label={t('operationsHealth.diskFree')} value={s.system.disk ? `${s.system.disk.freePct}%` : '-'} status={!s.system.disk ? 'neutral' : s.system.disk.freePct < 15 ? 'error' : 'ok'} testId="tile-disk" />
-            <Tile label={t('operationsHealth.browserErrors1H')} value={s.clientReports.lastHour.js_error ?? 0} status={(s.clientReports.lastHour.js_error ?? 0) > 0 ? 'warn' : 'ok'} hint={`${s.clientReports.lastHour.api_failure ?? 0} failed calls`} testId="tile-browser" />
+            <Tile label={t('operationsHealth.browserErrors1H')} value={s.clientReports.lastHour.js_error ?? 0} status={(s.clientReports.lastHour.js_error ?? 0) > 0 ? 'warn' : 'ok'} hint={t('operationsHealth.failedCalls', { count: s.clientReports.lastHour.api_failure ?? 0 })} testId="tile-browser" />
           </KpiRow>
           <p className="muted small">{t('operationsHealth.generatedUptime', { generatedAt: formatDateTime(s.generatedAt) })}{' '}{Math.round(s.process.uptimeSeconds / 60)}{' '}{t('operationsHealth.minMemoryMbEvent', { rssMb: s.process.rssMb ?? '', eventLoopLagMs: s.process.eventLoopLagMs ?? '' })}</p>
           <KpiRow role="group" aria-label={t('operationsHealth.objectivesAtAGlance')}>

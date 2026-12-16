@@ -307,7 +307,7 @@ function ViewConnector({ id, session }) {
             </form>
           ) : !canConfigure && <p className="muted">{tt('connectorConfig.onlyTheItAdministrator')}</p>}
 
-          <FormDialog dialogRef={dialog} title={`Switch off ${c.code}`} error={disableError} busy={disable.isPending} submitLabel={tt('connectors.switchOff')}
+          <FormDialog dialogRef={dialog} title={tt('connectorConfig.switchOffCode', { code: c.code })} error={disableError} busy={disable.isPending} submitLabel={tt('connectors.switchOff')}
             onSubmit={async (f) => { setDisableError(null); try { await disable.mutateAsync({ id, reason: String(f.get('reason')) }); dialog.current?.close(); setNotice('Switched off. Switching it on again needs an approved request.'); } catch (err) { setDisableError(errorInfo(err)); } }}>
             <p className="muted">{tt('connectorConfig.modulesThatUseIt')}</p>
           </FormDialog>

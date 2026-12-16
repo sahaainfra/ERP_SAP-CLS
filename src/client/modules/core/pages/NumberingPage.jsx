@@ -167,7 +167,7 @@ export default function NumberingPage({ session }) {
         {draftFields}
       </FormDialog>
 
-      <FormDialog key={`change-${formKey}`} dialogRef={changeDialog} title={target ? `Change series ${target.series.name}` : ''} error={error} busy={requestChange.isPending} submitLabel={tt('ui.sendRequest')}
+      <FormDialog key={`change-${formKey}`} dialogRef={changeDialog} title={target ? tt('numbering.changeNamedSeries', { name: target.series.name }) : ''} error={error} busy={requestChange.isPending} submitLabel={tt('ui.sendRequest')}
         onSubmit={(f) => run(() => requestChange.mutateAsync({ id: target.series.id, changes: { prefix: draft.prefix, format: draft.format, resetRule: draft.resetRule, gapFree: draft.gapFree }, reason: String(f.get('reason')) }), changeDialog, 'Change request sent for approval.')}>
         <p className="muted">{tt('numbering.changesToASeries')}</p>
         {draftFields}

@@ -78,8 +78,8 @@ export default function DataHealthPage({ session }) {
   const [notice, setNotice] = useState('');
 
   useEffect(() => {
-    document.title = 'Data Health - Administration - ERP';
-  }, []);
+    document.title = t('dataHealth.pageTitle');
+  }, [t]);
 
   const runNow = async () => {
     setNotice('');

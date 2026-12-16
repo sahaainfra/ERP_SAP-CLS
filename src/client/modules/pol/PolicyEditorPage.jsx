@@ -273,7 +273,7 @@ export default function PolicyEditorPage({ session }) {
   const onTabKey = (e) => { const i = TABS.indexOf(tab); const n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null; if (n === null || !id) return; e.preventDefault(); const next = TABS[(n + TABS.length) % TABS.length]; setTab(next); document.getElementById(`pe-tab-${next}`)?.focus(); };
   return (
     <section data-setup-page="" aria-labelledby="pe-title" data-testid="policy-editor">
-      <PageHeader id="pe-title" title={<>{tt('policyEditor.policyEditor')}{q.data ? ` · ${q.data.policyNo}` : ''}</>} actions={<>{working && <StatusBadge status={STATUS[working.status][0]} label={`Version ${working.version}: ${STATUS[working.status][1]}`} />}</>} />
+      <PageHeader id="pe-title" title={<>{tt('policyEditor.policyEditor')}{q.data ? ` · ${q.data.policyNo}` : ''}</>} actions={<>{working && <StatusBadge status={STATUS[working.status][0]} label={tt('policyEditor.versionLabel', { number: working.version, status: tt(`policyState.${working.status}`) })} />}</>} />
       <div className="pe-tabs" role="tablist" aria-label={tt('policyEditor.partsOfThePolicy')} onKeyDown={onTabKey}>
         {tabs.map(([k, l]) => <button key={k} id={`pe-tab-${k}`} type="button" role="tab" aria-selected={tab === k} aria-controls={`pe-panel-${k}`} tabIndex={tab === k ? 0 : -1} className={`lr-chip${tab === k ? ' is-on' : ''}`} onClick={() => setTab(k)} data-testid={`pe-tab-${k}`} disabled={k !== 'content' && !id}>{l}</button>)}
       </div>
@@ -291,7 +291,7 @@ export default function PolicyEditorPage({ session }) {
           {!conflict && <ErrorSummary formError={error?.form ? { form: error.form, correlationId: error.correlationId } : null} errors={fields} labelOf={labelOf} />}
           <fieldset disabled={!editable}><legend>{tt('policyEditor.thePolicy')}</legend>
             <Field label={tt('policyEditor.title')} name="title" error={err}><input id="f-title" value={f.title} maxLength={160} onChange={(e) => set({ title: e.target.value })} data-testid="pe-title-input" /></Field>
-            <Field label={tt('policyEditor.category')} name="category" error={err}><select id="f-category" value={f.category} onChange={(e) => set({ category: e.target.value })} data-testid="pe-category">{CATEGORIES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+            <Field label={tt('policyEditor.category')} name="category" error={err}><select id="f-category" value={f.category} onChange={(e) => set({ category: e.target.value })} data-testid="pe-category">{CATEGORIES.map(([k]) => <option key={k} value={k}>{tt(`policyArea.${k}`)}</option>)}</select></Field>
             <Field label={tt('policyEditor.owningDepartment')} name="departmentId" error={err}><select id="f-departmentId" value={f.departmentId} onChange={(e) => set({ departmentId: e.target.value })}><option value="">{tt('policyEditor.mine')}</option>{departments.map((d) => <option key={d.id} value={d.id}>{label(d)}</option>)}</select></Field>
             <div className="field" data-field="f-body"><span id="pe-body-label">{tt('policyEditor.text')}</span><RichText key={`${id ?? 'new'}-${working?.id ?? 0}-${bodyKey}`} id="f-body" label={tt('policyEditor.policyText')} value={f.body} onChange={(v) => set({ body: v })} disabled={!editable} />{fields.body && <span className="field-error" data-testid="pe-body-error">{fields.body}</span>}</div>
             <Field label={tt('policyEditor.whatChangedInThis')} name="changeSummary" error={err}><textarea id="f-changeSummary" rows="2" value={f.changeSummary} maxLength={500} onChange={(e) => set({ changeSummary: e.target.value })} data-testid="pe-change" /></Field>
@@ -336,7 +336,7 @@ export default function PolicyEditorPage({ session }) {
             <button type="button" className="btn" onClick={() => navigateTo(id ? `/collab/policies?id=${id}` : '/collab/policies')} data-testid="pe-cancel"><Truncate text={tt('policyEditor.cancel')} /></button>
           </div></ActionBar>
           {editable && id && <p className="muted small" role="status" data-testid="pe-saved-at">{autoFailed ? tt('policyEditor.autosaveFailed') : dirty ? tt('policyEditor.unsaved') : savedAt ? tt('policyEditor.savedAt', { at: savedAt }) : tt('policyEditor.autosaveNote')}</p>}
-          {!editable && id && <p className="muted small" role="status" data-testid="pe-readonly">{working ? `This version is ${STATUS[working.status][1].toLowerCase()} and cannot be edited.` : tt('policyEditor.aPublishedPolicyIs')}{!q.data?.can.edit && working?.status === 'DRAFT' ? ` ${tt('policyEditor.notYours')}` : ''}</p>}
+          {!editable && id && <p className="muted small" role="status" data-testid="pe-readonly">{working ? tt('policyEditor.readOnlyState', { status: tt(`policyState.${working.status}`).toLowerCase() }) : tt('policyEditor.aPublishedPolicyIs')}{!q.data?.can.edit && working?.status === 'DRAFT' ? ` ${tt('policyEditor.notYours')}` : ''}</p>}
         </form>
       )}
       {tab === 'requirements' && q.data && (q.data.working || q.data.current) && <Requirements policy={q.data} version={q.data.working ?? q.data.current} canTag={q.data.can.tag} />}

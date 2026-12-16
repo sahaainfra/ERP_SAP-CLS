@@ -192,8 +192,8 @@ export default function FlagsPage({ session }) {
   const saving = setFlag.isPending;
 
   useEffect(() => {
-    document.title = 'Feature Flags - Administration - ERP';
-  }, []);
+    document.title = t('flags.pageTitle');
+  }, [t]);
 
   const save = async (key, scope, enabled, form, version, dialog) => {
     setFormError(null);
