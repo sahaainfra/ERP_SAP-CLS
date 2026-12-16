@@ -29,7 +29,7 @@ function RequestsPanel({ session }) {
     setMessage('');
     try {
       await act.mutateAsync({ id: r.id, action: decision, comment: decision === 'reject' ? 'Not approved' : 'Approved', version: r.version });
-      setMessage(`Request ${r.id} ${decision === 'approve' ? 'approved' : 'rejected'}.`);
+      setMessage(decision === 'approve' ? t('notice.approved', { id: r.id }) : t('notice.rejected', { id: r.id }));
     } catch (err) {
       setMessage(errorInfo(err).form);
     }

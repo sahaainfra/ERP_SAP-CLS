@@ -34,7 +34,7 @@ function Requests({ session }) {
     setMessage('');
     try {
       await act.mutateAsync({ id: r.id, action, comment: action === 'reject' ? 'Not approved' : 'Approved', version: r.version });
-      setMessage(`Request ${r.id} ${action === 'approve' ? 'approved and applied' : 'rejected'}.`);
+      setMessage(action === 'approve' ? t('notice.applied', { id: r.id }) : t('notice.rejected', { id: r.id }));
     } catch (err) {
       setMessage(errorInfo(err).form);
     }
@@ -117,7 +117,7 @@ export default function FileSettingsPage({ session }) {
     try {
       await request.mutateAsync({ changes, reason: String(f.get('reason')) });
       dialog.current?.close();
-      setNotice('Change sent for approval by the IT Administrator. The settings stay as they are until it is approved.');
+      setNotice(tt('notice.fileChange'));
     } catch (err) {
       setError(errorInfo(err));
     }
@@ -127,7 +127,7 @@ export default function FileSettingsPage({ session }) {
     setNotice(tt('fileSettings.queueingScan'));
     try {
       await rescan.mutateAsync(id);
-      setNotice('The file was queued for another scan.');
+      setNotice(tt('notice.fileQueued'));
     } catch (err) {
       setNotice(err.message);
     }

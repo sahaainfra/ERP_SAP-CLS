@@ -72,7 +72,7 @@ export default function SampleBillsPage() {
     try {
       const bill = editing ? await update.mutateAsync({ id: editing.id, version: editing.version, ...body }) : await create.mutateAsync(body);
       formDialog.current?.close();
-      setNotice(`${bill.title} saved. Every amount was calculated by the server.`);
+      setNotice(t('notice.calculatedBill', { name: bill.title }));
     } catch (err) {
       setError(errorInfo(err));
     }

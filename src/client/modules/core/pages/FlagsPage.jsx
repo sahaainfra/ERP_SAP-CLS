@@ -20,11 +20,18 @@ const gapsFields = [
 
 const ENVIRONMENTS = ['development', 'test', 'staging', 'production'];
 
-function scopeText(row) {
+function exportScope(row) {
   if (row.level === 'project') return `Company ${row.companyId} / Project ${row.projectId}`;
   if (row.level === 'company') return `Company ${row.companyId}`;
   if (row.level === 'environment') return row.environment;
   return 'All environments';
+}
+
+function scopeText(row, t) {
+  if (row.level === 'project') return t('notice.project', { company: row.companyId, project: row.projectId });
+  if (row.level === 'company') return t('notice.company', { company: row.companyId });
+  if (row.level === 'environment') return row.environment;
+  return t('notice.allEnvironments');
 }
 
 function ErrorBox({ error, onRetry }) {
@@ -201,8 +208,9 @@ export default function FlagsPage({ session }) {
       const out = await setFlag.mutateAsync({ key, scope, enabled, reason: String(form.get('reason') ?? ''), version });
       dialog.current?.close();
       // staging and production: a second person approves the change first (audit AUD-DEF-009); it waits in their approvals
-      if (out?.data?.pending) setNotice(`Sent for approval as ${out.data.request.docNo}: ${key} becomes ${enabled ? 'ON' : 'OFF'} for ${scopeText({ ...scope })} once an IT administrator approves it (and the CFO or a director for a financial or security flag). You can follow it in My submissions.`);
-      else setNotice(`Saved. ${key} is now ${enabled ? 'ON' : 'OFF'} for ${scopeText({ ...scope })}.`);
+      const values = { key, state: enabled ? t('flags.on') : t('flags.off'), scope: scopeText(scope, t) };
+      if (out?.data?.pending) setNotice(t('notice.flagRequest', { ...values, number: out.data.request.docNo }));
+      else setNotice(t('notice.flagSaved', values));
     } catch (err) {
       setFormError(dialogError(err));
     }
@@ -236,7 +244,7 @@ export default function FlagsPage({ session }) {
       const all = await fetchAllFlags(q);
       const csv = toCsv(
         ['Key', 'Level', 'Scope', 'Value', 'Default', 'Changed by', 'Changed at (IST)', 'Version', 'Last reason'],
-        all.map((r) => [r.key, levelLabel[r.level], scopeText(r), r.enabled ? 'ON' : 'OFF', r.defaultEnabled ? 'ON' : 'OFF', r.changedBy, formatDateTime(r.changedAt), r.version, r.remarks]),
+        all.map((r) => [r.key, levelLabel[r.level], exportScope(r), r.enabled ? 'ON' : 'OFF', r.defaultEnabled ? 'ON' : 'OFF', r.changedBy, formatDateTime(r.changedAt), r.version, r.remarks]),
       );
       const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
       const a = Object.assign(document.createElement('a'), { href: url, download: 'feature-flags.csv' });
@@ -305,13 +313,13 @@ export default function FlagsPage({ session }) {
                   <tr key={r.id} data-testid={`row-${r.key}-${r.level}-${r.environment ?? r.companyId ?? 'all'}-${r.projectId ?? ''}`}>
                     <td data-label={t('flags.flag')}><code>{r.key}</code><div className="muted small">{r.description}</div></td>
                     <td data-label={t('flags.level')}>{levelLabel[r.level]}</td>
-                    <td data-label={t('flags.scope')}>{scopeText(r)}</td>
+                    <td data-label={t('flags.scope')}>{scopeText(r, t)}</td>
                     <td data-label={t('flags.value')}>
                       <button
                         type="button"
                         role="switch"
                         aria-checked={r.enabled}
-                        aria-label={`${r.key} ${scopeText(r)}: ${r.enabled ? 'ON' : 'OFF'}`}
+                        aria-label={`${r.key} ${scopeText(r, t)}: ${r.enabled ? 'ON' : 'OFF'}`}
                         className={`switch ${r.enabled ? 'switch-on' : ''}`}
                         disabled={!canConfigure}
                         title={canConfigure ? t('flags.toggleWithAReason') : t('flags.yourRoleDoesNot')}
@@ -338,7 +346,7 @@ export default function FlagsPage({ session }) {
       )}
 
       <ReasonDialog dialogRef={toggleDialog} title={target ? `Turn ${target.enabled ? 'OFF' : 'ON'} ${target.key}` : ''} onSubmit={submitToggle} error={formError} busy={saving} submitLabel={t('ui.confirmChange')}>
-        {target && <p>{t('flags.scope2')}{' '}<strong>{levelLabel[target.level]} - {scopeText(target)}</strong>{t('flags.thisIsWrittenTo')}</p>}
+        {target && <p>{t('flags.scope2')}{' '}<strong>{levelLabel[target.level]} - {scopeText(target, t)}</strong>{t('flags.thisIsWrittenTo')}</p>}
       </ReasonDialog>
 
       <ReasonDialog dialogRef={addDialog} title={t('flags.addAFlagOverride')} onSubmit={submitAdd} error={formError} busy={saving} submitLabel={t('ui.saveOverride')}>

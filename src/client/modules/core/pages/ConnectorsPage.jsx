@@ -60,7 +60,7 @@ export default function ConnectorsPage({ session }) {
     try {
       await disable.mutateAsync({ id: target.id, reason: String(f.get('reason')) });
       dialog.current?.close();
-      setNotice(`${target.code} is switched off. Switching it on again needs an approved request.`);
+      setNotice(tt('notice.disabledCode', { code: target.code }));
     } catch (err) {
       setError(errorInfo(err));
     }

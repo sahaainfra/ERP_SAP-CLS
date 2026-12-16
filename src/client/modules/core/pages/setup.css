@@ -43,6 +43,13 @@
 }
 
 @media (width < 600px) {
+  /* Keep focus from zooming the phone viewport, including in filter bars and dialogs. */
+  [data-setup-page] :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+    font-size: var(--erp-font-size-body-lg);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
   [data-setup-page] .ff-actionbar .actions { inline-size: 100%; gap: var(--erp-space-2); }
   [data-setup-page] .ff-actionbar { bottom: var(--sh-clearance, 0px); }
   [data-setup-page] form:has(.ff-actionbar) :is(input, select, textarea) {

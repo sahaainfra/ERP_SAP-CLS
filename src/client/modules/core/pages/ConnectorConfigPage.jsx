@@ -228,7 +228,7 @@ function ViewConnector({ id, session }) {
     }
     try {
       await change.mutateAsync({ id, changes, secrets, secretExpiry, reason: String(f.get('reason')) });
-      setNotice('Change requested. It takes effect when approved under Approvals; nothing changes before then.');
+      setNotice(tt('notice.connectorRequested'));
       // the requested values stay on screen while the change waits for approval; only the secret and the reason are cleared
       setCredentialRevision((revision) => revision + 1);
       formEl.elements.namedItem('reason').value = '';
@@ -308,7 +308,7 @@ function ViewConnector({ id, session }) {
           ) : !canConfigure && <p className="muted">{tt('connectorConfig.onlyTheItAdministrator')}</p>}
 
           <FormDialog dialogRef={dialog} title={tt('connectorConfig.switchOffCode', { code: c.code })} error={disableError} busy={disable.isPending} submitLabel={tt('connectors.switchOff')}
-            onSubmit={async (f) => { setDisableError(null); try { await disable.mutateAsync({ id, reason: String(f.get('reason')) }); dialog.current?.close(); setNotice('Switched off. Switching it on again needs an approved request.'); } catch (err) { setDisableError(errorInfo(err)); } }}>
+            onSubmit={async (f) => { setDisableError(null); try { await disable.mutateAsync({ id, reason: String(f.get('reason')) }); dialog.current?.close(); setNotice(tt('notice.disabled')); } catch (err) { setDisableError(errorInfo(err)); } }}>
             <p className="muted">{tt('connectorConfig.modulesThatUseIt')}</p>
           </FormDialog>
         </>
