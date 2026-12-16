@@ -1,3 +1,5 @@
+import './setup.css';
+import Truncate from '../../../platform/design/Truncate.jsx';
 import './SampleBillsPage.css';
 import { Fragment, useRef, useState } from 'react';
 import { useCalcTraces, useCreateBill, useRecalculateBill, useSampleBills, useSubmitBill, useUpdateBill } from '../api/index.js';
@@ -24,7 +26,7 @@ function TraceDialog({ dialogRef, bill, field, onClose }) {
             {traces.error.message}
             {traces.error.correlationId && <>{' '}{tt('sampleBills.correlationId')}{' '}<code>{traces.error.correlationId}</code>)</>}
           </p>
-          <button type="button" className="btn" onClick={() => traces.refetch()}>{tt('jobs.retry')}</button>
+          <button type="button" className="btn" onClick={() => traces.refetch()}><Truncate text={tt('jobs.retry')} /></button>
         </>
       )}
       {calc && trace && (
@@ -33,7 +35,7 @@ function TraceDialog({ dialogRef, bill, field, onClose }) {
           <TraceView trace={trace} />
         </>
       )}
-      <div className="actions"><button type="button" className="btn" onClick={() => dialogRef.current?.close()}>{tt('sampleBills.close')}</button></div>
+      <div className="actions"><button type="button" className="btn" onClick={() => dialogRef.current?.close()}><Truncate text={tt('sampleBills.close')} /></button></div>
     </dialog>
   );
 }
@@ -86,12 +88,12 @@ export default function SampleBillsPage() {
   };
 
   return (
-    <section className="sample-bills" aria-labelledby="page-title">
+    <section data-setup-page="" className="sample-bills" aria-labelledby="page-title">
       <nav aria-label={t('sampleBills.breadcrumb')} className="breadcrumb">{t('sampleBills.administrationReferenceSampleBills')}</nav>
-      <PageHeader id="page-title" title={t('sampleBills.sampleBills2')} actions={<><button type="button" className="btn btn-primary" onClick={() => openForm(null)}>{t('sampleBills.newSampleBill')}</button></>} subtitle={<>{t('sampleBills.quantityXRateGives')}<code>boq.line_amount</code>{t('sampleBills.gstIsSplitBy')}{' '}<code>tax.gst_split</code>{t('sampleBills.theAmountsAreNever')}</>} />
+      <PageHeader id="page-title" title={t('sampleBills.sampleBills2')} actions={<><button type="button" className="btn btn-primary" onClick={() => openForm(null)}><Truncate text={t('sampleBills.newSampleBill')} /></button></>} subtitle={<>{t('sampleBills.quantityXRateGives')}<code>boq.line_amount</code>{t('sampleBills.gstIsSplitBy')}{' '}<code>tax.gst_split</code>{t('sampleBills.theAmountsAreNever')}</>} />
       <p role="status" className="notice">{notice}</p>
-      <QueryState query={list} what="sample bills" permission="core.sample.use" />
-      {list.data && rows.length === 0 && <div className="state"><h2>{t('sampleBills.noSampleBillsYet')}</h2><p>{t('sampleBills.createOneToSee')}</p><button type="button" className="btn btn-primary" onClick={() => openForm(null)}>{t('sampleBills.newSampleBill')}</button></div>}
+      <QueryState query={list} what={t('ui.sampleBills')} permission="core.sample.use" />
+      {list.data && rows.length === 0 && <div className="state"><h2>{t('sampleBills.noSampleBillsYet')}</h2><p>{t('sampleBills.createOneToSee')}</p><button type="button" className="btn btn-primary" onClick={() => openForm(null)}><Truncate text={t('sampleBills.newSampleBill')} /></button></div>}
       {rows.length > 0 && (
         <>
           <div className="table-wrap" role="region" aria-label={t('sampleBills.sampleBills')} tabIndex={0}>
@@ -101,20 +103,20 @@ export default function SampleBillsPage() {
               <tbody>
                 {rows.map((b) => (
                   <tr key={b.id} data-testid={`bill-${b.id}`}>
-                    <td data-label="Bill">{b.title}</td>
-                    <td data-label="Qty" className="num">{b.quantity}</td><td data-label="Rate" className="num">{b.unitRate}</td><td data-label="GST %" className="num">{b.gstPercent}</td><td data-label="Supply">{b.supply === 'intra' ? t('sampleBills.withinState') : t('sampleBills.betweenStates')}</td>
+                    <td data-label={t('sampleBills.bill')}><Truncate text={b.title} lines={2} /></td>
+                    <td data-label={t('sampleBills.qty')} className="num">{b.quantity}</td><td data-label={t('sampleBills.rate')} className="num">{b.unitRate}</td><td data-label={t('sampleBills.gst')} className="num">{b.gstPercent}</td><td data-label={t('sampleBills.supply')}>{b.supply === 'intra' ? t('sampleBills.withinState') : t('sampleBills.betweenStates')}</td>
                     {FIELDS.map(([k, l]) => (
                       <td key={k} data-label={l} className="num">
                         <span data-testid={`bill-${b.id}-${k}`}>{formatINR(b[k], { symbol: false })}</span>
-                        <button type="button" className="link" aria-label={`Show calculation of ${l} for ${b.title}`} onClick={() => { setShown({ bill: b, field: k }); traceDialog.current?.showModal(); }}>{t('sampleBills.show')}</button>
+                        <button type="button" className="link" aria-label={`Show calculation of ${l} for ${b.title}`} onClick={() => { setShown({ bill: b, field: k }); traceDialog.current?.showModal(); }}><Truncate text={t('sampleBills.show')} /></button>
                       </td>
                     ))}
-                    <td data-label="Formulas" className="small">{Object.entries(b.formulaPins).map(([c, v]) => <div key={c}><code>{c}</code> v{v}</div>)}</td>
-                    <td data-label="Status"><span className={`chip ${b.status === 'DRAFT' ? 'chip-off' : 'chip-on'}`}>{b.status}</span></td>
+                    <td data-label={t('sampleBills.formulas')} className="small">{Object.entries(b.formulaPins).map(([c, v]) => <div key={c}><code>{c}</code> v{v}</div>)}</td>
+                    <td data-label={t('sampleBills.status')}><span className={`chip ${b.status === 'DRAFT' ? 'chip-off' : 'chip-on'}`}>{b.status}</span></td>
                     <td data-label={t('sampleDocuments.actions')}>
-                      {b.status === 'DRAFT' && <button type="button" className="link" onClick={() => openForm(b)} aria-label={`Edit ${b.title}`}>{t('sampleBills.edit')}</button>}
-                      <button type="button" className="link" disabled={recalc.isPending || submit.isPending} onClick={() => act(() => recalc.mutateAsync(b.id), t('sampleBills.recalculating'), (o) => (o.recalculation.usedPinnedVersions ? 'Calculated again with the versions this bill was calculated with: the amounts are unchanged.' : o.recalculation.changed ? 'Calculated again with the formula versions in force today: the amounts changed.' : 'Calculated again: nothing changed.'))} aria-label={`Recalculate ${b.title}`}>{t('sampleBills.recalculate')}</button>
-                      {b.status === 'DRAFT' && <button type="button" className="link" disabled={recalc.isPending || submit.isPending} onClick={() => act(() => submit.mutateAsync({ id: b.id, version: b.version }), t('sampleBills.submitting'), `${b.title} submitted. Its amounts and formula versions are now fixed.`)} aria-label={`Submit ${b.title}`}>{t('sampleBills.submit')}</button>}
+                      {b.status === 'DRAFT' && <button type="button" className="link" onClick={() => openForm(b)} aria-label={`Edit ${b.title}`}><Truncate text={t('sampleBills.edit')} /></button>}
+                      <button type="button" className="link" disabled={recalc.isPending || submit.isPending} onClick={() => act(() => recalc.mutateAsync(b.id), t('sampleBills.recalculating'), (o) => (o.recalculation.usedPinnedVersions ? 'Calculated again with the versions this bill was calculated with: the amounts are unchanged.' : o.recalculation.changed ? 'Calculated again with the formula versions in force today: the amounts changed.' : 'Calculated again: nothing changed.'))} aria-label={`Recalculate ${b.title}`}><Truncate text={t('sampleBills.recalculate')} /></button>
+                      {b.status === 'DRAFT' && <button type="button" className="link" disabled={recalc.isPending || submit.isPending} onClick={() => act(() => submit.mutateAsync({ id: b.id, version: b.version }), t('sampleBills.submitting'), `${b.title} submitted. Its amounts and formula versions are now fixed.`)} aria-label={`Submit ${b.title}`}><Truncate text={t('sampleBills.submit')} /></button>}
                     </td>
                   </tr>
                 ))}
@@ -127,11 +129,11 @@ export default function SampleBillsPage() {
 
       <TraceDialog dialogRef={traceDialog} bill={shown.bill} field={shown.field} onClose={() => setShown({ bill: null, field: null })} />
 
-      <FormDialog dialogRef={formDialog} title={editing ? `Edit ${editing.title}` : t('sampleBills.newSampleBill')} reason={false} error={error} busy={create.isPending || update.isPending} submitLabel="Save" onSubmit={save}>
+      <FormDialog dialogRef={formDialog} title={editing ? `Edit ${editing.title}` : t('sampleBills.newSampleBill')} reason={false} error={error} busy={create.isPending || update.isPending} submitLabel={t('ui.save')} onSubmit={save}>
         <Fragment key={editing ? `${editing.id}-${editing.version}` : 'new'}>
           <Field label={t('sampleBills.title')} name="title" error={error}><input name="title" required minLength={2} maxLength={120} defaultValue={editing?.title ?? ''} /></Field>
-          <Field label={t('sampleBills.quantity')} name="quantity" error={error} hint="up to 3 decimal places"><input name="quantity" required inputMode="decimal" defaultValue={editing?.quantity ?? ''} /></Field>
-          <Field label={t('sampleBills.rate')} name="unitRate" error={error} hint="up to 4 decimal places"><input name="unitRate" required inputMode="decimal" defaultValue={editing?.unitRate ?? ''} /></Field>
+          <Field label={t('sampleBills.quantity')} name="quantity" error={error} hint={t('ui.upTo3DecimalPlaces')}><input name="quantity" required inputMode="decimal" defaultValue={editing?.quantity ?? ''} /></Field>
+          <Field label={t('sampleBills.rate')} name="unitRate" error={error} hint={t('ui.upTo4DecimalPlaces')}><input name="unitRate" required inputMode="decimal" defaultValue={editing?.unitRate ?? ''} /></Field>
           <Field label={t('sampleBills.gst')} name="gstPercent" error={error}><input name="gstPercent" required inputMode="decimal" defaultValue={editing?.gstPercent ?? '18'} /></Field>
           <Field label={t('sampleBills.supply')} name="supply" error={error}>
             <select name="supply" defaultValue={editing?.supply ?? 'intra'}><option value="intra">{t('sampleBills.withinTheStateCgst')}</option><option value="inter">{t('sampleBills.betweenStatesIgst')}</option></select>

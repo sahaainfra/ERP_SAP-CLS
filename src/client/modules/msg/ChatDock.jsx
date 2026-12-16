@@ -1,3 +1,4 @@
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useLayout } from '../../platform/device/layout.js';
 import { ConversationView, chatWindows, useChatWindows } from '../../platform/messages/Chat.jsx';
@@ -70,7 +71,7 @@ export default function ChatDock({ session }) {
           {ringing.map((c) => (
             <div key={c.id} className="msg-ring-card">
               <strong>{c.startedBy.name}</strong>{' '}{tt('chatDock.isCallingYou')}{c.type === 'VIDEO' ? tt('chatDock.video') : tt('chatDock.voice')})
-              <div className="actions"><button type="button" className="btn btn-primary btn-large" onClick={() => answer(c)} data-testid="ring-answer">{tt('chatDock.answer')}</button><button type="button" className="btn btn-large" onClick={() => decline(c)} data-testid="ring-decline">{tt('chatDock.decline')}</button></div>
+              <div className="actions"><button type="button" className="btn btn-primary btn-large" onClick={() => answer(c)} data-testid="ring-answer"><Truncate text={tt('chatDock.answer')} /></button><button type="button" className="btn btn-large" onClick={() => decline(c)} data-testid="ring-decline"><Truncate text={tt('chatDock.decline')} /></button></div>
             </div>
           ))}
         </div>

@@ -1,3 +1,6 @@
+import CollectionTable from '../core/components/CollectionTable.jsx';
+import '../core/pages/setup.css';
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
@@ -8,6 +11,15 @@ import { Field, errorInfo, usePageTitle } from '../core/pages/ui.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { useT } from '../../platform/i18n/index.js';
 import './SafetyNumberPage.css';
+
+const dataRowsFields = [
+  { key: 'name', label: 'safetyNumber.device' },
+  { key: 'fingerprint', label: 'safetyNumber.fingerprint' },
+  { key: 'registeredAt', label: 'safetyNumber.setUp', type: 'date' },
+  { key: 'lastSeenAt', label: 'safetyNumber.lastUsed', type: 'date' },
+  { key: 'revokedAt', label: 'safetyNumber.status', type: 'boolean', value: row => !row.revokedAt },
+];
+
 
 // Safety Number Verification (part 05.03, section 7.2, FR-04): the 60 digits two people compare to be sure nobody sits between them, whether this device trusts the keys it has seen, a warning when they changed,
 // and the person's own devices (a lost one is revoked here, BR-02). The number changes when either person adds or revokes a device.
@@ -43,8 +55,8 @@ function Peer({ session, user, onDone }) {
       {error && <p className="field-error" role="alert" data-testid="safety-error">{error}</p>}
       {done && <p className="notice" role="status" data-testid="safety-done">{done}</p>}
       <div className="actions">
-        <button type="button" className="btn btn-primary" onClick={() => mark(true)} disabled={busy || (n.state === 'same' && n.stored?.verified)} aria-busy={busy} data-testid="safety-verify">{t('safetyNumber.markAsVerified')}</button>
-        {n.state === 'changed' && <button type="button" className="btn" onClick={() => mark(false)} disabled={busy} data-testid="safety-accept">{t('safetyNumber.acceptTheNewKeys')}</button>}
+        <button type="button" className="btn btn-primary" onClick={() => mark(true)} disabled={busy || (n.state === 'same' && n.stored?.verified)} aria-busy={busy} data-testid="safety-verify"><Truncate text={t('safetyNumber.markAsVerified')} /></button>
+        {n.state === 'changed' && <button type="button" className="btn" onClick={() => mark(false)} disabled={busy} data-testid="safety-accept"><Truncate text={t('safetyNumber.acceptTheNewKeys')} /></button>}
       </div>
     </section>
   );
@@ -66,11 +78,13 @@ function MyDevices({ session }) {
     <section aria-labelledby="my-devices" data-testid="my-devices">
       <h2 id="my-devices">{t('safetyNumber.yourDevices')}</h2>
       <p className="muted small">{t('safetyNumber.eachDeviceHasIts')}</p>
-      {!q.data.local && <p><button type="button" className="btn btn-primary" onClick={setup} disabled={busy} data-testid="device-setup">{t('safetyNumber.setUpSecureMessaging')}</button></p>}
+      {!q.data.local && <p><button type="button" className="btn btn-primary" onClick={setup} disabled={busy} data-testid="device-setup"><Truncate text={t('safetyNumber.setUpSecureMessaging')} /></button></p>}
       {error?.form && <p className="field-error" role="alert">{error.form}</p>}
       {q.data.rows.length === 0 ? <p className="muted">{t('safetyNumber.noDeviceIsSet')}</p> : (
-        <div className="table-wrap" tabIndex={0} role="region" aria-label={t('safetyNumber.yourDevices')}><table className="grid"><thead><tr><th>{t('safetyNumber.device')}</th><th>{t('safetyNumber.fingerprint')}</th><th>{t('safetyNumber.setUp')}</th><th>{t('safetyNumber.lastUsed')}</th><th>{t('safetyNumber.status')}</th><th><span className="sr-only">{t('safetyNumber.actions')}</span></th></tr></thead>
-          <tbody>{q.data.rows.map((d) => <tr key={d.id} data-testid="device-row"><th scope="row" data-label="Device">{d.name}{d.id === localId ? " " + t('safetyNumber.thisBrowser') : ''}</th><td data-label="Fingerprint"><code>{d.fingerprint.slice(0, 12)}…</code></td><td data-label="Set up">{formatDateTime(d.registeredAt)}</td><td data-label="Last used">{d.lastSeenAt ? formatDateTime(d.lastSeenAt) : '—'}</td><td data-label="Status">{d.revokedAt ? `Revoked ${formatDateTime(d.revokedAt)}` : t('safetyNumber.active')}</td><td>{!d.revokedAt && <button type="button" className="btn btn-small" onClick={() => revoke(d)} data-testid="device-revoke">{t('safetyNumber.revoke')}</button>}</td></tr>)}</tbody></table></div>
+        <CollectionTable t={t} title={t('safetyNumber.yourDevices')} rows={q.data.rows}
+          fields={dataRowsFields} actions={t('safetyNumber.actions')} className="grid">
+          {(d) => <tr key={d.id} data-testid="device-row"><th scope="row" data-label={t('safetyNumber.device')}>{d.name}{d.id === localId ? " " + t('safetyNumber.thisBrowser') : ''}</th><td data-label={t('safetyNumber.fingerprint')}><code>{d.fingerprint.slice(0, 12)}…</code></td><td data-label={t('safetyNumber.setUp')}>{formatDateTime(d.registeredAt)}</td><td data-label={t('safetyNumber.lastUsed')}>{d.lastSeenAt ? formatDateTime(d.lastSeenAt) : '—'}</td><td data-label={t('safetyNumber.status')}>{d.revokedAt ? `Revoked ${formatDateTime(d.revokedAt)}` : t('safetyNumber.active')}</td><td>{!d.revokedAt && <button type="button" className="btn btn-small" onClick={() => revoke(d)} data-testid="device-revoke"><Truncate text={t('safetyNumber.revoke')} /></button>}</td></tr>}
+        </CollectionTable>
       )}
     </section>
   );
@@ -91,7 +105,7 @@ export default function SafetyNumberPage({ session }) {
   }, [one, d.data, session.user]);
   const outside = d.error?.status === 403 || d.error?.status === 404;
   return (
-    <section aria-labelledby="sv-title" data-testid="safety-page">
+    <section data-setup-page="" aria-labelledby="sv-title" data-testid="safety-page">
       <PageHeader id="sv-title" title={t('safetyNumber.safetyNumberVerification')} />
       {!conv && !one && <p className="muted">{t('safetyNumber.openASecureConversation')}{' '}<strong>{t('safetyNumber.safetyNumber')}</strong>{' '}{t('safetyNumber.toCompareTheNumber')}</p>}
       {outside && <EmptyState title={t('safetyNumber.notInConversation')} message={t('safetyNumber.notInConversationMessage')} />}

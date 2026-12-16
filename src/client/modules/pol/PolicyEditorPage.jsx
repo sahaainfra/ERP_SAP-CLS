@@ -1,3 +1,8 @@
+import CollectionTable from '../core/components/CollectionTable.jsx';
+import '../core/pages/setup.css';
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
+import SectionNav from '../core/components/SectionNav.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
@@ -13,6 +18,14 @@ import RichText from './RichText.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { useT } from '../../platform/i18n/index.js';
 import './PolicyEditorPage.css';
+
+const dataRowsFields = [
+  { key: 'clauseRef', label: 'policyEditor.clause' },
+  { key: 'requirementText', label: 'policyEditor.requirement' },
+  { key: 'artifactLabel', label: 'policyEditor.becomes' },
+  { key: 'status', label: 'policyEditor.state', type: 'status' },
+];
+
 
 // Policy Editor with version compare (part 05.05, section 7.2): title, category, department, the text (rich), attachments, what changed, effective and review dates, who it applies to (with a live count of the people),
 // the knowledge check (questions and pass mark), the requirements tagged for controls, and the comparison with another version. Save as a draft (it is also saved every half minute while it changes), or send for approval.
@@ -63,10 +76,12 @@ function Requirements({ policy, version, canTag }) {
       <p className="muted small">{t('policyEditor.tagAClauseAs')}{' '}<strong>{t('policyEditor.makeADraft')}</strong>{' '}{t('policyEditor.createsItAsA')}</p>
       {error?.form && <div className="field-error" role="alert" data-testid="rq-error"><p>{error.form}</p>{Object.keys(error.fields ?? {}).length > 0 && <ul>{Object.entries(error.fields).map(([k, m]) => <li key={k}>{k}: {m}</li>)}</ul>}</div>}
       {(q.data?.rows ?? []).length > 0 && (
-        <div className="table-wrap" tabIndex={0} role="region" aria-label={t('policyEditor.taggedRequirements')}><table className="grid"><thead><tr><th>{t('policyEditor.clause')}</th><th>{t('policyEditor.requirement')}</th><th>{t('policyEditor.becomes')}</th><th>{t('policyEditor.state')}</th><th><span className="sr-only">{t('policyEditor.actions')}</span></th></tr></thead>
-          <tbody>{q.data.rows.map((r) => <tr key={r.id} data-testid="rq-row"><th scope="row" data-label="Clause">{r.clauseRef}</th><td data-label="Requirement">{r.requirementText}</td><td data-label="Becomes">{t('policyEditor.part', { artifactLabel: r.artifactLabel ?? '' })}{' '}{r.engine?.part})</td>
-            <td data-label="State">{r.status === 'DRAFTED' ? <><StatusBadge status={r.artifact?.state === 'ACTIVE' ? 'COMPLETED' : 'IN_REVIEW'} label={r.artifact?.stateLabel ?? t('policyEditor.draft')} /> <a href={r.artifact?.route ?? '#'} onClick={(e) => { e.preventDefault(); if (r.artifact?.route) navigateTo(r.artifact.route); }} data-testid="rq-open">{r.artifact?.label}</a></> : r.status === 'DISMISSED' ? t('policyEditor.dismissed') : t('policyEditor.tagged')}</td>
-            <td>{r.status === 'TAGGED' && canTag && <><button type="button" className="btn btn-small btn-primary" disabled={!approved} title={approved ? '' : t('policyEditor.availableAfterThePolicy')} onClick={() => convert(r)} aria-busy={busy === `convert-${r.id}`} data-testid="rq-convert">{busy === `convert-${r.id}` ? t('policyEditor.making') : t('policyEditor.makeADraft')}</button> <button type="button" className="btn btn-small" disabled={Boolean(busy)} aria-busy={busy === `remove-${r.id}`} aria-label={t('policyEditor.removeClause', { clause: r.clauseRef })} onClick={() => remove(r)} data-testid="rq-remove">{t('policyEditor.remove')}</button></>}</td></tr>)}</tbody></table></div>
+        <CollectionTable t={t} title={t('policyEditor.taggedRequirements')} rows={q.data.rows}
+          fields={dataRowsFields} actions={t('policyEditor.actions')} className="grid">
+          {(r) => <tr key={r.id} data-testid="rq-row"><th scope="row" data-label={t('policyEditor.clause')}>{r.clauseRef}</th><td data-label={t('policyEditor.requirement')}><Truncate text={r.requirementText} lines={2} /></td><td data-label={t('policyEditor.becomes')}>{t('policyEditor.part', { artifactLabel: r.artifactLabel ?? '' })}{' '}{r.engine?.part})</td>
+              <td data-label={t('policyEditor.state')}>{r.status === 'DRAFTED' ? <><StatusBadge status={r.artifact?.state === 'ACTIVE' ? 'COMPLETED' : 'IN_REVIEW'} label={r.artifact?.stateLabel ?? t('policyEditor.draft')} /> <a href={r.artifact?.route ?? '#'} onClick={(e) => { e.preventDefault(); if (r.artifact?.route) navigateTo(r.artifact.route); }} data-testid="rq-open">{r.artifact?.label}</a></> : r.status === 'DISMISSED' ? t('policyEditor.dismissed') : t('policyEditor.tagged')}</td>
+              <td>{r.status === 'TAGGED' && canTag && <><button type="button" className="btn btn-small btn-primary" disabled={!approved} title={approved ? '' : t('policyEditor.availableAfterThePolicy')} onClick={() => convert(r)} aria-busy={busy === `convert-${r.id}`} data-testid="rq-convert">{busy === `convert-${r.id}` ? t('policyEditor.making') : t('policyEditor.makeADraft')}</button> <button type="button" className="btn btn-small" disabled={Boolean(busy)} aria-busy={busy === `remove-${r.id}`} aria-label={t('policyEditor.removeClause', { clause: r.clauseRef })} onClick={() => remove(r)} data-testid="rq-remove"><Truncate text={t('policyEditor.remove')} /></button></>}</td></tr>}
+        </CollectionTable>
       )}
       {canTag && (
         <form className="card form-grid" onSubmit={add} noValidate aria-label={t('policyEditor.tagARequirement')} data-testid="rq-form">
@@ -99,7 +114,7 @@ function Requirements({ policy, version, canTag }) {
             <Field label={t('policyEditor.tellTheRole')} name="notifyRole" error={error}><input value={f.config.notifyRole} onChange={(e) => setC({ notifyRole: e.target.value.toUpperCase() })} /></Field>
             <Field label={t('policyEditor.message')} name="messageTemplate" error={error}><input value={f.config.message} onChange={(e) => setC({ message: e.target.value })} /></Field>
           </>}
-          <div className="actions"><button type="submit" className="btn btn-primary" disabled={Boolean(busy) || !f.clauseRef.trim() || f.requirementText.trim().length < 5} aria-busy={busy === 'add'} data-testid="rq-add">{busy === 'add' ? t('policyEditor.tagging') : t('policyEditor.tagTheRequirement')}</button></div>
+          <ActionBar><button type="submit" className="btn btn-primary" disabled={Boolean(busy) || !f.clauseRef.trim() || f.requirementText.trim().length < 5} aria-busy={busy === 'add'} data-testid="rq-add">{busy === 'add' ? t('policyEditor.tagging') : t('policyEditor.tagTheRequirement')}</button></ActionBar>
         </form>
       )}
       <p className="muted small">{t('policyEditor.policyVersion', { policyNo: policy.policyNo ?? '', version: version.version ?? '' })}.</p>
@@ -238,10 +253,10 @@ export default function PolicyEditorPage({ session }) {
   if (id && q.isError && !q.data) return <ErrorState error={q.error} onRetry={q.refetch} />;
   if (!f && id && !working) {
     return (
-      <section aria-labelledby="pe-title" data-testid="policy-editor"><PageHeader id="pe-title" title={tt('policyEditor.policyEditor')} />
+      <section data-setup-page="" aria-labelledby="pe-title" data-testid="policy-editor"><PageHeader id="pe-title" title={tt('policyEditor.policyEditor')} />
         <p className="notice" role="status" data-testid="pe-nodraft">{tt('policyEditor.hasNoDraftTo', { policyNo: q.data.policyNo ?? '' })}{' '}{q.data.can.revise ? tt('policyEditor.startANewVersion2') : tt('policyEditor.aPublishedPolicyIs')}</p>
         {error?.form && <p className="field-error" role="alert" data-testid="pe-error">{error.form}</p>}
-        <div className="actions">{q.data.can.revise && <button type="button" className="btn btn-primary" onClick={revise} disabled={Boolean(busy)} aria-busy={busy === 'revise'} data-testid="pe-revise">{busy === 'revise' ? tt('policyEditor.starting') : tt('policyEditor.startANewVersion')}</button>}<button type="button" className="btn" onClick={() => navigateTo(`/collab/policies?id=${id}`)}>{tt('policyEditor.backToThePolicy')}</button></div>
+        <div className="actions">{q.data.can.revise && <button type="button" className="btn btn-primary" onClick={revise} disabled={Boolean(busy)} aria-busy={busy === 'revise'} data-testid="pe-revise">{busy === 'revise' ? tt('policyEditor.starting') : tt('policyEditor.startANewVersion')}</button>}<button type="button" className="btn" onClick={() => navigateTo(`/collab/policies?id=${id}`)}><Truncate text={tt('policyEditor.backToThePolicy')} /></button></div>
         {q.data.current && <Requirements policy={q.data} version={q.data.current} canTag={q.data.can.tag} />}
       </section>
     );
@@ -257,7 +272,7 @@ export default function PolicyEditorPage({ session }) {
   const tabs = [['content', tt('policyEditor.tabContent')], ['requirements', tt('policyEditor.tabRequirements')], ['compare', tt('policyEditor.tabCompare')]];
   const onTabKey = (e) => { const i = TABS.indexOf(tab); const n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null; if (n === null || !id) return; e.preventDefault(); const next = TABS[(n + TABS.length) % TABS.length]; setTab(next); document.getElementById(`pe-tab-${next}`)?.focus(); };
   return (
-    <section aria-labelledby="pe-title" data-testid="policy-editor">
+    <section data-setup-page="" aria-labelledby="pe-title" data-testid="policy-editor">
       <PageHeader id="pe-title" title={<>{tt('policyEditor.policyEditor')}{q.data ? ` · ${q.data.policyNo}` : ''}</>} actions={<>{working && <StatusBadge status={STATUS[working.status][0]} label={`Version ${working.version}: ${STATUS[working.status][1]}`} />}</>} />
       <div className="pe-tabs" role="tablist" aria-label={tt('policyEditor.partsOfThePolicy')} onKeyDown={onTabKey}>
         {tabs.map(([k, l]) => <button key={k} id={`pe-tab-${k}`} type="button" role="tab" aria-selected={tab === k} aria-controls={`pe-panel-${k}`} tabIndex={tab === k ? 0 : -1} className={`lr-chip${tab === k ? ' is-on' : ''}`} onClick={() => setTab(k)} data-testid={`pe-tab-${k}`} disabled={k !== 'content' && !id}>{l}</button>)}
@@ -266,12 +281,13 @@ export default function PolicyEditorPage({ session }) {
       {conflict && (
         <div className="notice pe-conflict" role="alert" data-testid="pe-conflict">
           <p>{tt('policyEditor.conflict')}</p>
-          <div className="actions"><button type="button" className="btn btn-primary" onClick={reload} disabled={busy === 'reload'} aria-busy={busy === 'reload'} data-testid="pe-reload">{tt('policyEditor.reloadTheirs')}</button></div>
+          <div className="actions"><button type="button" className="btn btn-primary" onClick={reload} disabled={busy === 'reload'} aria-busy={busy === 'reload'} data-testid="pe-reload"><Truncate text={tt('policyEditor.reloadTheirs')} /></button></div>
         </div>
       )}
       <div role="tabpanel" id={`pe-panel-${tab}`} aria-labelledby={`pe-tab-${tab}`}>
       {tab === 'content' && (
         <form className="card form-grid" onSubmit={onSave} noValidate aria-label={tt('policyEditor.policy')} data-testid="pe-form">
+          <SectionNav />
           {!conflict && <ErrorSummary formError={error?.form ? { form: error.form, correlationId: error.correlationId } : null} errors={fields} labelOf={labelOf} />}
           <fieldset disabled={!editable}><legend>{tt('policyEditor.thePolicy')}</legend>
             <Field label={tt('policyEditor.title')} name="title" error={err}><input id="f-title" value={f.title} maxLength={160} onChange={(e) => set({ title: e.target.value })} data-testid="pe-title-input" /></Field>
@@ -304,21 +320,21 @@ export default function PolicyEditorPage({ session }) {
             {f.quiz.map((qz, i) => (
               <div key={i} className="card" data-field={`f-quiz-${i}`} data-testid="pe-quiz-item"><Field label={`Question ${i + 1}`} name={`quiz.${i}`} error={err}><input id={`f-quiz-${i}`} value={qz.q} maxLength={300} onChange={(e) => set({ quiz: f.quiz.map((x, k) => (k === i ? { ...x, q: e.target.value } : x)) })} data-testid={`pe-q-${i}`} /></Field>
                 {qz.options.map((o, k) => <div key={k} className="field field-inline pe-option"><input aria-label={`Option ${k + 1} of question ${i + 1}`} value={o} maxLength={160} onChange={(e) => set({ quiz: f.quiz.map((x, j) => (j === i ? { ...x, options: x.options.map((y, m) => (m === k ? e.target.value : y)) } : x)) })} data-testid={`pe-q-${i}-o-${k}`} /><label className="pe-check"><input type="radio" name={`pe-correct-${i}`} checked={qz.correct === k} onChange={() => set({ quiz: f.quiz.map((x, j) => (j === i ? { ...x, correct: k } : x)) })} data-testid={`pe-q-${i}-c-${k}`} /><span>{tt('policyEditor.rightAnswer')}<span className="sr-only">{` (option ${k + 1})`}</span></span></label></div>)}
-                <div className="actions">{qz.options.length < 5 && <button type="button" className="btn btn-small" onClick={() => set({ quiz: f.quiz.map((x, j) => (j === i ? { ...x, options: [...x.options, ''] } : x)) })}>{tt('policyEditor.addAnOption')}</button>}<button type="button" className="btn btn-small" aria-label={tt('policyEditor.removeQuestionN', { n: i + 1 })} onClick={() => set({ quiz: f.quiz.filter((_, k) => k !== i).map((x) => x) })}>{tt('policyEditor.removeTheQuestion')}</button></div></div>
+                <div className="actions">{qz.options.length < 5 && <button type="button" className="btn btn-small" onClick={() => set({ quiz: f.quiz.map((x, j) => (j === i ? { ...x, options: [...x.options, ''] } : x)) })}><Truncate text={tt('policyEditor.addAnOption')} /></button>}<button type="button" className="btn btn-small" aria-label={tt('policyEditor.removeQuestionN', { n: i + 1 })} onClick={() => set({ quiz: f.quiz.filter((_, k) => k !== i).map((x) => x) })}><Truncate text={tt('policyEditor.removeTheQuestion')} /></button></div></div>
             ))}
-            {f.quiz.length < 20 && <button type="button" className="btn" onClick={() => set({ quiz: [...f.quiz, { q: '', options: ['', ''], correct: 0 }] })} data-testid="pe-add-q">{tt('policyEditor.addAQuestion')}</button>}
+            {f.quiz.length < 20 && <button type="button" className="btn" onClick={() => set({ quiz: [...f.quiz, { q: '', options: ['', ''], correct: 0 }] })} data-testid="pe-add-q"><Truncate text={tt('policyEditor.addAQuestion')} /></button>}
           </fieldset>
           {confirming && editable && (
             <div role="group" aria-labelledby="pe-confirm-title" className="notice pe-confirm" data-testid="pe-submit-panel">
               <h2 id="pe-confirm-title" tabIndex={-1} ref={confirmRef}>{tt('policyEditor.confirmTitle')}</h2>
               <p>{tt('policyEditor.confirmText', { n: preview?.recipients ?? '—' })}</p>
-              <div className="actions"><button type="button" className="btn btn-primary" onClick={submit} disabled={Boolean(busy)} aria-busy={busy === 'submit'} data-testid="pe-submit-confirm">{busy === 'submit' ? tt('policyEditor.sending') : tt('policyEditor.sendForApproval')}</button><button type="button" className="btn" onClick={() => setConfirming(false)} data-testid="pe-submit-keep">{tt('policyEditor.keepEditing')}</button></div>
+              <div className="actions"><button type="button" className="btn btn-primary" onClick={submit} disabled={Boolean(busy)} aria-busy={busy === 'submit'} data-testid="pe-submit-confirm">{busy === 'submit' ? tt('policyEditor.sending') : tt('policyEditor.sendForApproval')}</button><button type="button" className="btn" onClick={() => setConfirming(false)} data-testid="pe-submit-keep"><Truncate text={tt('policyEditor.keepEditing')} /></button></div>
             </div>
           )}
-          <div className="actions pe-actions">
-            {editable && <><button type="submit" className="btn" disabled={Boolean(busy) || conflict} aria-busy={busy === 'save'} data-testid="pe-save">{busy === 'save' ? tt('policyEditor.saving') : tt('policyEditor.saveAsADraft')}</button><button type="button" className="btn btn-primary btn-large" disabled={Boolean(busy) || conflict || confirming} onClick={askSubmit} data-testid="pe-submit">{tt('policyEditor.sendForApproval')}</button></>}
-            <button type="button" className="btn" onClick={() => navigateTo(id ? `/collab/policies?id=${id}` : '/collab/policies')} data-testid="pe-cancel">{tt('policyEditor.cancel')}</button>
-          </div>
+          <ActionBar><div className="actions pe-actions">
+            {editable && <><button type="submit" className="btn" disabled={Boolean(busy) || conflict} aria-busy={busy === 'save'} data-testid="pe-save">{busy === 'save' ? tt('policyEditor.saving') : tt('policyEditor.saveAsADraft')}</button><button type="button" className="btn btn-primary btn-large" disabled={Boolean(busy) || conflict || confirming} onClick={askSubmit} data-testid="pe-submit"><Truncate text={tt('policyEditor.sendForApproval')} /></button></>}
+            <button type="button" className="btn" onClick={() => navigateTo(id ? `/collab/policies?id=${id}` : '/collab/policies')} data-testid="pe-cancel"><Truncate text={tt('policyEditor.cancel')} /></button>
+          </div></ActionBar>
           {editable && id && <p className="muted small" role="status" data-testid="pe-saved-at">{autoFailed ? tt('policyEditor.autosaveFailed') : dirty ? tt('policyEditor.unsaved') : savedAt ? tt('policyEditor.savedAt', { at: savedAt }) : tt('policyEditor.autosaveNote')}</p>}
           {!editable && id && <p className="muted small" role="status" data-testid="pe-readonly">{working ? `This version is ${STATUS[working.status][1].toLowerCase()} and cannot be edited.` : tt('policyEditor.aPublishedPolicyIs')}{!q.data?.can.edit && working?.status === 'DRAFT' ? ` ${tt('policyEditor.notYours')}` : ''}</p>}
         </form>

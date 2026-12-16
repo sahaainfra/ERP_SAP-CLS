@@ -1,3 +1,8 @@
+import CollectionTable from '../components/CollectionTable.jsx';
+import './setup.css';
+import Truncate from '../../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../../platform/forms/layout.jsx';
+import SectionNav from '../components/SectionNav.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useChangeConnector, useConnector, useConnectorCatalog, useCreateConnector, useDisableConnector, useSampleConnector, useTestConnector } from '../api/index.js';
 import { formatDateTime } from '../../../platform/format.js';
@@ -7,6 +12,13 @@ import { KpiRow } from '../../../platform/design/Kpi.jsx';
 import { useT } from '../../../platform/i18n/index.js';
 
 import './connector-config.css';
+
+const cSecretsFields = [
+  { key: 'key', label: 'connectorConfig.credential' },
+  { key: 'expired', label: 'connectorConfig.state', type: 'boolean' },
+  { key: 'rotatedAt', label: 'connectorConfig.lastRotated', type: 'date' },
+  { key: 'expiresAt', label: 'connectorConfig.expires', type: 'date' },
+];
 
 const LIMITS = [
   ['timeoutMs', 'Timeout (ms)', 100, 120000, 10000],
@@ -116,12 +128,13 @@ function CreateConnector() {
   };
 
   return (
-    <section className="connector-config" aria-labelledby="page-title">
+    <section data-setup-page="" className="connector-config" aria-labelledby="page-title">
       <nav aria-label={tt('connectorConfig.breadcrumb')} className="breadcrumb">{tt('connectorConfig.administrationIntegrationsNewConnector')}</nav>
       <PageHeader id="page-title" title={tt('connectorConfig.newConnector2')} subtitle={<>{tt('connectorConfig.theConnectorIsCreated')}{typeInfo?.needsCfo ? tt('connectorConfig.andThenTheCfo') : ''}. <Link to="/admin/integrations">{tt('connectorConfig.cancel')}</Link></>} />
-      <QueryState query={catalog} what="the connector catalogue" permission="core.connectors.view" />
+      <QueryState query={catalog} what={tt('ui.theConnectorCatalogue')} permission="core.connectors.view" />
       {typeInfo && provider && (
         <form onSubmit={submit} className="form-grid" aria-label={tt('connectorConfig.newConnector2')} aria-busy={create.isPending}>
+          <SectionNav />
           <fieldset className="connector-draft" disabled={create.isPending}>
             <fieldset>
               <legend>{tt('connectorConfig.connector')}</legend>
@@ -139,7 +152,7 @@ function CreateConnector() {
               </div>
               <p className="muted small">{provider.description}</p>
               <div className="row">
-                <Field label={tt('connectorConfig.code')} name="code" error={error} hint="Lower-case, for example mail.main. Other parts refer to the connector by this code."><input name="code" required minLength={3} maxLength={41} pattern="[a-z][a-z0-9_.\-]{2,40}" /></Field>
+                <Field label={tt('connectorConfig.code')} name="code" error={error} hint={tt('ui.lowerCaseForExampleMailMain')}><input name="code" required minLength={3} maxLength={41} pattern="[a-z][a-z0-9_.\-]{2,40}" /></Field>
                 <Field label={tt('connectorConfig.name')} name="name" error={error}><input name="name" required minLength={2} maxLength={100} /></Field>
                 <Field label={tt('connectorConfig.environment')} name="environment" error={error}>
                   <select name="environment" defaultValue="development"><option value="development">{tt('connectorConfig.development')}</option><option value="staging">{tt('connectorConfig.staging')}</option><option value="production">{tt('connectorConfig.production')}</option></select>
@@ -150,10 +163,10 @@ function CreateConnector() {
             <label className="check"><input name="enabled" type="checkbox" />{' '}{tt('connectorConfig.switchItOnAs')}</label>
             <Field label={tt('connectorConfig.reasonRequiredMin5')} name="reason" error={error}><textarea name="reason" rows="2" required minLength={5} maxLength={500} /></Field>
             <ErrorSummary error={error} />
-            <div className="actions">
-              <button type="button" className="btn" onClick={() => navigateTo('/admin/integrations')}>{tt('connectorConfig.cancel')}</button>
+            <ActionBar>
+              <button type="button" className="btn" onClick={() => navigateTo('/admin/integrations')}><Truncate text={tt('connectorConfig.cancel')} /></button>
               <button type="submit" className="btn btn-primary" disabled={create.isPending}>{create.isPending ? tt('connectorConfig.sending') : tt('connectorConfig.requestConnector')}</button>
-            </div>
+            </ActionBar>
           </fieldset>
         </form>
       )}
@@ -225,11 +238,11 @@ function ViewConnector({ id, session }) {
   };
 
   return (
-    <section className="connector-config" aria-labelledby="page-title">
+    <section data-setup-page="" className="connector-config" aria-labelledby="page-title">
       <nav aria-label={tt('connectorConfig.breadcrumb')} className="breadcrumb">{tt('connectorConfig.administrationIntegrationsConnector')}</nav>
       <PageHeader id="page-title" title={c ? c.code : tt('connectorConfig.connector')} subtitle={<><Link to="/admin/integrations">{tt('connectorConfig.backToConnectors')}</Link> &middot; <Link to="/admin/integrations/log">{tt('connectorConfig.integrationLog')}</Link></>} />
       <p role="status" className="notice" data-testid="config-notice">{test.isPending ? tt('connectorConfig.testing') : sample.isPending ? tt('connectorConfig.sending') : notice}</p>
-      <QueryState query={connector} what="the connector" permission="core.connectors.view" />
+      <QueryState query={connector} what={tt('ui.theConnector')} permission="core.connectors.view" />
       {c && (
         <>
           <KpiRow role="group" aria-label={tt('connectorConfig.connectorState')}>
@@ -239,30 +252,24 @@ function ViewConnector({ id, session }) {
             <div className="tile tile-neutral"><span className="tile-value">{c.callsLastMinute} / {c.rateLimitPerMinute}</span><span className="tile-label">{tt('connectorConfig.callsInTheLast')}</span></div>
           </KpiRow>
           <div className="actions">
-            <button type="button" className="btn" disabled={!canConfigure || c.status === 'PENDING' || test.isPending} onClick={() => run('Test', async () => { const o = await test.mutateAsync(id); return `Test connection: ${o.status === 'ok' ? 'works' : 'failed'} - ${o.message} (${o.durationMs} ms)`; })}>{tt('connectorConfig.testConnection')}</button>
-            {c.providerInfo?.canSample && <button type="button" className="btn" disabled={!canConfigure || c.status !== 'ENABLED' || sample.isPending} onClick={() => run('Sample', async () => { const o = await sample.mutateAsync(id); return `Sample message sent through the connector (${o.durationMs} ms, ${o.attempts} attempt). See the integration log.`; })}>{tt('connectorConfig.sendSampleMessage')}</button>}
-            <button type="button" className="btn" disabled={!canConfigure || c.status !== 'ENABLED'} onClick={() => { setDisableError(null); dialog.current?.showModal(); }}>{tt('connectorConfig.switchOffNow')}</button>
+            <button type="button" className="btn" disabled={!canConfigure || c.status === 'PENDING' || test.isPending} onClick={() => run('Test', async () => { const o = await test.mutateAsync(id); return `Test connection: ${o.status === 'ok' ? 'works' : 'failed'} - ${o.message} (${o.durationMs} ms)`; })}><Truncate text={tt('connectorConfig.testConnection')} /></button>
+            {c.providerInfo?.canSample && <button type="button" className="btn" disabled={!canConfigure || c.status !== 'ENABLED' || sample.isPending} onClick={() => run('Sample', async () => { const o = await sample.mutateAsync(id); return `Sample message sent through the connector (${o.durationMs} ms, ${o.attempts} attempt). See the integration log.`; })}><Truncate text={tt('connectorConfig.sendSampleMessage')} /></button>}
+            <button type="button" className="btn" disabled={!canConfigure || c.status !== 'ENABLED'} onClick={() => { setDisableError(null); dialog.current?.showModal(); }}><Truncate text={tt('connectorConfig.switchOffNow')} /></button>
           </div>
           {c.openRequest && <p className="state state-warn" role="status">{tt('connectorConfig.aChangeRequestFor')}{' '}<Link to="/admin/approvals">{tt('connectorConfig.openApprovals')}</Link>{c.pendingSecrets.length ? ` (new credential: ${c.pendingSecrets.join(', ')})` : ''}</p>}
 
           <h2>{tt('connectorConfig.credentials')}</h2>
-          <div className="table-wrap">
-            <table>
-              <caption className="sr-only">{tt('connectorConfig.credentialsOfThisConnector')}</caption>
-              <thead><tr><th>{tt('connectorConfig.credential')}</th><th>{tt('connectorConfig.state')}</th><th>{tt('connectorConfig.lastRotated')}</th><th>{tt('connectorConfig.expires')}</th></tr></thead>
-              <tbody>
-                {c.secrets.length === 0 && <tr><td colSpan="4">{tt('connectorConfig.noCredentialIsSet')}</td></tr>}
-                {c.secrets.map((s) => (
-                  <tr key={s.key} data-testid={`secret-${s.key}`}>
-                    <td data-label="Credential"><code>{s.key}</code></td>
-                    <td data-label="State"><span className={`chip ${s.expired ? 'chip-fail' : 'chip-pass'}`}>{s.expired ? tt('connectorConfig.expired') : tt('connectorConfig.setHidden')}</span></td>
-                    <td data-label="Last rotated">{s.rotatedAt ? formatDateTime(s.rotatedAt) : '-'}</td>
-                    <td data-label="Expires">{s.expiresAt ? formatDateTime(s.expiresAt) : tt('connectorConfig.noExpiry')}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          {c.secrets.length === 0 ? <p>{tt('connectorConfig.noCredentialIsSet')}</p> : <CollectionTable t={tt} title={tt('connectorConfig.credentialsOfThisConnector')} rows={c.secrets}
+            fields={cSecretsFields}>
+            {(s) => (
+                <tr key={s.key} data-testid={`secret-${s.key}`}>
+                  <td data-label={tt('connectorConfig.credential')}><code>{s.key}</code></td>
+                  <td data-label={tt('connectorConfig.state')}><span className={`chip ${s.expired ? 'chip-fail' : 'chip-pass'}`}>{s.expired ? tt('connectorConfig.expired') : tt('connectorConfig.setHidden')}</span></td>
+                  <td data-label={tt('connectorConfig.lastRotated')}>{s.rotatedAt ? formatDateTime(s.rotatedAt) : '-'}</td>
+                  <td data-label={tt('connectorConfig.expires')}>{s.expiresAt ? formatDateTime(s.expiresAt) : tt('connectorConfig.noExpiry')}</td>
+                </tr>
+              )}
+          </CollectionTable>}
           <p className="muted small">{tt('connectorConfig.valuesAreEncryptedAt')}</p>
 
           <details className="card">
@@ -272,9 +279,10 @@ function ViewConnector({ id, session }) {
 
           <h2>{tt('connectorConfig.askForAChange')}</h2>
           <p className="muted small">{c.needsCfo ? tt('connectorConfig.needsTheSystemAdministrator') : tt('connectorConfig.needsTheSystemAdministrator2')}{' '}{tt('connectorConfig.provider')}{' '}{c.providerInfo?.label ?? c.provider}{tt('connectorConfig.environmentCreatedBy', { environment: c.environment ?? '', createdBy: c.createdBy ?? '' })}.</p>
-          {canConfigure && <QueryState query={catalog} what="the connector catalogue" permission="core.connectors.view" />}
+          {canConfigure && <QueryState query={catalog} what={tt('ui.theConnectorCatalogue')} permission="core.connectors.view" />}
           {canConfigure && provider ? (
             <form onSubmit={submitChange} className="form-grid" aria-label={tt('connectorConfig.changeConnector')} aria-busy={change.isPending}>
+              <SectionNav />
               <fieldset className="connector-draft" disabled={change.isPending}>
                 <fieldset>
                   <legend>{tt('connectorConfig.connector')}</legend>
@@ -294,12 +302,12 @@ function ViewConnector({ id, session }) {
                 <label className="check"><input name="enabled" type="checkbox" defaultChecked={c.status === 'ENABLED'} />{' '}{tt('connectorConfig.switchedOn')}</label>
                 <Field label={tt('connectorConfig.reasonRequiredMin5')} name="reason" error={error}><textarea name="reason" rows="2" required minLength={5} maxLength={500} /></Field>
                 <ErrorSummary error={error} />
-                <div className="actions"><button type="submit" className="btn btn-primary" disabled={change.isPending || Boolean(c.openRequest)}>{change.isPending ? tt('connectorConfig.sending') : tt('connectorConfig.requestChange')}</button></div>
+                <ActionBar><button type="submit" className="btn btn-primary" disabled={change.isPending || Boolean(c.openRequest)}>{change.isPending ? tt('connectorConfig.sending') : tt('connectorConfig.requestChange')}</button></ActionBar>
               </fieldset>
             </form>
           ) : !canConfigure && <p className="muted">{tt('connectorConfig.onlyTheItAdministrator')}</p>}
 
-          <FormDialog dialogRef={dialog} title={`Switch off ${c.code}`} error={disableError} busy={disable.isPending} submitLabel="Switch off"
+          <FormDialog dialogRef={dialog} title={`Switch off ${c.code}`} error={disableError} busy={disable.isPending} submitLabel={tt('connectors.switchOff')}
             onSubmit={async (f) => { setDisableError(null); try { await disable.mutateAsync({ id, reason: String(f.get('reason')) }); dialog.current?.close(); setNotice('Switched off. Switching it on again needs an approved request.'); } catch (err) { setDisableError(errorInfo(err)); } }}>
             <p className="muted">{tt('connectorConfig.modulesThatUseIt')}</p>
           </FormDialog>
@@ -315,11 +323,11 @@ export default function ConnectorConfigPage({ session }) {
   const id = params.get('id');
   if (params.get('new') === '1') {
     return can(session, 'core.connectors.configure') ? <CreateConnector /> : (
-      <section className="connector-config" aria-labelledby="page-title"><PageHeader id="page-title" title={t('connectorConfig.newConnector2')} /><div className="state" role="alert"><h2>{t('connectorConfig.youDoNotHave')}</h2><p>{t('connectorConfig.thisNeedsTheCore')}{' '}<Link to="/admin/integrations">{t('connectorConfig.backToConnectors')}</Link></p></div></section>
+      <section data-setup-page="" className="connector-config" aria-labelledby="page-title"><PageHeader id="page-title" title={t('connectorConfig.newConnector2')} /><div className="state" role="alert"><h2>{t('connectorConfig.youDoNotHave')}</h2><p>{t('connectorConfig.thisNeedsTheCore')}{' '}<Link to="/admin/integrations">{t('connectorConfig.backToConnectors')}</Link></p></div></section>
     );
   }
   if (!id) {
-    return <section className="connector-config" aria-labelledby="page-title"><PageHeader id="page-title" title={t('connectorConfig.connector')} /><div className="state"><h2>{t('connectorConfig.noConnectorChosen')}</h2><p><Link to="/admin/integrations">{t('connectorConfig.chooseOneFromThe')}</Link>.</p></div></section>;
+    return <section data-setup-page="" className="connector-config" aria-labelledby="page-title"><PageHeader id="page-title" title={t('connectorConfig.connector')} /><div className="state"><h2>{t('connectorConfig.noConnectorChosen')}</h2><p><Link to="/admin/integrations">{t('connectorConfig.chooseOneFromThe')}</Link>.</p></div></section>;
   }
   return <ViewConnector key={`${session.companyId}-${id}`} id={id} session={session} />;
 }

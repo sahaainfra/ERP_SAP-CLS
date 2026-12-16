@@ -1,3 +1,6 @@
+import CollectionTable from '../core/components/CollectionTable.jsx';
+import '../core/pages/setup.css';
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
@@ -8,6 +11,15 @@ import { can, errorInfo, navigateTo, usePageTitle } from '../core/pages/ui.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { useT } from '../../platform/i18n/index.js';
 import './AnnouncementsPage.css';
+
+const aRecipientsFields = [
+  { key: 'name', label: 'announcements.person' },
+  { key: 'readAt', label: 'announcements.readIst', type: 'date' },
+  { key: 'confirmedAt', label: 'announcements.confirmedIst', type: 'date' },
+  { key: 'score', label: 'announcements.quiz', type: 'number' },
+];
+const noQuizFields = aRecipientsFields.slice(0, 3);
+
 
 // Announcements (part 05.04, FR-04): what was announced to the person (read when opened, confirmed with an optional quiz) and what they announced (recipients, read and confirmed percentages, who has not read it).
 // Which announcements (for me, sent by me, all), the status, the page and the open announcement live in the address, so a reload, a shared link or Back shows the same list. Opening one adds a step to the history:
@@ -78,7 +90,7 @@ function Detail({ id, session, onClose }) {
     <article className="card an-detail" aria-labelledby="an-title" data-testid="announcement">
       <div className="an-detail-head">
         <h2 id="an-title" tabIndex={-1} ref={heading}>{a.title}</h2>
-        <button type="button" className="btn" onClick={onClose} data-testid="an-close">{t('announcements.close')}</button>
+        <button type="button" className="btn" onClick={onClose} data-testid="an-close"><Truncate text={t('announcements.close')} /></button>
       </div>
       <p className="muted small">{t('announcements.from', { name: a.sender.name ?? '' })} · <StatusBadge status={STATUS[a.status]} label={t(`announcements.status${a.status}`)} />{a.publishedAt ? ` · ${t('announcements.publishedOn', { at: formatDateTime(a.publishedAt) })}` : ''}{a.publishAt && a.status === 'SCHEDULED' ? ` · ${t('announcements.goesOutOn', { at: formatDateTime(a.publishAt) })}` : ''}{a.expiresAt ? ` · ${t('announcements.expiresOn', { at: formatDateTime(a.expiresAt) })}` : ''}</p>
       <p className="an-body" data-testid="an-body">{a.body}</p>
@@ -103,7 +115,10 @@ function Detail({ id, session, onClose }) {
             <div><dt>{t('announcements.read')}</dt><dd data-testid="an-stat-read">{t('announcements.countPercent', { n: a.stats.read, percent: a.stats.readPercent })}</dd></div>
             {a.requireConfirmation && <div><dt>{t('announcements.confirmed')}</dt><dd data-testid="an-stat-confirmed">{t('announcements.countPercent', { n: a.stats.confirmed, percent: a.stats.confirmedPercent })}</dd></div>}
           </dl>
-          {a.recipients && <div className="table-wrap" tabIndex={0} role="region" aria-label={t('announcements.recipients')}><table className="grid"><thead><tr><th>{t('announcements.person')}</th><th>{t('announcements.readIst')}</th><th>{t('announcements.confirmedIst')}</th>{a.quiz.length > 0 && <th>{t('announcements.quiz')}</th>}</tr></thead><tbody>{a.recipients.map((r) => <tr key={r.username} data-testid="an-recipient"><th scope="row" data-label="Person">{r.name}</th><td data-label="Read">{r.readAt ? formatDateTime(r.readAt) : t('announcements.notYet')}</td><td data-label="Confirmed">{r.confirmedAt ? formatDateTime(r.confirmedAt) : '—'}</td>{a.quiz.length > 0 && <td data-label="Quiz">{r.score !== null ? t('announcements.quizTries', { score: r.score, of: a.quiz.length, tries: r.attempts }) : '—'}</td>}</tr>)}</tbody></table></div>}
+          {a.recipients && <CollectionTable t={t} title={t('announcements.recipients')} rows={a.recipients}
+            fields={a.quiz.length ? aRecipientsFields : noQuizFields} className="grid">
+            {(r) => <tr key={r.username} data-testid="an-recipient"><th scope="row" data-label={t('announcements.person')}>{r.name}</th><td data-label={t('announcements.read')}>{r.readAt ? formatDateTime(r.readAt) : t('announcements.notYet')}</td><td data-label={t('announcements.confirmed')}>{r.confirmedAt ? formatDateTime(r.confirmedAt) : '—'}</td>{a.quiz.length > 0 && <td data-label={t('announcements.quiz')}>{r.score !== null ? t('announcements.quizTries', { score: r.score, of: a.quiz.length, tries: r.attempts }) : '—'}</td>}</tr>}
+          </CollectionTable>}
           {mineSender && (
             <>
               {cancelling && (
@@ -111,12 +126,12 @@ function Detail({ id, session, onClose }) {
                   <h4 id="an-cancel-title">{t('announcements.cancelTitle')}</h4>
                   <label className="field"><span>{t('announcements.cancelReason')}</span><textarea rows="2" maxLength={300} value={reason} aria-invalid={reasonError ? true : undefined} aria-describedby={reasonError ? 'an-cancel-error' : undefined} onChange={(e) => setReason(e.target.value)} data-testid="an-cancel-reason" /></label>
                   {reasonError && <p className="field-error" id="an-cancel-error" role="alert" data-testid="an-cancel-error">{reasonError}</p>}
-                  <div className="actions"><button type="button" className="btn btn-danger" onClick={cancel} disabled={Boolean(busy)} aria-busy={busy === 'cancel'} data-testid="an-cancel-confirm">{busy === 'cancel' ? t('announcements.cancelling') : t('announcements.confirmCancel')}</button><button type="button" className="btn" onClick={() => { setCancelling(false); setReasonError(''); }}>{t('announcements.keepIt')}</button></div>
+                  <div className="actions"><button type="button" className="btn btn-danger" onClick={cancel} disabled={Boolean(busy)} aria-busy={busy === 'cancel'} data-testid="an-cancel-confirm">{busy === 'cancel' ? t('announcements.cancelling') : t('announcements.confirmCancel')}</button><button type="button" className="btn" onClick={() => { setCancelling(false); setReasonError(''); }}><Truncate text={t('announcements.keepIt')} /></button></div>
                 </div>
               )}
               <div className="actions">
                 {a.status === 'DRAFT' && <button type="button" className="btn btn-primary" onClick={publish} disabled={Boolean(busy)} aria-busy={busy === 'publish'} data-testid="an-publish">{busy === 'publish' ? t('announcements.sending') : a.publishAt ? t('announcements.scheduleIt') : t('announcements.publish')}</button>}
-                {['PUBLISHED', 'SCHEDULED'].includes(a.status) && !cancelling && <button type="button" className="btn" onClick={() => setCancelling(true)} data-testid="an-cancel">{t('announcements.cancelIt')}</button>}
+                {['PUBLISHED', 'SCHEDULED'].includes(a.status) && !cancelling && <button type="button" className="btn" onClick={() => setCancelling(true)} data-testid="an-cancel"><Truncate text={t('announcements.cancelIt')} /></button>}
               </div>
             </>
           )}
@@ -157,9 +172,9 @@ export default function AnnouncementsPage({ session }) {
   const rows = q.data?.rows ?? [];
   const first = (f.page - 1) * PAGE + 1;
   const tabs = [['received', t('announcements.forMe')], ...(mayAnnounce ? [['sent', t('announcements.sentByMe')]] : []), ...(mayAll ? [['all', t('announcements.all')]] : [])];
-  const newButton = (testid) => (mayAnnounce ? <button type="button" className="btn btn-primary" onClick={() => navigateTo('/collab/announcements/new')} data-testid={testid}>{t('announcements.newAnnouncement')}</button> : null);
+  const newButton = (testid) => (mayAnnounce ? <button type="button" className="btn btn-primary" onClick={() => navigateTo('/collab/announcements/new')} data-testid={testid}><Truncate text={t('announcements.newAnnouncement')} /></button> : null);
   return (
-    <section aria-labelledby="ann-title" data-testid="announcements">
+    <section data-setup-page="" aria-labelledby="ann-title" data-testid="announcements">
       <PageHeader id="ann-title" title={t('announcements.announcements')} actions={newButton('an-new')} />
       <div className="an-views" role="group" aria-label={t('announcements.whichAnnouncements')}>
         {tabs.map(([k, l]) => <button key={k} type="button" aria-pressed={f.view === k} className={`lr-chip${f.view === k ? ' is-on' : ''}`} onClick={() => change({ view: k })} data-testid={`an-tab-${k}`}>{l}{k === 'received' && f.view === 'received' && q.data?.unread ? ` ${t('announcements.unreadCount', { n: q.data.unread })}` : ''}</button>)}
@@ -171,9 +186,9 @@ export default function AnnouncementsPage({ session }) {
             {Object.keys(STATUS).map((k) => <option key={k} value={k}>{t(`announcements.status${k}`)}</option>)}
           </select>
         </label>
-        {f.status && <button type="button" className="btn" onClick={() => change({ status: '' })} data-testid="an-clear">{t('announcements.clearFilter')}</button>}
+        {f.status && <button type="button" className="btn" onClick={() => change({ status: '' })} data-testid="an-clear"><Truncate text={t('announcements.clearFilter')} /></button>}
       </div>
-      <p className="muted small" role="status" data-testid="an-status-line">{t(`announcements.scope_${f.view}`)}{f.status ? ` ${t('announcements.scopeStatus', { status: t(`announcements.status${f.status}`) })}` : ''}{q.data ? ` ${status}` : ''}{' '}{q.data && (q.isError || offline) && <button type="button" className="btn btn-small" onClick={() => q.refetch()} data-testid="an-retry">{t('announcements.tryAgain')}</button>}</p>
+      <p className="muted small" role="status" data-testid="an-status-line">{t(`announcements.scope_${f.view}`)}{f.status ? ` ${t('announcements.scopeStatus', { status: t(`announcements.status${f.status}`) })}` : ''}{q.data ? ` ${status}` : ''}{' '}{q.data && (q.isError || offline) && <button type="button" className="btn btn-small" onClick={() => q.refetch()} data-testid="an-retry"><Truncate text={t('announcements.tryAgain')} /></button>}</p>
       {q.isError && !q.data && <ErrorState error={q.error} onRetry={q.refetch} />}
       {q.isPending && <Skeleton label={t('announcements.loadingAnnouncements')} rows={3} />}
       {q.data && (
@@ -184,7 +199,7 @@ export default function AnnouncementsPage({ session }) {
         </dl>
       )}
       {q.data && (rows.length === 0 ? (
-        <EmptyState title={t('announcements.noAnnouncements')} message={f.status ? t('announcements.noneWithStatus') : f.view === 'received' ? t('announcements.nothingHasBeenAnnounced') : t('announcements.nothingHereYet')} action={f.status ? <button type="button" className="btn" onClick={() => change({ status: '' })} data-testid="an-clear-empty">{t('announcements.clearFilter')}</button> : newButton('an-new-empty')} />
+        <EmptyState title={t('announcements.noAnnouncements')} message={f.status ? t('announcements.noneWithStatus') : f.view === 'received' ? t('announcements.nothingHasBeenAnnounced') : t('announcements.nothingHereYet')} action={f.status ? <button type="button" className="btn" onClick={() => change({ status: '' })} data-testid="an-clear-empty"><Truncate text={t('announcements.clearFilter')} /></button> : newButton('an-new-empty')} />
       ) : (
         <>
           <div className="table-wrap" tabIndex={0} role="region" aria-label={t('announcements.announcements')} aria-busy={q.isFetching}><table className="grid"><thead><tr><th>{t('announcements.title')}</th><th>{t('announcements.from2')}</th><th>{t('announcements.status')}</th><th>{t('announcements.publishedIst')}</th><th>{f.view === 'received' ? t('announcements.me') : t('announcements.delivery')}</th></tr></thead>
@@ -192,19 +207,19 @@ export default function AnnouncementsPage({ session }) {
               const unread = !r.mine?.readAt && r.status === 'PUBLISHED' && f.view === 'received';
               return (
                 <tr key={r.id} className={f.a === r.id ? 'is-selected' : ''} data-testid="an-row">
-                  <th scope="row" data-label="Title"><button type="button" className="link-button" onClick={() => choose(r.id)} aria-current={f.a === r.id ? 'true' : undefined} data-testid="an-open">{unread && <span aria-hidden="true">● </span>}{r.title}{unread && <span className="sr-only"> ({t('announcements.unread')})</span>}</button></th>
-                  <td data-label="From">{r.sender.name}</td>
-                  <td data-label="Status"><StatusBadge status={STATUS[r.status]} label={t(`announcements.status${r.status}`)} /></td>
-                  <td data-label="Published">{r.publishedAt ? formatDateTime(r.publishedAt) : r.status === 'SCHEDULED' && r.publishAt ? t('announcements.goesOutOn', { at: formatDateTime(r.publishAt) }) : '—'}</td>
+                  <th scope="row" data-label={t('announcements.title')}><button type="button" className="link-button" onClick={() => choose(r.id)} aria-current={f.a === r.id ? 'true' : undefined} data-testid="an-open">{unread && <span aria-hidden="true">● </span>}{r.title}{unread && <span className="sr-only"> ({t('announcements.unread')})</span>}</button></th>
+                  <td data-label={t('announcements.from2')}>{r.sender.name}</td>
+                  <td data-label={t('announcements.status')}><StatusBadge status={STATUS[r.status]} label={t(`announcements.status${r.status}`)} /></td>
+                  <td data-label={t('announcements.published')}>{r.publishedAt ? formatDateTime(r.publishedAt) : r.status === 'SCHEDULED' && r.publishAt ? t('announcements.goesOutOn', { at: formatDateTime(r.publishAt) }) : '—'}</td>
                   <td data-label={f.view === 'received' ? 'Me' : 'Delivery'}>{f.view === 'received' ? (r.mine?.confirmedAt ? t('announcements.confirmed') : r.mine?.readAt ? (r.requireConfirmation ? t('announcements.readToConfirm') : t('announcements.read')) : t('announcements.unread')) : r.requireConfirmation ? t('announcements.readAndConfirmed', { read: r.stats.readPercent, confirmed: r.stats.confirmedPercent }) : t('announcements.readPercent', { read: r.stats.readPercent })}</td>
                 </tr>
               );
             })}</tbody></table></div>
           {pages > 1 && (
             <nav className="actions an-pages" aria-label={t('announcements.pages')}>
-              <button type="button" className="btn" disabled={f.page <= 1} onClick={() => setF({ ...f, page: f.page - 1, a: null })} data-testid="an-prev">{t('announcements.newer')}</button>
+              <button type="button" className="btn" disabled={f.page <= 1} onClick={() => setF({ ...f, page: f.page - 1, a: null })} data-testid="an-prev"><Truncate text={t('announcements.newer')} /></button>
               <span data-testid="an-page">{t('announcements.pageOf', { page: f.page, pages })}</span>
-              <button type="button" className="btn" disabled={f.page >= pages} onClick={() => setF({ ...f, page: f.page + 1, a: null })} data-testid="an-next">{t('announcements.older')}</button>
+              <button type="button" className="btn" disabled={f.page >= pages} onClick={() => setF({ ...f, page: f.page + 1, a: null })} data-testid="an-next"><Truncate text={t('announcements.older')} /></button>
             </nav>
           )}
         </>

@@ -62,8 +62,14 @@
   flex: none;
 }
 
-@media (max-width: 37.5rem) {
+@media (width < 600px) {
   [data-testid="my-policies"] .btn-large {
     width: 100%;
   }
+}
+
+[data-testid="my-policies"] .policy-body {
+  max-inline-size: 72ch;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
 }

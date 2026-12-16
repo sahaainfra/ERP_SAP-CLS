@@ -1,3 +1,7 @@
+import { Skeleton } from '../../../platform/feedback/states.jsx';
+import CollectionTable from '../components/CollectionTable.jsx';
+import './setup.css';
+import Truncate from '../../../platform/design/Truncate.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useArchitecture } from '../api/index.js';
 import Markdown from '../../../platform/Markdown.jsx';
@@ -8,7 +12,20 @@ import { useT } from '../../../platform/i18n/index.js';
 
 import './architecture-page.css';
 
-const SKELETON = [0, 1, 2, 3, 4];
+const modulesFields = [
+  { key: 'code', label: 'architecture.module' },
+  { key: 'name', label: 'architecture.name' },
+  { key: 'routePrefix', label: 'architecture.apiPrefix' },
+  { key: 'resources', label: 'architecture.resources' },
+  { key: 'tables', label: 'architecture.tables' },
+  { key: 'status', label: 'architecture.status', type: 'status' },
+];
+const codesFields = [
+  { key: 'code', label: 'architecture.code' },
+  { key: 'status', label: 'architecture.http', type: 'number' },
+  { key: 'meaning', label: 'architecture.meaning' },
+  { key: 'action', label: 'architecture.whatToDo' },
+];
 
 function Problem({ title, children, error, onRetry }) {
   const t = useT('core');
@@ -17,7 +34,7 @@ function Problem({ title, children, error, onRetry }) {
       <h2>{title}</h2>
       {children}
       {error?.correlationId && <p className="muted">{t('architecture.correlationId')}{' '}<code>{error.correlationId}</code></p>}
-      {onRetry && <button type="button" className="btn" onClick={onRetry}>{t('architecture.tryAgain')}</button>}
+      {onRetry && <button type="button" className="btn" onClick={onRetry}><Truncate text={t('architecture.tryAgain')} /></button>}
     </div>
   );
 }
@@ -87,9 +104,7 @@ export default function ArchitecturePage() {
     }
   } else if (!d) {
     body = (
-      <div className="skeleton" role="status" aria-busy="true" aria-label={t('architecture.loadingTheArchitectureGuide')}>
-        {SKELETON.map((i) => <div key={i} className="skeleton-row" />)}
-      </div>
+      <Skeleton rows={5} label={t('architecture.loadingTheArchitectureGuide')} />
     );
   } else {
     body = (
@@ -108,23 +123,19 @@ export default function ArchitecturePage() {
 
         <h2 id="modules-in-this-installation">{t('architecture.modulesInThisInstallation')}</h2>
         <p>{t('architecture.moduleCount', { count: d.modules.length })}</p>
-        {d.modules.length > 0 && <div className="table-wrap">
-          <table aria-labelledby="modules-in-this-installation" data-testid="modules-table">
-            <thead><tr><th>{t('architecture.module')}</th><th>{t('architecture.name')}</th><th>{t('architecture.apiPrefix')}</th><th>{t('architecture.resources')}</th><th>{t('architecture.tables')}</th><th>{t('architecture.status')}</th></tr></thead>
-            <tbody>
-              {d.modules.map((m) => (
-                <tr key={m.code}>
-                  <td data-label="Module"><code>{m.code}</code></td>
-                  <td data-label="Name">{m.name}</td>
-                  <td data-label="API prefix"><code>{m.routePrefix}</code></td>
-                  <td data-label="Resources">{m.resources.join(', ')}</td>
-                  <td data-label="Tables">{m.tables.join(', ')}</td>
-                  <td data-label="Status">{m.status}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>}
+        {d.modules.length > 0 && <CollectionTable t={t} title={t('architecture.modulesInThisInstallation')} rows={d.modules}
+          fields={modulesFields} labelledBy="modules-in-this-installation" testId="modules-table">
+          {(m) => (
+              <tr key={m.code}>
+                <td data-label={t('architecture.module')}><code>{m.code}</code></td>
+                <td data-label={t('architecture.name')}><Truncate text={m.name} /></td>
+                <td data-label={t('architecture.apiPrefix')}><code>{m.routePrefix}</code></td>
+                <td data-label={t('architecture.resources')}>{m.resources.join(', ')}</td>
+                <td data-label={t('architecture.tables')}>{m.tables.join(', ')}</td>
+                <td data-label={t('architecture.status')}>{m.status}</td>
+              </tr>
+            )}
+        </CollectionTable>}
 
         <h2 id="error-codes">{t('architecture.errorCodes')}</h2>
         <div className="toolbar">
@@ -132,30 +143,26 @@ export default function ArchitecturePage() {
             <span>{t('architecture.filterErrorCodes')}</span>
             <input ref={search} type="search" placeholder={t('architecture.filterByCodeStatus')} value={filter} onChange={(e) => setFilter(e.target.value)} />
           </label>
-          <button type="button" className="btn" onClick={exportCodes} disabled={codes.length === 0}>{t('architecture.exportCsv')}</button>
+          <button type="button" className="btn" onClick={exportCodes} disabled={codes.length === 0}><Truncate text={t('architecture.exportCsv')} /></button>
         </div>
         <p role="status" aria-atomic="true">{t('architecture.codeCount', { shown: codes.length, total: d.errorCodes.length })}</p>
         {codes.length === 0 ? (
           <div className="state">
             <h3>{t(d.errorCodes.length ? 'architecture.noErrorCodeMatches' : 'architecture.emptyCatalog')}</h3>
-            {d.errorCodes.length > 0 && <button type="button" className="btn" onClick={() => { setFilter(''); search.current?.focus(); }}>{t('architecture.clearFilter')}</button>}
+            {d.errorCodes.length > 0 && <button type="button" className="btn" onClick={() => { setFilter(''); search.current?.focus(); }}><Truncate text={t('architecture.clearFilter')} /></button>}
           </div>
         ) : (
-          <div className="table-wrap">
-            <table aria-labelledby="error-codes" data-testid="error-codes-table">
-              <thead><tr><th>{t('architecture.code')}</th><th>{t('architecture.http')}</th><th>{t('architecture.meaning')}</th><th>{t('architecture.whatToDo')}</th></tr></thead>
-              <tbody>
-                {codes.map((e) => (
-                  <tr key={e.code}>
-                    <td data-label="Code"><code>{e.code}</code></td>
-                    <td data-label="HTTP">{e.status}</td>
-                    <td data-label="Meaning">{e.meaning}</td>
-                    <td data-label="What to do">{e.action}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <CollectionTable t={t} title={t('architecture.errorCodes')} rows={codes}
+            fields={codesFields} labelledBy="error-codes" testId="error-codes-table">
+            {(e) => (
+                <tr key={e.code}>
+                  <td data-label={t('architecture.code')}><code>{e.code}</code></td>
+                  <td data-label={t('architecture.http')}>{e.status}</td>
+                  <td data-label={t('architecture.meaning')}><Truncate text={e.meaning} lines={2} /></td>
+                  <td data-label={t('architecture.whatToDo')}><Truncate text={e.action} lines={2} /></td>
+                </tr>
+              )}
+          </CollectionTable>
         )}
 
         <h2 id="pagination-contract">{t('architecture.paginationContract')}</h2>
@@ -167,7 +174,7 @@ export default function ArchitecturePage() {
   }
 
   return (
-    <section className="architecture-report" aria-labelledby="page-title">
+    <section data-setup-page="" className="architecture-report" aria-labelledby="page-title">
       <nav aria-label={t('architecture.breadcrumb')} className="breadcrumb">{t('architecture.administrationTechnicalConsoleArchitecture')}</nav>
       <PageHeader titleProps={{ ref: title, tabIndex: -1 }} id="page-title" title={t('architecture.architectureApiConventionsGuide')} subtitle={t('architecture.forDevelopersAndAdministrators')} />
       {body}

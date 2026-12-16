@@ -1,3 +1,4 @@
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useEffect, useRef } from 'react';
 import { useT } from '../../platform/i18n/index.js';
 
@@ -16,11 +17,11 @@ export default function RichText({ id, label, value, onChange, disabled }) {
         <button type="button" className="btn btn-small" onMouseDown={tool('bold')} disabled={disabled} aria-label={t('richText.bold')} data-testid="rt-bold"><strong>B</strong></button>
         <button type="button" className="btn btn-small" onMouseDown={tool('italic')} disabled={disabled} aria-label={t('richText.italic')}><em>I</em></button>
         <button type="button" className="btn btn-small" onMouseDown={tool('underline')} disabled={disabled} aria-label={t('richText.underline')}><u>U</u></button>
-        <button type="button" className="btn btn-small" onMouseDown={tool('formatBlock', 'h2')} disabled={disabled} aria-label={t('richText.heading')} data-testid="rt-h2">{t('richText.heading')}</button>
-        <button type="button" className="btn btn-small" onMouseDown={tool('formatBlock', 'p')} disabled={disabled} aria-label={t('richText.paragraph')}>{t('richText.text')}</button>
-        <button type="button" className="btn btn-small" onMouseDown={tool('insertUnorderedList')} disabled={disabled} aria-label={t('richText.bulletList')}>{t('richText.list')}</button>
-        <button type="button" className="btn btn-small" onMouseDown={tool('insertOrderedList')} disabled={disabled} aria-label={t('richText.numberedList')}>{t('richText.n1List')}</button>
-        <button type="button" className="btn btn-small" onMouseDown={link} disabled={disabled} aria-label={t('richText.link')}>{t('richText.link')}</button>
+        <button type="button" className="btn btn-small" onMouseDown={tool('formatBlock', 'h2')} disabled={disabled} aria-label={t('richText.heading')} data-testid="rt-h2"><Truncate text={t('richText.heading')} /></button>
+        <button type="button" className="btn btn-small" onMouseDown={tool('formatBlock', 'p')} disabled={disabled} aria-label={t('richText.paragraph')}><Truncate text={t('richText.text')} /></button>
+        <button type="button" className="btn btn-small" onMouseDown={tool('insertUnorderedList')} disabled={disabled} aria-label={t('richText.bulletList')}><Truncate text={t('richText.list')} /></button>
+        <button type="button" className="btn btn-small" onMouseDown={tool('insertOrderedList')} disabled={disabled} aria-label={t('richText.numberedList')}><Truncate text={t('richText.n1List')} /></button>
+        <button type="button" className="btn btn-small" onMouseDown={link} disabled={disabled} aria-label={t('richText.link')}><Truncate text={t('richText.link')} /></button>
       </div>
       <div ref={ref} id={id} className="rt-body" contentEditable={!disabled} suppressContentEditableWarning role="textbox" aria-multiline="true" aria-label={label} tabIndex={0} onInput={() => onChange(ref.current.innerHTML)} data-testid="rt-body" />
     </div>

@@ -1,3 +1,6 @@
+import { EmptyState } from '../../../platform/feedback/states.jsx';
+import './setup.css';
+import Truncate from '../../../platform/design/Truncate.jsx';
 import { useRef, useState } from 'react';
 import { useDeadLetters, useDiscard, useRedrive } from '../api/index.js';
 import { formatDateTime, toCsv } from '../../../platform/format.js';
@@ -60,7 +63,7 @@ export default function DeadLettersPage({ session }) {
     ), undefined, rows.length);
 
   return (
-    <section className="audit-list dead-letters" aria-labelledby="page-title">
+    <section data-setup-page="" className="audit-list dead-letters" aria-labelledby="page-title">
       <nav aria-label={t('deadLetters.breadcrumb')} className="breadcrumb">{t('deadLetters.administrationOperationsDeadLetter')}</nav>
       <PageHeader id="page-title" title={t('deadLetters.deadLetterQueue')} subtitle={<>{t('deadLetters.eventsAConsumerCould')}{' '}<Link to="/admin/operations">{t('deadLetters.backToTheMonitor')}</Link></>} />
       <div className="toolbar">
@@ -81,12 +84,12 @@ export default function DeadLettersPage({ session }) {
             </label>
           </div>
         </AuditListFilters>
-        <button type="button" className="btn" onClick={exportCsv} disabled={!rows.length}>{t('deadLetters.exportCsv')}</button>
+        <button type="button" className="btn" onClick={exportCsv} disabled={!rows.length}><Truncate text={t('deadLetters.exportCsv')} /></button>
       </div>
       <p role="status" className="notice">{notice}</p>
-      <QueryState query={loading ? { isPending: true } : query} what="the dead-letter queue" permission="core.events.view" />
+      <QueryState query={loading ? { isPending: true } : query} what={t('ui.theDeadLetterQueue')} permission="core.events.view" />
       {result && rows.length === 0 && (
-        <div className="state"><h2>{status === 'DEAD' && !consumer ? t('deadLetters.noDeadLetters') : t('deadLetters.nothingHere')}</h2><p>{status === 'DEAD' && !consumer ? t('deadLetters.everyEventHasBeen') : t('deadLetters.noEventsInThis')}</p></div>
+        <EmptyState title={status === 'DEAD' && !consumer ? t('deadLetters.noDeadLetters') : t('deadLetters.nothingHere')} message={status === 'DEAD' && !consumer ? t('deadLetters.everyEventHasBeen') : t('deadLetters.noEventsInThis')} />
       )}
       {rows.length > 0 && (
         <>
@@ -97,12 +100,12 @@ export default function DeadLettersPage({ session }) {
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id} data-testid={`letter-${r.id}`}>
-                    <td data-label="Consumer"><code>{r.consumer}</code></td>
-                    <td data-label="Event"><code>{r.eventType}</code><div className="muted small">{r.eventId}</div></td>
-                    <td data-label="Attempts" className="num">{r.attempts}</td>
-                    <td data-label="Last error">{r.lastError}</td>
-                    <td data-label="Updated">{formatDateTime(r.updatedAt ?? r.createdAt)}{r.resolvedBy ? <div className="muted small">{t('deadLetters.by', { resolvedBy: r.resolvedBy ?? '' })}</div> : null}</td>
-                    <td data-label="Payload"><details open={entry === String(r.id)}><summary onClick={(event) => {
+                    <td data-label={t('deadLetters.consumer')}><code>{r.consumer}</code></td>
+                    <td data-label={t('deadLetters.event')}><code>{r.eventType}</code><div className="muted small">{r.eventId}</div></td>
+                    <td data-label={t('deadLetters.attempts')} className="num">{r.attempts}</td>
+                    <td data-label={t('deadLetters.lastError')}><Truncate text={r.lastError} lines={2} /></td>
+                    <td data-label={t('ui.updated')}>{formatDateTime(r.updatedAt ?? r.createdAt)}{r.resolvedBy ? <div className="muted small">{t('deadLetters.by', { resolvedBy: r.resolvedBy ?? '' })}</div> : null}</td>
+                    <td data-label={t('ui.payload')}><details open={entry === String(r.id)}><summary onClick={(event) => {
                       event.preventDefault();
                       const next = entry === String(r.id) ? '' : String(r.id);
                       update({ entry: next }, Boolean(next));
@@ -110,8 +113,8 @@ export default function DeadLettersPage({ session }) {
                     <td>
                       {r.status === 'DEAD' && canAct && (
                         <>
-                          <button type="button" className="link" aria-label={`Re-drive the event for ${r.consumer}`} onClick={() => open(r, 'redrive')}>{t('deadLetters.reDrive')}</button>
-                          <button type="button" className="link" aria-label={`Discard the event for ${r.consumer}`} onClick={() => open(r, 'discard')}>{t('deadLetters.discard')}</button>
+                          <button type="button" className="link" aria-label={`Re-drive the event for ${r.consumer}`} onClick={() => open(r, 'redrive')}><Truncate text={t('deadLetters.reDrive')} /></button>
+                          <button type="button" className="link" aria-label={`Discard the event for ${r.consumer}`} onClick={() => open(r, 'discard')}><Truncate text={t('deadLetters.discard')} /></button>
                         </>
                       )}
                       {r.status === 'DEAD' && !canAct && <span className="muted small" title={t('deadLetters.needsCoreEventsRedrive')}>{t('deadLetters.viewOnly')}</span>}

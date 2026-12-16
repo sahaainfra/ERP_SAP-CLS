@@ -1,3 +1,6 @@
+import './setup.css';
+import Truncate from '../../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../../platform/forms/layout.jsx';
 import { useState } from 'react';
 import { useCompareVersions, useFormula, useFormulas, useShadowSummary } from '../api/index.js';
 import { toCsv } from '../../../platform/format.js';
@@ -75,12 +78,12 @@ export default function ShadowReportPage() {
   };
 
   return (
-    <section aria-labelledby="page-title" className="shadow-report">
+    <section data-setup-page="" aria-labelledby="page-title" className="shadow-report">
       <nav aria-label={t('shadowReport.breadcrumb')} className="breadcrumb">{t('shadowReport.administrationCalculationsShadowComparison')}</nav>
       <PageHeader id="page-title" title={t('shadowReport.shadowComparisonReport')} actions={<><Link to="/admin/formulas">{t('shadowReport.backToTheRegistry')}</Link></>} subtitle={t('shadowReport.runTwoVersionsOf')} />
 
-      <QueryState query={formulas} what="the formula registry" permission="core.calc.view" />
-      {code && <QueryState query={detail} what="the formula versions" permission="core.calc.view" />}
+      <QueryState query={formulas} what={t('ui.theFormulaRegistry')} permission="core.calc.view" />
+      {code && <QueryState query={detail} what={t('ui.theFormulaVersions')} permission="core.calc.view" />}
       {formulas.isSuccess && !formulas.data.data.length && <p role="status">{t('shadowReport.noFormulas')}</p>}
       <form onChange={resetReport} onSubmit={run} className="form-grid" aria-label={t('shadowReport.comparisonParameters')}>
         <div className="row">
@@ -92,11 +95,11 @@ export default function ShadowReportPage() {
           </Field>
           <Field label={t('shadowReport.baselineVersion')} name="baselineVersion" error={error}><select value={baseline} onChange={(e) => setBaseline(e.target.value)} data-testid="cmp-baseline">{versions.map((v) => <option key={v.version} value={v.version}>v{v.version} ({v.state})</option>)}</select></Field>
           <Field label={t('shadowReport.candidateVersion')} name="candidateVersion" error={error} hint={versionHint || undefined}><select value={candidate} onChange={(e) => setCandidate(e.target.value)} data-testid="cmp-candidate">{candidateChoice && !knownCandidate && <option value={candidateChoice} disabled>{candidateChoice}</option>}{versions.map((v) => <option key={v.version} value={v.version}>v{v.version} ({v.state})</option>)}</select></Field>
-          <Field label={t('shadowReport.recentRealCalculations')} name="useRecent" error={error} hint="0 to 200"><input type="number" min="0" max="200" value={recent} onChange={(e) => setRecent(e.target.value)} /></Field>
+          <Field label={t('shadowReport.recentRealCalculations')} name="useRecent" error={error} hint={t('ui.0To200')}><input type="number" min="0" max="200" value={recent} onChange={(e) => setRecent(e.target.value)} /></Field>
         </div>
         <Field label={t('shadowReport.sampleCasesJsonList')} name="cases" error={error}><textarea name="cases" rows="6" className="mono" value={casesText} onChange={(e) => setCasesText(e.target.value)} data-testid="cmp-cases" /></Field>
         {error?.form && <p className="field-error" role="alert">{error.form}{error.correlationId && <>{' '}{t('shadowReport.correlationId')}{' '}<code>{error.correlationId}</code>)</>}</p>}
-        <div className="actions"><button type="submit" className="btn btn-primary" disabled={compare.isPending || !knownCandidate || !baseline || baseline === candidate}>{compare.isPending ? t('shadowReport.comparing') : t('shadowReport.compare')}</button></div>
+        <ActionBar><button type="submit" className="btn btn-primary" disabled={compare.isPending || !knownCandidate || !baseline || baseline === candidate}>{compare.isPending ? t('shadowReport.comparing') : t('shadowReport.compare')}</button></ActionBar>
       </form>
 
       {r && (
@@ -109,7 +112,7 @@ export default function ShadowReportPage() {
             <Tile label={t('shadowReport.errors')} value={r.summary.errors} status={r.summary.errors ? 'error' : 'ok'} />
             <Tile label={t('shadowReport.largestDifference')} value={r.summary.maxDifference} />
           </KpiRow>
-          <div className="actions"><button type="button" className="btn" onClick={exportCsv}>{t('shadowReport.exportCsv')}</button></div>
+          <div className="actions"><button type="button" className="btn" onClick={exportCsv}><Truncate text={t('shadowReport.exportCsv')} /></button></div>
           <div className="table-wrap">
             <table>
               <caption className="sr-only">{t('shadowReport.eachCaseWithThe')}</caption>
@@ -120,15 +123,15 @@ export default function ShadowReportPage() {
                   if (x.differences.length === 0) {
                     return (
                       <tr key={x.index} data-testid={`case-${x.index}`} className={x.baselineError || x.candidateError ? 'row-bad' : ''}>
-                        <td data-label="Case" className="num">{x.index}</td><td data-label="Inputs">{inputs}</td>
-                        <td colSpan="4" data-label="Result">{x.baselineError || x.candidateError ? <span className="field-error">{x.baselineError ?? x.candidateError}</span> : <span className="chip chip-on">{t('shadowReport.identical')}</span>}</td>
+                        <td data-label={t('shadowReport.case')} className="num">{x.index}</td><td data-label={t('shadowReport.inputs')}>{inputs}</td>
+                        <td colSpan="4" data-label={t('operationsHealth.result')}>{x.baselineError || x.candidateError ? <span className="field-error">{x.baselineError ?? x.candidateError}</span> : <span className="chip chip-on">{t('shadowReport.identical')}</span>}</td>
                       </tr>
                     );
                   }
                   return x.differences.map((d, i) => (
                     <tr key={`${x.index}-${d.field}`} data-testid={`case-${x.index}`} className="row-bad">
-                      <td data-label="Case" className="num">{i === 0 ? x.index : ''}</td><td data-label="Inputs">{i === 0 ? inputs : ''}</td><td data-label="Field"><code>{d.field}</code></td>
-                      <td data-label={`v${r.baselineVersion}`} className="num">{d.baseline}</td><td data-label={`v${r.candidateVersion}`} className="num">{d.candidate}</td><td data-label="Difference" className="num">{d.difference ?? '-'}</td>
+                      <td data-label={t('shadowReport.case')} className="num">{i === 0 ? x.index : ''}</td><td data-label={t('shadowReport.inputs')}>{i === 0 ? inputs : ''}</td><td data-label={t('shadowReport.field')}><code>{d.field}</code></td>
+                      <td data-label={`v${r.baselineVersion}`} className="num">{d.baseline}</td><td data-label={`v${r.candidateVersion}`} className="num">{d.candidate}</td><td data-label={t('shadowReport.difference')} className="num">{d.difference ?? '-'}</td>
                     </tr>
                   ));
                 })}
@@ -140,7 +143,7 @@ export default function ShadowReportPage() {
 
       <section aria-labelledby="live-title" className="card">
         <h2 id="live-title">{t('shadowReport.liveShadowResults')}{' '}{candidate ? `for v${candidate}` : ''}</h2>
-        {knownCandidate && <QueryState query={live} what="the live shadow results" permission="core.calc.view" />}
+        {knownCandidate && <QueryState query={live} what={t('ui.theLiveShadowResults')} permission="core.calc.view" />}
         {knownCandidate && live.data && (
           live.data.runs === 0 ? (
             <p className="muted" data-testid="live-empty">{t('shadowReport.nothingHasBeenCompared')}</p>
@@ -152,7 +155,7 @@ export default function ShadowReportPage() {
                   <table>
                     <caption className="sr-only">{t('shadowReport.latestDifferencesFoundOn')}</caption>
                     <thead><tr><th>{t('shadowReport.inputs')}</th><th>{t('shadowReport.activeVersion')}</th><th>{t('shadowReport.candidate')}</th></tr></thead>
-                    <tbody>{live.data.latestDifferences.map((d) => <tr key={d.id}><td data-label="Inputs">{Object.entries(d.inputs).map(([k, v]) => `${k}=${v}`).join(', ')}</td><td data-label="Active version"><code>{JSON.stringify(d.baseline)}</code></td><td data-label="Candidate"><code>{d.candidateError ?? JSON.stringify(d.candidate)}</code></td></tr>)}</tbody>
+                    <tbody>{live.data.latestDifferences.map((d) => <tr key={d.id}><td data-label={t('shadowReport.inputs')}>{Object.entries(d.inputs).map(([k, v]) => `${k}=${v}`).join(', ')}</td><td data-label={t('shadowReport.activeVersion')}><code>{JSON.stringify(d.baseline)}</code></td><td data-label={t('shadowReport.candidate')}><code>{d.candidateError ?? JSON.stringify(d.candidate)}</code></td></tr>)}</tbody>
                   </table>
                 </div>
               )}

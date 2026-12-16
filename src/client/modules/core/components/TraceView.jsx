@@ -14,7 +14,7 @@ export function TraceView({ trace }) {
         <table>
           <caption className="sr-only">{t('traceView.inputsOfTheCalculation')}</caption>
           <thead><tr><th>{t('traceView.input')}</th><th className="num">{t('traceView.value')}</th></tr></thead>
-          <tbody>{Object.entries(trace.inputs).map(([k, v]) => <tr key={k}><td data-label="Input"><code>{k}</code></td><td data-label="Value" className="num">{v}</td></tr>)}</tbody>
+          <tbody>{Object.entries(trace.inputs).map(([k, v]) => <tr key={k}><td data-label={t('traceView.input')}><code>{k}</code></td><td data-label={t('traceView.value')} className="num">{v}</td></tr>)}</tbody>
         </table>
       </div>
       <h4>{t('traceView.steps')}</h4>
@@ -22,7 +22,7 @@ export function TraceView({ trace }) {
         <table>
           <caption className="sr-only">{t('traceView.stepsOfTheCalculation')}</caption>
           <thead><tr><th>{t('traceView.step')}</th><th>{t('traceView.formula')}</th><th className="num">{t('traceView.value')}</th></tr></thead>
-          <tbody>{trace.steps.map((s) => <tr key={s.name}><td data-label="Step"><code>{s.name}</code></td><td data-label="Formula"><code>{s.formula}</code></td><td data-label="Value" className="num">{s.value}</td></tr>)}</tbody>
+          <tbody>{trace.steps.map((s) => <tr key={s.name}><td data-label={t('traceView.step')}><code>{s.name}</code></td><td data-label={t('traceView.formula')}><code>{s.formula}</code></td><td data-label={t('traceView.value')} className="num">{s.value}</td></tr>)}</tbody>
         </table>
       </div>
       {trace.rounding.length > 0 && (

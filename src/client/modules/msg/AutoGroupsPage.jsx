@@ -1,3 +1,6 @@
+import '../core/pages/setup.css';
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
@@ -58,7 +61,7 @@ export default function AutoGroupsPage() {
   useEffect(() => { if (notice && rules) noticeRef.current?.focus(); }, [notice, Boolean(rules)]);
   const dirty = Boolean(q.data && rules) && (JSON.stringify(rules) !== JSON.stringify(editOf(q.data.rules)) || reason.trim() !== '');
   useUnsavedGuard(dirty);
-  if (q.error?.status === 403) return <NoPermission what="the auto group rules" permission="msg.autogroup.view" />;
+  if (q.error?.status === 403) return <NoPermission what={t('ui.theAutoGroupRules')} permission="msg.autogroup.view" />;
   if (q.isError && !q.data) return <ErrorState error={q.error} onRetry={q.refetch} />;
   if (q.isPending || !rules) return <Skeleton label={t('autoGroups.loadingTheRules')} rows={3} />;
   const d = q.data;
@@ -102,9 +105,9 @@ export default function AutoGroupsPage() {
   const asOf = q.dataUpdatedAt ? formatDateTime(new Date(q.dataUpdatedAt).toISOString()) : '';
   const offline = q.fetchStatus === 'paused' || (q.isError && q.error?.status === 0);
   return (
-    <section aria-labelledby="ag-title" data-testid="auto-groups">
+    <section data-setup-page="" aria-labelledby="ag-title" data-testid="auto-groups">
       <PageHeader id="ag-title" title={t('autoGroups.autoGroups')} subtitle={<>{t('autoGroups.version')}{' '}{d.version || t('autoGroups.default')}{' '}{t('autoGroups.isInForcePeople')}</>} />
-      {(q.isError || offline) && <p className="notice is-warning" role="status" data-testid="ag-stale">{offline ? t('autoGroups.offline', { at: asOf }) : t('autoGroups.stale', { at: asOf })}{' '}<button type="button" className="btn btn-small" onClick={() => q.refetch()}>{t('autoGroups.tryAgain')}</button></p>}
+      {(q.isError || offline) && <p className="notice is-warning" role="status" data-testid="ag-stale">{offline ? t('autoGroups.offline', { at: asOf }) : t('autoGroups.stale', { at: asOf })}{' '}<button type="button" className="btn btn-small" onClick={() => q.refetch()}><Truncate text={t('autoGroups.tryAgain')} /></button></p>}
       {d.pending.length > 0 && <p role="status" className="notice" data-testid="ag-pending">{t('autoGroups.versionWaitsForApproval', { version: d.pending[0].version ?? '', by: d.pending[0].by ?? '' })}</p>}
       {!d.canEdit && <p className="muted small" data-testid="ag-readonly">{t('autoGroups.readOnly')}</p>}
       {notice && <p role="status" className="notice" tabIndex={-1} ref={noticeRef} data-testid="ag-notice">{notice}</p>}
@@ -125,26 +128,26 @@ export default function AutoGroupsPage() {
                 </>}
                 <div className="ag-rule-actions">
                   <label className="ag-check"><input type="checkbox" checked={r.enabled} onChange={(e) => set(i, { enabled: e.target.checked })} data-testid={`ag-on-${i}`} /> {t('autoGroups.ruleIsOn', { n: i + 1 })}</label>
-                  <button type="button" className="btn btn-small" aria-label={t('autoGroups.removeRuleN', { n: i + 1 })} onClick={() => setRules(rules.filter((_, k) => k !== i))} data-testid={`ag-remove-${i}`}>{t('autoGroups.removeTheRule')}</button>
+                  <button type="button" className="btn btn-small" aria-label={t('autoGroups.removeRuleN', { n: i + 1 })} onClick={() => setRules(rules.filter((_, k) => k !== i))} data-testid={`ag-remove-${i}`}><Truncate text={t('autoGroups.removeTheRule')} /></button>
                 </div>
               </div>
             );
           })}
-          <button type="button" id="f-rules" className="btn" onClick={() => setRules([...rules, { groupType: 'DISCIPLINE', scopeType: 'COMPANY', scopeId: '', roleText: '', title: '', enabled: true }])} data-testid="ag-add">{t('autoGroups.addARule')}</button>
+          <button type="button" id="f-rules" className="btn" onClick={() => setRules([...rules, { groupType: 'DISCIPLINE', scopeType: 'COMPANY', scopeId: '', roleText: '', title: '', enabled: true }])} data-testid="ag-add"><Truncate text={t('autoGroups.addARule')} /></button>
           <Field label={t('autoGroups.reasonForThisChange')} name="reason" error={error}><textarea id="f-reason" rows="2" value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} data-testid="ag-reason" /></Field>
         </fieldset>
         {d.canEdit && (
-          <div className="actions ag-actions">
+          <ActionBar><div className="actions ag-actions">
             <button type="submit" className="btn btn-primary btn-large" disabled={!editable || Boolean(busy)} aria-busy={busy === 'send'} data-testid="ag-submit">{busy === 'send' ? t('autoGroups.sending') : t('autoGroups.sendForApproval')}</button>
-            {dirty && editable && <button type="button" className="btn" onClick={() => { setRules(editOf(d.rules)); setReason(''); setError(null); }} data-testid="ag-discard">{t('autoGroups.discardChanges')}</button>}
+            {dirty && editable && <button type="button" className="btn" onClick={() => { setRules(editOf(d.rules)); setReason(''); setError(null); }} data-testid="ag-discard"><Truncate text={t('autoGroups.discardChanges')} /></button>}
             <button type="button" className="btn" onClick={run} disabled={Boolean(busy)} aria-busy={busy === 'run'} data-testid="ag-run">{busy === 'run' ? t('autoGroups.running') : t('autoGroups.runNow')}</button>
-          </div>
+          </div></ActionBar>
         )}
       </form>
       <h2>{t('autoGroups.groupsKeptByThe')}</h2>
-      {d.groups.length === 0 ? <EmptyState compact title={t('autoGroups.noGroupYet')} message={t('autoGroups.groupsAppearAfterRun')} /> : <div className="table-wrap" tabIndex={0} role="region" aria-label={t('autoGroups.groups')}><table className="grid"><thead><tr><th>{t('autoGroups.group')}</th><th>{t('autoGroups.kind')}</th><th>{t('autoGroups.people')}</th></tr></thead><tbody>{d.groups.map((g) => <tr key={g.id} data-testid="ag-group"><th scope="row" data-label="Group"><button type="button" className="link-button" onClick={() => navigateTo(`/collab/messages?c=${g.id}`)}>{g.title}</button></th><td data-label="Kind">{TYPES.includes(g.type) ? t(`autoGroups.type${g.type}`) : g.type}</td><td data-label="People">{g.members}</td></tr>)}</tbody></table></div>}
+      {d.groups.length === 0 ? <EmptyState compact title={t('autoGroups.noGroupYet')} message={t('autoGroups.groupsAppearAfterRun')} /> : <div className="table-wrap" tabIndex={0} role="region" aria-label={t('autoGroups.groups')}><table className="grid"><thead><tr><th>{t('autoGroups.group')}</th><th>{t('autoGroups.kind')}</th><th>{t('autoGroups.people')}</th></tr></thead><tbody>{d.groups.map((g) => <tr key={g.id} data-testid="ag-group"><th scope="row" data-label={t('autoGroups.group')}><button type="button" className="link-button" onClick={() => navigateTo(`/collab/messages?c=${g.id}`)}>{g.title}</button></th><td data-label={t('autoGroups.kind')}>{TYPES.includes(g.type) ? t(`autoGroups.type${g.type}`) : g.type}</td><td data-label={t('autoGroups.people')}>{g.members}</td></tr>)}</tbody></table></div>}
       <h2>{t('autoGroups.history')}</h2>
-      <div className="table-wrap" tabIndex={0} role="region" aria-label={t('autoGroups.historyOfTheRules')}><table className="grid"><thead><tr><th>{t('autoGroups.version')}</th><th>{t('autoGroups.status')}</th><th>{t('autoGroups.rules')}</th><th>{t('autoGroups.by')}</th><th>{t('autoGroups.reason')}</th><th>{t('autoGroups.sentIst')}</th></tr></thead><tbody>{d.history.map((h) => <tr key={`${h.version}-${h.status}`} data-testid="ag-history-row"><th scope="row" data-label="Version">{h.version}</th><td data-label="Status"><StatusBadge status={STATUS[h.status]} label={t(`autoGroups.status${h.status}`)} /></td><td data-label="Rules">{h.rules}</td><td data-label="By">{h.by}</td><td data-label="Reason">{h.reason}</td><td data-label="Sent">{formatDateTime(h.at)}</td></tr>)}</tbody></table></div>
+      <div className="table-wrap" tabIndex={0} role="region" aria-label={t('autoGroups.historyOfTheRules')}><table className="grid"><thead><tr><th>{t('autoGroups.version')}</th><th>{t('autoGroups.status')}</th><th>{t('autoGroups.rules')}</th><th>{t('autoGroups.by')}</th><th>{t('autoGroups.reason')}</th><th>{t('autoGroups.sentIst')}</th></tr></thead><tbody>{d.history.map((h) => <tr key={`${h.version}-${h.status}`} data-testid="ag-history-row"><th scope="row" data-label={t('autoGroups.version')}>{h.version}</th><td data-label={t('autoGroups.status')}><StatusBadge status={STATUS[h.status]} label={t(`autoGroups.status${h.status}`)} /></td><td data-label={t('autoGroups.rules')}>{h.rules}</td><td data-label={t('autoGroups.by')}>{h.by}</td><td data-label={t('autoGroups.reason')}><Truncate text={h.reason} lines={2} /></td><td data-label={t('autoGroups.sent')}>{formatDateTime(h.at)}</td></tr>)}</tbody></table></div>
     </section>
   );
 }

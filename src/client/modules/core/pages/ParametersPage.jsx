@@ -1,3 +1,6 @@
+import CollectionTable from '../components/CollectionTable.jsx';
+import './setup.css';
+import Truncate from '../../../platform/design/Truncate.jsx';
 import { flushSync } from 'react-dom';
 import { useRef, useState } from 'react';
 import { useParameterDefinitions, useParameters, useSetParameter } from '../api/index.js';
@@ -8,6 +11,22 @@ import { useT } from '../../../platform/i18n/index.js';
 
 import { todayIST } from '../../../../shared/dates.js';
 import './ParametersPage.css';
+
+const defsDataFields = [
+  { key: 'key', label: 'parameters.parameter', value: row => [row.key, row.description].join(' ') },
+  { key: 'dataType', label: 'parameters.type', type: 'status' },
+  { key: 'default', label: 'parameters.default', value: row => JSON.stringify(row.default) },
+  { key: 'range', label: 'parameters.allowedRange', value: row => row.allowed?.join(', ') ?? [row.min, row.max].join(' ') },
+];
+const rowsDataFields = [
+  { key: 'scopeType', label: 'parameters.scope' },
+  { key: 'value', label: 'parameters.value' },
+  { key: 'effectiveFrom', label: 'parameters.from', type: 'date' },
+  { key: 'effectiveTo', label: 'parameters.to', type: 'date' },
+  { key: 'state', label: 'parameters.state', type: 'status' },
+  { key: 'changedBy', label: 'parameters.setBy' },
+  { key: 'reason', label: 'parameters.reason' },
+];
 
 function valueFor(def, raw) {
   if (def.dataType === 'integer') return Number(raw);
@@ -88,55 +107,46 @@ export default function ParametersPage({ session }) {
   });
 
   return (
-    <section className="parameters-page" aria-labelledby="page-title">
+    <section data-setup-page="" className="parameters-page" aria-labelledby="page-title">
       <nav aria-label={t('parameters.breadcrumb')} className="breadcrumb">{t('parameters.administrationConfigurationSystemParameters')}</nav>
       <PageHeader id="page-title" title={t('parameters.systemParameters')} subtitle={t('parameters.eachParameterHasA')} />
       <p role="status" className="notice">{notice}</p>
-      <QueryState query={defs} what="parameters" permission="core.param.view" />
+      <QueryState query={defs} what={t('ui.parameters')} permission="core.param.view" />
       {defs.data && (
-        <div className="table-wrap">
-          <table>
-            <caption className="sr-only">{t('parameters.parameterDefinitions')}</caption>
-            <thead><tr><th>{t('parameters.parameter')}</th><th>{t('parameters.type')}</th><th>{t('parameters.default')}</th><th>{t('parameters.allowedRange')}</th><th /></tr></thead>
-            <tbody>
-              {defs.data.map((d) => (
-                <tr key={d.key} data-testid={`param-${d.key}`}>
-                  <td data-label="Parameter"><code>{d.key}</code><div className="muted small">{d.description}</div></td>
-                  <td data-label="Type">{d.dataType}</td>
-                  <td data-label="Default"><code>{JSON.stringify(d.default)}</code></td>
-                  <td data-label="Allowed range">{d.min != null || d.max != null ? `${d.min ?? '...'} to ${d.max ?? '...'}` : d.allowed ? d.allowed.join(', ') : '-'}</td>
-                  <td>
-                    <button type="button" className="link" onClick={() => setKey(key === d.key ? '' : d.key)} aria-expanded={key === d.key} aria-controls={key === d.key ? 'parameter-history' : undefined} aria-label={`${key === d.key ? 'Hide' : 'Show'} history of ${d.key}`}>{key === d.key ? t('parameters.hideHistory') : t('parameters.history')}</button>
-                    {d.scopes.some(permitted) && <button type="button" className="link" onClick={() => edit(d)} aria-label={`Set a value for ${d.key}`}>{t('parameters.setValue')}</button>}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <CollectionTable t={t} title={t('parameters.parameterDefinitions')} rows={defs.data}
+          fields={defsDataFields} actions={t('ui.actions')}>
+          {(d) => (
+              <tr key={d.key} data-testid={`param-${d.key}`}>
+                <td data-label={t('parameters.parameter')}><code>{d.key}</code><div className="muted small">{d.description}</div></td>
+                <td data-label={t('parameters.type')}>{d.dataType}</td>
+                <td data-label={t('parameters.default')}><code>{JSON.stringify(d.default)}</code></td>
+                <td data-label={t('parameters.allowedRange')}>{d.min != null || d.max != null ? `${d.min ?? '...'} to ${d.max ?? '...'}` : d.allowed ? d.allowed.join(', ') : '-'}</td>
+                <td>
+                  <button type="button" className="link" onClick={() => setKey(key === d.key ? '' : d.key)} aria-expanded={key === d.key} aria-controls={key === d.key ? 'parameter-history' : undefined} aria-label={`${key === d.key ? 'Hide' : 'Show'} history of ${d.key}`}>{key === d.key ? t('parameters.hideHistory') : t('parameters.history')}</button>
+                  {d.scopes.some(permitted) && <button type="button" className="link" onClick={() => edit(d)} aria-label={`Set a value for ${d.key}`}><Truncate text={t('parameters.setValue')} /></button>}
+                </td>
+              </tr>
+            )}
+        </CollectionTable>
       )}
 
       {key && (
         <div id="parameter-history">
           <h2>{t('parameters.valuesOf')}{' '}<code>{key}</code></h2>
-          <QueryState query={rows} what="parameter values" permission="core.param.view" />
+          <QueryState query={rows} what={t('ui.parameterValues')} permission="core.param.view" />
           {rows.data?.length === 0 && <p className="muted">{t('parameters.noValueHasBeen')}</p>}
           {rows.data?.length > 0 && (
-            <div className="table-wrap">
-              <table>
-                <thead><tr><th>{t('parameters.scope')}</th><th>{t('parameters.value')}</th><th>{t('parameters.from')}</th><th>{t('parameters.to')}</th><th>{t('parameters.state')}</th><th>{t('parameters.setBy')}</th><th>{t('parameters.reason')}</th></tr></thead>
-                <tbody>
-                  {rows.data.map((r) => (
-                    <tr key={r.id}>
-                      <td data-label="Scope">{r.scopeType}{r.scopeId ? ` ${r.scopeId}` : ''}</td><td data-label="Value"><code>{r.value}</code></td>
-                      <td data-label="From">{formatDate(r.effectiveFrom)}</td><td data-label="To">{r.effectiveTo ? formatDate(r.effectiveTo) : t('parameters.open')}</td>
-                      <td data-label="State"><span className={`chip chip-state-${r.state}`}>{r.state}</span></td>
-                      <td data-label="Set by">{r.changedBy}</td><td data-label="Reason">{r.reason}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <CollectionTable t={t} title={t('ui.parameterValues')} rows={rows.data}
+              fields={rowsDataFields}>
+              {(r) => (
+                  <tr key={r.id}>
+                    <td data-label={t('parameters.scope')}>{r.scopeType}{r.scopeId ? ` ${r.scopeId}` : ''}</td><td data-label={t('parameters.value')}><code>{r.value}</code></td>
+                    <td data-label={t('parameters.from')}>{formatDate(r.effectiveFrom)}</td><td data-label={t('parameters.to')}>{r.effectiveTo ? formatDate(r.effectiveTo) : t('parameters.open')}</td>
+                    <td data-label={t('parameters.state')}><span className={`chip chip-state-${r.state}`}>{r.state}</span></td>
+                    <td data-label={t('parameters.setBy')}>{r.changedBy}</td><td data-label={t('parameters.reason')}><Truncate text={r.reason} lines={2} /></td>
+                  </tr>
+                )}
+            </CollectionTable>
           )}
         </div>
       )}
@@ -156,7 +166,7 @@ export default function ParametersPage({ session }) {
             <Field label={t('parameters.value')} name="value" error={error} hint={target.dataType === 'json' ? t('parameters.jsonForExample0') : target.description || target.dataType}>
               {valueControl(target, t)}
             </Field>
-            <Field label={t('parameters.effectiveFrom')} name="effectiveFrom" error={error} hint="Today or later; the past is never rewritten."><input name="effectiveFrom" type="date" min={todayIST()} defaultValue={todayIST()} required /></Field>
+            <Field label={t('parameters.effectiveFrom')} name="effectiveFrom" error={error} hint={t('ui.todayOrLaterThePastIs')}><input name="effectiveFrom" type="date" min={todayIST()} defaultValue={todayIST()} required /></Field>
           </>
         )}
       </FormDialog>

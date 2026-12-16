@@ -1,3 +1,6 @@
+import '../core/pages/setup.css';
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { usePeople, useCreateConversation } from '../../platform/messages/api.js';
 import { ensureDevice, secApi, useSecureReady } from '../../platform/secure/engine.js';
@@ -89,7 +92,7 @@ export default function NewConversationPage({ session }) {
   const pick = (p) => { setNames((cur) => ({ ...cur, [p.username]: p.name })); setChosen(kind === 'DIRECT' ? [p.username] : [...chosen, p.username]); setWho(''); setSearch(''); };
   const found = (people.data ?? []).filter((p) => !chosen.includes(p.username) && p.username !== session?.user);
   return (
-    <section aria-labelledby="nc-title" data-testid="new-conversation">
+    <section data-setup-page="" aria-labelledby="nc-title" data-testid="new-conversation">
       <PageHeader id="nc-title" title={t('newConversation.newConversation')} />
       <form className="card form-grid" onSubmit={go} noValidate aria-label={t('newConversation.newConversation')} data-testid="nc-form">
         <ErrorSummary formError={error?.form ? { form: error.form, correlationId: error.correlationId } : null} errors={fields} labelOf={labelOf} />
@@ -118,10 +121,10 @@ export default function NewConversationPage({ session }) {
             {chosen.length > 0 && <ul aria-label={t('newConversation.chosen')} className="msg-people nc-chosen" data-testid="nc-chosen">{chosen.map((u) => <li key={u}>{names[u] ?? u} <span className="muted small">@{u}</span> <button type="button" className="btn btn-small" aria-label={t('newConversation.removePerson', { name: names[u] ?? u })} onClick={() => setChosen(chosen.filter((x) => x !== u))}>×</button></li>)}</ul>}
           </div>
         )}
-        <div className="actions nc-actions">
+        <ActionBar><div className="actions nc-actions">
           <button type="submit" className="btn btn-primary btn-large" disabled={busy} aria-busy={busy} data-testid="nc-start">{busy ? t('newConversation.starting') : t('newConversation.start')}</button>
-          <button type="button" className="btn" onClick={() => navigateTo('/collab/messages')} data-testid="nc-cancel">{t('newConversation.cancel')}</button>
-        </div>
+          <button type="button" className="btn" onClick={() => navigateTo('/collab/messages')} data-testid="nc-cancel"><Truncate text={t('newConversation.cancel')} /></button>
+        </div></ActionBar>
       </form>
     </section>
   );

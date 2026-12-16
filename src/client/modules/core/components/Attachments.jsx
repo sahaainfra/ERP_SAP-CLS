@@ -1,3 +1,5 @@
+import { Skeleton } from '../../../platform/feedback/states.jsx';
+import Truncate from '../../../platform/design/Truncate.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { authHeaders } from '../../../platform/api/index.js';
@@ -85,8 +87,8 @@ export function FileUploader({ entity, entityId, disabled = false, supersedes = 
       >
         <p>{supersedes ? `Drop the new version of ${supersedes.name} here` : t('attachments.dragFilesHere')}{t('attachments.or')}</p>
         <div className="actions">
-          <button type="button" className="btn btn-primary" disabled={disabled} onClick={() => input.current?.click()}>{t('attachments.chooseFiles')}</button>
-          <button type="button" className="btn" disabled={disabled} onClick={() => camera.current?.click()}>{t('attachments.takePhoto')}</button>
+          <button type="button" className="btn btn-primary" disabled={disabled} onClick={() => input.current?.click()}><Truncate text={t('attachments.chooseFiles')} /></button>
+          <button type="button" className="btn" disabled={disabled} onClick={() => camera.current?.click()}><Truncate text={t('attachments.takePhoto')} /></button>
         </div>
         <input ref={input} type="file" multiple={!supersedes} className="sr-only" aria-label={t('attachments.chooseFilesToAttach')} data-testid="file-input" onChange={(e) => { add(e.target.files); e.target.value = ''; }} disabled={disabled} />
         <input ref={camera} type="file" accept="image/*" capture="environment" className="sr-only" aria-label={t('attachments.takeAPhotoTo')} data-testid="camera-input" onChange={(e) => { add(e.target.files); e.target.value = ''; }} disabled={disabled} />
@@ -100,16 +102,16 @@ export function FileUploader({ entity, entityId, disabled = false, supersedes = 
               {['uploading', 'queued'].includes(i.state) && (
                 <div>
                   <progress max="100" value={Math.round(i.progress * 100)} aria-label={`Uploading ${i.file.name}`} /> <span className="small">{Math.round(i.progress * 100)}%</span>{' '}
-                  <button type="button" className="link" onClick={() => controllers.current.get(i.id)?.abort()}>{t('attachments.cancel')}</button>
+                  <button type="button" className="link" onClick={() => controllers.current.get(i.id)?.abort()}><Truncate text={t('attachments.cancel')} /></button>
                 </div>
               )}
               {i.state === 'done' && <div className="small" role="status">{t('attachments.uploadedItIsBeing')}</div>}
-              {i.state === 'cancelled' && <div className="muted small">{t('attachments.cancelled')}{' '}<button type="button" className="link" onClick={() => run(i)}>{t('attachments.startAgain')}</button></div>}
+              {i.state === 'cancelled' && <div className="muted small">{t('attachments.cancelled')}{' '}<button type="button" className="link" onClick={() => run(i)}><Truncate text={t('attachments.startAgain')} /></button></div>}
               {i.state === 'failed' && (
                 <div className="field-error" role="alert">
                   {i.error}{i.correlationId && <>{' '}{t('attachments.correlationId')}{' '}<code>{i.correlationId}</code>)</>}{' '}
-                  <button type="button" className="link" onClick={() => run(i)}>{t('attachments.retry')}</button>{' '}
-                  <button type="button" className="link" onClick={() => setItems((list) => list.filter((x) => x.id !== i.id))}>{t('attachments.dismiss')}</button>
+                  <button type="button" className="link" onClick={() => run(i)}><Truncate text={t('attachments.retry')} /></button>{' '}
+                  <button type="button" className="link" onClick={() => setItems((list) => list.filter((x) => x.id !== i.id))}><Truncate text={t('attachments.dismiss')} /></button>
                 </div>
               )}
             </li>
@@ -132,6 +134,7 @@ function Thumb({ file }) {
 
 /** The files attached to a record: preview, open, download, replace with a new version, remove (unless the record is approved). */
 export function AttachmentList({ entity, entityId, canEdit = false, onReplace = () => {}, renderActions = null }) {
+  const uiText = useT('core');
   const t = useT('plat');
   const files = useFiles({ entity, entityId });
   const remove = useDeleteFile();
@@ -177,13 +180,13 @@ export function AttachmentList({ entity, entityId, canEdit = false, onReplace = 
     }
   };
 
-  if (files.isPending) return <div className="skeleton" aria-busy="true" aria-label={t('attachments.loadingAttachments')}><div className="skeleton-row" /></div>;
+  if (files.isPending) return <Skeleton rows={1} label={t('attachments.loadingAttachments')} />;
   if (files.isError) {
     return (
       <div className="state state-error" role="alert">
         <p>{files.error.status === 403 ? t('attachments.youMayNotView') : `Could not load the attachments: ${files.error.message}`}</p>
         {files.error.correlationId && <p className="muted small">{t('attachments.correlationId2')}{' '}<code>{files.error.correlationId}</code></p>}
-        <button type="button" className="btn" onClick={() => files.refetch()}>{t('attachments.tryAgain')}</button>
+        <button type="button" className="btn" onClick={() => files.refetch()}><Truncate text={t('attachments.tryAgain')} /></button>
       </div>
     );
   }
@@ -206,17 +209,17 @@ export function AttachmentList({ entity, entityId, canEdit = false, onReplace = 
                 </div>
                 <div className="attachment-actions">
                   {renderActions?.(f, files.refetch)}
-                  <button type="button" className="link" disabled={f.scanStatus !== 'CLEAN' || busy === f.id} onClick={() => open(f, false)} aria-label={`Open ${f.name}`}>{t('attachments.open')}</button>
-                  <button type="button" className="link" disabled={f.scanStatus !== 'CLEAN' || busy === f.id} onClick={() => open(f, true)} aria-label={`Download ${f.name}`}>{t('attachments.download')}</button>
-                  {canEdit && f.current && <button type="button" className="link" onClick={() => onReplace(f)} aria-label={`Replace ${f.name} with a new version`}>{t('attachments.newVersion')}</button>}
-                  {canEdit && <button type="button" className="link" disabled={f.locked} title={f.locked ? t('attachments.theRecordIsApproved') : ''} onClick={() => askRemove(f)} aria-label={`Remove ${f.name}`}>{t('attachments.remove')}</button>}
+                  <button type="button" className="link" disabled={f.scanStatus !== 'CLEAN' || busy === f.id} onClick={() => open(f, false)} aria-label={`Open ${f.name}`}><Truncate text={t('attachments.open')} /></button>
+                  <button type="button" className="link" disabled={f.scanStatus !== 'CLEAN' || busy === f.id} onClick={() => open(f, true)} aria-label={`Download ${f.name}`}><Truncate text={t('attachments.download')} /></button>
+                  {canEdit && f.current && <button type="button" className="link" onClick={() => onReplace(f)} aria-label={`Replace ${f.name} with a new version`}><Truncate text={t('attachments.newVersion')} /></button>}
+                  {canEdit && <button type="button" className="link" disabled={f.locked} title={f.locked ? t('attachments.theRecordIsApproved') : ''} onClick={() => askRemove(f)} aria-label={`Remove ${f.name}`}><Truncate text={t('attachments.remove')} /></button>}
                 </div>
               </li>
             );
           })}
         </ul>
       )}
-      <FormDialog dialogRef={dialog} title={target ? `Remove ${target.name}` : ''} error={error} busy={remove.isPending} submitLabel="Remove file" onSubmit={submitRemove}>
+      <FormDialog dialogRef={dialog} title={target ? `Remove ${target.name}` : ''} error={error} busy={remove.isPending} submitLabel={uiText('ui.removeFile')} onSubmit={submitRemove}>
         <p>{t('attachments.theFileIsHidden')}</p>
       </FormDialog>
     </div>

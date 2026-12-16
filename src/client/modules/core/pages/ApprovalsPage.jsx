@@ -1,3 +1,6 @@
+import { EmptyState } from '../../../platform/feedback/states.jsx';
+import './setup.css';
+import Truncate from '../../../platform/design/Truncate.jsx';
 import './ApprovalsPage.css';
 import { useEffect, useState } from 'react';
 import { useActOnRequest, usePendingRequests } from '../api/index.js';
@@ -74,13 +77,13 @@ export default function ApprovalsPage({ session }) {
   };
 
   return (
-    <section className="admin-approvals" aria-labelledby="page-title">
+    <section data-setup-page="" className="admin-approvals" aria-labelledby="page-title">
       <nav aria-label={t('approvals.breadcrumb')} className="breadcrumb">{t('approvals.administrationApprovals')}</nav>
       <PageHeader id="page-title" title={t('approvals.approvals')} subtitle={t('approvals.changesThatNeedA')} />
       <p role="status" className="notice">{message}</p>
       {failure && <p role="alert" className="field-error">{failure}</p>}
-      <QueryState query={pending} what="the approvals" permission="core.requests.view" />
-      {pending.data?.meta.total === 0 && <div className="state"><h2>{t('approvals.nothingIsWaiting')}</h2><p>{t('approvals.requestsForApprovalAppear')}</p></div>}
+      <QueryState query={pending} what={t('ui.theApprovals')} permission="core.requests.view" />
+      {pending.data?.meta.total === 0 && <EmptyState title={t('approvals.nothingIsWaiting')} message={t('approvals.requestsForApprovalAppear')} />}
       {rows.length > 0 && (
         <ul className="plain" aria-label={t('approvals.requestsWaitingForA')}>
           {rows.map((r) => {
@@ -113,8 +116,8 @@ export default function ApprovalsPage({ session }) {
                       />
                       {invalid === r.id && <span className="field-error" role="alert" id={`approval-error-${r.id}`}>{t('approvals.giveReason')}</span>}
                     </label>
-                    <button type="button" className="btn btn-primary" disabled={act.isPending} onClick={() => decide(r, 'approve')} aria-label={`Approve ${r.title}`}>{t('approvals.approve')}</button>
-                    <button type="button" className="btn" disabled={act.isPending} onClick={() => decide(r, 'reject')} aria-label={`Reject ${r.title}`}>{t('approvals.reject')}</button>
+                    <button type="button" className="btn btn-primary" disabled={act.isPending} onClick={() => decide(r, 'approve')} aria-label={`Approve ${r.title}`}><Truncate text={t('approvals.approve')} /></button>
+                    <button type="button" className="btn" disabled={act.isPending} onClick={() => decide(r, 'reject')} aria-label={`Reject ${r.title}`}><Truncate text={t('approvals.reject')} /></button>
                   </div>
                 ) : (
                   <p className="muted small">{r.requestedBy === session?.user ? t('approvals.youRaisedThisRequest') : `It is not your turn: it needs the ${step} role.`}</p>

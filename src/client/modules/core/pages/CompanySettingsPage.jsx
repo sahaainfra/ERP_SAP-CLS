@@ -1,3 +1,7 @@
+import './setup.css';
+import Truncate from '../../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../../platform/forms/layout.jsx';
+import SectionNav from '../components/SectionNav.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useCompanySettings, useSaveCompanySettings } from '../api/index.js';
 import { GST_STATES } from '../../../../shared/gst.js';
@@ -17,10 +21,10 @@ export default function CompanySettingsPage({ session }) {
   const settings = query.data;
   const editable = can(session, 'core.settings.configure');
   return (
-    <section className="company-settings" aria-labelledby="page-title">
+    <section data-setup-page="" className="company-settings" aria-labelledby="page-title">
       <nav aria-label={t('companySettings.breadcrumb')} className="breadcrumb">{t('companySettings.administrationConfigurationCompanySettings')}</nav>
       <PageHeader id="page-title" title={t('companySettings.companySettings')} subtitle={t('companySettings.legalIdentityTaxRegistrations')} />
-      <QueryState query={query} what="company settings" permission="core.settings.view" />
+      <QueryState query={query} what={t('ui.companySettings')} permission="core.settings.view" />
       {settings && String(settings.companyId) === String(session.companyId) && ![401, 403, 404].includes(query.error?.status) && (
         <SettingsForm key={`${settings.companyId}-${editable}`} settings={settings} editable={editable} refetch={query.refetch} />
       )}
@@ -119,12 +123,13 @@ function SettingsForm({ settings: fetched, editable, refetch }) {
 
   return (
     <form onSubmit={submit} className="form-grid" aria-label={t('companySettings.companySettings2')} aria-busy={busy}>
+      <SectionNav />
       <fieldset disabled={!editable || busy}>
         <legend>{t('companySettings.identity')}</legend>
         <Field label={t('companySettings.legalName')} name="legalName" error={error}><input name="legalName" value={form.legalName} onChange={set('legalName')} required minLength={2} /></Field>
         <Field label={t('companySettings.tradeName')} name="tradeName" error={error}><input name="tradeName" value={form.tradeName ?? ''} onChange={set('tradeName')} /></Field>
-        <Field label={t('companySettings.pan')} name="pan" error={error} hint="10 characters, for example AAPCS1234F"><input name="pan" value={form.pan ?? ''} onChange={set('pan')} maxLength={10} autoCapitalize="characters" /></Field>
-        <Field label={t('companySettings.cin')} name="cin" error={error} hint="21 characters, for example U45200MH2010PTC123456"><input name="cin" value={form.cin ?? ''} onChange={set('cin')} maxLength={21} autoCapitalize="characters" /></Field>
+        <Field label={t('companySettings.pan')} name="pan" error={error} hint={t('ui.10CharactersForExampleAapcs1234f')}><input name="pan" value={form.pan ?? ''} onChange={set('pan')} maxLength={10} autoCapitalize="characters" /></Field>
+        <Field label={t('companySettings.cin')} name="cin" error={error} hint={t('ui.21CharactersForExampleU45200mh2010ptc123456')}><input name="cin" value={form.cin ?? ''} onChange={set('cin')} maxLength={21} autoCapitalize="characters" /></Field>
       </fieldset>
 
       <fieldset disabled={!editable || busy}>
@@ -155,10 +160,10 @@ function SettingsForm({ settings: fetched, editable, refetch }) {
             <Field label={`GSTIN ${i + 1}`} name={`gstins.${i}.gstin`} error={error}>
               <input name={`gstins.${i}.gstin`} value={g.gstin} onChange={setGstin(i, 'gstin')} maxLength={15} autoCapitalize="characters" />
             </Field>
-            <button type="button" className="btn" onClick={() => setForm((f) => ({ ...f, gstins: f.gstins.filter((_, j) => j !== i) }))}>{t('companySettings.remove')}</button>
+            <button type="button" className="btn" onClick={() => setForm((f) => ({ ...f, gstins: f.gstins.filter((_, j) => j !== i) }))}><Truncate text={t('companySettings.remove')} /></button>
           </div>
         ))}
-        <button type="button" className="btn" onClick={() => setForm((f) => ({ ...f, gstins: [...f.gstins, { stateCode: '', gstin: '' }] }))}>{t('companySettings.addGstin')}</button>
+        <button type="button" className="btn" onClick={() => setForm((f) => ({ ...f, gstins: [...f.gstins, { stateCode: '', gstin: '' }] }))}><Truncate text={t('companySettings.addGstin')} /></button>
       </fieldset>
 
       <fieldset disabled={!editable || busy}>
@@ -192,10 +197,10 @@ function SettingsForm({ settings: fetched, editable, refetch }) {
                   <li key={name}><button type="button" className="btn" onClick={(event) => event.currentTarget.form.elements.namedItem(name)?.focus()}>{label}</button></li>
                 ))}</ul>
               )}
-              {error.conflict && <button type="button" className="btn" disabled={busy} onClick={reload}>{t('companySettings.reload')}</button>}
+              {error.conflict && <button type="button" className="btn" disabled={busy} onClick={reload}><Truncate text={t('companySettings.reload')} /></button>}
             </div>
           )}
-          <div className="actions"><button type="submit" className="btn btn-primary" disabled={busy || !changed || error?.conflict}>{save.isPending ? t('companySettings.saving') : t('companySettings.saveSettings')}</button></div>
+          <ActionBar><button type="submit" className="btn btn-primary" disabled={busy || !changed || error?.conflict}>{save.isPending ? t('companySettings.saving') : t('companySettings.saveSettings')}</button></ActionBar>
         </>
       )}
       {!editable && <p className="muted">{t('companySettings.yourRoleCanRead')}</p>}

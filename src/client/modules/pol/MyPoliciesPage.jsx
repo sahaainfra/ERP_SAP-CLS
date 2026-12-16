@@ -1,3 +1,6 @@
+import CollectionTable from '../core/components/CollectionTable.jsx';
+import '../core/pages/setup.css';
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
@@ -9,6 +12,15 @@ import { CATEGORIES, keyMaker, pol } from './api.js';
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { useT } from '../../platform/i18n/index.js';
 import './MyPoliciesPage.css';
+
+const rowsFields = [
+  { key: 'title', label: 'myPolicies.policy', value: row => [row.policyNo, row.title].join(' ') },
+  { key: 'category', label: 'myPolicies.category', type: 'status' },
+  { key: 'version', label: 'myPolicies.version2', type: 'number' },
+  { key: 'dueAt', label: 'myPolicies.dueIst', type: 'date' },
+  { key: 'status', label: 'myPolicies.status', type: 'status' },
+];
+
 
 // My Policies (part 05.05, section 7.3, FR-07): the policies that apply to the person, what is waiting for their acknowledgement (with the due date), the ones they acknowledged, the earlier versions (read-only). Opening
 // a policy records that it was read; a policy with a knowledge check is acknowledged by answering the questions and reaching the pass mark; a failed try can be repeated.
@@ -33,7 +45,7 @@ function Reader({ versionId, onDone, onClose }) {
   const keyOf = useRef(keyMaker()).current;
   useEffect(() => { setAnswers([]); setResult(null); setError(null); }, [versionId]);
   useEffect(() => { if (q.data) heading.current?.focus(); }, [q.data?.version?.id]);
-  const close = <button type="button" className="btn" onClick={onClose} data-testid="reader-close">{t('myPolicies.close')}</button>;
+  const close = <button type="button" className="btn" onClick={onClose} data-testid="reader-close"><Truncate text={t('myPolicies.close')} /></button>;
   if (q.isPending) return <section className="card" data-testid="policy-reader"><Skeleton label={t('myPolicies.openingThePolicy')} rows={3} /></section>;
   if (q.isError) return <section className="card" data-testid="policy-reader"><ErrorState error={q.error} onRetry={q.refetch} /><div className="actions">{close}</div></section>;
   const d = q.data;
@@ -89,7 +101,7 @@ export default function MyPoliciesPage() {
   const asOf = q.dataUpdatedAt ? formatDateTime(new Date(q.dataUpdatedAt).toISOString()) : '';
   const offline = q.fetchStatus === 'paused';
   return (
-    <section aria-labelledby="mp-title" data-testid="my-policies">
+    <section data-setup-page="" aria-labelledby="mp-title" data-testid="my-policies">
       <PageHeader id="mp-title" title={t('myPolicies.myPolicies')} subtitle={<>{t('myPolicies.toAcknowledge', { toAcknowledge: d.counts.toAcknowledge ?? '' })}{d.counts.overdue ? `, ${d.counts.overdue} overdue` : ''}, {d.counts.acknowledged}{' '}{t('myPolicies.acknowledged')}</>} />
       <p className="muted small" data-testid="mp-scope">{t('myPolicies.scope')}</p>
       <dl className="mp-totals" aria-label={t('myPolicies.totals')} data-testid="mp-totals">
@@ -98,15 +110,17 @@ export default function MyPoliciesPage() {
         <div><dt>{t('myPolicies.totalDone')}</dt><dd data-testid="mp-total-done">{d.counts.acknowledged}</dd></div>
         <div><dt>{t('myPolicies.totalHistory')}</dt><dd data-testid="mp-total-history">{d.history.length}</dd></div>
       </dl>
-      <p className="muted small" role="status" data-testid="mp-status">{offline ? t('myPolicies.offline', { at: asOf }) : q.isError ? t('myPolicies.stale', { at: asOf }) : q.isFetching ? t('myPolicies.updating') : t('myPolicies.asOf', { at: asOf })}{' '}{(q.isError || offline) && <button type="button" className="btn btn-small" onClick={() => q.refetch()} data-testid="mp-retry">{t('myPolicies.tryAgain')}</button>}</p>
+      <p className="muted small" role="status" data-testid="mp-status">{offline ? t('myPolicies.offline', { at: asOf }) : q.isError ? t('myPolicies.stale', { at: asOf }) : q.isFetching ? t('myPolicies.updating') : t('myPolicies.asOf', { at: asOf })}{' '}{(q.isError || offline) && <button type="button" className="btn btn-small" onClick={() => q.refetch()} data-testid="mp-retry"><Truncate text={t('myPolicies.tryAgain')} /></button>}</p>
       <div className="mp-tabs" role="tablist" aria-label={t('myPolicies.myPolicies2')} onKeyDown={onTabKey}>
         {tabs.map(([k, l]) => <button key={k} id={`mp-tab-${k}`} type="button" role="tab" aria-selected={tab === k} aria-controls="mp-panel" tabIndex={tab === k ? 0 : -1} className={`lr-chip${tab === k ? ' is-on' : ''}`} onClick={() => setTab(k)} data-testid={`mp-tab-${k}`}>{l}</button>)}
       </div>
       <div role="tabpanel" id="mp-panel" aria-labelledby={`mp-tab-${tab}`}>
         {rows.length === 0 ? <EmptyState title={tab === 'todo' ? t('myPolicies.nothingToAcknowledge') : t('myPolicies.noPolicyHere')} message={tab === 'todo' ? t('myPolicies.whenAPolicyThat') : t('myPolicies.nothingToShow')} /> : (
-          <div className="table-wrap" tabIndex={0} role="region" aria-label={t('myPolicies.policies')}><table className="grid"><thead><tr><th>{t('myPolicies.policy')}</th><th>{t('myPolicies.category')}</th><th>{t('myPolicies.version2')}</th><th>{t('myPolicies.dueIst')}</th><th>{t('myPolicies.status')}</th><th><span className="sr-only">{t('myPolicies.open')}</span></th></tr></thead>
-            <tbody>{rows.map((r) => <tr key={r.versionId} className={r.status === 'OVERDUE' ? 'is-overdue' : s.v === r.versionId ? 'is-selected' : ''} data-testid="mp-row"><th scope="row" data-label="Policy">{r.policyNo} · {r.title}</th><td data-label="Category">{CATEGORIES.find(([k]) => k === r.category)?.[1]}</td><td data-label="Version">{r.version}</td><td data-label="Due">{r.acknowledgedAt ? '—' : r.dueAt ? formatDate(r.dueAt) : '—'}</td>
-              <td data-label="Status"><StatusBadge status={ST[r.status][0]} label={ST[r.status][1]} />{r.hasQuiz ? " " + t('myPolicies.quiz') : ''}</td><td><button type="button" className="btn btn-small btn-primary" onClick={() => open(r.versionId)} aria-label={`${r.status === 'ACKNOWLEDGED' || tab === 'history' ? t('myPolicies.read') : t('myPolicies.readAndAcknowledge')}: ${r.policyNo}, version ${r.version}`} aria-current={s.v === r.versionId ? 'true' : undefined} data-testid="mp-open">{r.status === 'ACKNOWLEDGED' || tab === 'history' ? t('myPolicies.read') : t('myPolicies.readAndAcknowledge')}</button></td></tr>)}</tbody></table></div>
+          <CollectionTable t={t} title={t('myPolicies.policies')} rows={rows}
+            fields={rowsFields} actions={t('myPolicies.open')} className="grid">
+            {(r) => <tr key={r.versionId} className={r.status === 'OVERDUE' ? 'is-overdue' : s.v === r.versionId ? 'is-selected' : ''} data-testid="mp-row"><th scope="row" data-label={t('myPolicies.policy')}>{r.policyNo} · {r.title}</th><td data-label={t('myPolicies.category')}>{CATEGORIES.find(([k]) => k === r.category)?.[1]}</td><td data-label={t('myPolicies.version2')}>{r.version}</td><td data-label={t('myPolicies.due')}>{r.acknowledgedAt ? '—' : r.dueAt ? formatDate(r.dueAt) : '—'}</td>
+                <td data-label={t('myPolicies.status')}><StatusBadge status={ST[r.status][0]} label={ST[r.status][1]} />{r.hasQuiz ? " " + t('myPolicies.quiz') : ''}</td><td><button type="button" className="btn btn-small btn-primary" onClick={() => open(r.versionId)} aria-label={`${r.status === 'ACKNOWLEDGED' || tab === 'history' ? t('myPolicies.read') : t('myPolicies.readAndAcknowledge')}: ${r.policyNo}, version ${r.version}`} aria-current={s.v === r.versionId ? 'true' : undefined} data-testid="mp-open">{r.status === 'ACKNOWLEDGED' || tab === 'history' ? t('myPolicies.read') : t('myPolicies.readAndAcknowledge')}</button></td></tr>}
+          </CollectionTable>
         )}
       </div>
       {s.v && <Reader versionId={s.v} onClose={close} onDone={() => qc.invalidateQueries({ queryKey: ['pol', 'my'] })} />}

@@ -1,3 +1,6 @@
+import { EmptyState } from '../../../platform/feedback/states.jsx';
+import './setup.css';
+import Truncate from '../../../platform/design/Truncate.jsx';
 import { useRef, useState } from 'react';
 import { useCancelJob, useJobs, useRetryJob } from '../api/index.js';
 import { formatDateTime, toCsv } from '../../../platform/format.js';
@@ -59,7 +62,7 @@ export default function JobsPage({ session }) {
     ), undefined, rows.length);
 
   return (
-    <section className="audit-list jobs-list" aria-labelledby="page-title">
+    <section data-setup-page="" className="audit-list jobs-list" aria-labelledby="page-title">
       <nav aria-label={t('jobs.breadcrumb')} className="breadcrumb">{t('jobs.administrationOperationsBackgroundJobs')}</nav>
       <PageHeader id="page-title" title={t('jobs.backgroundJobs')} subtitle={<>{t('jobs.heavyAndScheduledWork')}{' '}<Link to="/admin/operations">{t('jobs.backToTheMonitor')}</Link></>} />
       <div className="toolbar">
@@ -78,11 +81,11 @@ export default function JobsPage({ session }) {
             </label>
           </div>
         </AuditListFilters>
-        <button type="button" className="btn" onClick={exportCsv} disabled={rows.length === 0}>{t('jobs.exportCsv')}</button>
+        <button type="button" className="btn" onClick={exportCsv} disabled={rows.length === 0}><Truncate text={t('jobs.exportCsv')} /></button>
       </div>
       <p role="status" className="notice">{notice}</p>
-      <QueryState query={loading ? { isPending: true } : query} what="background jobs" permission="core.jobs.view" />
-      {result && rows.length === 0 && <div className="state"><h2>{t('jobs.noJobs')}</h2><p>{status ? t('jobs.noJobsInThis') : t('jobs.noBackgroundJobHas')}</p></div>}
+      <QueryState query={loading ? { isPending: true } : query} what={t('ui.backgroundJobs')} permission="core.jobs.view" />
+      {result && rows.length === 0 && <EmptyState title={t('jobs.noJobs')} message={status ? t('jobs.noJobsInThis') : t('jobs.noBackgroundJobHas')} />}
       {rows.length > 0 && (
         <>
           <div className="table-wrap" role="region" tabIndex={0} aria-label={t('jobs.backgroundJobs')}>
@@ -92,14 +95,14 @@ export default function JobsPage({ session }) {
               <tbody>
                 {rows.map((j) => (
                   <tr key={j.id} data-testid={`job-${j.id}`}>
-                    <td data-label="ID" className="num">{j.id}</td>
-                    <td data-label="Job"><code>{j.type}</code><div className="muted small">{t('jobs.by', { createdBy: j.createdBy ?? '' })}{j.scheduleCode ? ` (${j.scheduleCode})` : ''}</div></td>
-                    <td data-label="Status"><span className={`chip ${CHIP[j.status]}`}>{LABEL[j.status]}</span>{j.cancelRequested && j.status === 'RUNNING' ? <div className="muted small">{t('jobs.cancelling')}</div> : null}</td>
-                    <td data-label="Progress"><progress max="100" value={j.progress} aria-label={`Job ${j.id} progress`} /> <span className="small">{j.progress}%</span>{j.progressMessage ? <div className="muted small">{j.progressMessage}</div> : null}</td>
-                    <td data-label="Attempts" className="num">{j.attempts}/{j.maxAttempts}</td>
-                    <td data-label="Started">{j.startedAt ? formatDateTime(j.startedAt) : '-'}</td>
-                    <td data-label="Took">{duration(j.durationMs)}</td>
-                    <td data-label="Log">
+                    <td data-label={t('jobs.id')} className="num">{j.id}</td>
+                    <td data-label={t('jobs.job')}><code>{j.type}</code><div className="muted small">{t('jobs.by', { createdBy: j.createdBy ?? '' })}{j.scheduleCode ? ` (${j.scheduleCode})` : ''}</div></td>
+                    <td data-label={t('jobs.status')}><span className={`chip ${CHIP[j.status]}`}>{LABEL[j.status]}</span>{j.cancelRequested && j.status === 'RUNNING' ? <div className="muted small">{t('jobs.cancelling')}</div> : null}</td>
+                    <td data-label={t('jobs.progress')}><progress max="100" value={j.progress} aria-label={`Job ${j.id} progress`} /> <span className="small">{j.progress}%</span>{j.progressMessage ? <div className="muted small">{j.progressMessage}</div> : null}</td>
+                    <td data-label={t('jobs.attempts')} className="num">{j.attempts}/{j.maxAttempts}</td>
+                    <td data-label={t('ui.started')}>{j.startedAt ? formatDateTime(j.startedAt) : '-'}</td>
+                    <td data-label={t('jobs.took')}>{duration(j.durationMs)}</td>
+                    <td data-label={t('jobs.log')}>
                       {j.error && <div className="field-error">{j.error}</div>}
                       <details open={entry === String(j.id)}><summary onClick={(event) => {
                         event.preventDefault();
@@ -108,8 +111,8 @@ export default function JobsPage({ session }) {
                       }}>{t('jobs.lines', { logCount: j.log.length ?? '' })}</summary><pre className="payload">{j.log.join('\n') || 'No log lines.'}{j.result ? `\n\nResult: ${JSON.stringify(j.result)}` : ''}</pre></details>
                     </td>
                     <td>
-                      {canManage && ['QUEUED', 'RUNNING'].includes(j.status) && <button type="button" className="link" aria-label={`Cancel job ${j.id}`} onClick={() => open(j, 'cancel')}>{t('jobs.cancel')}</button>}
-                      {canManage && ['FAILED', 'CANCELLED'].includes(j.status) && <button type="button" className="link" aria-label={`Retry job ${j.id}`} onClick={() => open(j, 'retry')}>{t('jobs.retry')}</button>}
+                      {canManage && ['QUEUED', 'RUNNING'].includes(j.status) && <button type="button" className="link" aria-label={`Cancel job ${j.id}`} onClick={() => open(j, 'cancel')}><Truncate text={t('jobs.cancel')} /></button>}
+                      {canManage && ['FAILED', 'CANCELLED'].includes(j.status) && <button type="button" className="link" aria-label={`Retry job ${j.id}`} onClick={() => open(j, 'retry')}><Truncate text={t('jobs.retry')} /></button>}
                     </td>
                   </tr>
                 ))}

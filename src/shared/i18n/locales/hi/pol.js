@@ -352,4 +352,6 @@ export default {
   "policyDrafts.sumDismissed": "ख़ारिज",
   "policyDrafts.waitingSince": "{n} दिन · {date} से",
   "myPolicies.ist": "IST",
+  "ui.theDraftsMadeFromPolicies": "नीतियों से बने मसौदे",
+  "ui.thePolicyRegister": "नीति रजिस्टर",
 };

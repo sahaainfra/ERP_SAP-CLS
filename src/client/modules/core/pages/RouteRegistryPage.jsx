@@ -1,3 +1,6 @@
+import { EmptyState } from '../../../platform/feedback/states.jsx';
+import './setup.css';
+import Truncate from '../../../platform/design/Truncate.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { formatDateTime, toCsv } from '../../../platform/format.js';
 import { useRoutes, useSelfTest } from '../api/security.js';
@@ -86,7 +89,7 @@ export default function RouteRegistryPage({ session }) {
   );
 
   return (
-    <section className="route-registry" aria-labelledby="page-title">
+    <section data-setup-page="" className="route-registry" aria-labelledby="page-title">
       <nav aria-label={t('routeRegistry.breadcrumb')} className="breadcrumb">{t('routeRegistry.administrationSecurityRouteRegistry')}</nav>
       <PageHeader id="page-title" title={t('routeRegistry.routeRegistry')} subtitle={t('routeRegistry.everyRouteOfThe')} />
       <p role="status" className="notice" data-testid="route-notice">{notice}</p>
@@ -102,7 +105,7 @@ export default function RouteRegistryPage({ session }) {
       <div className="toolbar">
         <label className="field field-inline"><span className="sr-only">{t('routeRegistry.searchRoutes')}</span><input type="search" placeholder={t('routeRegistry.searchPathOrPermission')} value={q} onChange={(e) => update({ q: e.target.value })} /></label>
         {phone ? <button type="button" className="btn" aria-haspopup="dialog" onClick={() => sheet.current.showModal()}>{common('listReport.filters')}</button> : filterControls}
-        <button type="button" className="btn" disabled={rows.length === 0} onClick={() => downloadCsv('route-registry.csv', toCsv(['Method', 'Path', 'Module', 'Protection', 'Permission', 'Scope', 'Rate class', 'Public', 'Audited', 'Last test', 'Detail'], rows.map((r) => [r.method, r.path, r.module, r.guard, r.permission ?? '', r.scope, r.rateClass, r.public ? 'Yes' : 'No', r.audit ? 'Yes' : 'No', r.lastTestResult ?? '', r.lastTestDetail ?? ''])))}>{t('routeRegistry.exportCsv')}</button>
+        <button type="button" className="btn" disabled={rows.length === 0} onClick={() => downloadCsv('route-registry.csv', toCsv(['Method', 'Path', 'Module', 'Protection', 'Permission', 'Scope', 'Rate class', 'Public', 'Audited', 'Last test', 'Detail'], rows.map((r) => [r.method, r.path, r.module, r.guard, r.permission ?? '', r.scope, r.rateClass, r.public ? 'Yes' : 'No', r.audit ? 'Yes' : 'No', r.lastTestResult ?? '', r.lastTestDetail ?? ''])))}><Truncate text={t('routeRegistry.exportCsv')} /></button>
         {can(session, 'core.security.configure') && (
           <button type="button" className="btn btn-primary" disabled={test.isPending} onClick={async () => {
             setNotice(''); setFailures([]);
@@ -117,8 +120,8 @@ export default function RouteRegistryPage({ session }) {
       </dialog>}
 
       {failures.length > 0 && <ul className="field-error" role="alert">{failures.map((f) => <li key={`${f.method}${f.path}`}>{f.method} {f.path}: {f.detail}</li>)}</ul>}
-      <QueryState query={list.isPlaceholderData ? { isPending: true } : list} what="the routes" permission="core.routes.view" />
-      {list.isSuccess && !list.isPlaceholderData && rows.length === 0 && <div className="state"><h2>{t('routeRegistry.noRoutes')}</h2><p>{t('routeRegistry.nothingMatchesThoseFilters')}</p></div>}
+      <QueryState query={list.isPlaceholderData ? { isPending: true } : list} what={t('ui.theRoutes')} permission="core.routes.view" />
+      {list.isSuccess && !list.isPlaceholderData && rows.length === 0 && <EmptyState title={t('routeRegistry.noRoutes')} message={t('routeRegistry.nothingMatchesThoseFilters')} />}
       {rows.length > 0 && (
         <>
           <div className="table-wrap" role="region" aria-label={t('routeRegistry.routes2')} tabIndex={0}>
@@ -128,14 +131,14 @@ export default function RouteRegistryPage({ session }) {
               <tbody>
                 {rows.map((r) => (
                   <tr key={`${r.method} ${r.path}`} data-testid={`route-${r.method}-${r.path}`}>
-                    <td data-label="Method"><code>{r.method}</code></td>
-                    <td data-label="Path"><code>{r.path}</code></td>
-                    <td data-label="Protection"><span className={`chip ${GUARD[r.guard][0]}`}>{GUARD[r.guard][1]}</span></td>
-                    <td data-label="Permission">{r.permission ? <code>{r.permission}</code> : <span className="muted">{t('routeRegistry.noneNeeded')}</span>}</td>
-                    <td data-label="Scope">{r.scope}</td>
-                    <td data-label="Rate class">{r.rateClass}</td>
-                    <td data-label="Audited">{r.audit ? t('routeRegistry.yes') : t('routeRegistry.no')}</td>
-                    <td data-label="Last test">{r.lastTestResult ? <span className={`chip ${RESULT[r.lastTestResult][0]}`} title={r.lastTestDetail ?? ''}>{RESULT[r.lastTestResult][1]}</span> : <span className="muted">{t('routeRegistry.notRun')}</span>}</td>
+                    <td data-label={t('routeRegistry.method')}><code>{r.method}</code></td>
+                    <td data-label={t('routeRegistry.path')}><code>{r.path}</code></td>
+                    <td data-label={t('routeRegistry.protection')}><span className={`chip ${GUARD[r.guard][0]}`}>{GUARD[r.guard][1]}</span></td>
+                    <td data-label={t('routeRegistry.permission')}>{r.permission ? <code>{r.permission}</code> : <span className="muted">{t('routeRegistry.noneNeeded')}</span>}</td>
+                    <td data-label={t('routeRegistry.scope')}>{r.scope}</td>
+                    <td data-label={t('routeRegistry.rateClass')}>{r.rateClass}</td>
+                    <td data-label={t('routeRegistry.audited')}>{r.audit ? t('routeRegistry.yes') : t('routeRegistry.no')}</td>
+                    <td data-label={t('routeRegistry.lastTest')}>{r.lastTestResult ? <span className={`chip ${RESULT[r.lastTestResult][0]}`} title={r.lastTestDetail ?? ''}>{RESULT[r.lastTestResult][1]}</span> : <span className="muted">{t('routeRegistry.notRun')}</span>}</td>
                   </tr>
                 ))}
               </tbody>

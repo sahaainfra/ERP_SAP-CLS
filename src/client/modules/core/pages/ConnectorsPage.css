@@ -10,7 +10,7 @@
   overflow-wrap: anywhere;
 }
 
-@media (40em < width < 64em) {
+@media (600px <= width < 1200px) {
   .connectors-list .table-wrap table {
     min-width: 56rem;
   }

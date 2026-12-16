@@ -1,0 +1,37 @@
+[data-setup-page] {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-setup-page] :is(.form-grid, .table-wrap, .actions, .field, fieldset, legend, .toolbar > *, .btn) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+[data-setup-page] .btn svg { flex: none; }
+
+[data-setup-page] .table-wrap :is(code, .muted) { overflow-wrap: anywhere; }
+[data-setup-page] .ff-actionbar { grid-column: 1 / -1; }
+[data-setup-page] .ff-actionbar:has(> .actions:empty) { display: none; }
+
+@media (width < 1200px) {
+  [data-setup-page] :is(.field input:not([type="checkbox"], [type="radio"]), .field select, .link, .link-button, .btn) {
+    min-block-size: var(--erp-target-min);
+  }
+
+  [data-setup-page] :is(.link, .link-button) {
+    display: inline-flex;
+    align-items: center;
+    max-inline-size: 100%;
+  }
+}
+
+@media (width < 600px) {
+  [data-setup-page] .ff-actionbar .actions { inline-size: 100%; gap: var(--erp-space-2); }
+  [data-setup-page] .ff-actionbar { bottom: var(--sh-clearance, 0px); }
+  [data-setup-page] form:has(.ff-actionbar) :is(input, select, textarea) {
+    scroll-margin-block-end: calc(var(--sh-clearance, 0px) + 3 * var(--erp-target-large));
+  }
+  [data-setup-page] .form-grid fieldset { padding: var(--erp-space-3); }
+  [data-setup-page] .btn-primary { min-block-size: var(--erp-target-large); }
+}

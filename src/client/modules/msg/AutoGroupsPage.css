@@ -36,7 +36,7 @@
   cursor: pointer;
 }
 
-@media (max-width: 37.5rem) {
+@media (width < 600px) {
   [data-testid="auto-groups"] .ag-actions > button,
   [data-testid="auto-groups"] .ag-rule-actions > button {
     flex: 1 1 100%;

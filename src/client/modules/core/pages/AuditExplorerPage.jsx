@@ -1,3 +1,6 @@
+import { EmptyState } from '../../../platform/feedback/states.jsx';
+import './setup.css';
+import Truncate from '../../../platform/design/Truncate.jsx';
 import { Fragment, useCallback, useState } from 'react';
 import { formatDateTime, toCsv } from '../../../platform/format.js';
 import { Changes } from '../../../platform/audit/RecordHistory.jsx';
@@ -43,7 +46,7 @@ export default function AuditExplorerPage({ session }) {
   </>;
 
   return (
-    <section className="audit-explorer audit-list" aria-labelledby="page-title">
+    <section data-setup-page="" className="audit-explorer audit-list" aria-labelledby="page-title">
       <nav aria-label={t('auditExplorer.breadcrumb')} className="breadcrumb">{t('auditExplorer.administrationAudit')}</nav>
       <PageHeader id="page-title" title={t('auditExplorer.auditExplorer')} subtitle={t('auditExplorer.everyChangeToA')} />
       <p role="status" className="notice" data-testid="audit-notice">{notice}</p>
@@ -60,12 +63,12 @@ export default function AuditExplorerPage({ session }) {
       <div className="toolbar">
         <label className="field field-inline"><span className="sr-only">{t('auditExplorer.searchTheAuditTrail')}</span><input type="search" placeholder={t('auditExplorer.searchPersonRecordAction')} value={q} onChange={(e) => set('q', e.target.value)} /></label>
         <AuditListFilters>{filterFields}</AuditListFilters>
-        <button type="button" className="btn" disabled={rows.length === 0} onClick={() => downloadCsv('audit-trail.csv', toCsv(['Seq', 'When', 'Person', 'Record kind', 'Record', 'Action', 'Reason', 'Changes', 'Address', 'Correlation ID'], rows.map((e) => [e.seq, e.at, e.actor, e.entity, e.entityId, e.action, e.reason ?? '', JSON.stringify(e.changes), e.ip ?? '', e.correlationId ?? ''])))}>{t('auditExplorer.exportCsv')}</button>
+        <button type="button" className="btn" disabled={rows.length === 0} onClick={() => downloadCsv('audit-trail.csv', toCsv(['Seq', 'When', 'Person', 'Record kind', 'Record', 'Action', 'Reason', 'Changes', 'Address', 'Correlation ID'], rows.map((e) => [e.seq, e.at, e.actor, e.entity, e.entityId, e.action, e.reason ?? '', JSON.stringify(e.changes), e.ip ?? '', e.correlationId ?? ''])))}><Truncate text={t('auditExplorer.exportCsv')} /></button>
       </div>
-      {timeline && <p className="muted">{t('auditExplorer.timelineOf', { entity: filters.entity ?? '' })} {filters.entityId}{t('auditExplorer.newestFirst')}{' '}<button type="button" className="btn btn-small" onClick={() => update({ entity: '', id: '', page: 1 }, true)}>{t('auditExplorer.showEverything')}</button></p>}
+      {timeline && <p className="muted">{t('auditExplorer.timelineOf', { entity: filters.entity ?? '' })} {filters.entityId}{t('auditExplorer.newestFirst')}{' '}<button type="button" className="btn btn-small" onClick={() => update({ entity: '', id: '', page: 1 }, true)}><Truncate text={t('auditExplorer.showEverything')} /></button></p>}
       {list.isPlaceholderData && <p role="status">{common('loading')}</p>}
-      <QueryState query={list} what="the audit trail" permission="core.audit.view" />
-      {list.data && !list.isPlaceholderData && rows.length === 0 && <div className="state"><h2>{t('auditExplorer.noEntries')}</h2><p>{t('auditExplorer.nothingMatchesThoseFilters')}</p></div>}
+      <QueryState query={list} what={t('ui.theAuditTrail')} permission="core.audit.view" />
+      {list.data && !list.isPlaceholderData && rows.length === 0 && <EmptyState title={t('auditExplorer.noEntries')} message={t('auditExplorer.nothingMatchesThoseFilters')} />}
       {rows.length > 0 && (
         <>
           <div className="table-wrap" role="region" aria-label={t('auditExplorer.auditTrail')} tabIndex={0}>
@@ -76,15 +79,15 @@ export default function AuditExplorerPage({ session }) {
                 {rows.map((e) => (
                   <Fragment key={e.id}>
                     <tr data-testid={`audit-${e.id}`}>
-                      <td data-label="When">{formatDateTime(e.at)}</td>
-                      <td data-label="Person">{e.actor}</td>
-                      <td data-label="Record"><button type="button" className="btn btn-link" aria-label={`Show the timeline of ${e.entity} ${e.entityId}`} onClick={() => update({ entity: e.entity, id: e.entityId, page: 1 }, true)}>{e.entity} {e.entityId}</button></td>
-                      <td data-label="Action">{e.action}</td>
-                      <td data-label="Changes"><Changes changes={e.changes} /></td>
-                      <td data-label="Details"><button type="button" className="btn btn-small" aria-expanded={open === e.id} onClick={() => setOpen(open === e.id ? null : e.id)}>{open === e.id ? t('auditExplorer.hide') : t('auditExplorer.details')}</button></td>
+                      <td data-label={t('auditExplorer.when')}>{formatDateTime(e.at)}</td>
+                      <td data-label={t('auditExplorer.person')}>{e.actor}</td>
+                      <td data-label={t('auditExplorer.record')}><button type="button" className="btn btn-link" aria-label={`Show the timeline of ${e.entity} ${e.entityId}`} onClick={() => update({ entity: e.entity, id: e.entityId, page: 1 }, true)}>{e.entity} {e.entityId}</button></td>
+                      <td data-label={t('auditExplorer.action')}><Truncate text={e.action} lines={2} /></td>
+                      <td data-label={t('auditExplorer.changes')}><Changes changes={e.changes} /></td>
+                      <td data-label={t('auditExplorer.details')}><button type="button" className="btn btn-small" aria-expanded={open === e.id} onClick={() => setOpen(open === e.id ? null : e.id)}>{open === e.id ? t('auditExplorer.hide') : t('auditExplorer.details')}</button></td>
                     </tr>
                     {open === e.id && (
-                      <tr><td colSpan={6} data-label="Details">
+                      <tr><td colSpan={6} data-label={t('auditExplorer.details')}>
                         <dl className="kv" data-testid={`audit-detail-${e.id}`}>
                           <dt>{t('auditExplorer.entry')}</dt><dd>#{e.seq}</dd>
                           {e.reason && <><dt>{t('auditExplorer.reason')}</dt><dd>{e.reason}</dd></>}

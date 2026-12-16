@@ -22,7 +22,7 @@
 }
 
 /* the buttons stay in the flow of the form: pinned to the bottom they would sit over the phone's keyboard */
-@media (max-width: 37.5rem) {
+@media (width < 600px) {
   [data-testid="new-conversation"] .nc-actions > button {
     flex: 1 1 100%;
   }

@@ -352,4 +352,6 @@ export default {
   "policyDrafts.sumDismissed": "Dismissed",
   "policyDrafts.waitingSince": "{n} day(s) · since {date}",
   "myPolicies.ist": "IST",
+  "ui.theDraftsMadeFromPolicies": "the drafts made from policies",
+  "ui.thePolicyRegister": "the policy register",
 };

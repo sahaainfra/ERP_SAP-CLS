@@ -1,3 +1,63 @@
+# Paused checkpoint · Prompt 17 in progress, Prompt 18 queued
+
+**16 December 2026 UTC** · Development paused at the user's request. This is unfinished work with a known lint failure. No merge, release, baseline acceptance or route completion is implied.
+
+## Source and next action
+
+- Repository [sahaainfra/ERP_SAP-CLS](https://github.com/sahaainfra/ERP_SAP-CLS). Checkpoint branch `checkpoint/ui-light-17-20261216-0052` preserves the uncommitted work from `ui-light-17`, based on `78adefb8cdaa6113e2b29e4801051b8ef78492bc` (Prompt 16). The workspace is `/workspace/ERP_SAP-CLS-p16`. The first parent is the before-build source. Keep this checkpoint intact and create a fresh working branch when the user resumes.
+- **First fix on resume** — In `src/client/modules/core/pages/HolidaysPage.jsx`, move `calHolidaysFields` from inside `rowsFromWorkbook` to module scope. ESLint reports unused at line 27 and undefined at line 140. Rendering a calendar with holidays can throw. Check workbook import, a populated calendar, sorting and the delete action. Rerun lint and build before broader verification.
+- Prompt 16 remains subject to the user's independent GitHub approval requirement for [PR #167](https://github.com/sahaainfra/ERP_SAP-CLS/pull/167). At the last check, independent review and the dependency review check were outstanding. Recheck GitHub before considering any merge. The current request authorizes checkpointing only. The previous handoff is preserved below as historical context.
+
+## Goal and progress
+
+The user asked to continue the approved light UI across setup, messages and policies (Prompt 17, 44 routes, 46 mapped specs), then finance (Prompt 18, 47 routes, 34 mapped specs). Follow `docs/ui/light-theme-spec.md`, `NOTES-ui.md`, the coverage inventory and the user attachments `17-company-set-up-messages-and-policies.md` and `18-finance.md`. Keep the UI-only scope, shared components, token colours, 600/1200/1600 breakpoints and English, Hindi and Telugu support. Preserve test IDs, accessible names, routes, fields, permissions, APIs, schema, business logic, workflow and posting rules. Each brief allows roughly three hours. Document carry-over in NOTES-ui.md before calling a prompt done.
+
+- Reviewed the existing coverage and initial screenshots. Started from the existing shared page headers and fields. Added `CollectionTable` for 28 tables using shared TableTools, SortableTh and useTableControls. It keeps captions, action cells, row renderers and existing table identifiers. The intent is to apply local operations only to complete datasets. Keep server pagination and capped responses in server order. Recheck endpoint limits before extending this. Ordered calculations and editable grids also require care.
+- Added `SectionNav` for long forms, shared action bars, truncation, loading and empty states, module styles and responsive adjustments. Messages now uses a list plus conversation on wide screens, with desktop details inside the conversation and a smaller-screen overlay. Phone retains the existing Back behaviour. Search and Unread already existed. Policy body and editor widths target 72ch.
+- Added Telugu core, msg and pol catalogue coverage and moved static hints, card labels, query subjects and actions into translation keys. Placeholder checks passed during assembly. Language quality, remaining dynamic strings, statuses and interaction behaviour still need review.
+- Finance inventory was extracted only. **No finance source changes or Prompt 18 captures**. Finish Prompt 17 verification before starting the finance pass. For finance preserve Indian number formatting and precision, separate debit and credit columns, align money right with tabular figures, keep totals visible and as the final mobile card, and use newest date then amount where supported.
+
+## Evidence, errors and paused jobs
+
+- `npm run typecheck` passed on the intermediate changes. `NODE_ENV=production npm run build` and `npm run erp:bundle-budget` passed on the work in progress. Initial transfer 226.2 KB gzip, 1,177 scripts, largest script 171.7 KB gzip. These checks did not catch the Holidays issue. `node scripts/i18n_coverage.mjs --check` and `node scripts/i18n_hardcoded.mjs --check` passed. Whole-project Hindi 100%, Telugu 48.2%, 38,297 keys, 781 hard-coded findings versus 785 recorded. `npm run lint` failed with the two Holidays errors above.
+- `17-before` captured 129 of 132 full-page PNGs after retries. Architecture exceeded the 90-second test timeout on all three devices (up to 210,691 px on phone). Reviewed overview sheets and supplemental top/middle/end viewport images for Architecture and Parameters across all widths. Recreate missing full-page captures from the parent in a separate checkout, using a longer capture timeout in a disposable harness if necessary. No after comparison, accepted snapshot updates, completed mobile timings or Prompt 17 route ticks yet.
+- Stopped the development jobs at the pause. The separate Node checkout ran an intermediate source copy and reported 36 passes, 422 cancellations and zero recorded failures before interruption. This is **not** a complete suite result. The mapped Playwright queue was stopped during desktop startup. The multilingual sweep produced four partial English route records before browser closure. An extended pre-change Architecture retry also stopped. No Prompt 17 job remains active. These jobs cannot resume in place. Restart them with fresh fixtures after the fix. Browser-closed messages after interruption are not regression verdicts.
+- Local-only diagnostics include `reports/ui17/`, `reports/ui-shots/17-before/`, `reports/ui-coverage.md`, `/tmp/ui17-work/`, `/tmp/ui17-*.log` and the two prompts' route/spec lists in /tmp. These are disposable and may disappear on reset. The test copy in `/tmp/erp16-node` is stale. Two old scratch checkouts under /tmp (erp16-before and erp16-crawl) have sparse checkout excluding audit-reports for disk space. No test databases, environment configuration, credentials, generated screenshots, local scripts or build output belong in this checkpoint.
+
+## Reproduction and remaining checks
+
+Use Node 24, npm 11 and Chromium. Start from a clean branch off the remote checkpoint. Run `npm ci`, then `npm run dev` for API port 3000 and Vite port 5173. Alternatively use `npm run build` and `npm start`. Use disposable SQLite data. Run the Node suite in a clean checkout without a pre-existing dist directory for the deployment tests. Playwright replaces its fixture databases on ports 3100 and 3101. Run projects one at a time, separate CPU-heavy checks and allow extra server startup time on busy machines. Preserve any marked coverage report before regenerating it.
+
+```bash
+git fetch origin refs/heads/checkpoint/ui-light-17-20261216-0052
+git switch -c resume/ui-light-17-checkpoint FETCH_HEAD
+npm ci
+# Fix Holidays first, then verify
+npm run lint
+npm run typecheck
+ERP_TEST_TIME_FACTOR=3 npm test
+NODE_ENV=production npm run build
+npm run erp:bundle-budget
+node scripts/i18n_coverage.mjs --check
+node scripts/i18n_hardcoded.mjs --check
+npm run erp:secret-scan
+test -f reports/ui-coverage.md || npm run ui:coverage
+awk -F' *[|] *' '$4=="17" {print $3}' reports/ui-coverage.md > /tmp/ui17.routes
+awk -F' *[|] *' '$4=="17" {print $5}' reports/ui-coverage.md | tr ',' '\n' | sed 's/^ *//;s/ *$//' | sort -u > /tmp/ui17.specs
+wc -l /tmp/ui17.routes /tmp/ui17.specs
+export PW_EXE=/usr/bin/chromium
+export PAGES_ROUTES_FILE=/tmp/ui17.routes VISUAL_ROUTES_FILE=/tmp/ui17.routes
+export A11Y_ROUTES=/tmp/ui17.routes MAN_ROUTES=/tmp/ui17.routes
+for project in desktop tablet mobile; do
+  npm run test:e2e -- --config=playwright.local.config.js --project="$project" --update-snapshots=none $(cat /tmp/ui17.specs)
+  UI_SHOTS_ROUTES=/tmp/ui17.routes UI_SHOTS_TAG=17-after npm run ui:shots -- --config=playwright.local.config.js --project="$project"
+done
+```
+
+Check all new tables, status labels, action bars, disabled form sections, phone cards, empty and error states and the Messages layout. Some legacy specs assume tablet uses the desktop layout. Investigate actual failures without weakening assertions. Inspect the longest real labels at 360 and 820 px in all three languages, test 44 px targets and bottom navigation clearance, and compare every before/after route. Measure the two heaviest pages on mobile Fast 3G including skeleton and long tasks. Record findings, server-sort exceptions and times in NOTES-ui.md. Mark only verified rows or document code-only reasons. Follow the visual review process in docs/erp/E2E_EVIDENCE.md. Use the same process for Prompt 18, starting with 18-before captures on the completed Prompt 17 build. The requested final implementation commit subjects are `ui-light 17: core, msg and pol pages` and `ui-light 18: fin pages`.
+
+---
+
 # Prompt 16 · Users, access and administration
 
 **Status on 15 December 2026 UTC** — [PR #167](https://github.com/sahaainfra/ERP_SAP-CLS/pull/167) is ready for independent review. All six official visual tests passed against the proposed references. Independent approval and a passing dependency review remain outstanding. Check the current GitHub review and CI results before merging. Prompts 17 and 18 are queued in order.

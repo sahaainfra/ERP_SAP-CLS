@@ -1,3 +1,5 @@
+import '../core/pages/setup.css';
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { EmptyState, ErrorState } from '../../platform/feedback/states.jsx';
 import { callApi } from '../../platform/messages/api.js';
@@ -135,7 +137,7 @@ export default function CallPage({ session }) {
     const ended = error?.status === 422;
     const outside = error?.status === 403 || error?.status === 404;
     return (
-      <section aria-labelledby="call-title" className="call-screen" data-testid={error ? 'call-error' : 'call-none'} data-reason={ended ? 'ended' : outside ? 'outside' : error ? 'failed' : 'none'}>
+      <section data-setup-page="" aria-labelledby="call-title" className="call-screen" data-testid={error ? 'call-error' : 'call-none'} data-reason={ended ? 'ended' : outside ? 'outside' : error ? 'failed' : 'none'}>
         <PageHeader id="call-title" title={tt('call.call')} />
         {!id && <EmptyState title={tt('call.noCall')} message={tt('call.noCallMessage')} action={{ label: tt('call.openMessages'), onClick: () => navigateTo('/collab/messages') }} />}
         {ended && <EmptyState title={tt('call.notAvailable')} message={error.message} action={{ label: tt('call.openMessages'), onClick: back }} />}
@@ -146,11 +148,11 @@ export default function CallPage({ session }) {
   }
   const video = info?.call.type === 'VIDEO';
   return (
-    <section aria-labelledby="call-title" className="call-screen" data-testid="call-screen" data-over={over}>
+    <section data-setup-page="" aria-labelledby="call-title" className="call-screen" data-testid="call-screen" data-over={over}>
       <PageHeader id="call-title" title={video ? tt('call.videoCall') : tt('call.voiceCall')} />
       {!online && <p role="alert" className="notice is-warning" data-testid="call-offline">{tt('call.offline')}</p>}
       {!info && <p className="muted" role="status">{tt('call.connecting')}</p>}
-      {over && <p role="status" className="notice" data-testid="call-over">{tt('call.theCallIsOver')}{' '}<button type="button" className="btn" onClick={() => navigateTo(`/collab/messages?c=${info.call.conversationId}`, { force: true })}>{tt('call.backToTheConversation')}</button></p>}
+      {over && <p role="status" className="notice" data-testid="call-over">{tt('call.theCallIsOver')}{' '}<button type="button" className="btn" onClick={() => navigateTo(`/collab/messages?c=${info.call.conversationId}`, { force: true })}><Truncate text={tt('call.backToTheConversation')} /></button></p>}
       {info?.joinUrl && <p><a className="btn btn-primary btn-large" href={info.joinUrl} target="_blank" rel="noopener noreferrer" data-testid="call-external">{tt('call.openTheMeeting')}</a> <span className="muted small">{tt('call.atYourCompanyS')}</span></p>}
       {info && !info.joinUrl && !over && (
         <>
@@ -164,7 +166,7 @@ export default function CallPage({ session }) {
             <button type="button" className="btn btn-large" onClick={toggleMute} aria-pressed={muted} data-testid="call-mute">{muted ? tt('call.unmute') : tt('call.mute')}</button>
             {video && <button type="button" className="btn btn-large" onClick={toggleCam} aria-pressed={camOff} data-testid="call-camera">{camOff ? tt('call.cameraOn') : tt('call.cameraOff')}</button>}
             {navigator.mediaDevices?.getDisplayMedia && <button type="button" className="btn btn-large" onClick={share} aria-pressed={sharing} data-testid="call-share">{sharing ? tt('call.stopSharing') : tt('call.shareScreen')}</button>}
-            <button type="button" className="btn btn-primary btn-large" onClick={leave} data-testid="call-hangup">{tt('call.hangUp')}</button>
+            <button type="button" className="btn btn-primary btn-large" onClick={leave} data-testid="call-hangup"><Truncate text={tt('call.hangUp')} /></button>
           </div>
         </>
       )}

@@ -1,3 +1,8 @@
+import CollectionTable from '../core/components/CollectionTable.jsx';
+import '../core/pages/setup.css';
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
+import SectionNav from '../core/components/SectionNav.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
@@ -10,6 +15,15 @@ import PageHeader from '../../platform/design/PageHeader.jsx';
 import { useT } from '../../platform/i18n/index.js';
 import { ErrorSummary } from '../../platform/forms/index.js';
 import './SecurePolicyPage.css';
+
+const dataFields = [
+  { key: 'user', label: 'securePolicy.person' },
+  { key: 'name', label: 'securePolicy.device' },
+  { key: 'fingerprint', label: 'securePolicy.fingerprint' },
+  { key: 'lastSeenAt', label: 'securePolicy.lastUsed', type: 'date' },
+  { key: 'revokedAt', label: 'securePolicy.status', type: 'boolean', value: row => !row.revokedAt },
+];
+
 
 // Secure Messaging Policy (Administration, part 05.03, FR-07): which roles may start secure conversations, the limits, the disappearing times, how long delivery facts are kept, and the compliance stance: the content of a
 // secure conversation is not available to administrators or to AI, only metadata is kept. A change is a new version approved by a second person and in force from its date. The IT administrator can also revoke a lost device.
@@ -57,8 +71,10 @@ function Devices() {
       {q.isPending && <Skeleton label={t('securePolicy.loadingDevices')} rows={2} />}
       {q.isError && <ErrorState error={q.error} onRetry={q.refetch} />}
       {q.data && (q.data.length === 0 ? <p className="muted">{t('securePolicy.noDeviceMatches')}</p> : (
-        <div className="table-wrap" tabIndex={0} role="region" aria-label={t('securePolicy.devices')}><table className="grid"><thead><tr><th>{t('securePolicy.person')}</th><th>{t('securePolicy.device')}</th><th>{t('securePolicy.fingerprint')}</th><th>{t('securePolicy.lastUsed')}</th><th>{t('securePolicy.status')}</th><th><span className="sr-only">{t('securePolicy.actions')}</span></th></tr></thead>
-          <tbody>{q.data.map((d) => <tr key={d.id} data-testid="dev-row"><th scope="row" data-label="Person">{d.user}</th><td data-label="Device">{d.name}</td><td data-label="Fingerprint"><code>{d.fingerprint.slice(0, 12)}…</code></td><td data-label="Last used">{d.lastSeenAt ? formatDateTime(d.lastSeenAt) : '—'}</td><td data-label="Status">{d.revokedAt ? `Revoked ${formatDate(d.revokedAt)}` : t('securePolicy.active')}</td><td>{!d.revokedAt && <button type="button" className="btn btn-small" onClick={() => revoke(d)} aria-label={t('securePolicy.revokeDevice', { name: d.name, user: d.user })} data-testid="dev-revoke">{t('securePolicy.revoke')}</button>}</td></tr>)}</tbody></table></div>
+        <CollectionTable t={t} title={t('securePolicy.devices')} rows={q.data}
+          fields={dataFields} actions={t('securePolicy.actions')} className="grid">
+          {(d) => <tr key={d.id} data-testid="dev-row"><th scope="row" data-label={t('securePolicy.person')}>{d.user}</th><td data-label={t('securePolicy.device')}><Truncate text={d.name} /></td><td data-label={t('securePolicy.fingerprint')}><code>{d.fingerprint.slice(0, 12)}…</code></td><td data-label={t('securePolicy.lastUsed')}>{d.lastSeenAt ? formatDateTime(d.lastSeenAt) : '—'}</td><td data-label={t('securePolicy.status')}>{d.revokedAt ? `Revoked ${formatDate(d.revokedAt)}` : t('securePolicy.active')}</td><td>{!d.revokedAt && <button type="button" className="btn btn-small" onClick={() => revoke(d)} aria-label={t('securePolicy.revokeDevice', { name: d.name, user: d.user })} data-testid="dev-revoke"><Truncate text={t('securePolicy.revoke')} /></button>}</td></tr>}
+        </CollectionTable>
       ))}
     </section>
   );
@@ -81,7 +97,7 @@ export default function SecurePolicyPage({ session }) {
   useEffect(() => { if (q.data && !f) setF({ ...q.data.policy, rolesText: q.data.policy.creatorRoles.join(', '), effectiveFrom: todayIST(), reason: '' }); }, [q.data, f]);
   // the form is rebuilt from the new version after a send, so the notice takes focus once it is back on screen
   useEffect(() => { if (notice && f) noticeRef.current?.focus(); }, [notice, Boolean(f)]);
-  if (q.error?.status === 403) return <NoPermission what="the secure messaging policy" permission="sec.policy.view" />;
+  if (q.error?.status === 403) return <NoPermission what={t('ui.theSecureMessagingPolicy')} permission="sec.policy.view" />;
   if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
   if (q.isPending || !f) return <Skeleton label={t('securePolicy.loadingThePolicy')} rows={4} />;
   const d = q.data;
@@ -119,7 +135,7 @@ export default function SecurePolicyPage({ session }) {
   };
   const editable = d.canEdit && !d.pending;
   return (
-    <section aria-labelledby="sp-title" data-testid="secure-policy">
+    <section data-setup-page="" aria-labelledby="sp-title" data-testid="secure-policy">
       <PageHeader id="sp-title" title={t('securePolicy.secureMessagingPolicy')} subtitle={<>{t('securePolicy.version')}{' '}{d.policy.version || t('securePolicy.default')}{' '}{t('securePolicy.isInForce')}{d.policy.effectiveFrom ? ` since ${formatDate(d.policy.effectiveFrom)}` : ''}{t('securePolicy.secureMessagingIs')}{' '}<strong>{d.policy.enabled && d.licenceApproved ? t('securePolicy.on') : t('securePolicy.off')}</strong>.</>} />
       {!d.licenceApproved && <p className="notice is-warning" role="status" data-testid="sp-licence">{t('securePolicy.itCannotBeSwitched')}</p>}
       <p className="notice small" data-testid="sp-stance">{t('securePolicy.complianceStanceTheContent')}</p>
@@ -127,6 +143,7 @@ export default function SecurePolicyPage({ session }) {
       {notice && <p role="status" className="notice" tabIndex={-1} ref={noticeRef} data-testid="sp-notice">{notice}</p>}
       {!d.canEdit && <p className="muted small" data-testid="sp-readonly">{t('securePolicy.readOnly')}</p>}
       <form className="card form-grid" onSubmit={submit} noValidate aria-label={t('securePolicy.secureMessagingPolicy2')} data-testid="sp-form">
+        <SectionNav />
         <ErrorSummary formError={error?.form ? { form: error.form, correlationId: error.correlationId } : null} errors={error?.fields} labelOf={(k) => LABEL[k] ?? k} />
         <fieldset disabled={!editable}><legend>{t('securePolicy.whoAndHow')}</legend>
           <label className="field field-inline"><span>{t('securePolicy.secureMessagingIsOn')}</span><input id="f-enabled" type="checkbox" checked={Boolean(f.enabled)} disabled={!d.licenceApproved} onChange={(e) => set({ enabled: e.target.checked })} data-testid="sp-enabled" /></label>
@@ -145,12 +162,12 @@ export default function SecurePolicyPage({ session }) {
           <Field label={t('securePolicy.reasonRequired')} name="reason" error={error}><textarea id="f-reason" rows="2" value={f.reason} maxLength={500} onChange={(e) => set({ reason: e.target.value })} data-testid="sp-reason" /></Field>
         </fieldset>
         {exportError && <p className="field-error" role="alert" data-testid="sp-export-error">{exportError}</p>}
-        <div className="actions">{d.canEdit && <button type="submit" className="btn btn-primary btn-large" disabled={!editable || busy} aria-busy={busy} data-testid="sp-submit">{busy ? t('securePolicy.sending') : t('securePolicy.sendForApproval')}</button>}<button type="button" className="btn" onClick={exportJson} disabled={exporting} aria-busy={exporting} data-testid="sp-export">{exporting ? t('securePolicy.exporting') : exportError ? t('securePolicy.exportAgain') : t('securePolicy.exportThePolicy')}</button></div>
+        <ActionBar>{d.canEdit && <button type="submit" className="btn btn-primary btn-large" disabled={!editable || busy} aria-busy={busy} data-testid="sp-submit">{busy ? t('securePolicy.sending') : t('securePolicy.sendForApproval')}</button>}<button type="button" className="btn" onClick={exportJson} disabled={exporting} aria-busy={exporting} data-testid="sp-export">{exporting ? t('securePolicy.exporting') : exportError ? t('securePolicy.exportAgain') : t('securePolicy.exportThePolicy')}</button></ActionBar>
       </form>
       <h2>{t('securePolicy.history')}</h2>
-      {d.history.length === 0 ? <EmptyState compact title={t('securePolicy.noChangeYet')} message="The defaults are in force (secure messaging off). A change you send for approval appears here." /> : (
+      {d.history.length === 0 ? <EmptyState compact title={t('securePolicy.noChangeYet')} message={t('ui.theDefaultsAreInForceSecure')} /> : (
         <div className="table-wrap" tabIndex={0} role="region" aria-label={t('securePolicy.historyOfThePolicy')}><table className="grid"><thead><tr><th>{t('securePolicy.version')}</th><th>{t('securePolicy.status')}</th><th>{t('securePolicy.inForceFrom')}</th><th>{t('securePolicy.by')}</th><th>{t('securePolicy.reason')}</th><th>{t('securePolicy.sent')}</th></tr></thead>
-          <tbody>{d.history.map((h) => <tr key={h.id} data-testid="sp-history-row"><th scope="row" data-label="Version">{h.version}</th><td data-label="Status"><StatusBadge status={STATUS[h.status][0]} label={STATUS[h.status][1]} /></td><td data-label="In force from">{formatDate(h.effectiveFrom)}</td><td data-label="By">{h.by}</td><td data-label="Reason">{h.reason}</td><td data-label="Sent">{formatDateTime(h.at)}</td></tr>)}</tbody></table></div>
+          <tbody>{d.history.map((h) => <tr key={h.id} data-testid="sp-history-row"><th scope="row" data-label={t('securePolicy.version')}>{h.version}</th><td data-label={t('securePolicy.status')}><StatusBadge status={STATUS[h.status][0]} label={STATUS[h.status][1]} /></td><td data-label={t('securePolicy.inForceFrom')}>{formatDate(h.effectiveFrom)}</td><td data-label={t('securePolicy.by')}>{h.by}</td><td data-label={t('securePolicy.reason')}><Truncate text={h.reason} lines={2} /></td><td data-label={t('securePolicy.sent')}>{formatDateTime(h.at)}</td></tr>)}</tbody></table></div>
       )}
       {can(session, 'sec.device.manage') && <Devices />}
     </section>

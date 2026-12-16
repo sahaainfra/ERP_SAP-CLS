@@ -1,0 +1,24 @@
+.setup-sections:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: var(--erp-space-2);
+}
+
+.setup-sections > button {
+  min-block-size: var(--erp-target-min);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.setup-sections ~ h2,
+.setup-sections ~ fieldset legend {
+  scroll-margin-block-start: 6rem;
+}
+
+@media (width < 600px) {
+  .setup-sections:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

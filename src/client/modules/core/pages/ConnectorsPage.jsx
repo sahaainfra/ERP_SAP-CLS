@@ -1,3 +1,5 @@
+import './setup.css';
+import Truncate from '../../../platform/design/Truncate.jsx';
 import { useRef, useState } from 'react';
 import { useConnectorCatalog, useConnectors, useDisableConnector, useTestConnector } from '../api/index.js';
 import { formatDateTime, toCsv } from '../../../platform/format.js';
@@ -71,12 +73,12 @@ export default function ConnectorsPage({ session }) {
     ), undefined, rows.length);
 
   return (
-    <section className="connectors-list audit-list" aria-labelledby="page-title">
+    <section data-setup-page="" className="connectors-list audit-list" aria-labelledby="page-title">
       <nav aria-label={tt('connectors.breadcrumb')} className="breadcrumb">{tt('connectors.administrationIntegrationsConnectors')}</nav>
-      <PageHeader id="page-title" title={tt('connectors.connectors')} actions={<><button type="button" className="btn btn-primary" disabled={!canConfigure} title={canConfigure ? '' : tt('connectors.needsCoreConnectorsConfigure')} onClick={() => navigateTo('/admin/integrations/connector?new=1')}>{tt('connectors.newConnector')}</button></>} subtitle={<>{tt('connectors.outsideServicesTheErp')}{' '}<Link to="/admin/integrations/log">{tt('connectors.integrationLog')}</Link> &middot; <Link to="/admin/approvals">{tt('connectors.approvals')}</Link></>} />
+      <PageHeader id="page-title" title={tt('connectors.connectors')} actions={<><button type="button" className="btn btn-primary" disabled={!canConfigure} title={canConfigure ? '' : tt('connectors.needsCoreConnectorsConfigure')} onClick={() => navigateTo('/admin/integrations/connector?new=1')}><Truncate text={tt('connectors.newConnector')} /></button></>} subtitle={<>{tt('connectors.outsideServicesTheErp')}{' '}<Link to="/admin/integrations/log">{tt('connectors.integrationLog')}</Link> &middot; <Link to="/admin/approvals">{tt('connectors.approvals')}</Link></>} />
       <p role="status" className="notice">{notice}</p>
 
-      <QueryState query={catalog} what="connector types" permission="core.connectors.view" />
+      <QueryState query={catalog} what={tt('ui.connectorTypes')} permission="core.connectors.view" />
       <div className="toolbar">
         <AuditListFilters>
           <label className="field field-inline"><span className="sr-only">{tt('connectors.searchConnectors')}</span>
@@ -95,15 +97,15 @@ export default function ConnectorsPage({ session }) {
             </select>
           </label>
         </AuditListFilters>
-        <button type="button" className="btn" disabled={rows.length === 0} onClick={exportCsv}>{tt('connectors.exportCsv')}</button>
+        <button type="button" className="btn" disabled={rows.length === 0} onClick={exportCsv}><Truncate text={tt('connectors.exportCsv')} /></button>
       </div>
 
-      <QueryState query={loadingPage ? { isPending: true } : connectors} what="connectors" permission="core.connectors.view" />
+      <QueryState query={loadingPage ? { isPending: true } : connectors} what={tt('ui.connectors')} permission="core.connectors.view" />
       {result && rows.length === 0 && (
         <div className="state">
           <h2>{tt('connectors.noConnectors')}{q || type || status ? " " + tt('connectors.match') : ''}</h2>
           <p>{q || type || status ? tt('connectors.nothingMatchesThoseFilters') : tt('connectors.noOutsideServiceIs')}</p>
-          {canConfigure && !q && !type && !status && <button type="button" className="btn btn-primary" onClick={() => navigateTo('/admin/integrations/connector?new=1')}>{tt('connectors.newConnector')}</button>}
+          {canConfigure && !q && !type && !status && <button type="button" className="btn btn-primary" onClick={() => navigateTo('/admin/integrations/connector?new=1')}><Truncate text={tt('connectors.newConnector')} /></button>}
         </div>
       )}
       {rows.length > 0 && (
@@ -117,17 +119,17 @@ export default function ConnectorsPage({ session }) {
                   const [chip, label] = STATUS[c.status];
                   return (
                     <tr key={c.id} data-testid={`connector-${c.code}`}>
-                      <td data-label="Connector"><a href={`/admin/integrations/connector?id=${c.id}`} onClick={(e) => { e.preventDefault(); navigateTo(`/admin/integrations/connector?id=${c.id}`); }}><strong>{c.code}</strong></a><div className="muted small">{c.name}</div></td>
-                      <td data-label="Type">{c.type}</td>
-                      <td data-label="Provider">{c.provider}</td>
-                      <td data-label="Environment">{c.environment}</td>
-                      <td data-label="Status"><span className={`chip ${chip}`}>{label}</span></td>
-                      <td data-label="Health"><Health c={c} /></td>
-                      <td data-label="Circuit">{c.breaker ? BREAKER[c.breaker.state] : '-'}</td>
-                      <td data-label="Actions">
+                      <td data-label={tt('connectors.connector')}><a href={`/admin/integrations/connector?id=${c.id}`} onClick={(e) => { e.preventDefault(); navigateTo(`/admin/integrations/connector?id=${c.id}`); }}><strong>{c.code}</strong></a><div className="muted small">{c.name}</div></td>
+                      <td data-label={tt('connectors.type')}>{c.type}</td>
+                      <td data-label={tt('connectors.provider')}>{c.provider}</td>
+                      <td data-label={tt('connectors.environment')}>{c.environment}</td>
+                      <td data-label={tt('connectors.status')}><span className={`chip ${chip}`}>{label}</span></td>
+                      <td data-label={tt('connectors.health')}><Health c={c} /></td>
+                      <td data-label={tt('connectors.circuit')}>{c.breaker ? BREAKER[c.breaker.state] : '-'}</td>
+                      <td data-label={tt('connectors.actions')}>
                         <div className="actions">
-                          <button type="button" className="btn btn-small" disabled={!canConfigure || c.status === 'PENDING' || test.isPending} onClick={() => runTest(c)} aria-label={`Test connection ${c.code}`}>{tt('connectors.testConnection')}</button>
-                          <button type="button" className="btn btn-small" disabled={!canConfigure || c.status !== 'ENABLED'} onClick={() => { setTarget(c); setError(null); dialog.current?.showModal(); }} aria-label={`Switch off ${c.code}`}>{tt('connectors.switchOff')}</button>
+                          <button type="button" className="btn btn-small" disabled={!canConfigure || c.status === 'PENDING' || test.isPending} onClick={() => runTest(c)} aria-label={`Test connection ${c.code}`}><Truncate text={tt('connectors.testConnection')} /></button>
+                          <button type="button" className="btn btn-small" disabled={!canConfigure || c.status !== 'ENABLED'} onClick={() => { setTarget(c); setError(null); dialog.current?.showModal(); }} aria-label={`Switch off ${c.code}`}><Truncate text={tt('connectors.switchOff')} /></button>
                         </div>
                       </td>
                     </tr>
@@ -140,7 +142,7 @@ export default function ConnectorsPage({ session }) {
         </>
       )}
 
-      <FormDialog dialogRef={dialog} title={`Switch off ${target?.code ?? ''}`} error={error} busy={disable.isPending} submitLabel="Switch off" onSubmit={submitDisable}>
+      <FormDialog dialogRef={dialog} title={`Switch off ${target?.code ?? ''}`} error={error} busy={disable.isPending} submitLabel={tt('connectors.switchOff')} onSubmit={submitDisable}>
         <p className="muted">{tt('connectors.modulesThatUseThis')}</p>
       </FormDialog>
     </section>

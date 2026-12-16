@@ -1,3 +1,7 @@
+import { EmptyState } from '../../../platform/feedback/states.jsx';
+import CollectionTable from '../components/CollectionTable.jsx';
+import './setup.css';
+import Truncate from '../../../platform/design/Truncate.jsx';
 import { useRef, useState } from 'react';
 import { readSheet } from 'read-excel-file/browser';
 import {
@@ -20,6 +24,13 @@ const isoDate = (v) => {
 /** Read an .xlsx with columns Date, Name, Type (first row is the heading) into the rows the import API takes. */
 export async function rowsFromWorkbook(file) {
   const sheet = await readSheet(file, 1);
+
+const calHolidaysFields = [
+  { key: 'date', label: 'holidays.date', type: 'date' },
+  { key: 'name', label: 'holidays.holiday' },
+  { key: 'type', label: 'holidays.type', type: 'status' },
+];
+
   return sheet.slice(1).filter((r) => r.some((c) => c != null && c !== '')).map((r) => ({ date: isoDate(r[0]), name: String(r[1] ?? '').trim(), type: String(r[2] ?? 'company').trim().toLowerCase() }));
 }
 
@@ -90,13 +101,13 @@ export default function HolidaysPage({ session }) {
 
   const cal = detail.data;
   return (
-    <section className="holidays-page" aria-labelledby="page-title">
+    <section data-setup-page="" className="holidays-page" aria-labelledby="page-title">
       <nav aria-label={tt('holidays.breadcrumb')} className="breadcrumb">{tt('holidays.administrationConfigurationHolidayCalendars')}</nav>
-      <PageHeader id="page-title" title={tt('holidays.holidayCalendars')} actions={<><button type="button" className="btn btn-primary" disabled={!canEdit || busy} onClick={() => open(calDialog)}>{tt('holidays.addCalendar')}</button></>} subtitle={tt('holidays.aCompanyWideCalendar')} />
+      <PageHeader id="page-title" title={tt('holidays.holidayCalendars')} actions={<><button type="button" className="btn btn-primary" disabled={!canEdit || busy} onClick={() => open(calDialog)}><Truncate text={tt('holidays.addCalendar')} /></button></>} subtitle={tt('holidays.aCompanyWideCalendar')} />
       <p role="status" className="notice">{importing ? tt('holidays.importing') : notice}</p>
       {deleteError && <p role="alert" className="field-error">{deleteError}</p>}
-      <QueryState query={calendars} what="holiday calendars" permission="authenticated access" />
-      {calendars.data?.length === 0 && <div className="state"><h2>{tt('holidays.noCalendarYet')}</h2><p>{tt('holidays.addACalendarThen')}</p></div>}
+      <QueryState query={calendars} what={tt('ui.holidayCalendars')} permission="authenticated access" />
+      {calendars.data?.length === 0 && <EmptyState title={tt('holidays.noCalendarYet')} message={tt('holidays.addACalendarThen')} />}
 
       {calendars.data?.length > 0 && (
         <>
@@ -112,7 +123,7 @@ export default function HolidaysPage({ session }) {
               </select>
             </label>
             <label className="field field-inline"><span>{tt('holidays.year')}</span><input type="number" disabled={busy} min="2000" max="2100" value={year} onChange={(e) => setYear(Number(e.target.value))} /></label>
-            <button type="button" className="btn" disabled={!canEdit || busy} onClick={() => open(holDialog)}>{tt('holidays.addHoliday')}</button>
+            <button type="button" className="btn" disabled={!canEdit || busy} onClick={() => open(holDialog)}><Truncate text={tt('holidays.addHoliday')} /></button>
             <label className={`btn ${canEdit ? '' : 'btn-disabled'}`}>{tt('holidays.importExcel')}<input type="file" accept=".xlsx" className="sr-only" disabled={!canEdit || busy} onChange={onFile} aria-label={tt('holidays.importHolidaysFromAn')} />
             </label>
           </div>
@@ -123,23 +134,18 @@ export default function HolidaysPage({ session }) {
               <ul>{problems.map((p) => <li key={p}>{p}</li>)}</ul>
             </div>
           )}
-          <QueryState query={detail} what="holiday calendar details" permission="authenticated access" />
+          <QueryState query={detail} what={tt('ui.holidayCalendarDetails')} permission="authenticated access" />
           {cal && cal.holidays.length === 0 && <p className="muted">{tt('holidays.noHolidaysInFor', { year: year ?? '' })}</p>}
           {cal?.holidays.length > 0 && (
-            <div className="table-wrap">
-              <table>
-                <caption className="sr-only">{tt('holidays.holidaysIn', { year: year ?? '' })}</caption>
-                <thead><tr><th>{tt('holidays.date')}</th><th>{tt('holidays.holiday')}</th><th>{tt('holidays.type')}</th><th /></tr></thead>
-                <tbody>
-                  {cal.holidays.map((h) => (
-                    <tr key={h.id} data-testid={`holiday-${h.date}`}>
-                      <td data-label="Date">{formatDate(h.date)}</td><td data-label="Holiday">{h.name}</td><td data-label="Type">{h.type}</td>
-                      <td>{canEdit && <button type="button" className="link" disabled={busy} aria-label={`Delete ${h.name}`} onClick={() => run(() => deleteHoliday.mutateAsync(h.id), null, `${h.name} deleted.`)}>{tt('holidays.delete')}</button>}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <CollectionTable t={tt} title={tt('holidays.holidaysIn', { year: year ?? '' })} rows={cal.holidays}
+              fields={calHolidaysFields} actions={tt('ui.actions')}>
+              {(h) => (
+                  <tr key={h.id} data-testid={`holiday-${h.date}`}>
+                    <td data-label={tt('holidays.date')}>{formatDate(h.date)}</td><td data-label={tt('holidays.holiday')}><Truncate text={h.name} /></td><td data-label={tt('holidays.type')}>{h.type}</td>
+                    <td>{canEdit && <button type="button" className="link" disabled={busy} aria-label={`Delete ${h.name}`} onClick={() => run(() => deleteHoliday.mutateAsync(h.id), null, `${h.name} deleted.`)}><Truncate text={tt('holidays.delete')} /></button>}</td>
+                  </tr>
+                )}
+            </CollectionTable>
           )}
         </>
       )}

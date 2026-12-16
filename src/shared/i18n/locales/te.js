@@ -10,6 +10,8 @@ import hr from "./te/hr.js";
 import inv from "./te/inv.js";
 import bud from "./te/bud.js";
 import core from "./te/core.js";
+import msg from "./te/msg.js";
+import pol from "./te/pol.js";
 import common from "./te/common.js";
 import shell from "./te/shell.js";
 import palette from "./te/palette.js";
@@ -71,6 +73,8 @@ export default {
   inv,
   bud,
   core,
+  msg,
+  pol,
   hr,
   common,
   shell,

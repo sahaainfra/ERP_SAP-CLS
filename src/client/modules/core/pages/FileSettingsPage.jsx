@@ -1,3 +1,6 @@
+import CollectionTable from '../components/CollectionTable.jsx';
+import './setup.css';
+import Truncate from '../../../platform/design/Truncate.jsx';
 import { useRef, useState } from 'react';
 import {
   useActOnRequest, useChangeRequests, useFileOverview, useFileSettings, useRequestFileSettingsChange, useRescanFile,
@@ -9,6 +12,12 @@ import { KpiRow } from '../../../platform/design/Kpi.jsx';
 import { useT } from '../../../platform/i18n/index.js';
 
 import './FileSettingsPage.css';
+
+const byCategoryFields = [
+  { key: 'category', label: 'fileSettings.category' },
+  { key: 'files', label: 'fileSettings.files', type: 'number' },
+  { key: 'bytes', label: 'fileSettings.size', type: 'number' },
+];
 
 const CATEGORIES = ['image', 'document', 'drawing', 'video'];
 const RETENTION = ['permanent', 'statutory', 'standard', 'short'];
@@ -44,17 +53,17 @@ function Requests({ session }) {
               const mine = r.status === 'SUBMITTED' && roles.includes(step) && r.requestedBy !== session?.user;
               return (
                 <tr key={r.id} data-testid={`file-request-${r.id}`}>
-                  <td data-label="Request" className="num">{r.id}</td>
-                  <td data-label="Status"><span className={`chip ${r.status === 'APPROVED' ? 'chip-on' : r.status === 'SUBMITTED' ? 'chip-status-soft-closed' : 'chip-off'}`}>{r.status === 'SUBMITTED' ? `Waiting for ${step}` : r.status.charAt(0) + r.status.slice(1).toLowerCase()}</span></td>
-                  <td data-label="What"><code>{Object.keys(r.payload.changes).join(', ')}</code></td>
-                  <td data-label="Reason">{r.reason}</td>
-                  <td data-label="By">{r.requestedBy}</td>
-                  <td data-label="When">{formatDateTime(r.requestedAt)}</td>
+                  <td data-label={t('fileSettings.request')} className="num">{r.id}</td>
+                  <td data-label={t('fileSettings.status')}><span className={`chip ${r.status === 'APPROVED' ? 'chip-on' : r.status === 'SUBMITTED' ? 'chip-status-soft-closed' : 'chip-off'}`}>{r.status === 'SUBMITTED' ? `Waiting for ${step}` : r.status.charAt(0) + r.status.slice(1).toLowerCase()}</span></td>
+                  <td data-label={t('fileSettings.what')}><code>{Object.keys(r.payload.changes).join(', ')}</code></td>
+                  <td data-label={t('fileSettings.reason')}><Truncate text={r.reason} lines={2} /></td>
+                  <td data-label={t('fileSettings.by')}>{r.requestedBy}</td>
+                  <td data-label={t('auditExplorer.when')}>{formatDateTime(r.requestedAt)}</td>
                   <td>
                     {mine && (
                       <>
-                        <button type="button" className="link" disabled={act.isPending} onClick={() => decide(r, 'approve')} aria-label={`Approve request ${r.id}`}>{t('fileSettings.approve')}</button>
-                        <button type="button" className="link" disabled={act.isPending} onClick={() => decide(r, 'reject')} aria-label={`Reject request ${r.id}`}>{t('fileSettings.reject')}</button>
+                        <button type="button" className="link" disabled={act.isPending} onClick={() => decide(r, 'approve')} aria-label={`Approve request ${r.id}`}><Truncate text={t('fileSettings.approve')} /></button>
+                        <button type="button" className="link" disabled={act.isPending} onClick={() => decide(r, 'reject')} aria-label={`Reject request ${r.id}`}><Truncate text={t('fileSettings.reject')} /></button>
                       </>
                     )}
                   </td>
@@ -125,12 +134,12 @@ export default function FileSettingsPage({ session }) {
   };
 
   return (
-    <section className="file-settings-page" aria-labelledby="page-title" onInput={() => { if (error) setError(null); }}>
+    <section data-setup-page="" className="file-settings-page" aria-labelledby="page-title" onInput={() => { if (error) setError(null); }}>
       <nav aria-label={tt('fileSettings.breadcrumb')} className="breadcrumb">{tt('fileSettings.administrationConfigurationFileStorage')}</nav>
-      <PageHeader id="page-title" title={tt('fileSettings.fileStorageSettings')} actions={<><button type="button" className="btn" onClick={exportSettings} disabled={!s}>{tt('fileSettings.exportSettings')}</button><button type="button" className="btn btn-primary" disabled={!canConfigure || !s} title={canConfigure ? '' : tt('fileSettings.needsCoreFilesConfigure')} onClick={() => { setError(null); dialog.current?.showModal(); }}>{tt('fileSettings.requestAChange')}</button></>} subtitle={tt('fileSettings.whichFilesMayBe')} />
+      <PageHeader id="page-title" title={tt('fileSettings.fileStorageSettings')} actions={<><button type="button" className="btn" onClick={exportSettings} disabled={!s}><Truncate text={tt('fileSettings.exportSettings')} /></button><button type="button" className="btn btn-primary" disabled={!canConfigure || !s} title={canConfigure ? '' : tt('fileSettings.needsCoreFilesConfigure')} onClick={() => { setError(null); dialog.current?.showModal(); }}><Truncate text={tt('fileSettings.requestAChange')} /></button></>} subtitle={tt('fileSettings.whichFilesMayBe')} />
       <p role="status" className="notice">{notice}</p>
 
-      <QueryState query={overview} what="the file overview" permission="core.files.admin" />
+      <QueryState query={overview} what={tt('ui.theFileOverview')} permission="core.files.admin" />
       {overview.data && (
         <>
           <KpiRow role="group" aria-label={tt('fileSettings.scanStatus')}>
@@ -144,13 +153,10 @@ export default function FileSettingsPage({ session }) {
             {overview.data.clamAvConnected ? tt('fileSettings.clamavIsConnected') : tt('fileSettings.onlyTheBuiltIn')}
           </p>
           {overview.data.byCategory.length > 0 && (
-            <div className="table-wrap" tabIndex={0} role="region" aria-label={tt('fileSettings.storedFilesByCategory')}>
-              <table>
-                <caption className="sr-only">{tt('fileSettings.storedFilesByCategory')}</caption>
-                <thead><tr><th>{tt('fileSettings.category')}</th><th className="num">{tt('fileSettings.files')}</th><th className="num">{tt('fileSettings.size')}</th></tr></thead>
-                <tbody>{overview.data.byCategory.map((c) => <tr key={c.category}><td data-label="Category">{c.category}</td><td data-label="Files" className="num">{c.files}</td><td data-label="Size" className="num">{mb(c.bytes)}</td></tr>)}</tbody>
-              </table>
-            </div>
+            <CollectionTable t={tt} title={tt('fileSettings.storedFilesByCategory')} rows={overview.data.byCategory}
+              fields={byCategoryFields}>
+              {(c) => <tr key={c.category}><td data-label={tt('fileSettings.category')}>{c.category}</td><td data-label={tt('fileSettings.files')} className="num">{c.files}</td><td data-label={tt('fileSettings.size')} className="num">{mb(c.bytes)}</td></tr>}
+            </CollectionTable>
           )}
           <h2>{tt('fileSettings.filesNeedingAttention')}</h2>
           {overview.data.attention.length === 0 ? <p className="muted">{tt('fileSettings.noQuarantinedFilesFailed')}</p> : (
@@ -161,10 +167,10 @@ export default function FileSettingsPage({ session }) {
                 <tbody>
                   {overview.data.attention.map((f) => (
                     <tr key={f.id} data-testid={`attention-${f.name}`}>
-                      <td data-label="File">{f.name}</td><td data-label="Record">{f.linkedEntity} {f.linkedId}</td>
-                      <td data-label="Result"><span className="chip chip-status-closed">{f.scanStatus === 'INFECTED' ? tt('fileSettings.quarantined') : f.scanStatus === 'ERROR' ? tt('fileSettings.scanFailed') : tt('fileSettings.waiting')}</span><div className="muted small">{f.scanDetail}</div></td>
-                      <td data-label="Uploaded by">{f.uploadedBy}</td><td data-label="When">{formatDateTime(f.uploadedAt)}</td>
-                      <td>{f.canRescan && <button type="button" className="link" disabled={rescan.isPending} onClick={() => doRescan(f.id)} aria-label={`Scan ${f.name} again`}>{tt('fileSettings.scanAgain')}</button>}</td>
+                      <td data-label={tt('fileSettings.file')}><Truncate text={f.name} /></td><td data-label={tt('fileSettings.record')}>{f.linkedEntity} {f.linkedId}</td>
+                      <td data-label={tt('fileSettings.result')}><span className="chip chip-status-closed">{f.scanStatus === 'INFECTED' ? tt('fileSettings.quarantined') : f.scanStatus === 'ERROR' ? tt('fileSettings.scanFailed') : tt('fileSettings.waiting')}</span><div className="muted small">{f.scanDetail}</div></td>
+                      <td data-label={tt('fileSettings.uploadedBy')}>{f.uploadedBy}</td><td data-label={tt('auditExplorer.when')}>{formatDateTime(f.uploadedAt)}</td>
+                      <td>{f.canRescan && <button type="button" className="link" disabled={rescan.isPending} onClick={() => doRescan(f.id)} aria-label={`Scan ${f.name} again`}><Truncate text={tt('fileSettings.scanAgain')} /></button>}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -175,7 +181,7 @@ export default function FileSettingsPage({ session }) {
       )}
 
       <h2>{tt('fileSettings.currentSettings')}</h2>
-      <QueryState query={settings} what="the file settings" permission="core.files.admin" />
+      <QueryState query={settings} what={tt('ui.theFileSettings')} permission="core.files.admin" />
       {s && (
         <div data-testid="current-settings">
           <p className="muted small">{settings.data.custom ? `Customised (version ${settings.data.version}).` : tt('fileSettings.defaultsNoChangeHas')}{' '}{tt('fileSettings.downloadLinksLast')}{' '}<strong>{tt('fileSettings.seconds', { urlTtlSeconds: s.urlTtlSeconds ?? '' })}</strong>.</p>
@@ -186,7 +192,7 @@ export default function FileSettingsPage({ session }) {
               <tbody>
                 {CATEGORIES.map((c) => (
                   <tr key={c} data-testid={`setting-${c}`}>
-                    <td data-label="Category">{c}</td><td data-label={tt('fileSettings.sizeLimitMb')} className="num">{s.maxSizeMb[c]}</td><td data-label="Retention">{s.retention[c]}</td>
+                    <td data-label={tt('fileSettings.category')}>{c}</td><td data-label={tt('fileSettings.sizeLimitMb')} className="num">{s.maxSizeMb[c]}</td><td data-label={tt('numbering.retention')}>{s.retention[c]}</td>
                     <td data-label={tt('fileSettings.allowedTypes')}><span className="file-type-list">{settings.data.types.filter((t) => t.category === c).map((t) => <span key={t.extension} className={`chip ${s.allowedExtensions.includes(t.extension) ? 'chip-on' : 'chip-off'}`} title={s.allowedExtensions.includes(t.extension) ? tt('fileSettings.allowed') : tt('fileSettings.notAllowed')}>.{t.extension}</span>)}</span></td>
                   </tr>
                 ))}
@@ -198,7 +204,7 @@ export default function FileSettingsPage({ session }) {
 
       <Requests session={session} />
 
-      <FormDialog dialogRef={dialog} title={tt('fileSettings.requestAChangeTo')} error={error} busy={request.isPending} submitLabel="Send for approval" onSubmit={submit}>
+      <FormDialog dialogRef={dialog} title={tt('fileSettings.requestAChangeTo')} error={error} busy={request.isPending} submitLabel={tt('securitySettings.sendForApproval')} onSubmit={submit}>
         {s && (
           <>
             <fieldset aria-invalid={error?.fields?.extensions ? true : undefined} aria-describedby={error?.fields?.extensions ? 'file-extensions-error' : undefined}>
@@ -217,7 +223,7 @@ export default function FileSettingsPage({ session }) {
                 </Field>
               </div>
             ))}
-            <Field label={tt('fileSettings.downloadLinkLifeSeconds')} name="changes" error={null} hint="30 to 3600"><input name="ttl" type="number" min="30" max="3600" defaultValue={s.urlTtlSeconds} required /></Field>
+            <Field label={tt('fileSettings.downloadLinkLifeSeconds')} name="changes" error={null} hint={tt('ui.30To3600')}><input name="ttl" type="number" min="30" max="3600" defaultValue={s.urlTtlSeconds} required /></Field>
           </>
         )}
       </FormDialog>

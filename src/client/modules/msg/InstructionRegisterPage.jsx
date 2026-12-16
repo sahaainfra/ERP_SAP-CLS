@@ -1,3 +1,7 @@
+import CollectionTable from '../core/components/CollectionTable.jsx';
+import '../core/pages/setup.css';
+import Truncate from '../../platform/design/Truncate.jsx';
+import { ActionBar } from '../../platform/forms/layout.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import StatusBadge from '../../platform/design/StatusBadge.jsx';
@@ -9,6 +13,13 @@ import { Field, errorInfo, navigateTo, usePageTitle } from '../core/pages/ui.jsx
 import PageHeader from '../../platform/design/PageHeader.jsx';
 import { useT } from '../../platform/i18n/index.js';
 import './InstructionRegisterPage.css';
+
+const recipientsFields = [
+  { key: 'name', label: 'instructionRegister.person' },
+  { key: 'acknowledgedAt', label: 'instructionRegister.acknowledged', type: 'date' },
+  { key: 'response', label: 'instructionRegister.answer' },
+];
+
 
 // Instruction Register (part 05.04, section 7.3): the instructions a person sent (or all of them, for those who may see all): sender, recipients, acknowledgement percentage, overdue. A parameter panel, KPI tiles and a bar
 // for each instruction, drill-down to the recipients and the message, CSV export that honours the filters, and cancel for the sender.
@@ -65,15 +76,18 @@ function Detail({ id, onCancelled }) {
       <h2 id="ir-detail-title" tabIndex={-1} ref={heading}>{d.title}</h2><p className="muted">{d.excerpt}</p>
       <p className="muted small">{t('instructionRegister.sentBy', { name: d.sender?.name ?? '', at: formatDateTime(d.createdAt) })}</p>
       {d.cancelReason && <p className="muted">{t('instructionRegister.cancelled', { cancelReason: d.cancelReason ?? '' })}</p>}
-      {d.recipients && <div className="table-wrap" tabIndex={0} role="region" aria-label={t('instructionRegister.recipients')}><table className="grid"><thead><tr><th>{t('instructionRegister.person')}</th><th>{t('instructionRegister.acknowledged')}</th><th>{t('instructionRegister.answer')}</th></tr></thead><tbody>{d.recipients.map((r) => <tr key={r.username} data-testid="ir-recipient"><th scope="row" data-label="Person">{r.name}</th><td data-label="Acknowledged">{r.acknowledgedAt ? formatDateTime(r.acknowledgedAt) : t('instructionRegister.notYet')}</td><td data-label="Answer">{r.response ?? '—'}</td></tr>)}</tbody></table></div>}
+      {d.recipients && <CollectionTable t={t} title={t('instructionRegister.recipients')} rows={d.recipients}
+        fields={recipientsFields} className="grid">
+        {(r) => <tr key={r.username} data-testid="ir-recipient"><th scope="row" data-label={t('instructionRegister.person')}>{r.name}</th><td data-label={t('instructionRegister.acknowledged')}>{r.acknowledgedAt ? formatDateTime(r.acknowledgedAt) : t('instructionRegister.notYet')}</td><td data-label={t('instructionRegister.answer')}>{r.response ?? '—'}</td></tr>}
+      </CollectionTable>}
       {cancelling && (
         <form className="form-grid" onSubmit={cancel} noValidate aria-label={t('instructionRegister.cancelTheInstruction')} data-testid="ir-cancel-form">
           <Field label={t('instructionRegister.cancelReason')} name="reason" error={error ? { fields: { reason: error } } : null}><textarea id="f-reason" rows="2" maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} data-testid="ir-cancel-reason" /></Field>
           {error && <p className="field-error" role="alert" data-testid="ir-cancel-error">{error}</p>}
-          <div className="actions"><button type="submit" className="btn btn-danger" disabled={busy} aria-busy={busy} data-testid="ir-cancel-confirm">{busy ? t('instructionRegister.cancelling') : t('instructionRegister.confirmCancel')}</button><button type="button" className="btn" onClick={() => { setCancelling(false); setError(null); }}>{t('instructionRegister.keepIt')}</button></div>
+          <ActionBar><button type="submit" className="btn btn-danger" disabled={busy} aria-busy={busy} data-testid="ir-cancel-confirm">{busy ? t('instructionRegister.cancelling') : t('instructionRegister.confirmCancel')}</button><button type="button" className="btn" onClick={() => { setCancelling(false); setError(null); }}><Truncate text={t('instructionRegister.keepIt')} /></button></ActionBar>
         </form>
       )}
-      <div className="actions"><button type="button" className="btn" onClick={() => navigateTo(`/collab/messages?c=${d.conversationId}&m=${d.messageId}`)}>{t('instructionRegister.openTheMessage')}</button>{['OPEN', 'ESCALATED'].includes(d.status) && !cancelling && <button type="button" className="btn" onClick={() => setCancelling(true)} data-testid="ir-cancel">{t('instructionRegister.cancelTheInstruction')}</button>}</div>
+      <div className="actions"><button type="button" className="btn" onClick={() => navigateTo(`/collab/messages?c=${d.conversationId}&m=${d.messageId}`)}><Truncate text={t('instructionRegister.openTheMessage')} /></button>{['OPEN', 'ESCALATED'].includes(d.status) && !cancelling && <button type="button" className="btn" onClick={() => setCancelling(true)} data-testid="ir-cancel"><Truncate text={t('instructionRegister.cancelTheInstruction')} /></button>}</div>
     </section>
   );
 }
@@ -104,7 +118,7 @@ export default function InstructionRegisterPage() {
   // a page past the end (a shared link after the register changed) goes to the last page
   useEffect(() => { if (d && !q.isPlaceholderData && f.page > pages) setFilters((c) => ({ ...c, page: pages })); }, [d, q.isPlaceholderData, f.page, pages]);
 
-  if (q.error?.status === 403 && (!d || f.view === 'sent')) return <NoPermission what="the instruction register" permission="msg.instruction.send" />;
+  if (q.error?.status === 403 && (!d || f.view === 'sent')) return <NoPermission what={t('ui.theInstructionRegister')} permission="msg.instruction.send" />;
   if (q.isError && !d) return <ErrorState error={q.error} onRetry={q.refetch} />;
   if (!d) return <Skeleton label={t('instructionRegister.loadingTheRegister')} rows={4} />;
   const set = (p) => setFilters((c) => ({ ...c, ...p, page: 1 }));
@@ -137,7 +151,7 @@ export default function InstructionRegisterPage() {
   const range = f.from || f.to ? t('instructionRegister.range', { from: f.from ? formatDate(`${f.from}T00:00:00+05:30`) : t('instructionRegister.theStart'), to: f.to ? formatDate(`${f.to}T00:00:00+05:30`) : t('instructionRegister.today') }) : t('instructionRegister.allDates');
   const status = q.fetchStatus === 'paused' ? t('instructionRegister.offline') : q.isError ? t('instructionRegister.stale') : q.isFetching ? t('instructionRegister.updating') : d.total ? t('instructionRegister.showingRange', { first, last, total: d.total }) : '';
   return (
-    <section aria-labelledby="ir-title" data-testid="instruction-register">
+    <section data-setup-page="" aria-labelledby="ir-title" data-testid="instruction-register">
       <PageHeader id="ir-title" title={t('instructionRegister.instructionRegister')} subtitle={`${scope} · ${range}`} />
       {notice && <p role="status" className="notice" tabIndex={-1} ref={noticeRef} data-testid="ir-notice">{notice}</p>}
       <form className="srch-form ir-filters" role="search" aria-label={t('instructionRegister.filterTheRegister')} onSubmit={(e) => e.preventDefault()}>
@@ -158,25 +172,25 @@ export default function InstructionRegisterPage() {
       </dl>
       <div className="ir-summary">
         <p className="muted small" role="status" data-testid="ir-status-line">{status}{f.q && !q.isFetching ? ` ${t('instructionRegister.matching', { q: f.q })}` : ''}</p>
-        {filtered && <button type="button" className="btn" onClick={clear} data-testid="ir-clear">{t('instructionRegister.clearFilters')}</button>}
+        {filtered && <button type="button" className="btn" onClick={clear} data-testid="ir-clear"><Truncate text={t('instructionRegister.clearFilters')} /></button>}
       </div>
-      {d.rows.length === 0 ? <EmptyState title={t('instructionRegister.noInstructionMatches')} message={filtered ? t('instructionRegister.nothingFiltered') : t('instructionRegister.nothingYet')} action={filtered ? <button type="button" className="btn btn-primary" onClick={clear} data-testid="ir-clear-empty">{t('instructionRegister.clearFilters')}</button> : <button type="button" className="btn btn-primary" onClick={() => navigateTo('/collab/messages')}>{t('instructionRegister.openMessages')}</button>} /> : (
+      {d.rows.length === 0 ? <EmptyState title={t('instructionRegister.noInstructionMatches')} message={filtered ? t('instructionRegister.nothingFiltered') : t('instructionRegister.nothingYet')} action={filtered ? <button type="button" className="btn btn-primary" onClick={clear} data-testid="ir-clear-empty"><Truncate text={t('instructionRegister.clearFilters')} /></button> : <button type="button" className="btn btn-primary" onClick={() => navigateTo('/collab/messages')}><Truncate text={t('instructionRegister.openMessages')} /></button>} /> : (
         <div className="table-wrap" tabIndex={0} role="region" aria-label={t('instructionRegister.instructions')} aria-busy={q.isFetching}><table className="grid"><thead><tr><th>{t('instructionRegister.instruction')}</th><th>{t('instructionRegister.sender')}</th><th>{t('instructionRegister.conversation')}</th><th>{t('instructionRegister.priority')}</th><th>{t('instructionRegister.due')}</th><th>{t('instructionRegister.status')}</th><th>{t('instructionRegister.acknowledged')}</th></tr></thead>
           <tbody>{d.rows.map((r) => (
             <tr key={r.id} className={r.overdue ? 'is-overdue' : ''} data-testid="ir-row">
-              <th scope="row" data-label="Instruction"><button type="button" className="link-button" onClick={() => openRow(r.id)} aria-expanded={f.open === r.id} aria-controls={f.open === r.id ? 'ir-detail-title' : undefined} data-testid="ir-open">{r.title}</button></th>
-              <td data-label="Sender">{r.sender.name}</td><td data-label="Conversation">{r.conversation}</td>
-              <td data-label="Priority"><StatusBadge status={PRIORITY[r.priority][0]} label={PRIORITY[r.priority][1]} /></td>
-              <td data-label="Due">{r.dueAt ? formatDateTime(r.dueAt) : '—'}{r.overdue ? " " + t('instructionRegister.overdue') : ''}</td>
-              <td data-label="Status"><StatusBadge status={INSTR_STATUS[r.status][0]} label={INSTR_STATUS[r.status][1]} /></td>
-              <td data-label="Acknowledged"><span className="cc-bar" aria-hidden="true"><i style={{ width: `${r.percent}%` }} /></span> {r.acknowledged}{' '}{t('instructionRegister.of', { total: r.total ?? '' })} ({r.percent}%)</td>
+              <th scope="row" data-label={t('instructionRegister.instruction')}><button type="button" className="link-button" onClick={() => openRow(r.id)} aria-expanded={f.open === r.id} aria-controls={f.open === r.id ? 'ir-detail-title' : undefined} data-testid="ir-open">{r.title}</button></th>
+              <td data-label={t('instructionRegister.sender')}>{r.sender.name}</td><td data-label={t('instructionRegister.conversation')}>{r.conversation}</td>
+              <td data-label={t('instructionRegister.priority')}><StatusBadge status={PRIORITY[r.priority][0]} label={PRIORITY[r.priority][1]} /></td>
+              <td data-label={t('instructionRegister.due')}>{r.dueAt ? formatDateTime(r.dueAt) : '—'}{r.overdue ? " " + t('instructionRegister.overdue') : ''}</td>
+              <td data-label={t('instructionRegister.status')}><StatusBadge status={INSTR_STATUS[r.status][0]} label={INSTR_STATUS[r.status][1]} /></td>
+              <td data-label={t('instructionRegister.acknowledged')}><span className="cc-bar" aria-hidden="true"><i style={{ width: `${r.percent}%` }} /></span> {r.acknowledged}{' '}{t('instructionRegister.of', { total: r.total ?? '' })} ({r.percent}%)</td>
             </tr>))}</tbody></table></div>
       )}
       {d.total > PAGE && (
         <nav className="pager" aria-label={t('instructionRegister.pages')} data-testid="ir-pager">
           <span>{t('instructionRegister.pageOf', { page: Math.min(f.page, pages), pages })}</span>
-          <button type="button" className="btn" disabled={f.page <= 1} onClick={() => goPage(f.page - 1)} data-testid="ir-prev">{t('instructionRegister.newer')}</button>
-          <button type="button" className="btn" disabled={f.page >= pages} onClick={() => goPage(f.page + 1)} data-testid="ir-next">{t('instructionRegister.older')}</button>
+          <button type="button" className="btn" disabled={f.page <= 1} onClick={() => goPage(f.page - 1)} data-testid="ir-prev"><Truncate text={t('instructionRegister.newer')} /></button>
+          <button type="button" className="btn" disabled={f.page >= pages} onClick={() => goPage(f.page + 1)} data-testid="ir-next"><Truncate text={t('instructionRegister.older')} /></button>
         </nav>
       )}
       {f.open && <Detail key={f.open} id={f.open} onCancelled={(msg) => { setNotice(msg); qc.invalidateQueries({ queryKey: ['comm'] }); }} />}
