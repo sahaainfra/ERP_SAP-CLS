@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { trackPageRequests } from './page-requests.js';
 import { evidence } from './output.js';
 
 // Development-header mode (port 3100).
@@ -37,8 +38,9 @@ const open = async (browser, info, c, roles, user, path) => {
   const context = await browser.newContext({ baseURL, viewport, hasTouch });
   const page = await context.newPage();
   await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company: String(c) });
+  const settled = trackPageRequests(page);
   await page.goto(path);
-  return { page, context };
+  return { page, context, settled };
 };
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
 
@@ -48,20 +50,21 @@ const OUT = evidence('docs/erp/screenshots/finance');
 test('screenshots of the finance master pages', async ({ browser, request }, info) => {
   test.setTimeout(300_000);
   const phone = info.project.name === 'mobile';
-  const sfx = phone ? '-mobile' : '';
+  const sfx = info.project.name === 'desktop' ? '' : `-${info.project.name}`;
   void watch; void noOverflow;
-  const c = await company(request, phone ? 'FSSM' : 'FSSD');
-  const t = phone ? 'fssm' : 'fssd';
+  const t = `fss${info.project.name[0]}`;
+  const c = await company(request, t.toUpperCase());
   people(c, [[`${t}-acc`, ['ACCMGR'], 'Anita Accounts'], [`${t}-cfo`, ['CFO'], 'Chitra CFO']]);
   const chart = await api(request, c, 'ACCMGR', `${t}-acc`, 'get', '/fin/accounts');
   const mat = chart.accounts.find((a) => a.code === '510001');
   const g = chart.groups.find((x) => x.code === '5600');
   await api(request, c, 'ACCMGR', `${t}-acc`, 'post', '/fin/accounts', { code: '560090', name: 'Site security services', groupId: g.id, type: 'EXPENSE', normalBalance: 'DR', dimensions: { PROJECT: 'MANDATORY' }, reason: 'security guards at the sites' });
   const shot = async (path, name, prep) => {
-    const { page, context } = await open(browser, info, c, 'ACCMGR', `${t}-acc`, path);
-    await page.waitForLoadState('networkidle');
+    const { page, context, settled } = await open(browser, info, c, 'ACCMGR', `${t}-acc`, path);
     if (prep) await prep(page);
-    await page.waitForTimeout(300);
+    // Wait for the prepared view, including the import preview, without blocking on telemetry.
+    await expect.poll(settled, { timeout: 30_000, message: `Finance requests settled for ${name}` }).toEqual([]);
+    await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: `${OUT}/${name}${sfx}.png`, fullPage: !phone });
     await context.close();
   };

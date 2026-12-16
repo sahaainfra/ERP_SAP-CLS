@@ -115,3 +115,46 @@ test('P640 cost codes: chosen head in the address, named heads and changes, chec
   await expect(cfo.page.getByTestId('cc-new-top')).toHaveCount(0);
   await cfo.context.close();
 });
+
+// A retry while the current row version is still in flight must not repeat the stale write.
+for (const dimensions of [false, true]) {
+  test(`P639 conflict reload preserves ${dimensions ? 'dimension rules' : 'account properties'} until the fresh version arrives`, async ({ browser, request }, info) => {
+    const { c, s } = await worldOf(request, info);
+    const chart = await api(request, c, 'ACCMGR', s.u('acc'), 'get', '/fin/accounts');
+    const account = chart.accounts.find((a) => !a.isControl && a.status === 'ACTIVE' && !a.pendingChangeId && !/imprest/i.test(a.name) && a.code.startsWith('16'));
+    const { page, context } = await open(browser, info, c, 'ACCMGR', s.u('acc'), `/finance/accounts/account?id=${account.id}`);
+    const field = page.getByTestId(dimensions ? 'acc-dim-PROJECT' : 'acc-f-name');
+    const reason = page.getByTestId(dimensions ? 'acc-dims-reason' : 'acc-f-reason');
+    const save = page.getByTestId(dimensions ? 'acc-dims-save' : 'acc-f-save');
+    await page.getByTestId(dimensions ? 'acc-tab-dimensions' : 'acc-edit').click();
+    const value = dimensions ? (await field.inputValue() === 'MANDATORY' ? 'OPTIONAL' : 'MANDATORY') : `${account.name} (branch)`;
+    if (dimensions) await field.selectOption(value);
+    else await field.fill(value);
+    const explanation = 'Clarify the branch accounting requirements';
+    await reason.fill(explanation);
+    const d = db();
+    try { d.prepare('UPDATE fin_accounts SET version = version + 1 WHERE id = ?').run(account.id); }
+    finally { d.close(); }
+    await save.click();
+    await expect(page.getByTestId('acc-error-summary')).toContainText(/changed by someone else/i);
+
+    const url = `**/api/v1/fin/accounts/${account.id}`;
+    let release;
+    const held = new Promise((resolve) => { release = resolve; });
+    await page.route(url, async (route) => { await held; await route.continue(); }, { times: 1 });
+    try {
+      const read = page.waitForRequest(url);
+      await page.getByTestId('acc-reload').click();
+      expect((await read).method()).toBe('GET');
+      await expect(save).toBeDisabled();
+      await expect(field).toHaveValue(value);
+      await expect(reason).toHaveValue(explanation);
+    } finally { release(); }
+    await expect(save).toBeEnabled();
+    await expect(field).toHaveValue(value);
+    await expect(reason).toHaveValue(explanation);
+    await save.click();
+    await expect(page.getByTestId('acc-note')).toContainText('sent to the CFO');
+    await context.close();
+  });
+}
