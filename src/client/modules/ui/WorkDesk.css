@@ -89,8 +89,8 @@
   font-weight: 400;
 }
 .workdesk .summaries b {
-  font-size: var(--erp-font-size-kpi);
-  margin-right: var(--erp-space-2);
+  font-size: calc(var(--erp-font-size-body-lg) * 1.5);
+  margin-right: calc(var(--desk-gap) / 2);
 }
 .workdesk em,
 .workdesk .late {
@@ -198,7 +198,7 @@
     max-height: 60vh;
   }
   .workdesk .quotes {
-    gap: var(--erp-space-2);
+    gap: calc(var(--desk-compact) / 2);
   }
   .workdesk .quotes div {
     padding: var(--erp-space-2);
@@ -207,6 +207,6 @@
     font-size: var(--erp-font-size-caption);
   }
   .workdesk button {
-    min-height: var(--erp-target-min);
+    min-height: calc(var(--erp-space-9) + var(--erp-space-1));
   }
 }
