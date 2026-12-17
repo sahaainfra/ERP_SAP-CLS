@@ -128,6 +128,13 @@ export const ui = {
     const flags = createFlagService({ db, environment: config.environment });
     const gate = (key, what) => (req, _res, next) => (flags.isOn(req.actor, key) ? next() : next(notFound(`${what} not enabled for your company yet (feature flag ${key} is OFF).`)));
     const router = Router();
+    {
+      const desk = config.nodeEnv === 'test' && config.authMode === 'iam' && config.workDesk;
+      router.use('/agentic', (_req, _res, next) => desk ? next() : next(notFound('Work management is disabled.')));
+      router.use('/agentic', gate('ff.ui.p0307', 'Work management is'));
+      router.get('/agentic', (req, res) => res.json({ data: desk.read(req.actor, req.query) }));
+      router.post('/agentic', (req, res) => res.json({ data: desk.change(req.actor, req.body) }));
+    }
     router.use(['/preferences', '/style-guide'], gate('ff.ui.p0301', 'Screen preferences and the style guide are'));
     router.use(uiRoutes(createUiService({ db, config })));
     const drafts = createDraftService({ db });

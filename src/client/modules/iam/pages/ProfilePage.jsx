@@ -1,3 +1,4 @@
+import WorkShortcut from '../../ui/WorkShortcut.jsx';
 import QueryState from '../components/QueryState.jsx';
 import Truncate from '../../../platform/design/Truncate.jsx';
 import { iamLabel } from '../labels.js';
@@ -228,6 +229,7 @@ export default function ProfilePage({ session }) {
     <section className="iam-page account-profile" aria-labelledby="page-title">
       <nav aria-label={t('profile.breadcrumb')} className="breadcrumb">{t('profile.accountMyProfile')}</nav>
       <PageHeader id="page-title" title={t('profile.myProfile')} />
+      <WorkShortcut />
       <QueryState query={me} what={t('query.yourProfile')} permission={t('query.aSignedInAccount')} />
       {u && (
         <>

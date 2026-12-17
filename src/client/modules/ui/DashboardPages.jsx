@@ -1,3 +1,4 @@
+import WorkShortcut from './WorkShortcut.jsx';
 import { useEffect } from 'react';
 import './DashboardPages.css';
 import DashboardView from '../../platform/dashboard/DashboardView.jsx';
@@ -9,10 +10,13 @@ const useTitle = (t) => useEffect(() => { document.title = `${t} - ERP`; }, [t])
 export function MyWorkPage() {
   useTitle('My Work');
   return (
+    <>
+    <WorkShortcut />
     <DashboardView
       currentResultsOnly code="my-work" heading="My Work" crumb="My Work"
       intro="What needs you today. Each box shows only what you may see and opens the list behind it. Where a service is not in use yet, its box says so instead of showing made-up figures."
     />
+    </>
   );
 }
 
