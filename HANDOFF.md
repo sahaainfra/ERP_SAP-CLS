@@ -1,6 +1,14 @@
 # Prompt 19 recovery · 17 December 2026
 
-**Start here.** Source branch `checkpoint/ui-light-19-20261217-0247` was fetched and matched `fafdc87cb7d262276a6264c62f72c897448da9d5` exactly. Development resumed on `resume/ui-light-19-fafdc87`. The latest code at this recovery point is `bc21c2fe90ae257ca1e324a876e28adf0f4a713f`. Preserve all previous checkpoints. This is a recovery point with open checks. Prompt 20 has not started.
+**Latest fixes, 09:29 UTC.** Code commit `850d852e5ead9258b39bb651b875bfa3762f9896` follows checkpoint `checkpoint/ui-light-19-20261217-0911` at `4b670e0b72f60ee56a3019e137f32d96ecf5e89d`. [Results and failure reproductions](docs/erp/COMPLETION/UI-LIGHT-19-resumed/bug-fixes.txt) · [Updated CI inventory](docs/erp/COMPLETION/UI-LIGHT-19-resumed/lanes-850d852e5.csv)
+
+- Reproduced and fixed lost preferences during initial loading and stale navigation after label retirement. Indexed route matching and batched flag reads preserve selection and scope. The attendance fixture waits for the seeded day. Each language project creates its own company.
+- All 82 affected server checks passed. Nine browser checks passed across three devices including P712, P691 and the new regression. The combined language and attendance run passed eleven checks with one existing project skip, including three repeated preference checks. Local smoke passed 16 checks. Navigation and session p95 were 19.06 and 11.51 ms. Build, budget, lint, type check and all 5,333 route declarations passed. All 4,611 cases are accounted for in the job lists. Full execution on this revision is pending.
+- Run 50007965516 on earlier commit `5b3c9a563` had 26 successes including all four unit shards and security, five failures (E2E 1, 3, 4, performance and dependency review) and three running jobs (E2E 2, 5, 8). Dependency review reported unsupported dependency graph access. The repository returned zero indexed manifests and HTTP 404 for SBOM. Verify the GitHub settings and all checks on the updated PR before merging. The separate named visual review is outstanding. No baselines, thresholds, permissions, business rules or schema were changed. Prompt 20 remains on hold.
+
+## Previous recovery at 09:11 UTC
+
+**Earlier recovery.** Source branch `checkpoint/ui-light-19-20261217-0247` was fetched and matched `fafdc87cb7d262276a6264c62f72c897448da9d5` exactly. Development resumed on `resume/ui-light-19-fafdc87`. The code at that recovery point was `bc21c2fe90ae257ca1e324a876e28adf0f4a713f`. Preserve all previous checkpoints. This is a recovery point with open checks. Prompt 20 has not started.
 
 [Evidence, reproduction instructions and run history](docs/erp/COMPLETION/UI-LIGHT-19-resumed/) · [PR #172](https://github.com/sahaainfra/ERP_SAP-CLS/pull/172) · [GitHub checks at 5b3c9a563](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50007965516)
 

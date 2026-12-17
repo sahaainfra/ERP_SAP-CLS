@@ -1,0 +1,182 @@
+Prompt 19 bug fixes at 850d852e5ead9258b39bb651b875bfa3762f9896
+Local run, 17 December 2026. Node 24.22.3, Chromium 156, disposable SQLite.
+
+Pre-fix reproductions
+Delayed preference read, tablet
+    Expected: "hi"
+    Received: "en"
+Retired company label, shell API
+    actual: 'కంపెనీ',
+    expected: null,
+
+Production build and bundle
+✓ built in 21.07s
+Bundle budget OK: first download 227.0 KB gzip, 1201 scripts, largest assets/vendor-pdf-lib-BpvPBlYE.js 171.7 KB gzip.
+Route check OK: 5333 routes, every one declared.
+Equivalent full rule selection: 10666
+E2E isolation: 504 specs; 480 make their own company, 12 use their own people on the sign-in server, 2 work in company ids reserved for them, 10 only read company 1, 0 change installation-wide settings, 0 write into the shared company 1.
+
+Server recheck on the corrected code
+ERP_TEST_TIME_FACTOR=3 node --test --test-reporter=spec tests/{flags,flags-pack70,security-api,authz-api,shell,shell-api,shell-p757-scope,architecture,close-p2601,close-p2602}.test.js
+✔ AC-06 the architecture guide is for SYSADM and ITADM only (122.901946ms)
+✔ the guide serves the markdown, the module map, the error codes and the pagination contract (30.802406ms)
+✔ AC-01 the folder structure in the guide matches the repository (7.300053ms)
+✔ BR-01 controllers hold no SQL and no business rules: no database access outside repositories and services (3.851477ms)
+✔ BR-01 the mount file of a module does not gain database calls (audit AUD-DEF-003) (2.456523ms)
+✔ BR-01 every statement a mount file calls by name exists in its repository.js, and none there is unused (PACK-71) (6.338846ms)
+✔ the shared record reads put only plain identifiers into SQL and bind every value (PACK-71) (2.148332ms)
+✔ BR-02 no list endpoint can return an unbounded page (15.493371ms)
+✔ BR-02 no request validator lets a page be larger than 200 rows (audit AUD-DEF-011) (2.153048ms)
+✔ the list endpoint now also sorts and filters through the shared helper, and rejects unknown columns (16.160999ms)
+✔ service-level guard: calling a service without the permission is refused even without HTTP (1761.326853ms)
+✔ AC-01 the 23 owner roles and the supporting roles are seeded, locked and mapped from the roles that existed (2344.409908ms)
+✔ T-01 permission matrix: every seeded role against sample endpoints answers exactly what its template grants (2786.392304ms)
+✔ assignment and role-change chains (0.491244ms)
+✔ T-02 cross-project isolation: a person assigned to project A cannot list, read or change project B through any endpoint (2545.48547ms)
+✔ a scoped grant never reaches a route that does not look at the record (2196.519958ms)
+✔ AC-02 the effective-permission viewer says allowed or refused, and which grant decided (2944.979433ms)
+✔ BR-03 a custom role is made by one person and checked by another; a system role is locked (2906.98012ms)
+✔ BR-01 explicit deny overrides allow, a union within scope, and a record above a role's clearance is refused (FR-09) (2302.705486ms)
+✔ T-03 a masked field is absent from the API, the search and the export for a role that may not see it (2313.532887ms)
+✔ T-04 the legacy comparison shows nobody lost access or gained any that is not new to this part (2425.613593ms)
+✔ FR-06 a change takes effect at once on the instance that made it and within 60 seconds on any other (2588.613579ms)
+✔ FR-03 an assignment can be dated: it applies from its start date and not after its end date (2380.010054ms)
+✔ FR-08 a manager sees the records of the people in the departments they head, when the entity and the parameter allow it (2313.610303ms)
+✔ an OWN-scoped deny takes the reportees out of a list as check() refuses them, when the hierarchy is on (2427.801129ms)
+✔ the permission list, the maskable fields and the onboarding gate still hold for a person with only a scoped assignment (2505.835418ms)
+✔ commissioning punch evidence uses the live QA status, scope, flags and company sign-offs (2491.786076ms)
+✔ handover evidence indexes only current, issued and eligible revisions within the requested scope (2414.333567ms)
+✔ the catalogue check passes: every flag read is catalogued, seeded and consistent (scripts/flag_catalogue.mjs --check) (2117.417243ms)
+✔ migration 487 seeds the default rows OFF, and down removes them with their overrides (1667.711063ms)
+✔ D-956: a flag seeded by 487 can now be switched on in production through the maker-checker (3006.237469ms)
+✔ the go-live matrix: ENABLE, DISABLE and DEPENDENCY gaps, PILOT left to the company, the flags to make into code; rights and the flag (2783.756865ms)
+✔ T-01 project override beats company override beats environment default beats flag default (1550.913804ms)
+✔ an undefined flag is OFF (1601.33245ms)
+✔ setFlag creates an override, audits it and queues an outbox event in one transaction (1511.373394ms)
+✔ setFlag rejects a stale version and changes nothing (2115.158039ms)
+✔ setFlag on an undefined flag is 404 (2024.511947ms)
+✔ a failure after the write rolls the whole change back (1730.161863ms)
+✔ migrations apply idempotently and revert cleanly (3597.751762ms)
+✔ the reference seed defines the baseline flags OFF by default (2268.690436ms)
+✔ bulk flag evaluation reads once and preserves per-key precedence, isolation and live changes (1824.459558ms)
+✔ AC-01 FR-01 every route of the application is declared in the route policy, and the policy names no route that does not exist (2409.815501ms)
+✔ BR-01 a route without a declaration stops a staging or production start; development only reports it (5851.081749ms)
+✔ T-01 AC-01 every route: without signing in 401, without the permission 403; the result is recorded for the registry page (24956.875604ms)
+✔ T-01 in sign-in mode every route that is not public answers 401 without a token (5084.176879ms)
+✔ FR-01 the policy matches the most specific route first, and a person without the declared permission is refused before the route runs (1906.247151ms)
+✔ T-02 AC-02 FR-03 rate limits: sign-in and second-step endpoints are limited per address, the refusal says when to retry and is a security event (2139.486002ms)
+✔ FR-03 a signed-in person is limited too, per person and per kind of request (1946.984359ms)
+✔ FR-04 AC-02 security headers are on every answer: pages, API answers, refusals and errors (2005.525226ms)
+✔ FR-04 CORS: only this site and the listed origins; a foreign page cannot change data; preflights are answered only for allowed origins (2104.680751ms)
+✔ FR-04 cookie sessions: a request that changes data with the session cookie and no token needs the CSRF header (2213.089657ms)
+✔ FR-05 T-03 the security settings are validated and changed only by an approved request; the history shows what changed (2420.376017ms)
+✔ FR-05 the settings page reports whether each secret is set, never its value (2264.077583ms)
+✔ T-routes the registry API: totals, filters, and who may run the self-test (19378.818723ms)
+✔ FR-08 AC-06 an export needs its permission, neutralises formulas, is logged; a bulk export of people needs approval and can be used once (2468.086312ms)
+✔ BR-02 AC-03 real-time rooms: joining checks the permission, every event checks it again, and a member who lost it is dropped (2600.612949ms)
+✔ FR-02 work done for a person runs with that person's grants and context, and only while they can sign in (2605.254003ms)
+✔ the buildRegistry check reports a route nobody declared and a declaration nobody needs (0.874351ms)
+✔ FR-05 rotating VAULT_KEY re-encrypts every stored credential, checks each one, and a wrong old key changes nothing (2756.967243ms)
+✔ section 6 the pipeline stages are middleware a route can name: Authorise (with a scope), Validate and Audit (3166.720085ms)
+✔ route lookup preserves method and specificity across literal and parameterized modules (1.816013ms)
+✔ T-01 three roles see exactly the entries their permissions and flags allow; the technical console stays out of business groups (2739.626029ms)
+✔ BR-01 AC-02 every page has a permission key but Home and Profile; the registry holds every application page once (2643.012945ms)
+✔ T-02 the registry and its changes are for the system administrator; a forbidden page is refused by the API as well as hidden (2397.044016ms)
+✔ AC-05 a registry change is a request another administrator approves, then audited with old and new values; mistakes are refused (2623.077648ms)
+✔ AC-05 settings export and import: import only raises requests, unchanged and unknown entries are reported (2253.026554ms)
+✔ FR-06 favourites: pages and records, only what the person may open, their own, in the order they set (2327.442092ms)
+✔ FR-06 recent records: newest first, one entry per record, only records the person can open (2114.058348ms)
+✔ T-03 FR-03 the working context: choices come from the person's scope, are remembered per person, and wrong ones are refused (2353.889243ms)
+✔ FR-06 the launchpad gathers tiles by role, favourites, recent records and what is waiting; the bell counts approvals for the approver (2117.364366ms)
+✔ PACK-07 recent working contexts: newest first, at most five, a repeat moves up, per person and company, and only what is still in scope (2169.865898ms)
+✔ the menu reflects a retired company translation and same-timestamp registry changes immediately (2194.236844ms)
+✔ P758 the sign-in screen has the same text in English and Hindi, with the same blanks (1.594134ms)
+✔ P757 the recovery screen has its text in English, Hindi and Telugu (0.405884ms)
+✔ P757–P758 a session ended by the server and a sign-out by the person are told apart (26.907938ms)
+✔ P757 the landing pages and the forms of the sign-in screen are kept (0.514025ms)
+✔ FR-05 breadcrumbs name Home, the group and the page; titles follow one pattern (2.1956ms)
+✔ FR-08 a route guard says why a page cannot be drawn: permission, flag, context, or no such page (0.380086ms)
+✔ FR-07 search ranks label starts, label contains, keywords and groups; shortcuts map one letter to a page (6.546087ms)
+✔ FR-02 FR-09 the sidebar holds the business groups only, on phones without the pages hidden there; the console and account stay apart (0.274869ms)
+✔ a person still being onboarded sees the welcome page and the pages onboarding allows; everyone else does not see the welcome page (0.138927ms)
+✔ FR-07 a page is found by the name the screen shows: its Hindi and Telugu names and its group in those languages (0.289782ms)
+ℹ tests 82
+ℹ suites 0
+ℹ pass 82
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 107710.488261
+
+PW_EXE=/usr/bin/chromium npx playwright test -c playwright.local.config.js --trace off e2e/close-p709.spec.js:182 e2e/i18n.spec.js:128 e2e/pay-p691.spec.js:23
+Before the test fixture helper moved the preference case down two lines.
+  ✓  1 [desktop] › e2e/close-p709.spec.js:182:1 › P712 closeouts: started only by who may, the project checked and an existing closeout said at it, export only for cls.export with its scope (M-01) (9.4s)
+  ✓  2 [desktop] › e2e/i18n.spec.js:128:1 › a language selected while preferences load survives a slow response and reload (1.7s)
+  ✓  3 [desktop] › e2e/pay-p691.spec.js:23:1 › P691 wage run: a new run checked, refused where it overlaps, computed; a worker's wages checked and refused on a stale version; delete asked on the page; the payment checked and recorded; read-only roles (M-01) (7.9s)
+  ✓  4 [tablet] › e2e/close-p709.spec.js:182:1 › P712 closeouts: started only by who may, the project checked and an existing closeout said at it, export only for cls.export with its scope (M-01) (9.4s)
+  ✓  5 [tablet] › e2e/i18n.spec.js:128:1 › a language selected while preferences load survives a slow response and reload (1.4s)
+  ✓  6 [tablet] › e2e/pay-p691.spec.js:23:1 › P691 wage run: a new run checked, refused where it overlaps, computed; a worker's wages checked and refused on a stale version; delete asked on the page; the payment checked and recorded; read-only roles (M-01) (7.2s)
+  ✓  7 [mobile] › e2e/close-p709.spec.js:182:1 › P712 closeouts: started only by who may, the project checked and an existing closeout said at it, export only for cls.export with its scope (M-01) (8.3s)
+  ✓  8 [mobile] › e2e/i18n.spec.js:128:1 › a language selected while preferences load survives a slow response and reload (1.4s)
+  ✓  9 [mobile] › e2e/pay-p691.spec.js:23:1 › P691 wage run: a new run checked, refused where it overlaps, computed; a worker's wages checked and refused on a stale version; delete asked on the page; the payment checked and recorded; read-only roles (M-01) (7.3s)
+  9 passed (1.1m)
+
+PW_EXE=/usr/bin/chromium npx playwright test -c playwright.local.config.js --trace off e2e/i18n.spec.js e2e/labour-pages.spec.js:391
+  ✓   1 [desktop] › e2e/i18n.spec.js:36:1 › T-01 AC-01 the field screens, the shell and the palette in Hindi: every text is Hindi, none is missing, and English comes back (4.1s)
+  ✓   2 [desktop] › e2e/i18n.spec.js:81:1 › AC-05 FR-02 the Translations page: a change of wording is a request another administrator approves; the workbook for translators (10.5s)
+  ✓   3 [desktop] › e2e/i18n.spec.js:130:1 › a language selected while preferences load survives a slow response and reload (2.7s)
+  ✓   4 [desktop] › e2e/labour-pages.spec.js:391:1 › FR-69 P229 my attendance: the days and totals of the month the server's, the month in the address kept on reload and Back, a month to come refused, today's punch in India time, denied (7.4s)
+  ✓   5 [tablet] › e2e/i18n.spec.js:36:1 › T-01 AC-01 the field screens, the shell and the palette in Hindi: every text is Hindi, none is missing, and English comes back (4.1s)
+  ✓   6 [tablet] › e2e/i18n.spec.js:81:1 › AC-05 FR-02 the Translations page: a change of wording is a request another administrator approves; the workbook for translators (10.1s)
+  ✓   7 [tablet] › e2e/i18n.spec.js:130:1 › a language selected while preferences load survives a slow response and reload (5.7s)
+  ✓   8 [tablet] › e2e/labour-pages.spec.js:391:1 › FR-69 P229 my attendance: the days and totals of the month the server's, the month in the address kept on reload and Back, a month to come refused, today's punch in India time, denied (11.9s)
+  ✓   9 [mobile] › e2e/i18n.spec.js:36:1 › T-01 AC-01 the field screens, the shell and the palette in Hindi: every text is Hindi, none is missing, and English comes back (3.0s)
+  ✓  10 [mobile] › e2e/i18n.spec.js:81:1 › AC-05 FR-02 the Translations page: a change of wording is a request another administrator approves; the workbook for translators (9.9s)
+  ✓  11 [mobile] › e2e/i18n.spec.js:130:1 › a language selected while preferences load survives a slow response and reload (2.8s)
+  -  12 [mobile] › e2e/labour-pages.spec.js:391:1 › FR-69 P229 my attendance: the days and totals of the month the server's, the month in the address kept on reload and Back, a month to come refused, today's punch in India time, denied
+  1 skipped
+  11 passed (1.5m)
+
+Browser inventory listed, included by matrix, missing, extra
+4611 4611 0 0
+
+Local CPU-profiled smoke, before
+PASS  PUNCH_BURST  Punch in (own phone)                                   p95   208.35 ms / 800 ms  errors 0  rate 10.09/s of 10/s
+PASS  USERS        Navigation menu                                        p95    31.63 ms / 300 ms  errors 0
+PASS  USERS        My approvals inbox                                     p95     24.6 ms / 500 ms  errors 0
+PASS  USERS        Punches of the site today                              p95     19.5 ms / 500 ms  errors 0
+PASS  USERS        An employee record                                     p95    16.24 ms / 300 ms  errors 0
+PASS  USERS        Employees list                                         p95    33.97 ms / 500 ms  errors 0
+PASS  REALTIME     Event to screen and notification                       p95      973 ms / 2000 ms  errors 0
+PASS  USERS        Daily progress reports list                            p95    14.42 ms / 500 ms  errors 0
+PASS  USERS        Session check (every page)                             p95    24.33 ms / 300 ms  errors 0
+PASS  USERS        Sample documents list (20,000 rows)                    p95    47.28 ms / 500 ms  errors 0
+PASS  DPR_BURST    Create a daily progress report                         p95    23.04 ms / 800 ms  errors 0
+PASS  MONTH_END    Attendance register of the month                       p95    16.47 ms / 3000 ms  errors 0
+PASS  MONTH_END    Event log (last 100)                                   p95    14.27 ms / 3000 ms  errors 0
+PASS  MONTH_END    Trial balance                                          p95    13.76 ms / 3000 ms  errors 0
+PASS  MONTH_END    Post a bill (calculation engine, trace, audit, event)  p95    32.69 ms / 800 ms  errors 0
+PASS  MONTH_END    Daily attendance summary                               p95    15.49 ms / 3000 ms  errors 0
+memory 387 → 564 MB (max 564); growth after warm-up 30.26 %, 19388.57 MB/h
+SMOKE: PASS
+
+Local CPU-profiled smoke, after
+PASS  PUNCH_BURST  Punch in (own phone)                                   p95    91.58 ms / 800 ms  errors 0  rate 10.07/s of 10/s
+PASS  USERS        Employees list                                         p95     10.7 ms / 500 ms  errors 0
+PASS  USERS        An employee record                                     p95    25.18 ms / 300 ms  errors 0
+PASS  USERS        My approvals inbox                                     p95    64.34 ms / 500 ms  errors 0
+PASS  USERS        Navigation menu                                        p95    19.06 ms / 300 ms  errors 0
+PASS  USERS        Session check (every page)                             p95    11.51 ms / 300 ms  errors 0
+PASS  USERS        Sample documents list (20,000 rows)                    p95   103.13 ms / 500 ms  errors 0
+PASS  USERS        Punches of the site today                              p95    49.71 ms / 500 ms  errors 0
+PASS  REALTIME     Event to screen and notification                       p95      990 ms / 2000 ms  errors 0
+PASS  USERS        Daily progress reports list                            p95     9.88 ms / 500 ms  errors 0
+PASS  DPR_BURST    Create a daily progress report                         p95    13.53 ms / 800 ms  errors 0
+PASS  MONTH_END    Attendance register of the month                       p95    11.37 ms / 3000 ms  errors 0
+PASS  MONTH_END    Event log (last 100)                                   p95    10.85 ms / 3000 ms  errors 0
+PASS  MONTH_END    Trial balance                                          p95     9.73 ms / 3000 ms  errors 0
+PASS  MONTH_END    Post a bill (calculation engine, trace, audit, event)  p95    19.89 ms / 800 ms  errors 0
+PASS  MONTH_END    Daily attendance summary                               p95    10.08 ms / 3000 ms  errors 0
+memory 381 → 577 MB (max 577); growth after warm-up 34.53 %, 22533.63 MB/h
+SMOKE: PASS

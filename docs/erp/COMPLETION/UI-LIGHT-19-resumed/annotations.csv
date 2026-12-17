@@ -115,7 +115,11 @@ run,job_id,project,location,case
 49985253127,154075681995,mobile,ui-speed.spec.js:62:3,"FR-01 first usable control, stable layout and page width on /tasks"
 49985253127,154075681995,mobile,ui-speed.spec.js:62:3,"FR-01 first usable control, stable layout and page width on /home"
 49985253127,154075682410,tablet,hse-toolbox-library.spec.js:114:1,Toolbox page bounds and independent library lists recover in the current role
+50007965516,154150075781,tablet,a0-visual.spec.js:34:3,"T-01 FR-05 visual baseline of every page, light theme, at 360, 768 and 1280 px"
+50007965516,154150075781,desktop,shell-visual.spec.js:8:3,FR-01 FR-04 shell navigation and header in high-contrast
 50007965516,154150075989,desktop,eng-activity-samples.spec.js:9:1,"FR-04 P120 Project Activity Feed totals, IST dates, pages, address and scope"
 50007965516,154150075989,desktop,a0-visual.spec.js:34:3,"T-01 FR-05 visual baseline of every page, high-contrast theme, at 360, 768 and 1280 px"
 50007965516,154150075989,desktop,a0-visual.spec.js:34:3,"T-01 FR-05 visual baseline of every page, dark theme, at 360, 768 and 1280 px"
 50007965516,154150075989,desktop,a0-visual.spec.js:34:3,"T-01 FR-05 visual baseline of every page, light theme, at 360, 768 and 1280 px"
+50007965516,154150076424,tablet,labour-pages.spec.js:391:1,"FR-69 P229 my attendance: the days and totals of the month the server's, the month in the address kept on reload and Back, a month to come refused, today's punch in "
+50007965516,154150076424,tablet,i18n.spec.js:34:1,"T-01 AC-01 the field screens, the shell and the palette in Hindi: every text is Hindi, none is missing, and English comes back"
