@@ -935,6 +935,8 @@ kbd { font: var(--erp-type-caption); border: 1px solid var(--erp-color-border-co
   .sh-header .msg-dock:has(.msg-minichat) .msg-dock-button { display: none; }
   .sh-header .msg-dock-button {
     background: transparent; border-color: transparent; color: var(--erp-color-text-on-shell);
+    /* Match the other header links even though the dock also uses the shared button class. */
+    font-weight: inherit;
     min-height: var(--erp-target-min); border-radius: var(--erp-radius-control); padding-inline: var(--erp-space-3);
   }
   .sh-header .msg-dock-button:hover:not(:disabled) { background: var(--erp-color-bg-shell-hover); }
