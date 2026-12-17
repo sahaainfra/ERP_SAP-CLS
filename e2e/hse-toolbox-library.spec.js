@@ -12,7 +12,8 @@ test('Toolbox register and induction library', async ({ browser, request }, info
   const post = (path, data) => api(request, c, 'HSEO', s.u('ho'), 'post', path, data);
   const talk = await post('/hse/toolbox-talks', { projectId: s.A, siteId: s.site, topicText: 'Walkway inspection' });
   await post('/hse/toolbox-topics', { code: 'WALK', title: 'Walkway inspection', frequency: 'DAILY' });
-  const { page } = await open(browser, info, c, 'CSUP', s.u('cs'), '/hse/toolbox');
+  const reportPath = '/api/v1/hse/toolbox-talks';
+  const { page } = await open(browser, info, c, 'CSUP', s.u('cs'), '/hse/toolbox', { reportPath });
   const list = page.getByTestId('list-hse.toolbox_talks');
   const row = list.locator('a[href="/hse/toolbox?id=' + talk.id + '"]').first();
   await expect(row).toBeVisible();
@@ -43,7 +44,7 @@ test('Toolbox register and induction library', async ({ browser, request }, info
   await page.goto('/hse/library');
   await expect(page.getByTestId('no-permission')).toBeVisible();
   await expect((await menu(page)).locator('a[href="/hse/library"]')).toHaveCount(0);
-  const manager = (await open(browser, info, c, 'PM', s.u('pm'), '/hse/toolbox')).page;
+  const manager = (await open(browser, info, c, 'PM', s.u('pm'), '/hse/toolbox', { reportPath })).page;
   await expect(manager.getByTestId('list-count')).toHaveText('(1)');
   await expect(manager.getByTestId('hse-tbt-new')).toHaveCount(0);
   if (device === 'desktop') {

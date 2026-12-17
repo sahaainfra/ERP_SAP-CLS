@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
-import { trackPageRequests } from './page-requests.js';
+import { openWithReport, trackPageRequests } from './page-requests.js';
 import { menu } from './shell-helpers.js';
 
 // Shared pieces of the HSE browser tests (M19): development-header sign-in, a company set-up, a project with a site, and raw row inserts for what the pages do not create.
@@ -34,12 +34,14 @@ export async function company(request, code) {
   await api(request, id, 'SYSADM', 'e2e-setup', 'put', '/core/company-settings', { legalName: `${code} Infra Pvt Ltd`, reason: 'initial set-up', ...(version ? { version } : {}) });
   await api(request, id, 'SYSADM', 'e2e-setup', 'post', '/core/financial-years', { startDate: '2026-04-01' }); return id;
 }
-export const open = async (browser, info, c, roles, user, path, { probe = false } = {}) => {
+export const open = async (browser, info, c, roles, user, path, { probe = false, reportPath = null } = {}) => {
   const { baseURL, viewport, hasTouch } = info.project.use; const context = await browser.newContext({ baseURL, viewport, hasTouch, acceptDownloads: true }); const page = await context.newPage();
   // Audit probes need settled page data. The shell keeps polling even when the page is ready.
   const pending = probe && trackPageRequests(page);
   const settle = probe && (() => expect.poll(pending, { timeout: 20_000, message: 'Page requests settled for ' + path }).toEqual([]));
-  await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company: String(c) }); await page.goto(path); return { page, context, settle };
+  await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company: String(c) });
+  await openWithReport(page, path, reportPath);
+  return { page, context, settle };
 };
 // A route guard needs the signed-in menu before it can show the refusal.
 // Check the menu route too, even when the direct link identifies a record.
