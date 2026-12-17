@@ -30,6 +30,11 @@ test('AC-01 FR-01 FR-06 every page the client registers has a row, with a page t
   const rows = res.json.data.rows;
   assert.deepEqual(rows.map((r) => r.code).sort(), registeredPages().map((p) => pageCode(p.route)).sort(), 'the tracker and the registered pages are the same set');
   assert.deepEqual(rows.map((r) => r.newRoute).sort(), registeredPages().map((p) => p.route).sort());
+  const desk = rows.find((r) => r.newRoute === '/agentic');
+  assert.equal(desk.label, registeredPages().find((p) => p.route === desk.newRoute).label);
+  assert.equal(desk.type, 'WORKLIST');
+  assert.equal(api.db.prepare("SELECT COUNT(*) AS n FROM ui_navigation_entries WHERE route = '/agentic'").get().n, 0,
+    'tracking a preview page must not expose it in ordinary navigation');
   for (const r of rows) {
     assert.ok(['DASHBOARD', 'LIST', 'OBJECT', 'FORM', 'WORKLIST', 'REPORT'].includes(r.type), r.code);
     assert.ok(['core', 'iam', 'ui'].includes(r.module) && r.ownerRole && r.migratedInPart, r.code);
