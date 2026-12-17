@@ -1,0 +1,4 @@
+stage,passed,duration_ms,check
+build,True,25097,Client build
+pwa-check,True,43,"Installable app: manifest, icons and the files of the service worker (part 03.06)"
+bundle-budget,True,524,"Bundle budget: first download at most 350 KB gzip, each chunk at most 250 KB gzip; report in reports/ (part 166.4)"

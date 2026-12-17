@@ -1,0 +1,9 @@
+shard,passed,failed,skipped,failures,job
+1,563,3,9,"desktop a0-visual.spec.js:32, desktop a0-visual.spec.js:32, desktop a0-visual.spec.js:32",https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50109499911/job/154502353688
+2,552,2,22,"desktop notifications.spec.js:152, desktop portal-p2501.spec.js:21",https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50109499911/job/154502354146
+3,560,3,9,"tablet a0-visual.spec.js:32, tablet a0-visual.spec.js:32, tablet a0-visual.spec.js:32",https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50109499911/job/154502353559
+4,561,1,16,tablet hse-toolbox-library.spec.js:7,https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50109499911/job/154502353884
+5,524,1,51,tablet portal-p2501.spec.js:21,https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50109499911/job/154502353887
+6,504,0,69,,https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50109499911/job/154502353629
+7,419,0,155,,https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50109499911/job/154502354031
+8,316,1,255,mobile portal-p2501.spec.js:21,https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50109499911/job/154502354181
