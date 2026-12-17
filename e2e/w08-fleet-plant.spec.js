@@ -155,15 +155,25 @@ test.describe('the allocation, calendar, log and fuel pages', () => {
     await expect(page.getByTestId('gt-to')).toHaveValue(iso(70)); await expect(page.getByTestId('gt-zoom')).toHaveValue('week');
     const row = page.getByTestId('gt-list-row').filter({ hasText: g.a2No });
     await expect(row.getByTestId('gt-later')).toBeVisible();
+    // The DB commit precedes the calendar refetch. Check the rendered dates
+    // before moving again or simulating another writer.
+    const bar = page.locator(`[data-testid=gt-bar][data-id="${g.a2}"]`);
+    const initial = await bar.getAttribute('aria-label');
+    expect(initial).toBeTruthy();
     await row.getByTestId('gt-later').click();
     await expect(page.getByTestId('gt-note')).toContainText(g.a2No);
     await expect.poll(() => rows('SELECT from_date FROM plt_allocations WHERE id = ?', g.a2)[0].from_date).toBe(iso(6));
+    await expect(bar).not.toHaveAttribute('aria-label', initial);
+    const moved = await bar.getAttribute('aria-label');
+    expect(moved).toBeTruthy();
     await page.getByTestId('gt-undo').click();
     await expect.poll(() => rows('SELECT from_date FROM plt_allocations WHERE id = ?', g.a2)[0].from_date).toBe(iso(5));
     // by the keyboard: the bar takes the arrow keys
-    await page.locator(`[data-testid=gt-bar][data-id="${g.a2}"]`).focus(); await page.keyboard.press('ArrowRight');
+    await expect(bar).toHaveAttribute('aria-label', initial);
+    await bar.focus(); await page.keyboard.press('ArrowRight');
     await expect.poll(() => rows('SELECT from_date FROM plt_allocations WHERE id = ?', g.a2)[0].from_date).toBe(iso(6));
     // someone changes the draft meanwhile: the move is refused, said, and the calendar read again
+    await expect(bar).toHaveAttribute('aria-label', moved);
     bump('plt_allocations', g.a2);
     await page.getByTestId('gt-list-row').filter({ hasText: g.a2No }).getByTestId('gt-later').click();
     await expect(page.getByTestId('gt-error')).toContainText(/changed/i);
