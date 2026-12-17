@@ -54,6 +54,8 @@ function Review({ id }) {
   const [why, setWhy] = useState('');
   const [notice, setNotice] = useState(null);
   const act = useAiAct('di');
+  // The old rowVersion is still on screen until the refreshed extraction arrives.
+  const busy = act.busy || q.isFetching;
   const stale = act.error?.status === 409;
   const error = act.error;
   if (q.isPending) return <Skeleton label={t('detail')} rows={8} />;
@@ -71,7 +73,9 @@ function Review({ id }) {
   const labels = { ...Object.fromEntries(x.fields.map((f) => [`di-${f.key}`, labelOf(f)])), 'di-po': t('order'), 'di-project': t('project'), 'di-contract': t('contract'), 'di-clauses': t('clauses'), 'di-why': t('rejectWhy') };
   const reload = () => { act.reload(); setNotice(null); };
   const submit = async (e) => {
-    e.preventDefault(); setNotice(null);
+    e.preventDefault();
+    if (busy) return;
+    setNotice(null);
     const problems = Object.fromEntries(pending.map((f) => [`di-${f.key}`, t('v.confirm')]));
     if (targetField) problems[targetField] = targetMissing ? t(`v.${targetField}`) : null;
     if (x.docType === 'CONTRACT') problems['di-clauses'] = picked.length ? null : t('v.clauses');
@@ -81,7 +85,9 @@ function Review({ id }) {
     if (res) setNotice(t('acceptedNotice', { what: res.applied?.label ?? tg.label ?? '' }));
   };
   const reject = async (e) => {
-    e.preventDefault(); setNotice(null);
+    e.preventDefault();
+    if (busy) return;
+    setNotice(null);
     if (!check(act.setError, { 'di-why': why.trim().length < 5 ? t('v.reason') : null }, summary(tf))) return;
     const res = await act.go(async () => (await write(`/ai/documents/${id}/reject`, { reason: why.trim(), rowVersion: x.rowVersion })).data);
     if (res) { setWhy(''); setNotice(t('rejectedNotice', { name: x.fileName })); }
@@ -102,7 +108,7 @@ function Review({ id }) {
       <section className="di-fields" aria-label={t('fields')}>
         {x.status === 'ACCEPTED' && x.applied && <p role="status" data-testid="di-applied"><StatusBadge status="APPROVED" label={t('applied')} /> <Link to={x.applied.route}>{x.applied.label}</Link></p>}
         {x.status === 'REJECTED' && <p role="status" data-testid="di-rejected">{t('rejectedBy', { by: x.reviewedBy, note: x.reviewNote })}</p>}
-        <form onSubmit={submit} noValidate data-testid="di-form" aria-busy={act.busy}>
+        <form onSubmit={submit} noValidate data-testid="di-form" aria-busy={busy}>
           {x.can.review && errors}
           {x.fields.map((f) => <div key={f.key} className="di-field" data-testid="di-field" data-key={f.key} onFocus={() => setActive(f.key)}>
             <Field name={`di-${f.key}`} label={`${labelOf(f)}${f.mustConfirm ? ' *' : ''}`} hint={f.quote ? t('from', { quote: f.quote }) : null} error={error}>
@@ -133,14 +139,14 @@ function Review({ id }) {
             {pending.length > 0 && <p className="muted small" role="status" data-testid="di-pending">{t('pending', { fields: pending.map(labelOf).join(', ') })}</p>}
             <p className="muted small" id="di-accept-note">{t('acceptNote', { what: tg.label ?? '' })}</p>
             <div className="actions-row di-actions">
-              <button type="submit" className="btn btn-primary" disabled={act.busy} aria-describedby="di-accept-note" data-testid="di-accept">{act.busy ? t('working') : t('accept')}</button>
+              <button type="submit" className="btn btn-primary" disabled={busy} aria-describedby="di-accept-note" data-testid="di-accept">{act.busy ? t('working') : t('accept')}</button>
             </div>
           </>}
         </form>
-        {x.can.reject ? (<form className="form-grid" noValidate onSubmit={reject} aria-busy={act.busy} data-testid="di-reject-form">
+        {x.can.reject ? (<form className="form-grid" noValidate onSubmit={reject} aria-busy={busy} data-testid="di-reject-form">
           {!x.can.review && errors}
           <Field name="di-why" label={t('rejectWhy')} hint={t('rejectHint')} error={error}><input name="di-why" value={why} minLength={5} maxLength={500} onChange={(e) => setWhy(e.target.value)} /></Field>
-          <div className="actions-row di-actions"><button type="submit" className="btn" disabled={act.busy} data-testid="di-reject">{t('reject')}</button></div>
+          <div className="actions-row di-actions"><button type="submit" className="btn" disabled={busy} data-testid="di-reject">{t('reject')}</button></div>
         </form>) : null}
       </section>
     </div>

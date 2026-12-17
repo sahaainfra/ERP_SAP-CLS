@@ -12,7 +12,12 @@ export function watch(page) {
   return errors;
 }
 export const noOverflow = async (page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-export const api = async (request, c, roles, user, method, path, data) => { const res = await request[method](`/api/v1${path}`, { headers: H(roles, c, user), data }); expect(res.status(), `${method} ${path}: ${await res.text()}`).toBeLessThan(300); return (await res.json()).data; };
+export const api = async (request, c, roles, user, method, path, data) => {
+  // A long UI interaction can outlive the setup socket. Retry a reset only on an idempotent read.
+  const res = await request[method](`/api/v1${path}`, { headers: H(roles, c, user), data, maxRetries: method === 'get' ? 1 : 0 });
+  expect(res.status(), `${method} ${path}: ${await res.text()}`).toBeLessThan(300);
+  return (await res.json()).data;
+};
 // These specs also exercise 768px inside both desktop and tablet projects.
 // Keep each synthetic company and its screenshots separate on a shared database.
 export function hseViewport(info, narrowTablet) {
