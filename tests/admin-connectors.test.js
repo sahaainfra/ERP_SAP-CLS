@@ -25,6 +25,10 @@ const ddmmyyyy = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0,
 function systems(state) {
   return createServer((req, res) => { let b = ''; req.on('data', (c) => { b += c; }); req.on('end', () => {
     const body = JSON.parse(b || '{}'); res.setHeader('content-type', 'application/json'); state.calls.push({ path: req.url, body });
+    if (req.url === '/statements' && state.failStatement) {
+      res.statusCode = 400;
+      return res.end('{"error":"declined"}');
+    }
     if (req.url === '/statements') return res.end(JSON.stringify({ format: 'CSV', content: state.statement }));
     if (req.url === '/penny-drop') return res.end(JSON.stringify({ valid: body.accountNo !== '000000000', nameAtBank: body.accountNo === '111122223333' ? 'SHREE CEMENT TRADERS PVT LTD' : 'SOMEONE ELSE', utr: 'PD1' }));
     if (req.url === '/punches') return res.end(JSON.stringify({ punches: state.punches }));
@@ -84,11 +88,37 @@ test('T-01 FR-01 the bank statement sync reaches 23.06 and matches the payment; 
   assert.deepEqual([ok.status, ok.detail.valid, ok.detail.nameScore], ['SUCCEEDED', true, 100]);
   const bad = (await t.call(acc, 'POST', `${A}/bank.sbi/validate-account`, { ifsc: 'HDFC0000123', accountNo: '555566667777', name: 'Shree Cement Traders Pvt Ltd' })).json.data;
   assert.equal(bad.status, 'FAILED'); assert.match(bad.problems[0].message, /does not match/);
+  const card = (await t.call(aud, 'GET', A)).json.data.rows.find(c => c.code === 'bank.sbi');
+  assert.equal(card.lastRun.status, 'FAILED');
+  assert.equal(Object.hasOwn(card.lastRun, 'providerError'), false, 'validation details stay off the health card');
   assert.equal((await t.call(se, 'POST', `${A}/bank.sbi/validate-account`, { ifsc: 'HDFC0000123', accountNo: '111122223333', name: 'x y' })).status, 403);
   // section 9: a bank connector whose activation (ITADM → CFO in the hub) is not yet approved cannot be synced
   t.db.prepare("INSERT INTO core_connectors (company_id, code, name, type, provider, environment, config_json, status) VALUES (1, 'bank.hdfc', 'HDFC', 'bank', 'bank_http', 'development', '{}', 'PENDING')").run();
   const pending = await t.call(acc, 'POST', `${A}/bank.hdfc/bank-statement`, { bankAccountId: t.bank, from: today, to: today });
   assert.equal(pending.status, 422); assert.match(pending.json.error.message, /activation needs approval/);
+});
+
+test('FR-07 a later configuration check preserves a failed sync diagnostic until the next run', async () => {
+  const t = await setup();
+  t.state.failStatement = true;
+  const failed = await t.call(acc, 'POST', `${A}/bank.sbi/bank-statement`, { bankAccountId: t.bank, from: today, to: today });
+  assert.equal(failed.json.data.status, 'FAILED');
+  const failure = failed.json.data.problems[0];
+  assert.equal(failure.code, 'PROVIDER_ERROR');
+  assert.match(failure.message, /HTTP 400/);
+  const probe = await t.call(acc, 'POST', `${A}/bank.sbi/health`, {});
+  assert.equal(probe.json.data.status, 'ok');
+  const card = async () => (await t.call(aud, 'GET', A)).json.data.rows.find(c => c.code === 'bank.sbi');
+  const current = await card();
+  assert.equal(current.lastCall.status, 'success');
+  assert.equal(current.lastCall.error, null);
+  assert.equal(current.lastRun.status, 'FAILED');
+  assert.equal(current.lastRun.providerError, failure.message);
+  const next = await t.call(acc, 'POST', `${A}/bank.sbi/validate-account`, { ifsc: 'HDFC0000123', accountNo: '111122223333', name: 'Shree Cement Traders Pvt Ltd' });
+  assert.equal(next.json.data.status, 'SUCCEEDED');
+  const recovered = await card();
+  assert.equal(recovered.lastRun.status, 'SUCCEEDED');
+  assert.ok(!recovered.lastRun.providerError);
 });
 
 test('T-01 FR-03 BR-01 biometric punches go through attendance: mapped device users, a punch pulled twice stored once', async () => {

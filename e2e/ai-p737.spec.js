@@ -228,6 +228,9 @@ test('P738 control center: as-of and table, return without a comment, a stale ap
 test('P739 connectors: health scope, a period backwards, mapping decisions and checks, run scope and export, no runs, refusals', async ({ browser, request }, info) => {
   test.setTimeout(300_000);
   const w = await worldOf(request, info);
+  // The scheduled configuration check may succeed between a failed bank sync and opening its card.
+  const health = await w.json('ACCMGR', 'POST', `/admin/connectors/${w.deadCode}/health`, {});
+  expect(health.status).toBe('ok');
   const acc = await open(browser, info, w.c, 'ACCMGR', w.u('ACCMGR'), '/admin/connectors');
   const { page } = acc; const errors = watch(page);
   await expect((await menu(page)).locator('a[href="/admin/connectors"]')).toHaveCount(1);

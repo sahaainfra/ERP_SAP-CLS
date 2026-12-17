@@ -268,13 +268,22 @@ export function createBusinessConnectors(context, { jobs, scheduler } = {}) {
     guard(actor, 'adm.connector.view');
     const rows = db.prepare("SELECT * FROM core_connectors WHERE company_id = ? AND type IN ('bank', 'biometric', 'maps', 'gsp', 'sms', 'whatsapp', 'email') AND is_active = 1 AND deleted_at IS NULL ORDER BY type, code").all(actor.companyId);
     const last = db.prepare('SELECT status, created_at, error FROM core_integration_logs WHERE connector_id = ? ORDER BY id DESC LIMIT 1');
-    const lastRun = db.prepare('SELECT status, finished_at, records, errors FROM int_sync_runs WHERE company_id = ? AND connector_code = ? ORDER BY id DESC LIMIT 1');
+    // A health probe writes a newer integration log without performing a sync. Keep the hub's
+    // scrubbed provider error with its failed run, never the request, response or full error list.
+    const lastRun = db.prepare(`SELECT status, finished_at, records, errors,
+      CASE WHEN status = 'FAILED' AND json_valid(errors_json) THEN
+        CASE WHEN json_extract(errors_json, '$[0].code') IN ('PROVIDER_ERROR', 'TIMEOUT')
+          THEN json_extract(errors_json, '$[0].message') END
+      END AS provider_error
+      FROM int_sync_runs WHERE company_id = ? AND connector_code = ? ORDER BY id DESC LIMIT 1`);
     const fails = db.prepare("SELECT COUNT(*) AS n FROM core_integration_logs WHERE connector_id = ? AND status <> 'success' AND created_at >= ?");
     const day = new Date(Date.now() - 86_400_000).toISOString();
     return { rows: rows.map((c) => { const l = last.get(c.id); const lr = lastRun.get(actor.companyId, c.code); const b = hub().breakerState(c.id); const f = fails.get(c.id, day).n;
       const health = c.status !== 'ENABLED' ? 'NOT_ENABLED' : b.state === 'open' ? 'DOWN' : f ? 'DEGRADED' : l ? 'HEALTHY' : 'UNKNOWN';
       return { id: c.id, code: c.code, name: c.name, type: c.type, provider: c.provider, environment: c.environment, status: c.status, health, breaker: b.state, failures24h: f, lastCall: l ? { status: l.status, at: l.created_at, error: l.error } : null,
-        lastRun: lr ? { status: lr.status, at: lr.finished_at, records: lr.records, errors: lr.errors } : null, kinds: Object.entries(KINDS).filter(([, t]) => t === c.type).map(([k]) => k), autoSync: Boolean(JSON.parse(c.config_json).autoSync) }; }),
+        lastRun: lr ? { status: lr.status, at: lr.finished_at, records: lr.records, errors: lr.errors,
+          ...(typeof lr.provider_error === 'string' && { providerError: lr.provider_error }) } : null,
+        kinds: Object.entries(KINDS).filter(([, t]) => t === c.type).map(([k]) => k), autoSync: Boolean(JSON.parse(c.config_json).autoSync) }; }),
       canRun: hasPermissionAnywhere(actor, 'adm.connector.run'), canConfigure: hasPermissionAnywhere(actor, 'adm.connector.configure'), canExport: hasPermissionAnywhere(actor, 'adm.connector.export'),
       bankAccounts: hasPermissionAnywhere(actor, 'adm.connector.run') ? db.prepare('SELECT id, name, account_last4 FROM fin_bank_accounts WHERE company_id = ? AND deleted_at IS NULL ORDER BY name').all(actor.companyId).map((b) => ({ id: b.id, label: `${b.name} ••••${b.account_last4}` })) : [] };
   }
