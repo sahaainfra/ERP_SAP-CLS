@@ -50,7 +50,7 @@ test('FR-01 P066 sample figures, chart tables and downloads agree', async ({ pag
   await page.goBack();
   await expect(page.locator('#charts')).toBeFocused();
   await page.getByTestId('ph-more').press('Enter');
-  await page.getByRole('menuitem', { name: 'Status badges' }).press('Enter');
+  await page.getByRole(info.project.name === 'mobile' ? 'button' : 'menuitem', { name: 'Status badges' }).press('Enter');
   await expect(page.locator('#badges')).toBeFocused();
   await page.getByTestId('patterns-dark').getByRole('link', { name: /View all/ }).press('Enter');
   await expect(page.locator('#cards')).toBeFocused();
