@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { openWithReport } from './page-requests.js';
 import { readFileSync } from 'node:fs';
 
 // PACK-11: the keyboard and axe per dialog type, desktop and phone (development-header mode, port 3100).
@@ -26,12 +27,12 @@ async function company(request, code) {
   await post('/core/financial-years', 'SYSADM', id, { startDate: '2026-04-01' });
   return { id, post };
 }
-const page = async (browser, info, c, roles, user, path) => {
+const page = async (browser, info, c, roles, user, path, reportPath) => {
   const { baseURL, viewport, hasTouch } = info.project.use;
   const context = await browser.newContext({ baseURL, viewport, hasTouch });
   const p = await context.newPage();
   await p.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company: String(c) });
-  await p.goto(path);
+  await openWithReport(p, path, reportPath);
   return p;
 };
 const inside = (p, sel) => p.evaluate((s) => { const d = document.querySelector(s); return Boolean(d && d.contains(document.activeElement)); }, sel);
@@ -100,7 +101,7 @@ test('PACK-11 List Report filter sheet on a phone: Escape closes it and focus re
   const c = await company(request, 'DLSM');
   const f = await request.patch('/api/v1/core/feature-flags/ff.ui.p16607', { headers: H('SYSADM', c.id, 'e2e-setup'), data: { scope: { level: 'company', companyId: c.id }, enabled: true, reason: 'e2e: PACK-11 filter sheet' } });
   expect(f.status(), await f.text()).toBe(200);
-  const p = await page(browser, info, c.id, 'PM', 'e2e-sheet-m', '/admin/sample-requests');
+  const p = await page(browser, info, c.id, 'PM', 'e2e-sheet-m', '/admin/sample-requests', '/api/v1/ui/sample-requests');
   const opener = p.getByRole('button', { name: /^Filters/ }).first();
   await expect(opener).toBeVisible();
   await opener.click();

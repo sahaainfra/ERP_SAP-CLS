@@ -1,22 +1,22 @@
 import { test, expect } from '@playwright/test';
+import { openWithReport } from './page-requests.js';
 import { pageCode, registeredPages } from './pages.js';
 
 // Development-header mode (port 3100). Part 03.10: the Screen Migration Tracker (FR-06, FR-07, BR-02), and an old address that leads to its page (T-03).
 const pick = (info, desktop, mobile) => (info.project.name === 'desktop' ? desktop : mobile);
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
-function watch(page) {
-  const errors = [];
+function watch(page, errors) {
   page.on('console', (m) => m.type() === 'error' && !/Failed to load resource|status of (400|403|404|409|422)/.test(m.text()) && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(String(e)));
-  return errors;
 }
 const noOverflow = async (page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-const as = async (browser, info, company, roles, user, path) => {
+const as = async (browser, info, company, roles, user, path, { reportPath, errors } = {}) => {
   const { baseURL, viewport, hasTouch } = info.project.use;
   const context = await browser.newContext({ baseURL, viewport, hasTouch, acceptDownloads: true });
   const page = await context.newPage();
   await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company: String(company) });
-  await page.goto(path);
+  if (errors) watch(page, errors);
+  await openWithReport(page, path, reportPath);
   return page;
 };
 const params = (page) => page.getByRole('search', { name: 'Report parameters' });
@@ -31,8 +31,8 @@ test('FR-06 FR-07 BR-02 the tracker: progress by module, filters, a defect block
   test.skip(info.project.name === 'mobile', 'the tracker is shared by both viewports, so it is changed once (the phone only reads it, below)');
   test.setTimeout(150_000);
   const c = await company(request, pick(info, 'MGD', 'MGM'));
-  const page = await as(browser, info, c, 'ITADM', pick(info, 'e2e-it-d', 'e2e-it-m'), '/admin/migration');
-  const errors = watch(page);
+  const errors = [];
+  const page = await as(browser, info, c, 'ITADM', pick(info, 'e2e-it-d', 'e2e-it-m'), '/admin/migration', { reportPath: '/api/v1/ui/page-migration', errors });
   await expect(page.getByRole('heading', { name: 'Screen Migration Tracker', level: 1 })).toBeVisible();
   await expect(page.getByTestId('mt-total')).toHaveText(String(registeredPages().length));
   await expect(page.getByTestId('mt-progress')).toContainText('0 verified');
