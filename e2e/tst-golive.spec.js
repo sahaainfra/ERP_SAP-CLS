@@ -4,6 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
 import { buildThreads } from '../tests/tst-fixtures.js';
 import { evidence } from './output.js';
+import { openSecondaryActions } from './shell-helpers.js';
 
 // Parts 30.01-30.03 (AC-01, AC-02, AC-07, T-UI-01, T-UI-02): the go-live consoles on a 1280 px desktop and a 360 px phone, on a company with
 // every business thread built. The QA lead runs the integration check (all threads green) and a latency probe (within 2 s) and reads the matrix;
@@ -63,6 +64,7 @@ test('Go-live consoles: integration matrix green with a latency probe, reconcili
   await expect(page.locator('main')).toContainText('Run ITR-');
   await expect(page.getByTestId('im-threads')).toContainText('15 / 15');
   await expect(page.getByTestId('im-thread')).toHaveCount(15);
+  await openSecondaryActions(page);
   await page.getByTestId('im-probe').click();
   await expect(page.getByTestId('im-probe-result')).toHaveAttribute('data-status', 'PASS', { timeout: 30_000 });
   await page.locator('[data-testid="im-thread-toggle"][data-code="IT-02"]').click();
