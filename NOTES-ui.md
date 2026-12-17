@@ -891,8 +891,33 @@ Three visits per page and build in fresh Chromium contexts, 360 × 740, cache an
 
 Ready means a heading and module content without a busy indicator or skeleton, measured from navigation. The shared boot shell appeared first. Route skeletons were not immediate. No stalled load occurred, but long tasks remained, up to 205 ms after. The small sample does not establish an improvement. The optional financial-links panel returned 404 on every closure visit in both builds. The existing client hides it when unavailable. No flag or API changed.
 
+### PR 172 regression follow-up
+
+17 December 2026. The [initial full run](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49932527108) was on `e0d13b3a2`. It included #171's mapping fix and a lockfile-only upgrade of Vite and Rolldown. The catalogue, security and service jobs passed. The hosted browser failures and timeouts blocked verify.
+
+| Area | Follow-up change |
+| --- | --- |
+| Shared lists | ListReport captures the visible search at export time, even during the 300 ms debounce. The same query is reused after token refresh. |
+| List interactions | The user and role tests verify ascending and descending aria-sort on the column header. The guarantee register test operates the phone chips in the toolbar and checks sheet focus. |
+| Test data | The award and rate-analysis seeds use separate company codes per browser project. Phone template selection opens More. The award scenario records an elapsed upload time. P725 checks a closed day and then exercises Today's report, including the IST cut-off. |
+| Setup | The BD seed builder honors bounded Retry-After on 429 with the same identity and idempotency key. Normal business actions and expected denials still fail immediately. See tests/cls-setup.test.js. |
+| Installation checks | The ITADM clean-installation assertion uses the real migrated in-memory API in its own worker. The other data-health checks continue on the shared API. |
+| Audit probes | Eleven finance probes use the existing page request tracker before navigation. They wait for page requests and ignore continuous presence and notification traffic. The 30-minute probe limits are unchanged. |
+| Task controls | MyTasksPage reserves the three permanent count tiles during loading. The previous layout moved the controls by 88 px on desktop and 176 px on a phone. |
+
+No server code, migrations, permissions, business rules, workflow definitions, screenshot references or CI thresholds changed. To inspect the exact files run `git diff --name-status e0d13b3a2..HEAD`.
+
+#### Local results before the follow-up push
+
+- The clean production build used Vite 8.3.7. The preloaded Latin 400 font in index.html resolves to the same hashed WOFF2 file as the shell stylesheet. Bundle budget passed at 227.0 KB gzip, with 171.7 KB for the largest script. Lint, type checking and secret scanning passed.
+- Two overlapping Node runs passed 10/10 (setup, catalogue and performance verdict) and 53/53 (UI, task, dashboard, list and catalogue tests). These are focused reruns, not a new complete Node suite.
+- Across the focused Chromium reruns, 61 distinct test and device combinations passed on their last attempts, including 11 speed and breakpoint cases. The desktop copy of the phone-only breakpoint case was skipped as designed. The two previously timed-out probes took 2.4 minutes (P646 tablet) and 3.0 minutes (P671 phone) in the test body. The initial trial of the clean server timed out loading server modules through the test transformer. The native worker passed on all three projects. The storage and business logic remain unchanged.
+- The earlier 120/120 Prompt 19 rerun on `e0d13b3a2` used the default repository assertions. Follow-up runs use the same Playwright local configuration on separate ports with disposable SQLite databases. Rebuild first, then run `PW_EXE=/usr/bin/chromium npx playwright test -c playwright.local.config.js --trace off e2e/ui-speed.spec.js --project=mobile --project=desktop`. Each route uses three cold visits. Run each project separately for `e2e/close-*.spec.js` and `e2e/pay-*.spec.js`.
+- The speed suite on `03f99cd5d` measured zero overflow across 30 visits. The worst post-readiness shift for /tasks dropped from 0.01832 to 0.00179 on desktop and from 0.07155 to 0.00491 on mobile. Mobile /finance/dashboard measured 0.00000. Median first usable control times were 1,069 ms and 473 ms for tasks and 1,347 ms and 589 ms for finance, desktop and mobile respectively. These local measurements used no network throttling. The earlier Fast 3G results remain separate.
+- The visual comparison sample covers nine combinations of width and theme for /ai/features plus the high-contrast header. The stored AI screen shows SYSADM and the current fixture shows SUPADM. Both show an access refusal with different navigation and typography. No screenshot was approved or overwritten. The sample does not cover all routes or verify authorized AI content.
+
 ### Carry over
 
-- Resolve the inherited catalogue failure through the separate [PR #171](https://github.com/sahaainfra/ERP_SAP-CLS/pull/171) review. Once it lands, update from main and repeat the catalogue and full suite. Exercise the service-dependent skips in an environment configured for PostgreSQL, S3-compatible storage and ClamAV.
+- Compare the latest GitHub Actions results with the cited run. Retest surviving failures on disposable data, keeping the full suite enabled. Only merge after verify and security pass for the actual PR head.
 - Compare and independently review the historical visual baselines under docs/erp/E2E_EVIDENCE.md §3. The screenshot gate remains red. Do not replace a baseline to silence the mismatch.
 - Review the cold-start delay in the shared boot path and the remaining long tasks in a separate, appropriately scoped change. The module code cannot show a lazy route's skeleton before the shell and route load. Keep the earlier language and finance review tasks open.
