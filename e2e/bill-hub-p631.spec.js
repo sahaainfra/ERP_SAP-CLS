@@ -8,6 +8,8 @@ import { evidence } from './output.js';
 test('P631 invoice hub filters, invoice navigation and access', async ({ browser, request }, info) => {
   test.setTimeout(120000);
   const { c, s, sb1 } = await subWorld(request, 'h631' + info.project.name[0]);
+  // The approval and the accounts payable posting are separate events. The hub reads a snapshot on entry.
+  await expect.poll(async () => (await api(request, c, 'QS', s.u('qs'), 'get', `/bill/sub-bills/${sb1.id}`)).payableState, { timeout: 20_000 }).toBe('POSTED');
   const path = '/bill/invoice-hub';
   const { page } = await open(browser, info, c, 'QS', s.u('qs'), path);
   const hub = page.getByTestId('bill-hub');
