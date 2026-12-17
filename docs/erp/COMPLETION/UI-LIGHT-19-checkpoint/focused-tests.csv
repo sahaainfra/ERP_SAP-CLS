@@ -1,0 +1,88 @@
+Spec,Browser project,Case,Last focused run,Duration,Local batch
+e2e/award.spec.js,desktop,"AC-01 credentials, EMD, submission, opening results, award and EMD refund, in the browser",Passed,25.7s,award
+e2e/award.spec.js,mobile,"AC-01 credentials, EMD, submission, opening results, award and EMD refund, in the browser",Passed,40.4s,award
+e2e/award.spec.js,tablet,"AC-01 credentials, EMD, submission, opening results, award and EMD refund, in the browser",Passed,32.5s,award
+e2e/bd-pages.spec.js,desktop,"FR-103 P263 business development: the figures the server's, the filters in the address, a wrong period said, Clear, the drill-down to the list, India time, denied",Passed,9.4s,extra
+e2e/bd-pages.spec.js,desktop,"FR-104 P264 leads: the count the server's, the search in the address kept on reload and Back, the links by right, denied",Passed,11.6s,extra
+e2e/bd-pages.spec.js,desktop,"FR-105 P265 lead: reached from the list, the tab in the address, an interaction checked before sending, a withdrawal's reason on the page, India time, denied",Passed,13.0s,extra
+e2e/bd-pages.spec.js,desktop,"FR-106 P266 new lead: reached from the list, a summary before sending with the values kept, sending for review asked first, denied",Passed,10.9s,extra
+e2e/bi-p722.spec.js,desktop,"P725 morning report: exceptions add up; export and verify said; a future day, a missing report and a backwards range said; a configuration checked, a duplicate refused, decided by another; refusals (M-01)",Passed,20.8s,fixtures
+e2e/bi-p722.spec.js,mobile,"P725 morning report: exceptions add up; export and verify said; a future day, a missing report and a backwards range said; a configuration checked, a duplicate refused, decided by another; refusals (M-01)",Passed,19.9s,fixtures
+e2e/bi-p722.spec.js,tablet,"P725 morning report: exceptions add up; export and verify said; a future day, a missing report and a backwards range said; a configuration checked, a duplicate refused, decided by another; refusals (M-01)",Passed,20.7s,fixtures
+e2e/bill-qty-p616.spec.js,tablet,"FR-02 FR-03 BR-01 P618 deviations: New and export by permission, the export keeps the search, the forms checked, withdraw asks in the page",Passed,21.0s,bill
+e2e/ctr-registers.spec.js,desktop,"FR-01 FR-03 P597 P598 guarantee and policy registers: Bank, Type and Expiry shown, filtered exports, Back keeps the list, actions by grant",Passed,13.6s,lists
+e2e/ctr-registers.spec.js,mobile,"FR-01 FR-03 P597 P598 guarantee and policy registers: Bank, Type and Expiry shown, filtered exports, Back keeps the list, actions by grant",Passed,11.1s,lists
+e2e/ctr-registers.spec.js,tablet,"FR-01 FR-03 P597 P598 guarantee and policy registers: Bank, Type and Expiry shown, filtered exports, Back keeps the list, actions by grant",Passed,11.3s,lists
+e2e/data-health.spec.js,desktop,"ITADM runs the checks: the summary updates, nothing fails, tables with nothing to check say so",Passed,2.4s,integrity
+e2e/data-health.spec.js,desktop,SYSADM can read the report but the run button is disabled with a reason,Passed,1.7s,extra
+e2e/data-health.spec.js,desktop,SYSADM opens Data Health from the role menu,Passed,2.5s,extra
+e2e/data-health.spec.js,desktop,a failing run is reported when the server cannot complete it,Passed,2.7s,extra
+e2e/data-health.spec.js,desktop,a server failure shows the error state with the correlation id and a retry,Passed,2.2s,extra
+e2e/data-health.spec.js,desktop,"before any run the page lists every check as ""not run yet"" and offers to run them",Passed,2.2s,extra
+e2e/data-health.spec.js,desktop,drill-down: a check's history shows its earlier results,Passed,3.1s,extra
+e2e/data-health.spec.js,desktop,"latest results reconcile with history, KPI counts and the downloaded CSV",Passed,3.6s,extra
+e2e/data-health.spec.js,desktop,"no horizontal scroll with wide fonts, in every theme",Passed,2.0s,extra
+e2e/data-health.spec.js,desktop,other roles get the no-permission state and no check data; the nav entry is hidden,Passed,1.8s,extra
+e2e/data-health.spec.js,desktop,the report exports a CSV,Passed,1.8s,extra
+e2e/data-health.spec.js,desktop,turning the feature flag OFF hides the entry and the page at once,Passed,2.6s,extra
+e2e/data-health.spec.js,mobile,"ITADM runs the checks: the summary updates, nothing fails, tables with nothing to check say so",Passed,3.3s,integrity
+e2e/data-health.spec.js,tablet,"ITADM runs the checks: the summary updates, nothing fails, tables with nothing to check say so",Passed,3.3s,integrity
+e2e/engg.spec.js,desktop,"AC-01 T-01 T-02 register, IFC approval, controlled copy, supersession, comparison, transmittal and responses, in the browser",Passed,16.2s,drawings
+e2e/engg.spec.js,desktop,AC-03 a person without the right sees the no-permission state,Passed,1.1s,drawings
+e2e/engg.spec.js,mobile,"AC-01 T-01 T-02 register, IFC approval, controlled copy, supersession, comparison, transmittal and responses, in the browser",Passed,16.9s,drawings
+e2e/engg.spec.js,mobile,AC-03 a person without the right sees the no-permission state,Passed,851ms,drawings
+e2e/engg.spec.js,tablet,"AC-01 T-01 T-02 register, IFC approval, controlled copy, supersession, comparison, transmittal and responses, in the browser",Passed,17.9s,drawings
+e2e/engg.spec.js,tablet,AC-03 a person without the right sees the no-permission state,Passed,1.1s,drawings
+e2e/hse-observations.spec.js,desktop,P559 observation register,Passed,15.8s,extra
+e2e/hse-observations.spec.js,desktop,P559 observation register on tablet,Passed,4.4s,extra
+e2e/hse-toolbox-library.spec.js,desktop,Toolbox register and induction library,Passed,18.4s,lists
+e2e/hse-toolbox-library.spec.js,mobile,Toolbox register and induction library,Passed,18.4s,lists
+e2e/hse-toolbox-library.spec.js,tablet,Toolbox register and induction library,Passed,10.2s,lists
+e2e/notifications.spec.js,desktop,P089 and P090 report and notification views,Passed,18.3s,layout-final
+e2e/notifications.spec.js,desktop,P092 to P094 admin templates and filtered reports,Passed,37.8s,layout-final
+e2e/offline.spec.js,desktop,"FR-06 BR-01 P118 Conflict Resolution totals, choices, retries and scope",Passed,15.4s,layout-final
+e2e/offline.spec.js,tablet,"FR-06 BR-01 P118 Conflict Resolution totals, choices, retries and scope",Passed,14.1s,other
+e2e/p024-formulas.spec.js,mobile,"P024 draft validation, retry, export and concurrent edit",Passed,6.3s,other
+e2e/p032-directory.spec.js,desktop,"AC-03 directory retains filter, page, selection and keyboard focus and exports the full sorted result",Passed,4.3s,fixtures
+e2e/p032-directory.spec.js,mobile,"AC-03 directory retains filter, page, selection and keyboard focus and exports the full sorted result",Passed,8.6s,fixtures
+e2e/p032-directory.spec.js,tablet,"AC-03 directory retains filter, page, selection and keyboard focus and exports the full sorted result",Passed,3.8s,fixtures
+e2e/p033-roles.spec.js,desktop,AC-04 ITADM compares across pages and returns from a role to the audited result page,Passed,8.7s,fixtures
+e2e/p033-roles.spec.js,mobile,AC-04 ITADM compares across pages and returns from a role to the audited result page,Passed,13.2s,fixtures
+e2e/p033-roles.spec.js,tablet,AC-04 ITADM compares across pages and returns from a role to the audited result page,Passed,7.6s,fixtures
+e2e/p106-document.spec.js,desktop,"P106 document menu, empty route, restricted user and company flag",Passed,3.7s,lists
+e2e/p106-document.spec.js,mobile,"P106 document menu, empty route, restricted user and company flag",Passed,3.6s,lists
+e2e/p106-document.spec.js,tablet,"P106 document menu, empty route, restricted user and company flag",Passed,2.8s,lists
+e2e/p107-new-document.spec.js,desktop,"P107 respects menu, flag and revision checkout",Passed,4.4s,lists
+e2e/p107-new-document.spec.js,mobile,"P107 respects menu, flag and revision checkout",Passed,2.6s,lists
+e2e/p107-new-document.spec.js,tablet,"P107 respects menu, flag and revision checkout",Passed,5.1s,lists
+e2e/p646-probe.spec.js,tablet,P646–P650 probe of the five routes,Passed,2.4m,p646
+e2e/p671-probe.spec.js,mobile,P671–P675 probe of the five routes,Passed,3.0m,p671
+e2e/p691-probe.spec.js,mobile,P691–P695 probe of the five routes,Passed,3.4m,p691-timing
+e2e/rate-analysis.spec.js,desktop,"FR-03 FR-04 BR-01 T-03 an M25 analysis from the template, priced from the library, released by the director, locked and amended",Passed,4.8s,health
+e2e/rate-analysis.spec.js,mobile,"FR-03 FR-04 BR-01 T-03 an M25 analysis from the template, priced from the library, released by the director, locked and amended",Passed,8.5s,health
+e2e/rate-analysis.spec.js,tablet,"FR-03 FR-04 BR-01 T-03 an M25 analysis from the template, priced from the library, released by the director, locked and amended",Passed,10.9s,health
+e2e/shell-visual.spec.js,desktop,FR-01 FR-04 shell navigation and header in dark,Passed,2.8s,shell-verify
+e2e/shell-visual.spec.js,desktop,FR-01 FR-04 shell navigation and header in high-contrast,Passed,2.7s,shell-verify
+e2e/shell-visual.spec.js,desktop,FR-01 FR-04 shell navigation and header in light,Passed,3.1s,shell-verify
+e2e/shell-visual.spec.js,mobile,FR-01 FR-04 shell navigation and header in dark,Passed,3.4s,shell-verify
+e2e/shell-visual.spec.js,mobile,FR-01 FR-04 shell navigation and header in high-contrast,Passed,3.1s,shell-verify
+e2e/shell-visual.spec.js,mobile,FR-01 FR-04 shell navigation and header in light,Passed,3.2s,shell-verify
+e2e/shell-visual.spec.js,tablet,FR-01 FR-04 shell navigation and header in dark,Passed,2.8s,shell-verify
+e2e/shell-visual.spec.js,tablet,FR-01 FR-04 shell navigation and header in high-contrast,Passed,2.8s,shell-verify
+e2e/shell-visual.spec.js,tablet,FR-01 FR-04 shell navigation and header in light,Passed,3.1s,shell-verify
+e2e/tasks.spec.js,desktop,"P097 personal task scope, Back and export recovery",Passed,16.1s,layout-final
+e2e/tasks.spec.js,desktop,"P099 new task: draft scope, validation, idempotent retry, instruction routing, restricted roles",Passed,20.7s,layout-final
+e2e/tasks.spec.js,desktop,"P100 team tasks: reconciled totals, IST date boundaries, drill-down, exports, scope and denial",Passed,22.2s,layout-final
+e2e/templates.spec.js,desktop,P108–P110 administrative forms at three sizes,Passed,39.8s,layout-final
+e2e/ui-speed.spec.js,desktop,"FR-01 first usable control, stable layout and page width on /finance/dashboard",Passed,9.5s,font
+e2e/ui-speed.spec.js,desktop,"FR-01 first usable control, stable layout and page width on /home",Passed,16.2s,font
+e2e/ui-speed.spec.js,desktop,"FR-01 first usable control, stable layout and page width on /hr/employees",Passed,10.3s,font
+e2e/ui-speed.spec.js,desktop,"FR-01 first usable control, stable layout and page width on /proc/dashboard",Passed,8.7s,font
+e2e/ui-speed.spec.js,desktop,"FR-01 first usable control, stable layout and page width on /tasks",Passed,10.4s,font
+e2e/ui-speed.spec.js,mobile,"FR-01 first usable control, stable layout and page width on /finance/dashboard",Passed,8.6s,font
+e2e/ui-speed.spec.js,mobile,"FR-01 first usable control, stable layout and page width on /home",Passed,11.3s,font
+e2e/ui-speed.spec.js,mobile,"FR-01 first usable control, stable layout and page width on /hr/employees",Passed,9.3s,font
+e2e/ui-speed.spec.js,mobile,"FR-01 first usable control, stable layout and page width on /proc/dashboard",Passed,7.3s,font
+e2e/ui-speed.spec.js,mobile,"FR-01 first usable control, stable layout and page width on /tasks",Passed,8.1s,font
+e2e/ui-speed.spec.js,mobile,U-06 phone table cards switch back to a table at 600 px,Passed,1.6s,font
+e2e/workflow.spec.js,desktop,"P071 P072 scoped monitor and approval at desktop, tablet and phone widths",Passed,25.8s,layout-final
