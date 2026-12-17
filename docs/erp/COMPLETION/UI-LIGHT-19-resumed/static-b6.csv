@@ -1,0 +1,27 @@
+stage,passed,duration_ms,check
+lint,True,46886,ESLint
+typecheck,True,8047,"TypeScript check (incremental, non-strict)"
+coverage-gate,True,696,Coverage gate for changed files
+migration-check,True,100113,Migration up/down check on a schema copy
+db-lint,True,3111,"Schema lint (standard columns, FK indexes, integer money, registry, baseline)"
+pg-baseline,True,2538,"PostgreSQL baseline schema current with the migrations, everything translated (PACK-55)"
+design-tokens,True,50,Design tokens and icon map generated from their sources; contrast passes (part 03.01)
+ui-page-audit,True,342,UI page audit matches registered pages
+icon-map,True,88,Icon map generated from the icon registry (part 03.01)
+nav-check,True,1660,"Navigation registry: every page has an entry, every entry a page (part 03.05)"
+route-check,True,3502,Route registry: every route declared with its permission (part 02.07)
+flag-check,True,1723,"Feature flags: every flag read is catalogued and seeded, dependencies exist without cycles, go-live consistent, FLAGS.md current (PACK-70)"
+openapi-check,True,89,"OpenAPI: every declared route documented, none stale, the generated file current (audit AUD-DEF-005)"
+permission-audit,True,50,Permission audit: every holder of a sensitive permission is reviewed (part 166.1)
+defects,True,56,Defect register: target part and gate on every open row; the by-part list is current (part 166.1)
+i18n-coverage,True,478,Translation coverage per namespace not below its baseline; glossary terms kept in English (PACK-59)
+i18n-hardcoded,True,1463,Hard-coded English in client .js files does not grow in any module (PACK-59 ratchet)
+secrets-check,True,29,Secrets: every one the code reads is registered with a rotation procedure; no environment file holds a value (PACK-58)
+hosting-cost,True,45,Hosting cost table current with the price snapshot and sizing (PACK-58)
+db-check,True,3199,Data-integrity suite (Critical failures block)
+schema-diff,True,1857,Schema-diff against locked baseline
+golden,True,5200,Golden-output comparison
+secret-scan,True,857,Secret scan
+guides,True,37,Site role guides and video scripts current with their source (PACK-51)
+e2e-isolation,True,127,"E2E specs own their data: none writes into the shared company 1, no two reserve the same company id (PACK-48, D-908)"
+scope-probe-fresh,True,87838,Cross-company probe of every read and write route on a freshly migrated database (PACK-46)
