@@ -19,7 +19,14 @@ for (const theme of ['light', 'dark', 'high-contrast']) {
     await expect.poll(settled, { timeout: 20000 }).toEqual([]);
     await page.evaluate(() => document.fonts.ready);
     const options = { animations: 'disabled', maxDiffPixelRatio: 0.01 };
-    await expect(page.locator('.sh-header')).toHaveScreenshot('header-' + theme + '.png', options);
+    const header = page.locator('.sh-header');
+    // Surface the control positions in CI annotations even when the screenshot archive is unavailable.
+    // Only report layout and CSS classes, never the signed-in person's text.
+    const geometry = await header.evaluate(el => [el, ...el.children].flatMap(control => {
+      const { x, y, width, height } = control.getBoundingClientRect();
+      return width && height ? [`${control.className} ${[x, y, width, height].map(Math.round).join(',')}`] : [];
+    }));
+    await expect(header, `Header ${theme} (x,y,width,height) ${geometry.join(' | ')}`).toHaveScreenshot('header-' + theme + '.png', options);
     if (phone) {
       const bottom = page.getByTestId('bottom-nav');
       await expect(bottom).toHaveCSS('height', '76px');

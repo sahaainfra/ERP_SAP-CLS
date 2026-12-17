@@ -209,7 +209,13 @@ test('P700 portal users: the search in the address; Manage opens the account and
   await expect(page.getByTestId('pu-subject')).toHaveAttribute('aria-invalid', 'true'); await expect(page.getByTestId('pu-body')).toHaveAttribute('aria-invalid', 'true');
   await page.getByTestId('pu-subject').fill('Hi'); await page.getByTestId('pu-body').fill('The December purchase order is issued.'); await page.getByTestId('pu-notice-btn').click();
   await expect(page.getByTestId('pu-subject')).toHaveAttribute('aria-invalid', 'true'); await expect(page.getByTestId('pu-body')).toHaveValue('The December purchase order is issued.');
-  await page.getByTestId('pu-subject').fill('Purchase order issued'); await page.getByTestId('pu-notice-btn').click();
+  await page.getByTestId('pu-subject').fill('Purchase order issued');
+  const [notice] = await Promise.all([
+    page.waitForResponse(r => r.request().method() === 'POST' && /^\/api\/v1\/portal\/admin\/accounts\/\d+\/notices$/.test(new URL(r.url()).pathname)),
+    page.getByTestId('pu-notice-btn').click(),
+  ]);
+  expect(notice.status()).toBe(201);
+  await notice.finished();
   await expect(page.getByTestId('pu-notice-note')).toBeVisible(); await expect(page.getByTestId('pu-subject')).toHaveValue('');
   // the share: not a number; then a revision that does not exist, refused by the server with the value kept
   await page.getByTestId('pu-version').fill('x'); await page.getByTestId('pu-share-btn').click(); await expect(page.getByTestId('pu-version')).toHaveAttribute('aria-invalid', 'true');

@@ -134,7 +134,7 @@ test('AC-01 a DPR is made on the phone from the day\'s work and attendance, sent
 });
 
 test('PACK-28 contractor attendance remains visible before the first approved DPR', async ({ browser, request }, info) => {
-  const code = info.project.name === 'mobile' ? 'HXM' : 'HXD';
+  const code = 'HX' + info.project.name[0].toUpperCase();
   const companyId = await company(request, code);
   const site = seed(companyId, code.toLowerCase());
   const db = new DatabaseSync('data/e2e.sqlite');
@@ -146,6 +146,9 @@ test('PACK-28 contractor attendance remains visible before the first approved DP
   await expect(contractor.locator('th, td')).toHaveText([code + '-S1', 'Ace Labour', '4', '0', '-4']); // P391: the site is the row's header
   for (const width of [320, 360, 375, 390, 430, 768, 1024, 1366, 1920]) {
     await page.setViewportSize({ width, height: 800 });
+    // React updates the shell after the viewport's media query changes.
+    const layout = width < 600 ? 'phone' : width < 1200 ? 'tablet' : 'desktop';
+    await expect(page.locator('.app-shell')).toHaveAttribute('data-layout', layout);
     await noOverflow(page);
   }
   await page.getByTestId('dr-date').fill('2020-01-01');

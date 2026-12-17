@@ -311,11 +311,22 @@ test('AC-05 FR-01 FR-08 FR-09 the registry is changed by request and approval: a
   errors.push(...watch(sys1));
   const restore = async () => {
     const sys = (user) => H('SYSADM', w.company, user);
-    const list = await (await request.get('/api/v1/ui/navigation/registry', { headers: sys('e2e-reg-sys1') })).json();
-    const bills = list.data.entries.find((e) => e.code === 'admin-sample-bills');
+    const readBills = async () => {
+      // The long UI flow may outlive an idle keep-alive socket. Only retry connection resets on the read.
+      const result = await request.get('/api/v1/ui/navigation/registry', { headers: sys('e2e-reg-sys1'), maxRetries: 1 });
+      expect(result.status()).toBe(200);
+      const list = await result.json();
+      return list.data.entries.find(e => e.code === 'admin-sample-bills');
+    };
+    const bills = await readBills();
     if (bills.label === 'Sample Bills' && !bills.requiresContext) return;
     const r = await request.post('/api/v1/ui/navigation/changes', { headers: sys('e2e-reg-sys1'), data: { code: 'admin-sample-bills', changes: { label: 'Sample Bills', requiresContext: null }, reason: 'Restore after the shell test' } });
-    if (r.status() === 201) await request.post(`/api/v1/core/change-requests/${(await r.json()).data.id}/act`, { headers: sys('e2e-reg-sys2'), data: { action: 'approve', comment: 'restored' } });
+    expect(r.status()).toBe(201);
+    const approved = await request.post(`/api/v1/core/change-requests/${(await r.json()).data.id}/act`, { headers: sys('e2e-reg-sys2'), data: { action: 'approve', comment: 'restored' } });
+    expect(approved.ok()).toBe(true);
+    const restored = await readBills();
+    expect(restored.label).toBe('Sample Bills');
+    expect(restored.requiresContext).toBeFalsy();
   };
   try {
     await expect(sys1.getByRole('heading', { name: 'Navigation Registry', exact: true })).toBeVisible();
