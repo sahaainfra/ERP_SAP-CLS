@@ -14,11 +14,26 @@ export function createSwitchProxy({ stateFile, listenPort = 0 }) {
     return cache.port;
   };
   const counts = { requests: 0, upstreamErrors: 0, byPort: {} };
-  const server = http.createServer((req, res) => {
+  // Preserve response order across switches. An old in-flight response must
+  // finish before the new slot replies, even if its upstream is much faster.
+  // Requests within one slot remain concurrent.
+  const pending = new Set();
+  let serving = null;
+  let drained = Promise.resolve();
+  const server = http.createServer(async (req, res) => {
     const port = activePort();
     counts.requests += 1;
     if (!port) { res.writeHead(503, { 'content-type': 'application/json' }); res.end('{"error":{"code":"SERVICE_UNAVAILABLE","message":"No active slot"}}'); return; }
     counts.byPort[port] = (counts.byPort[port] ?? 0) + 1;
+    if (serving !== port) {
+      serving = port;
+      drained = Promise.all([...pending]).then(() => {});
+    }
+    const finished = new Promise((resolve) => res.once('close', resolve));
+    pending.add(finished);
+    finished.then(() => pending.delete(finished));
+    await drained;
+    if (res.destroyed) return;
     const up = http.request({ host: '127.0.0.1', port, method: req.method, path: req.url, headers: { ...req.headers, 'x-forwarded-for': req.socket.remoteAddress }, agent: false }, (r) => { res.writeHead(r.statusCode, r.headers); r.pipe(res); });
     up.on('error', () => { counts.upstreamErrors += 1; if (!res.headersSent) res.writeHead(502, { 'content-type': 'application/json' }); res.end('{"error":{"code":"BAD_GATEWAY"}}'); });
     req.pipe(up);
