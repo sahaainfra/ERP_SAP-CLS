@@ -38,7 +38,12 @@ test('AC-04 ITADM compares across pages and returns from a role to the audited r
     await page.screenshot({ path: evidence('docs/erp/screenshots/p033/mobile-sheet.png') });
     await page.getByRole('button', { name: 'Done', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Filters', exact: true })).toBeFocused();
-  } else await page.getByRole('button', { name: 'Code ▲' }).click();
+  } else {
+    const heading = page.getByRole('columnheader', { name: 'Code', exact: true });
+    await expect(heading).toHaveAttribute('aria-sort', 'ascending');
+    await heading.getByRole('button').click();
+    await expect(heading).toHaveAttribute('aria-sort', 'descending');
+  }
   const first = await (await request.get(api + '?q=sample&filter[kind]=CUSTOM&filter[status]=DRAFT&sort=-code', { headers: co.headers('ITADM') })).json();
   expect(first.meta.total).toBe(26);
   await expect(page.getByText('26 roles, page 1 of 2')).toBeVisible();

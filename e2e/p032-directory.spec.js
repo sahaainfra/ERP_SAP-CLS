@@ -36,7 +36,12 @@ test('AC-03 directory retains filter, page, selection and keyboard focus and exp
     await page.getByRole('combobox', { name: 'Sort by' }).selectOption('-displayName');
     await page.screenshot({ path: evidence('docs/erp/screenshots/p032/mobile-sheet.png') });
     await page.getByRole('button', { name: 'Done' }).click();
-  } else await page.getByRole('button', { name: /^Name ▲/ }).click();
+  } else {
+    const heading = page.getByRole('columnheader', { name: 'Name', exact: true });
+    await expect(heading).toHaveAttribute('aria-sort', 'ascending');
+    await heading.getByRole('button').click();
+    await expect(heading).toHaveAttribute('aria-sort', 'descending');
+  }
   await expect(page.getByText('26 users, page 1 of 2')).toBeVisible();
   await expect(page.locator('tbody tr').first()).toContainText('Sample 25');
   await page.getByRole('button', { name: 'Next', exact: true }).click();
