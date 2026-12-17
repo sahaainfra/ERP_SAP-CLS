@@ -1,3 +1,11 @@
+## Prompt 19 · Verified local results, 17 December 2026 at 21:35 UTC
+
+**Local pass, GitHub still open.** Tested [517c03d84b890b2e4865ccae7f8c3967a346996c](https://github.com/sahaainfra/ERP_SAP-CLS/commit/517c03d84b890b2e4865ccae7f8c3967a346996c), published as `checkpoint/ui-light-19-20261217-2041` and [PR #172](https://github.com/sahaainfra/ERP_SAP-CLS/pull/172). [Verification records](docs/erp/COMPLETION/UI-LIGHT-19-resumed/README.md#local-verification-of-517c03d84) include the interrupted attempts and corrected reruns.
+
+- All four service shards passed 2,408 tests without skips. Shard 4 was restarted in full after interruption. All 31 changed files passed coverage, all 26 static and integration gates passed and 5,492 release checksums were verified. All 120 browser cases including P712 and all 87 populated comparisons passed. Both 16-journey performance runs passed, with 12,920 requests and zero errors.
+- [Hosted workflow 50152888769](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50152888769) passed all four unit shards, combined checks, the three UI sweeps, accessibility and performance. Shard 7 passed after isolating tracker state. Shard 1 reported three AI Features screenshot differences. Dependency review reported the dependency graph was unavailable. Other jobs were still running at this observation.
+- Keep the separate named review under [E2E evidence §3](docs/erp/E2E_EVIDENCE.md) open. The earlier owner approval covers the original 87 populated comparisons. No stored image or access policy was changed to clear a check. Do not merge on red or start Prompt 20.
+
 ## Prompt 19 · Work Management fixes, 17 December 2026
 
 **Corrected source and tests** `a98cc4fbd302f97c62181c2aa2ad32a7930cd5fa` with unchanged runtime from `3bf61ae49ebbab6368887132e8bdaab7d3cb0c07`. The migration tracker browser suite passed all six applicable tests with three existing device skips after isolating global sign-off state. The first attempt to recapture the full set of 87 screens at this revision timed out at server startup. A new run is required. [Evidence and prior failures](docs/erp/COMPLETION/UI-LIGHT-19-resumed/README.md#work-management-integration-fixes-at-3bf61ae49) cover the current integration. The earlier 20:07 checkpoint remains intact.

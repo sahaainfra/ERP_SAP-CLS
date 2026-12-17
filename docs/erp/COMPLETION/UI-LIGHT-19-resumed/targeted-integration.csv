@@ -1,0 +1,13 @@
+attempt,scenario,passed,failed,skipped,report,log_sha256
+library-old,HSE toolbox list with delayed response,2,1,0,failed,22a57c89bb05226ccc3e17a54ffdcd3efa497c658b6354965480d5e3ca2bb5f4
+library-fixed,"HSE toolbox after response synchronization, same delay",3,0,0,passed,d739c293eb03cb9de84c97312fb011610e8429af95bdb3757a04ec90921b38ab
+library-normal,"HSE toolbox after response synchronization, normal delivery",9,0,0,passed,1e49adb023dec01c67d8af7772bbe40bdb1742ed9ef149c22e45c4daa607ae45
+archive-before,Notifications with delayed 503 before fix,0,1,0,failed,b1c42b117cd16c2f0047db14fdd4ae57dd42559ab66e5c8641b5fe4854d4e99a
+archive-fixed,Notifications archive recovery,1,0,0,passed,b1941e1c3652986037b9e94af2fd9e61d7f8ea24d4668dda679096f0cc50e05d
+archive-all,Notifications before separating device companies,6,2,7,failed,c64dab665b3bba7dd9fb8b928be51fe4175295fc248c8d1f66834ed4d0e26de9
+archive-delayed,"Notifications after fixture fix, delayed 503",1,0,0,passed,37eaceb411a92dcd5e0d990eeba51e96724b86889ce7f275efdca88656f14082
+archive-suite,Notifications with separate test companies,8,0,7,passed,e1d8936b1ba9bb4df7621336bd38ed2be6e021921de32a5b56de830131741a84
+work-profile-sweep,UI v3 on /work and /agentic including actual IAM preview,3,0,0,passed,33c262f4675dc8145229b53fd325cd3e8e8e9e08731a80439b3800699b3ce055
+desk-tracker-e2e,Tracker with data shared between devices,4,2,3,failed,7dfb74073ee2fcf0c4e73960f9f25c957f5e0ed9e4793951df7392923148e88c
+desk-isolated2-e2e,"Tracker with separate installations, initial run",6,0,3,"Playwright passed, command exited 1",3de2481c3087181499ff567d1fc8672be21d7a626cedd1c7960e49fc922d005b
+tracker-together,"Tracker with separate installations, confirmed exit 0",6,0,3,passed,69610bd00cb5015b97fa29aa452ee0e0a6f9df72db6564062623a75b0f7b16e3
