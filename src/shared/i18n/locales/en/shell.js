@@ -1,5 +1,7 @@
 // English text of the area `shell` (part 03.09; one file per area since part 166.4, D-682).
 export default {
+  "work.management": "Agentic Work Management",
+  "work.mode": "Agentic Work Mode",
   "bottom.home.short": "Home",
   "bottom.work.short": "My Work",
   "bottom.tasks.short": "Tasks",

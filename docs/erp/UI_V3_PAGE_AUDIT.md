@@ -10,17 +10,17 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 ## Totals
 | | Pages |
 |---|---|
-| Registered | 756 |
-| With PageHeader | 756 (lint rule `erp/page-header-required`: no `<h1>` outside PageHeader) |
+| Registered | 757 |
+| With PageHeader | 757 (lint rule `erp/page-header-required`: no `<h1>` outside PageHeader) |
 | Migrated | 465 |
-| Migrated (partly) | 221 |
+| Migrated (partly) | 222 |
 | Exception | 70 |
 
 | Pattern | Pages |
 |---|---|
 | List report | 236 |
 | Object page | 2 |
-| Form | 351 |
+| Form | 352 |
 | Overview page | 49 |
 | Report | 118 |
 
@@ -767,6 +767,7 @@ no key figure in a form grid, tables as cards or opted out with `data-no-cards`,
 | `/admin/search` | Search Administration | ui | Form | PageHeader | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/admin/translations` | Translations | ui | List report | PageHeader | Exception | hand-made list (own filter row and table); its phone cards come from the shared table style. Moving it onto ListReport needs a list endpoint with the paging contract — 166.6 | e2e/ui-v3.spec.js |  |
 | `/admin/migration` | Screen Migration Tracker | ui | Report | PageHeader, Chart | Migrated |  | e2e/ui-v3.spec.js |  |
+| `/agentic` | Agentic Work Management | ui | Form | PageHeader | Migrated (partly) | record view drawn by the page (header via PageHeader with its key facts); anchor tabs of ObjectPage to follow — 166.6 | e2e/ui-v3.spec.js |  |
 | `/work` | My Work | ui | Overview page | PageHeader, Dashboard | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/admin/sample-requests/overview` | Requests Overview | ui | Overview page | PageHeader, Dashboard | Migrated |  | e2e/ui-v3.spec.js |  |
 | `/admin/dashboards` | Dashboard Designer | ui | Overview page | PageHeader | Exception | overview drawn as panels and tables; cards to follow — 166.5 | e2e/ui-v3.spec.js |  |

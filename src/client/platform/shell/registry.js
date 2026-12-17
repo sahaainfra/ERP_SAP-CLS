@@ -1,4 +1,5 @@
 import english from '../../../shared/i18n/locales/en/shell.js';
+import { routeLabel } from '../../../shared/i18n/routeLabel.js';
 import { lazyPage } from './lazyPage.js';
 import { hasRoutePermission } from '../access/index.js';
 
@@ -29,7 +30,7 @@ export function registerModule({ code, label, routes }) {
       if (other.routes.some((x) => x.path === r.path)) throw new Error(`Path ${r.path} is already taken by module "${other.code}"`);
     }
   }
-  modules.set(code, { code, label, routes: routes.map((r) => ({ ...r, module: code })) });
+  modules.set(code, { code, label, routes: routes.map((r) => ({ ...r, label: routeLabel(r.label), module: code })) });
 }
 
 export const allRoutes = () => [...modules.values()].flatMap((m) => m.routes);

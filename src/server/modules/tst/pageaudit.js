@@ -1,3 +1,4 @@
+import { routeLabel } from '../../../shared/i18n/routeLabel.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createApprovalEngine } from '../../platform/approvals/index.js';
@@ -70,7 +71,7 @@ export function registeredPages(root = process.cwd()) {
     for (const m of src.matchAll(/import (\w+) from '\.\/([^']+)'/g)) lazy.set(m[1], m[2]);
     for (const m of src.matchAll(/\{ path: '([^']+)', label: '([^']+)'([^}]*?)Page: (\w+)/g)) {
       const rest = m[3];
-      out.push({ module, route: m[1], label: m[2], permission: /permission: '([^']+)'/.exec(rest)?.[1] ?? null, flag: /flag: '([^']+)'/.exec(rest)?.[1] ?? null,
+      out.push({ module, route: m[1], label: routeLabel(m[2]), permission: /permission: '([^']+)'/.exec(rest)?.[1] ?? null, flag: /flag: '([^']+)'/.exec(rest)?.[1] ?? null,
         onboardingOnly: /onboardingOnly: true/.test(rest), component: m[4], file: lazy.has(m[4]) ? `src/client/modules/${module}/${lazy.get(m[4])}` : null });
     }
   }
