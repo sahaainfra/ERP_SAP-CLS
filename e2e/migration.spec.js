@@ -1,8 +1,25 @@
 import { test, expect } from '@playwright/test';
+import { once } from 'node:events';
+import { Worker } from 'node:worker_threads';
 import { openWithReport } from './page-requests.js';
 import { pageCode, registeredPages } from './pages.js';
 
-// Development-header mode (port 3100). Part 03.10: the Screen Migration Tracker (FR-06, FR-07, BR-02), and an old address that leads to its page (T-03).
+// The tracker and its redirects span all companies. Give each project its own
+// migrated installation so a desktop sign-off cannot pre-verify tablet pages.
+let server;
+let baseURL;
+let request;
+test.beforeAll(async ({ playwright }) => {
+  server = new Worker(new URL('./integrity-server.js', import.meta.url), { execArgv: [] });
+  [baseURL] = await once(server, 'message');
+  request = await playwright.request.newContext({ baseURL });
+});
+test.afterAll(async () => {
+  await request?.dispose();
+  await server?.terminate();
+});
+
+// Part 03.10: the Screen Migration Tracker (FR-06, FR-07, BR-02), and an old address that leads to its page (T-03).
 const pick = (info, desktop, mobile) => (info.project.name === 'desktop' ? desktop : mobile);
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
 function watch(page, errors) {
@@ -11,7 +28,7 @@ function watch(page, errors) {
 }
 const noOverflow = async (page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 const as = async (browser, info, company, roles, user, path, { reportPath, errors } = {}) => {
-  const { baseURL, viewport, hasTouch } = info.project.use;
+  const { viewport, hasTouch } = info.project.use;
   const context = await browser.newContext({ baseURL, viewport, hasTouch, acceptDownloads: true });
   const page = await context.newPage();
   await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company: String(company) });
@@ -27,8 +44,8 @@ async function company(request, code) {
   return (await res.json()).data.id;
 }
 
-test('FR-06 FR-07 BR-02 the tracker: progress by module, filters, a defect blocks verification, the owner verifies, the module is signed off, the export', async ({ browser, request }, info) => {
-  test.skip(info.project.name === 'mobile', 'the tracker is shared by both viewports, so it is changed once (the phone only reads it, below)');
+test('FR-06 FR-07 BR-02 the tracker: progress by module, filters, a defect blocks verification, the owner verifies, the module is signed off, the export', async ({ browser }, info) => {
+  test.skip(info.project.name === 'mobile', 'the phone has its own read-only scenario below');
   test.setTimeout(150_000);
   const c = await company(request, pick(info, 'MGD', 'MGM'));
   const errors = [];
@@ -92,7 +109,7 @@ test('FR-06 FR-07 BR-02 the tracker: progress by module, filters, a defect block
   await expect(denied.getByTestId('no-permission')).toBeVisible();
 });
 
-test('T-03 FR-04 an old address leads to its page with its query and fragment, after another administrator approves it; an unknown address goes Home', async ({ browser, request }, info) => {
+test('T-03 FR-04 an old address leads to its page with its query and fragment, after another administrator approves it; an unknown address goes Home', async ({ browser }, info) => {
   test.setTimeout(120_000);
   const c = await company(request, pick(info, 'RDD', 'RDM'));
   const code = pageCode('/admin/users');
@@ -120,7 +137,7 @@ test('T-03 FR-04 an old address leads to its page with its query and fragment, a
   expect(new URL(lost.url()).pathname).toBe('/home');
 });
 
-test('FR-06 the tracker on a phone: progress, chart, filters and the table fit the screen and open a page\'s details', async ({ browser, request }, info) => {
+test('FR-06 the tracker on a phone: progress, chart, filters and the table fit the screen and open a page\'s details', async ({ browser }, info) => {
   test.skip(info.project.name !== 'mobile', 'the desktop run changes the tracker; this is the phone\'s look at it');
   const c = await company(request, 'MGP');
   const page = await as(browser, info, c, 'ITADM', 'e2e-it-p', '/admin/migration');
