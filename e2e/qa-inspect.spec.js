@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { readFile } from 'node:fs/promises';
-import { menu } from './shell-helpers.js';
+import { closeMenu, menu } from './shell-helpers.js';
 import { evidence } from './output.js';
 
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
@@ -63,7 +63,7 @@ test('Quality: template designer with preview, ITP applied to an activity, an in
   await p.goto(iUrl); await expect(p.getByTestId('qa-itp-object')).toHaveAttribute('data-status', 'APPROVED'); await p.getByTestId('apply-project').selectOption(String(s.A)); await p.getByTestId('apply-activity').first().check(); await p.getByTestId('apply-go').click(); await expect(p.getByTestId('apply-note')).toBeVisible(); await noOverflow(p); await shot(p, '2-itp', info);
   await p.goto('/qa/perform'); await expect(p.getByTestId('qa-perform')).toBeVisible(); await p.getByTestId('perf-template').selectOption({ index: 1 }); await p.getByTestId('perf-project').selectOption(String(s.A)); await p.getByTestId('perf-site').selectOption(String(s.site)); await p.getByTestId('perf-subject').fill('Footing F1');
   await expect((await menu(p)).locator('a[href="/qa/perform"]')).toHaveCount(1);
-  if (info.project.name === 'mobile') await p.getByTestId('bottom-more').click();
+  await closeMenu(p);
   await p.getByTestId('perf-send').click();
   await expect(p.getByTestId('error-summary')).toBeFocused();
   await expect(p.getByTestId('perf-subject')).toHaveValue('Footing F1');
@@ -262,7 +262,9 @@ test('P517 Checklist Templates list and record access', async ({ browser, reques
   await views.click();
   await noOverflow(page);
   expect((await views.boundingBox()).height).toBeGreaterThanOrEqual(44);
-  await views.click();
+  await page.keyboard.press('Escape');
+  await expect(views).toBeFocused();
+  await expect(list.getByTestId('views-menu')).toHaveJSProperty('open', false);
   const url = `/qa/templates?id=${record.id}`;
   await list.locator(`a[href="${url}"]`).press('Enter');
   await expect(page.getByTestId('qa-template-object')).toHaveAttribute('data-status', 'DRAFT');

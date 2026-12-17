@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
-import { menu } from './shell-helpers.js';
+import { closeMenu, menu } from './shell-helpers.js';
 import { DatabaseSync } from 'node:sqlite';
 import { evidence } from './output.js';
 
@@ -53,7 +53,7 @@ test('Quality: an inspection request releases a hold point; a rejection keeps it
   const se = await open(browser, info, c, 'SE', s.u('se'), '/qa/inspection-requests/new'); const p = se.page; const errors = watch(p);
   await expect(p.getByTestId('qa-ir-raise')).toBeVisible();
   await expect((await menu(p)).locator('a[href="/qa/inspection-requests/new"]')).toHaveCount(1);
-  if (info.project.name === 'mobile') await p.getByTestId('bottom-more').click();
+  await closeMenu(p);
   await p.getByTestId('irr-send').click();
   await expect(p.getByTestId('error-summary')).toBeFocused();
   await p.getByTestId('error-summary').getByRole('link', { name: /^Project:/ }).click();
@@ -170,7 +170,7 @@ test('Quality: an inspection request releases a hold point; a rejection keeps it
   const qmPage = await open(browser, info, c, 'QCMGR', s.u('qm'), '/qa/ir-analysis'); await expect(qmPage.page.getByTestId('qa-ir-analysis')).toBeVisible(); await expect(qmPage.page.getByTestId('ira-reason-row').first()).toContainText('Workmanship'); await noOverflow(qmPage.page); await shot(qmPage.page, '5-analysis', info);
   const analysisReport = qmPage.page.getByTestId('qa-ir-analysis');
   await expect((await menu(qmPage.page)).locator('a[href="/qa/ir-analysis"]')).toHaveCount(1);
-  if (info.project.name === 'mobile') await qmPage.page.getByTestId('bottom-more').click();
+  await closeMenu(qmPage.page);
   const emptyProjectPath = `**/api/v1/qa/ir-analysis?projectId=${s.B}`;
   await qmPage.page.route(emptyProjectPath, route => route.abort('internetdisconnected'));
   await analysisReport.getByTestId('ira-project').selectOption(String(s.B));
