@@ -365,9 +365,22 @@ test('P740 API platform: client checks, revoke asked first, reject without a com
   await page.getByTestId('dev-log-csv').click();
   expect(await csvLines(await dl, /admin\.webhook\.pinged/)).toBe(log.total);
   await expect(page.getByTestId('dev-log-outcome')).toHaveText(`Saved ${log.total} deliveries as CSV.`);
-  await page.goto('/admin/api?tab=webhooks&status=DEAD');
+  const loadLog = async (status, navigate) => {
+    const [response] = await Promise.all([
+      page.waitForResponse((res) => {
+        const url = new URL(res.url());
+        return res.request().method() === 'GET' && url.pathname === '/api/v1/admin/api/deliveries'
+          && url.searchParams.get('status') === status && !url.searchParams.has('webhookId');
+      }),
+      navigate(),
+    ]);
+    expect(response.status()).toBe(200);
+    await response.finished();
+  };
+  await loadLog('DEAD', () => page.goto('/admin/api?tab=webhooks&status=DEAD'));
   await expect(page.getByTestId('dev-log').getByTestId('empty-state')).toContainText('Nothing matches this webhook and status');
-  await page.getByRole('button', { name: 'Show the whole log' }).click();
+  await loadLog(null, () => page.getByRole('button', { name: 'Show the whole log' }).click());
+  await expect(page.getByTestId('dev-log-scope')).toContainText(`Showing ${log.rows.length} of ${log.total} deliveries · all webhooks · All`);
   await expect(page.getByTestId('dev-delivery')).toHaveCount(log.rows.length);
   // the try-it: three checks
   await page.getByRole('tab', { name: 'Developer portal' }).click();
