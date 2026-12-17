@@ -1,0 +1,63 @@
+batch,device,location,case,duration,result
+focused,desktop,close-p709.spec.js:171:1,"P712 closeouts: started only by who may, the project checked and an existing closeout said at it, export only for cls.export with its scope (M-01)",11.7s,pass
+focused,desktop,pay-p691.spec.js:23:1,"P691 wage run: a new run checked, refused where it overlaps, computed; a worker's wages checked and refused on a stale version; delete asked on the page; the payment checked and recorded; read-only roles (M-01)",16.8s,pass
+follow.log,desktop,bd-pages.spec.js:42:1,"FR-101 P261 disciplinary cases: the cases the server's, the case in the address, a new case and a step checked before sending with the values kept, a drop asked first, India time, denied",13.6s,pass
+follow.log,desktop,bd-pages.spec.js:97:1,"FR-102 P262 my disciplinary cases: only the person's own without the file, the answer checked and asked first, India time, denied",8.5s,pass
+follow.log,desktop,bill-hub-p631.spec.js:8:1,"P631 invoice hub filters, invoice navigation and access",16.3s,pass
+follow.log,desktop,bill-qty-p616.spec.js:70:1,"FR-02 FR-03 BR-01 P618 deviations: New and export by permission, the export keeps the search, the forms checked, withdraw asks in the page",22.3s,pass
+follow.log,desktop,engg.spec.js:62:1,"AC-01 T-01 T-02 register, IFC approval, controlled copy, supersession, comparison, transmittal and responses, in the browser",25.7s,pass
+follow.log,desktop,engg.spec.js:214:1,AC-03 a person without the right sees the no-permission state,1.5s,pass
+follow.log,desktop,shell-visual.spec.js:8:3,FR-01 FR-04 shell navigation and header in light,3.9s,pass
+follow.log,desktop,shell-visual.spec.js:8:3,FR-01 FR-04 shell navigation and header in dark,3.5s,pass
+follow.log,desktop,shell-visual.spec.js:8:3,FR-01 FR-04 shell navigation and header in high-contrast,4.0s,pass
+follow.log,tablet,bd-pages.spec.js:42:1,"FR-101 P261 disciplinary cases: the cases the server's, the case in the address, a new case and a step checked before sending with the values kept, a drop asked first, India time, denied",13.4s,pass
+follow.log,tablet,bd-pages.spec.js:97:1,"FR-102 P262 my disciplinary cases: only the person's own without the file, the answer checked and asked first, India time, denied",9.8s,pass
+follow.log,tablet,bill-hub-p631.spec.js:8:1,"P631 invoice hub filters, invoice navigation and access",15.6s,pass
+follow.log,tablet,bill-qty-p616.spec.js:70:1,"FR-02 FR-03 BR-01 P618 deviations: New and export by permission, the export keeps the search, the forms checked, withdraw asks in the page",22.5s,pass
+follow.log,tablet,engg.spec.js:62:1,"AC-01 T-01 T-02 register, IFC approval, controlled copy, supersession, comparison, transmittal and responses, in the browser",29.9s,pass
+follow.log,tablet,engg.spec.js:214:1,AC-03 a person without the right sees the no-permission state,3.0s,pass
+follow.log,tablet,shell-visual.spec.js:8:3,FR-01 FR-04 shell navigation and header in light,5.4s,pass
+follow.log,tablet,shell-visual.spec.js:8:3,FR-01 FR-04 shell navigation and header in dark,5.2s,pass
+follow.log,tablet,shell-visual.spec.js:8:3,FR-01 FR-04 shell navigation and header in high-contrast,4.3s,pass
+follow.log,mobile,bill-hub-p631.spec.js:8:1,"P631 invoice hub filters, invoice navigation and access",21.8s,pass
+follow.log,mobile,bill-qty-p616.spec.js:70:1,"FR-02 FR-03 BR-01 P618 deviations: New and export by permission, the export keeps the search, the forms checked, withdraw asks in the page",20.8s,pass
+follow.log,mobile,engg.spec.js:62:1,"AC-01 T-01 T-02 register, IFC approval, controlled copy, supersession, comparison, transmittal and responses, in the browser",25.6s,pass
+follow.log,mobile,engg.spec.js:214:1,AC-03 a person without the right sees the no-permission state,2.5s,pass
+follow.log,mobile,shell-visual.spec.js:8:3,FR-01 FR-04 shell navigation and header in light,6.2s,pass
+follow.log,mobile,shell-visual.spec.js:8:3,FR-01 FR-04 shell navigation and header in dark,4.9s,pass
+follow.log,mobile,shell-visual.spec.js:8:3,FR-01 FR-04 shell navigation and header in high-contrast,9.6s,pass
+gst-after.log,desktop,gst-p661.spec.js:76:1,"P662 e-way bills: the store opens them under their own route, the vehicle form checks and keeps what was typed, a changed bill asks to reload, the new form is refused by link to the CFO (M-01)",16.0s,pass
+gst-after.log,tablet,gst-p661.spec.js:76:1,"P662 e-way bills: the store opens them under their own route, the vehicle form checks and keeps what was typed, a changed bill asks to reload, the new form is refused by link to the CFO (M-01)",12.5s,pass
+gst-after.log,mobile,gst-p661.spec.js:76:1,"P662 e-way bills: the store opens them under their own route, the vehicle form checks and keeps what was typed, a changed bill asks to reload, the new form is refused by link to the CFO (M-01)",11.4s,pass
+repeat-desktop.log,desktop,hse-observations.spec.js:8:3,P559 observation register,16.7s,pass
+repeat-desktop.log,desktop,hse-observations.spec.js:8:3,P559 observation register on tablet,5.8s,pass
+repeat-desktop.log,desktop,pack14-dpr-accessibility.spec.js:26:3,"DPR keyboard, accessible names and retry in en",6.4s,pass
+repeat-desktop.log,desktop,pack14-dpr-accessibility.spec.js:26:3,"DPR keyboard, accessible names and retry in hi",8.2s,pass
+repeat-desktop.log,desktop,rate-analysis.spec.js:70:1,"FR-01 FR-02 the rate library and a schedule of rates: filters, a new rate, items pasted and the edition put in use",7.2s,pass
+repeat-desktop.log,desktop,rate-analysis.spec.js:99:1,"FR-03 FR-04 BR-01 T-03 an M25 analysis from the template, priced from the library, released by the director, locked and amended",7.5s,pass
+repeat-desktop.log,desktop,rate-analysis.spec.js:139:1,"FR-05 T-02 the impact of a cement price rise on the analyses, read by the quantity surveyor",4.1s,pass
+repeat-desktop.log,desktop,rate-analysis.spec.js:162:3,PACK-29 the rate analysis register in te,5.2s,pass
+repeat-desktop.log,desktop,rate-analysis.spec.js:162:3,PACK-29 the rate analysis register in hi,4.3s,pass
+repeat-desktop.log,desktop,w08-proc-orders.spec.js:286:3,"comparative statements, orders, rate contracts, service orders and expediting › FR-268 P428 Service Entry Sheets: the search kept on Back, the sheet certified by another engineer with its comment checked first, the form refusing a period outside the order and a sheet with nothing certified, denied to BD",23.4s,pass
+repeat-desktop.log,desktop,w08-site-control.spec.js:136:3,"progress periods, productivity, project control and material requests › FR-244 P404 Productivity Variance: the grouping in the address, a loss checked before it is saved, removing asked first, the totals with units, a failed export said, denied to BD",16.2s,pass
+repeat-tablet.log,tablet,inbox.spec.js:463:1,P082 field decisions retain reasons during recovery and submit once,15.1s,pass
+repeat-tablet.log,tablet,messaging-pages.spec.js:216:1,"FR-04 P125 Safety Number comparison, verification recovery, self and non-member",23.5s,pass
+repeat-tablet.log,tablet,w08-site-control.spec.js:136:3,"progress periods, productivity, project control and material requests › FR-244 P404 Productivity Variance: the grouping in the address, a loss checked before it is saved, removing asked first, the totals with units, a failed export said, denied to BD",18.3s,pass
+repeat-mobile.log,mobile,ctr-baseline-p600.spec.js:9:1,P600–P609 baseline,35.3s,pass
+repeat-mobile.log,mobile,page-patterns.spec.js:21:1,"FR-01 P066 sample figures, chart tables and downloads agree",5.9s,pass
+repeat-mobile.log,mobile,plan-baselines.spec.js:58:1,"AC-01 baselines are approved and frozen; variance, quality, the baseline bars, a revision and the import of an MS Project file work",22.2s,pass
+repeat-mobile.log,mobile,plan-gantt.spec.js:59:1,"AC-01 planners edit the schedule on the Gantt, histograms show the resource loading, the programme exports as PDF",23.6s,pass
+repeat-mobile.log,mobile,portal-p2501.spec.js:21:1,"external portal sign-in, account workflows and supplier transactions fit the viewport",2.1s,fail
+repeat-mobile.log,mobile,qa-inspect.spec.js:46:1,"Quality: template designer with preview, ITP applied to an activity, an inspection performed with a failing reading and approved",4.0m,fail
+retry-desktop.log,desktop,notifications.spec.js:237:1,P091 notification preferences in the personal role shell,12.4s,pass
+retry-desktop.log,desktop,offline.spec.js:168:1,"FR-03 FR-04 FR-08 P116 Field Forms validation, recovery, navigation and access",13.4s,pass
+retry-desktop.log,desktop,offline.spec.js:358:1,"FR-06 BR-01 P118 Conflict Resolution totals, choices, retries and scope",17.6s,pass
+retry-desktop.log,desktop,tasks.spec.js:175:1,"P097 personal task scope, Back and export recovery",15.4s,pass
+retry-desktop.log,desktop,tasks.spec.js:442:1,"P099 new task: draft scope, validation, idempotent retry, instruction routing, restricted roles",22.4s,pass
+qa-mobile.log,mobile,qa-inspect.spec.js:46:1,"Quality: template designer with preview, ITP applied to an activity, an inspection performed with a failing reading and approved",40.9s,pass
+qa-mobile.log,mobile,qa-inspect.spec.js:206:1,P517 Checklist Templates list and record access,1.5m,fail
+qa-mobile.log,mobile,qa-ir.spec.js:46:1,Quality: an inspection request releases a hold point; a rejection keeps its reason and asks for a re-inspection,30.9s,pass
+qa-mobile.log,mobile,qa-tests.spec.js:57:1,"Quality: receiving inspection, a failed and a passed test, calibration, compliance and the catalogue",46.1s,pass
+templates-mobile.log,mobile,qa-inspect.spec.js:206:1,P517 Checklist Templates list and record access,20.2s,pass
+templates-tablet.log,tablet,qa-inspect.spec.js:206:1,P517 Checklist Templates list and record access,19.8s,pass
+templates-desktop.log,desktop,qa-inspect.spec.js:206:1,P517 Checklist Templates list and record access,17.8s,pass

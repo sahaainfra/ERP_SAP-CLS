@@ -1,0 +1,18 @@
+PASS  PUNCH_BURST  Punch in (own phone)                                   p95    28.94 ms / 800 ms  errors 0  rate 10.09/s of 10/s
+PASS  USERS        Employees list                                         p95    92.83 ms / 500 ms  errors 0
+PASS  USERS        Daily progress reports list                            p95    18.45 ms / 500 ms  errors 0
+PASS  USERS        Session check (every page)                             p95    14.99 ms / 300 ms  errors 0
+PASS  USERS        An employee record                                     p95     23.7 ms / 300 ms  errors 0
+PASS  USERS        Sample documents list (20,000 rows)                    p95    31.18 ms / 500 ms  errors 0
+PASS  USERS        Punches of the site today                              p95     23.3 ms / 500 ms  errors 0
+PASS  USERS        Navigation menu                                        p95    45.75 ms / 300 ms  errors 0
+PASS  USERS        My approvals inbox                                     p95   102.95 ms / 500 ms  errors 0
+PASS  REALTIME     Event to screen and notification                       p95      961 ms / 2000 ms  errors 0
+PASS  DPR_BURST    Create a daily progress report                         p95    18.51 ms / 800 ms  errors 0
+PASS  MONTH_END    Attendance register of the month                       p95    17.25 ms / 3000 ms  errors 0
+PASS  MONTH_END    Event log (last 100)                                   p95    17.82 ms / 3000 ms  errors 0
+PASS  MONTH_END    Trial balance                                          p95    14.44 ms / 3000 ms  errors 0
+PASS  MONTH_END    Post a bill (calculation engine, trace, audit, event)  p95    34.68 ms / 800 ms  errors 0
+PASS  MONTH_END    Daily attendance summary                               p95    16.97 ms / 3000 ms  errors 0
+memory 367 → 546 MB (max 546); growth after warm-up 30.71 %, 19463.74 MB/h
+SMOKE: PASS

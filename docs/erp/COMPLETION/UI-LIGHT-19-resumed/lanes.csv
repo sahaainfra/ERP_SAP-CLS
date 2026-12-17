@@ -1,0 +1,17 @@
+lane,desktop,tablet,mobile,total
+1,575,0,0,575
+2,574,0,0,574
+3,381,191,0,572
+4,0,577,0,577
+5,0,572,0,572
+6,0,190,386,576
+7,0,0,570,570
+8,0,0,574,574
+pages-desktop,2,0,2,4
+pages-tablet,0,2,0,2
+ui-desktop,1,0,0,1
+ui-tablet,0,1,0,1
+ui-mobile,0,0,1,1
+crawl,1,1,1,3
+accessibility,1,1,1,3
+manuals,1,1,1,3

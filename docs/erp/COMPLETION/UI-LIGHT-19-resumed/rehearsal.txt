@@ -1,0 +1,8 @@
+PASS  deploy build A (first deploy, blue) (7557 ms) 7535 ms on blue
+PASS  deploy build B to green and switch, under traffic (zero downtime) (8351 ms) 6816 ms; switched to green at 2026-12-17T04:42:57.861Z [1700 requests, 0 failed, builds zd-A → zd-B]
+PASS  roll back to A, under traffic (zero downtime) (1384 ms) 1352 ms back to blue, migrations down-migrations [345 requests, 0 failed, builds zd-B → zd-A]
+PASS  drill: a failing migration leaves A serving, under traffic (1518 ms) 1479 ms: migration failed: Error: near "THIS": syntax error [49 requests, 0 failed, builds zd-A]
+PASS  drill: a build that does not start leaves A serving, under traffic (6802 ms) 6760 ms: smoke test failed: the server did not become healthy in time [1360 requests, 0 failed, builds zd-A]
+PASS  zero failed requests through every switch (0 ms) 3454 requests, 0 failed; 3 switches
+
+Zero-downtime rehearsal PASSED: 3454 requests, 0 failed.

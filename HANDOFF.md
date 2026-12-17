@@ -1,3 +1,17 @@
+# Prompt 19 recovery · 17 December 2026
+
+**Start here.** Source branch `checkpoint/ui-light-19-20261217-0247` was fetched and matched `fafdc87cb7d262276a6264c62f72c897448da9d5` exactly. Development resumed on `resume/ui-light-19-fafdc87`. The latest code at this recovery point is `bc21c2fe90ae257ca1e324a876e28adf0f4a713f`. Preserve all previous checkpoints. This is a recovery point with open checks. Prompt 20 has not started.
+
+[Evidence, reproduction instructions and run history](docs/erp/COMPLETION/UI-LIGHT-19-resumed/) · [PR #172](https://github.com/sahaainfra/ERP_SAP-CLS/pull/172) · [GitHub checks at 5b3c9a563](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50007965516)
+
+- **Verified locally.** Installed dependencies on Node 24.22.3 and npm 11.19.1. The production build, budget, lint, typecheck and secret checks passed. The complete Node suite passed twice after the rehearsal repairs with 2,379 passing, 17 local service skips and no failures. PostgreSQL, MinIO and ClamAV have hosted checks. The isolated deployment and rollback rehearsal passed 3,454 requests with zero failures. No production database, keys, business rules, permissions or schema changes were required.
+- **Close-out and payroll.** P712 now waits for navigation data before checking the denial and hidden menu entry. P691 verifies focus return before exercising keyboard navigation. All 120 cases passed across three devices, including a complete desktop repeat after a later P710 connection reset. This is targeted evidence across revisions, not a green full suite on the latest SHA. The subsequent full stable-build registry run passed the checklist including three widths and the axe audit. The mobile scoped audit, cold measurements, speed results and before/after hashes are preserved.
+- **Additional corrections.** Fixed submission during the GST reload, rehearsal response ordering, phone header movement, Object Page busy semantics, risk lookup target sizing and several stale fixture, menu and request-timing assumptions. The eight workflow shards and eight separate sweeps enumerate the same 4,608 Playwright cases with the same gate and time limits. Both old runs timed out on 2, 3, 5 and 8. The split runs completed without those two-hour cancellations.
+- **Open checks.** The user approved the 87 populated pairs. No independent named baseline approval has been submitted to GitHub. Stored desktop images differ, tablet references are missing and close-out routes lack desktop coverage. Follow docs/erp/E2E_EVIDENCE.md §3 before any baseline proposal. Do not rebaseline denial states without checking intended access. Preserve all visual thresholds.
+- **Merge blocked.** At 09:11 UTC run 50007965516 was still in progress with dependency review, performance smoke and E2E 1 already red. The P120 correction is newer than that run. The GitHub dependency graph needs administrator attention. Navigation and session smoke failed on GitHub despite passing locally. Check the latest job outcomes, resolve remaining hosted failures, obtain the separate review, and require successful verify and security on the exact PR revision before merging. No exception was used. Main remains unchanged.
+
+The remainder is the historical handoff as received.
+
 # Prompt 19 · Project close-out and payroll
 
 ## Paused checkpoint · 17 December 2026, 02:48 UTC

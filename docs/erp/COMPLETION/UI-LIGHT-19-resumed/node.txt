@@ -1,0 +1,25 @@
+ℹ tests 2396
+ℹ suites 0
+ℹ pass 2379
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 17
+ℹ todo 0
+ℹ duration_ms 2405357.43395
+﹣ postgres: the holiday story (0.169953ms) # PG_TEST_URL is not set: no PostgreSQL server to run on (NOT EXECUTED)
+﹣ postgres: a failed transaction leaves nothing; a failed savepoint only its own part (0.10024ms) # PG_TEST_URL is not set: no PostgreSQL server to run on (NOT EXECUTED)
+﹣ postgres: forty changes at once keep the audit chain whole and each transaction separate (0.107821ms) # PG_TEST_URL is not set: no PostgreSQL server to run on (NOT EXECUTED)
+﹣ both engines answer the story the same way (0.082233ms) # PG_TEST_URL is not set (NOT EXECUTED)
+﹣ a migrated database with awkward values copies to PostgreSQL with every table matching, and behaves the same there (0.491704ms) # PG_TEST_URL is not set: no PostgreSQL server to run on (NOT EXECUTED)
+﹣ object storage + ClamAV: a file is scanned by ClamAV, kept encrypted in the bucket (not on disk) and served through the signed link (0.613369ms) # needs S3_TEST_ENDPOINT and CLAMAV_TEST_HOST (CI runs MinIO and ClamAV)
+﹣ object storage + ClamAV: a compressed EICAR inside a Word file, invisible to the built-in scanner, is found by ClamAV and quarantined in the bucket (0.108052ms) # needs S3_TEST_ENDPOINT and CLAMAV_TEST_HOST (CI runs MinIO and ClamAV)
+﹣ object storage: readiness reports the bucket and ClamAV; FILE_DELIVERY=redirect sends the download to a short-lived presigned link (0.096995ms) # needs S3_TEST_ENDPOINT and CLAMAV_TEST_HOST (CI runs MinIO and ClamAV)
+﹣ [s3] contract: put moves a file in, it reads back whole and by range, size is exact, missing is null and ENOENT (0.242823ms) # S3_TEST_ENDPOINT is not set (CI runs this against MinIO)
+﹣ [s3] contract: putBuffer, move (quarantine) and remove; bad keys are refused (0.065979ms) # S3_TEST_ENDPOINT is not set (CI runs this against MinIO)
+﹣ [s3] every write is encrypted at rest (single put, buffer, multipart and the quarantine copy) (0.050105ms) # S3_TEST_ENDPOINT is not set (CI runs this against MinIO)
+﹣ [s3] a large drawing goes up as a multipart upload in parts and comes back byte for byte, with its sha256 recorded (0.082824ms) # S3_TEST_ENDPOINT is not set (CI runs this against MinIO)
+﹣ [s3] a multipart upload that fails part-way is aborted: no object and no parts are left behind (0.07367ms) # S3_TEST_ENDPOINT is not set (CI runs this against MinIO)
+﹣ [s3] presigned links serve the object with the given type and disposition, expire, and cannot be altered (0.035523ms) # S3_TEST_ENDPOINT is not set (CI runs this against MinIO)
+﹣ [s3] readiness: the bucket answers; wrong credentials or a missing bucket fail (0.079438ms) # S3_TEST_ENDPOINT is not set (CI runs this against MinIO)
+﹣ [clamav] the real ClamAV answers readiness and finds EICAR in a stream; a clean file passes (0.284666ms) # CLAMAV_TEST_HOST is not set (CI runs this against ClamAV)
+﹣ [s3] migration into a real bucket: copied, verified by read-back, encrypted, repeatable (0.230895ms) # S3_TEST_ENDPOINT is not set (CI runs this against MinIO)

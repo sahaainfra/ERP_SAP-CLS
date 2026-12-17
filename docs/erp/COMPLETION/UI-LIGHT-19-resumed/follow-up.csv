@@ -1,0 +1,91 @@
+batch,device,location,case,duration,result
+demo-tested,desktop,object.spec.js:42:1,"T-01 Object Page: the header and the buttons follow the viewer; checklist, discussion, approval, timeline and print work end to end",6.2s,pass
+demo-tested,desktop,object.spec.js:118:1,"FR-10 Object Page: return with a reason code, amend and send again; the comparison marks what changed; the owner sees why it came back",10.6s,pass
+demo-tested,desktop,object.spec.js:169:1,T-02 a missing record shows the error state with the correlation ID the page sent; a person without the right sees what is missing,1.3s,pass
+demo-tested,desktop,object.spec.js:187:1,"T-04 the Object Page at phone width: no horizontal page scroll, tabs scroll inside their bar, the buttons are reachable",1.3s,pass
+demo-tested,desktop,object.spec.js:204:1,"FR-08 Feedback components: toasts, banners, confirmation with a reason code, the progress dialog, the offline banner and the standard states",4.7s,pass
+demo-tested,desktop,object.spec.js:241:1,FR-01 P068 opens a versioned request and returns keyboard focus from line files,2.0s,pass
+demo-tested,desktop,pages.spec.js:18:1,"every registered page is a page of the tracker, and no page is registered twice",3ms,pass
+demo-tested,desktop,pages.spec.js:24:1,FR-01 FR-02 FR-03 BR-02 every page passes the checks of the Page Completion Checklist that a machine can make,7.2s,pass
+demo-tested,tablet,object.spec.js:42:1,"T-01 Object Page: the header and the buttons follow the viewer; checklist, discussion, approval, timeline and print work end to end",237ms,fail
+demo-tested,tablet,object.spec.js:118:1,"FR-10 Object Page: return with a reason code, amend and send again; the comparison marks what changed; the owner sees why it came back",227ms,fail
+demo-tested,tablet,object.spec.js:169:1,T-02 a missing record shows the error state with the correlation ID the page sent; a person without the right sees what is missing,918ms,pass
+demo-tested,tablet,object.spec.js:187:1,"T-04 the Object Page at phone width: no horizontal page scroll, tabs scroll inside their bar, the buttons are reachable",1.2s,pass
+demo-tested,tablet,object.spec.js:204:1,"FR-08 Feedback components: toasts, banners, confirmation with a reason code, the progress dialog, the offline banner and the standard states",4.5s,pass
+demo-tested,tablet,object.spec.js:241:1,FR-01 P068 opens a versioned request and returns keyboard focus from line files,1.9s,pass
+demo-tested,tablet,pages.spec.js:18:1,"every registered page is a page of the tracker, and no page is registered twice",3ms,pass
+demo-tested,tablet,pages.spec.js:24:1,FR-01 FR-02 FR-03 BR-02 every page passes the checks of the Page Completion Checklist that a machine can make,7.1s,pass
+demo-tested,mobile,object.spec.js:169:1,T-02 a missing record shows the error state with the correlation ID the page sent; a person without the right sees what is missing,193ms,fail
+demo-tested,mobile,object.spec.js:187:1,"T-04 the Object Page at phone width: no horizontal page scroll, tabs scroll inside their bar, the buttons are reachable",210ms,fail
+demo-tested,mobile,object.spec.js:204:1,"FR-08 Feedback components: toasts, banners, confirmation with a reason code, the progress dialog, the offline banner and the standard states",4.4s,pass
+demo-tested,mobile,object.spec.js:241:1,FR-01 P068 opens a versioned request and returns keyboard focus from line files,1.7s,pass
+demo-tested,mobile,pages.spec.js:18:1,"every registered page is a page of the tracker, and no page is registered twice",4ms,pass
+demo-fixed,desktop,object.spec.js:43:1,"T-01 Object Page: the header and the buttons follow the viewer; checklist, discussion, approval, timeline and print work end to end",6.0s,pass
+demo-fixed,desktop,object.spec.js:119:1,"FR-10 Object Page: return with a reason code, amend and send again; the comparison marks what changed; the owner sees why it came back",11.7s,pass
+demo-fixed,desktop,object.spec.js:170:1,T-02 a missing record shows the error state with the correlation ID the page sent; a person without the right sees what is missing,1.3s,pass
+demo-fixed,desktop,object.spec.js:188:1,"T-04 the Object Page at phone width: no horizontal page scroll, tabs scroll inside their bar, the buttons are reachable",1.4s,pass
+demo-fixed,desktop,object.spec.js:205:1,"FR-08 Feedback components: toasts, banners, confirmation with a reason code, the progress dialog, the offline banner and the standard states",4.7s,pass
+demo-fixed,desktop,object.spec.js:242:1,FR-01 P068 opens a versioned request and returns keyboard focus from line files,2.1s,pass
+demo-fixed,desktop,pages.spec.js:18:1,"every registered page is a page of the tracker, and no page is registered twice",4ms,pass
+demo-fixed,desktop,pages.spec.js:24:1,FR-01 FR-02 FR-03 BR-02 every page passes the checks of the Page Completion Checklist that a machine can make,6.5s,pass
+demo-fixed,tablet,object.spec.js:43:1,"T-01 Object Page: the header and the buttons follow the viewer; checklist, discussion, approval, timeline and print work end to end",5.2s,pass
+demo-fixed,tablet,object.spec.js:119:1,"FR-10 Object Page: return with a reason code, amend and send again; the comparison marks what changed; the owner sees why it came back",11.9s,pass
+demo-fixed,tablet,object.spec.js:170:1,T-02 a missing record shows the error state with the correlation ID the page sent; a person without the right sees what is missing,904ms,pass
+demo-fixed,tablet,object.spec.js:188:1,"T-04 the Object Page at phone width: no horizontal page scroll, tabs scroll inside their bar, the buttons are reachable",1.4s,pass
+demo-fixed,tablet,object.spec.js:205:1,"FR-08 Feedback components: toasts, banners, confirmation with a reason code, the progress dialog, the offline banner and the standard states",4.6s,pass
+demo-fixed,tablet,object.spec.js:242:1,FR-01 P068 opens a versioned request and returns keyboard focus from line files,1.8s,pass
+demo-fixed,tablet,pages.spec.js:18:1,"every registered page is a page of the tracker, and no page is registered twice",3ms,pass
+demo-fixed,tablet,pages.spec.js:24:1,FR-01 FR-02 FR-03 BR-02 every page passes the checks of the Page Completion Checklist that a machine can make,7.2s,pass
+demo-fixed,mobile,object.spec.js:170:1,T-02 a missing record shows the error state with the correlation ID the page sent; a person without the right sees what is missing,1.0s,pass
+demo-fixed,mobile,object.spec.js:188:1,"T-04 the Object Page at phone width: no horizontal page scroll, tabs scroll inside their bar, the buttons are reachable",1.2s,pass
+demo-fixed,mobile,object.spec.js:205:1,"FR-08 Feedback components: toasts, banners, confirmation with a reason code, the progress dialog, the offline banner and the standard states",4.6s,pass
+demo-fixed,mobile,object.spec.js:242:1,FR-01 P068 opens a versioned request and returns keyboard focus from line files,1.7s,pass
+demo-fixed,mobile,pages.spec.js:18:1,"every registered page is a page of the tracker, and no page is registered twice",3ms,pass
+repairs.log,desktop,ctr-route-access.spec.js:63:3,"P618 /bill/deviations respects menu access, recovers after a failed read and follows its flag",7.9s,pass
+repairs.log,desktop,excel.spec.js:333:1,"FR-01 BR-01 P115 Import Template Designer draft, validation, retry and maker-checker",16.4s,pass
+repairs.log,tablet,ctr-route-access.spec.js:63:3,"P618 /bill/deviations respects menu access, recovers after a failed read and follows its flag",8.7s,pass
+repairs.log,tablet,excel.spec.js:333:1,"FR-01 BR-01 P115 Import Template Designer draft, validation, retry and maker-checker",253ms,fail
+repairs.log,mobile,ctr-route-access.spec.js:63:3,"P618 /bill/deviations respects menu access, recovers after a failed read and follows its flag",6.6s,pass
+repaired.log,desktop,ctr-route-access.spec.js:63:3,"P618 /bill/deviations respects menu access, recovers after a failed read and follows its flag",8.5s,pass
+repaired.log,desktop,excel.spec.js:333:1,"FR-01 BR-01 P115 Import Template Designer draft, validation, retry and maker-checker",11.3s,pass
+repaired.log,tablet,ctr-route-access.spec.js:63:3,"P618 /bill/deviations respects menu access, recovers after a failed read and follows its flag",7.3s,pass
+repaired.log,tablet,excel.spec.js:333:1,"FR-01 BR-01 P115 Import Template Designer draft, validation, retry and maker-checker",11.1s,pass
+repaired.log,mobile,ctr-route-access.spec.js:63:3,"P618 /bill/deviations respects menu access, recovers after a failed read and follows its flag",6.2s,pass
+templates-p111.log,desktop,templates.spec.js:227:1,P111 generated documents at three viewport sizes,7.2s,pass
+lt2.log,tablet,proj-risk-pages.spec.js:258:1,"FR-166 P326 Risk: reached from the register and not the menu, the assessment said first, a change by another person refused, a reading checked, the closure justified, contingency said first and asked, read-only for DIR, denied to BD",6.5s,fail
+lt2.log,tablet,qa-pour.spec.js:49:1,"Quality: pour card with approved inspections, pour and cubes, a failing result raised as an NCR, acceptance and traceability",23.2s,pass
+lt2.log,tablet,qa-tests.spec.js:57:1,"Quality: receiving inspection, a failed and a passed test, calibration, compliance and the catalogue",28.6s,pass
+lt2.log,tablet,rmc-delivery-tickets.spec.js:7:1,P588 delivery ticket register,3.6s,pass
+lt2.log,tablet,rmc-registers-board.spec.js:8:3,P584–P586 scoped RMC routes,6.6s,pass
+lt2.log,tablet,rmc-registers-board.spec.js:8:3,P584–P586 scoped RMC routes on tablet,7.3s,pass
+risk-retest-tablet.log,tablet,proj-risk-pages.spec.js:258:1,"FR-166 P326 Risk: reached from the register and not the menu, the assessment said first, a change by another person refused, a reading checked, the closure justified, contingency said first and asked, read-only for DIR, denied to BD",12.3s,pass
+ld2.log,desktop,hse-security-register-camp-report.spec.js:7:1,Security register and live camp occupancy in the HSE engineer shell,17.8s,pass
+ld2.log,desktop,matrix.spec.js:217:1,P073 filters and reads a matrix version at three viewport sizes,9.3s,pass
+ld2.log,desktop,notifications.spec.js:152:1,P089 and P090 report and notification views,18.5s,pass
+ld2.log,desktop,pay-p2403.spec.js:60:1,"AC-01 labour wages from the punches approved SACC → PM → HRMGR, paid and acknowledged on the phone; the register; a contractor's wage sheet held for variances, on desktop and phone",20.3s,pass
+ld2.log,desktop,templates.spec.js:148:1,P108–P110 administrative forms at three sizes,21.8s,pass
+recent-tablet.log,tablet,hse-toolbox-library.spec.js:114:1,Toolbox page bounds and independent library lists recover in the current role,3.0s,pass
+recent-mobile.log,mobile,p106-document.spec.js:65:1,"P106 document menu, empty route, restricted user and company flag",2.5s,pass
+recent-mobile.log,mobile,tst-golive.spec.js:28:1,"Go-live consoles: integration matrix green with a latency probe, reconciliation health, page completion audit",3.0m,fail
+golive-mobile.log,mobile,tst-golive.spec.js:29:1,"Go-live consoles: integration matrix green with a latency probe, reconciliation health, page completion audit",13.5s,pass
+roles-mobile.log,mobile,p106-document.spec.js:65:1,"P106 document menu, empty route, restricted user and company flag",6.3s,pass
+roles-mobile.log,mobile,p107-new-document.spec.js:67:1,"P107 respects menu, flag and revision checkout",5.1s,pass
+roles-desktop.log,desktop,p106-document.spec.js:65:1,"P106 document menu, empty route, restricted user and company flag",6.2s,pass
+roles-desktop.log,desktop,p107-new-document.spec.js:67:1,"P107 respects menu, flag and revision checkout",7.3s,pass
+last2-tablet.log,tablet,p016-connectors.spec.js:71:1,"P016 SYSADM menu opens the list, failed reads recover, and disabling the flag guards the route",5.3s,pass
+last2-tablet.log,tablet,proc-rc.spec.js:43:1,"Rate contract: made and approved, call-off at the contract rate, the ceiling, price variation; service order and service entry sheet",52.0s,pass
+registry-desktop.log,desktop,pages.spec.js:18:1,"every registered page is a page of the tracker, and no page is registered twice",7ms,pass
+registry-desktop.log,desktop,pages.spec.js:24:1,FR-01 FR-02 FR-03 BR-02 every page passes the checks of the Page Completion Checklist that a machine can make,52.4m,fail
+registry-stable.log,desktop,pages.spec.js:18:1,"every registered page is a page of the tracker, and no page is registered twice",5ms,pass
+registry-stable.log,desktop,pages.spec.js:24:1,FR-01 FR-02 FR-03 BR-02 every page passes the checks of the Page Completion Checklist that a machine can make,1.2h,pass
+speed-check.log,desktop,ui-speed.spec.js:75:3,"FR-01 first usable control, stable layout and page width on /home",8.2s,pass
+speed-check.log,desktop,ui-speed.spec.js:75:3,"FR-01 first usable control, stable layout and page width on /hr/employees",7.6s,pass
+speed-check.log,desktop,ui-speed.spec.js:75:3,"FR-01 first usable control, stable layout and page width on /tasks",7.7s,pass
+speed-check.log,desktop,ui-speed.spec.js:75:3,"FR-01 first usable control, stable layout and page width on /finance/dashboard",6.2s,pass
+speed-check.log,desktop,ui-speed.spec.js:75:3,"FR-01 first usable control, stable layout and page width on /proc/dashboard",8.1s,pass
+speed-check.log,mobile,ui-speed.spec.js:75:3,"FR-01 first usable control, stable layout and page width on /home",7.7s,pass
+speed-check.log,mobile,ui-speed.spec.js:75:3,"FR-01 first usable control, stable layout and page width on /hr/employees",7.2s,pass
+speed-check.log,mobile,ui-speed.spec.js:75:3,"FR-01 first usable control, stable layout and page width on /tasks",7.3s,pass
+speed-check.log,mobile,ui-speed.spec.js:75:3,"FR-01 first usable control, stable layout and page width on /finance/dashboard",7.3s,pass
+speed-check.log,mobile,ui-speed.spec.js:75:3,"FR-01 first usable control, stable layout and page width on /proc/dashboard",7.5s,pass
+speed-check.log,mobile,ui-speed.spec.js:100:1,U-06 phone table cards switch back to a table at 600 px,1.1s,pass
