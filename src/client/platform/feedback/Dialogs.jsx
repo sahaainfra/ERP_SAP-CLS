@@ -114,7 +114,7 @@ export function ProgressDialog({ open, title, message, value = null, onCancel = 
     <dialog ref={ref} className="dialog" aria-labelledby={titleId} onCancel={(e) => { e.preventDefault(); onCancel?.(); }} data-testid="progress-dialog">
       <h2 id={titleId}>{title}</h2>
       <p aria-live="polite">{message}</p>
-      <div className="fb-progress" role="progressbar" aria-label={title} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct ?? undefined} aria-busy={pct === null}>
+      <div className="fb-progress" role="progressbar" aria-label={title} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct ?? undefined} aria-busy={open && pct === null}>
         <div className={`fb-progress-bar${pct === null ? ' is-indeterminate' : ''}`} style={pct === null ? undefined : { width: `${pct}%` }} />
       </div>
       {pct !== null && <p className="muted small">{pct}%</p>}

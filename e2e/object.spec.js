@@ -17,7 +17,8 @@ const open = async (page, company, roles, path, user) => {
   await page.goto(path);
 };
 
-async function world(request, code) {
+async function world(request, info, prefix) {
+  const code = prefix + info.project.name[0].toUpperCase();
   const post = async (path, roles, company, data, user = 'e2e-setup') => {
     const res = await request.post(`/api/v1${path}`, { headers: H(roles, company, user), data });
     expect(res.status(), `${path}: ${await res.text()}`).toBeLessThan(300);
@@ -42,7 +43,7 @@ async function world(request, code) {
 test('T-01 Object Page: the header and the buttons follow the viewer; checklist, discussion, approval, timeline and print work end to end', async ({ page, context, request }, info) => {
   test.setTimeout(150_000);
   test.skip(info.project.name === 'mobile', 'the phone layout has its own test');
-  const w = await world(request, 'OBJD');
+  const w = await world(request, info, 'OBJFLOW');
   const errors = watch(page);
   const r = await w.make('Footing F3 reinforcement', 'e2e-pm');
   await open(page, w.company, 'PM', `/admin/sample-requests?open=${r.id}`, 'e2e-pm');
@@ -118,7 +119,7 @@ test('T-01 Object Page: the header and the buttons follow the viewer; checklist,
 test('FR-10 Object Page: return with a reason code, amend and send again; the comparison marks what changed; the owner sees why it came back', async ({ page, context, request }, info) => {
   test.setTimeout(150_000);
   test.skip(info.project.name === 'mobile', 'the desktop run covers the flow; the phone layout has its own test');
-  const w = await world(request, 'OBJR');
+  const w = await world(request, info, 'OBJRETURN');
   const errors = watch(page);
   const r = await w.make('Pier P4 shuttering', 'e2e-pm');
   const acc = await context.newPage();
@@ -167,7 +168,7 @@ test('FR-10 Object Page: return with a reason code, amend and send again; the co
 });
 
 test('T-02 a missing record shows the error state with the correlation ID the page sent; a person without the right sees what is missing', async ({ page, request }, info) => {
-  const w = await world(request, pick(info, 'OBJED', 'OBJEM'));
+  const w = await world(request, info, 'OBJE');
   const sent = [];
   page.on('request', (rq) => { if (/\/api\/v1\/ui\/sample-requests\/987654/.test(rq.url())) sent.push(rq.headers()['x-correlation-id']); });
   await open(page, w.company, 'PM', '/admin/sample-requests?open=987654', pick(info, 'e2e-err-d', 'e2e-err-m'));
@@ -185,7 +186,7 @@ test('T-02 a missing record shows the error state with the correlation ID the pa
 });
 
 test('T-04 the Object Page at phone width: no horizontal page scroll, tabs scroll inside their bar, the buttons are reachable', async ({ page, request }, info) => {
-  const w = await world(request, pick(info, 'OBJMD', 'OBJMM'));
+  const w = await world(request, info, 'OBJM');
   const errors = watch(page);
   const r = await w.make('Retaining wall R2', 'e2e-pm');
   await open(page, w.company, 'PM', `/admin/sample-requests?open=${r.id}`, 'e2e-pm');
@@ -231,13 +232,15 @@ test('FR-08 Feedback components: toasts, banners, confirmation with a reason cod
   await page.getByRole('button', { name: 'Back online' }).click();
   await expect(page.getByTestId('demo-offline-banner')).toHaveCount(0);
   for (const id of ['skeleton', 'empty-state', 'error-state', 'no-permission']) await expect(page.getByTestId(id).first()).toBeVisible();
+  await expect(page.locator('main [aria-busy=true]')).toHaveCount(0);
+  await expect(page.getByTestId('skeleton').first()).toHaveRole('img');
   await expect(page.getByTestId('correlation-id')).toHaveText('3f2c1a9e-7b44-4d51-9b58-0c2a6f1d9e10');
   await noOverflow(page);
   expect(errors).toEqual([]);
 });
 
 test('FR-01 P068 opens a versioned request and returns keyboard focus from line files', async ({ page, request }, info) => {
-  const w = await world(request, 'SR' + info.project.name.slice(0, 3).toUpperCase());
+  const w = await world(request, info, 'OBJSR');
   const record = await w.make('Bridge reinforcement', 'field-maker');
   await open(page, w.company, 'PM', '/admin/sample-requests?open=' + record.id, 'field-maker');
   const header = page.getByTestId('op-header');

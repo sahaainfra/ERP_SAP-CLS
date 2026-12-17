@@ -97,7 +97,7 @@ export default function ObjectPageDocsPage({ session }) {
 
       <h3>{t('objectPageDocs.standardStates')}</h3>
       <div className="gallery-states">
-        <figure><figcaption>{t('objectPageDocs.loading')}</figcaption><Skeleton label={t('objectPageDocs.loadingTheSample')} rows={2} /></figure>
+        <figure><figcaption>{t('objectPageDocs.loading')}</figcaption><Skeleton illustration label={t('objectPageDocs.loadingTheSample')} rows={2} /></figure>
         <figure><figcaption>{t('objectPageDocs.empty')}</figcaption><EmptyState title={t('objectPageDocs.noRequestsYet')} message="Start one to see the whole flow." action={canOpen && { label: 'New request', onClick: () => navigateTo('/admin/sample-requests?new=1') }} /></figure>
         <figure><figcaption>{t('objectPageDocs.errorWithItsCorrelation')}</figcaption><ErrorState title={t('objectPageDocs.couldNotLoadThe')} error={fakeError} onRetry={() => toast.info('Trying again...')} /></figure>
         <figure><figcaption>{t('objectPageDocs.noPermission')}</figcaption><NoPermission what="the audit trail" permission="core.audit.view" /></figure>

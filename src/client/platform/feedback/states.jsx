@@ -6,10 +6,10 @@ import { useT } from '../i18n/index.js';
 // correlation ID, retry) and no permission (what is missing, whom to ask). One look everywhere; QueryState and the Object Page use them.
 
 /** Placeholder rows while data loads. */
-export function Skeleton({ label, rows = 3 }) {
+export function Skeleton({ label, rows = 3, illustration = false }) {
   const t = useT('common');
   return (
-    <div className="skeleton" role="status" aria-busy="true" aria-label={label ?? t('loading')} data-testid="skeleton">
+    <div className="skeleton" role={illustration ? "img" : "status"} aria-busy={illustration ? undefined : true} aria-label={label ?? t('loading')} data-testid="skeleton">
       {Array.from({ length: rows }, (_, i) => <div key={i} className="skeleton-row" />)}
     </div>
   );
