@@ -21,8 +21,11 @@ export function levelOf(row) {
  * Resolve a flag for a context. Evaluation order (BR-01 of part 00.02):
  * project override -> company override -> environment default -> flag default. An undefined flag is OFF.
  */
-export function resolveWith(repo, key, { environment, companyId = null, projectId = null }) {
-  const rows = repo.activeRows(key);
+export function resolveWith(repo, key, context) {
+  return resolveRows(repo.activeRows(key), context);
+}
+
+function resolveRows(rows, { environment, companyId = null, projectId = null }) {
   if (rows.length === 0) return { enabled: false, source: 'undefined' };
   const find = (pred) => rows.find(pred);
   if (companyId != null && projectId != null) {
@@ -79,7 +82,10 @@ export function createFlagService({ db, environment }) {
     evaluate(actor, { keys, companyId, projectId }) {
       const company = companyId ?? actor.companyId;
       if (company != null && company !== actor.companyId) throw forbidden('You can only evaluate flags for your own company.');
-      return Object.fromEntries(keys.map((k) => [k, resolveWith(repo, k, { environment, companyId: company, projectId: projectId ?? null }).enabled]));
+      if (!keys.length) return {};
+      const context = { environment, companyId: company ?? null, projectId: projectId ?? null };
+      const rows = repo.activeRowsByKey(keys, context);
+      return Object.fromEntries(keys.map((k) => [k, resolveRows(rows.get(k) ?? [], context).enabled]));
     },
 
     /** Set a flag at a scope. Audit entry and outbox event are written in the same transaction. */

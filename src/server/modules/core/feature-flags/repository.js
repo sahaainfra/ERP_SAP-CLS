@@ -14,6 +14,23 @@ export function createFlagRepository(db) {
       return db.prepare('SELECT * FROM core_feature_flags WHERE key = ? AND is_active = 1 AND deleted_at IS NULL').all(key);
     },
 
+    // One read for a whole menu. Restrict overrides to this company and
+    // project, including global defaults and applicable environment rows.
+    activeRowsByKey(keys, { companyId, projectId, environment }) {
+      const rows = db.prepare(`SELECT key, default_enabled, environment, company_id, project_id, enabled
+        FROM core_feature_flags
+        WHERE key IN (SELECT value FROM json_each(?)) AND is_active = 1 AND deleted_at IS NULL
+          AND (company_id IS NULL OR company_id = ?)
+          AND (project_id IS NULL OR project_id = ?)
+          AND (environment IS NULL OR environment = ?)`).all(JSON.stringify(keys), companyId, projectId, environment ?? null);
+      const grouped = new Map();
+      for (const row of rows) {
+        if (!grouped.has(row.key)) grouped.set(row.key, []);
+        grouped.get(row.key).push(row);
+      }
+      return grouped;
+    },
+
     findScopeRow(key, scope) {
       return db
         .prepare(

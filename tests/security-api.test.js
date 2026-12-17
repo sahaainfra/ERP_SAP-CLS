@@ -457,3 +457,21 @@ test('section 6 the pipeline stages are middleware a route can name: Authorise (
   await new Promise((resolve) => server.close(resolve));
   await api.close();
 });
+
+test('route lookup preserves method and specificity across literal and parameterized modules', () => {
+  const policy = createPolicy([
+    { m: 'GET', p: '/api/v1/:module/:id' },
+    { m: 'GET', p: '/api/v1/pay/:id' },
+    { m: 'GET', p: '/api/v1/pay/settings' },
+    { m: 'POST', p: '/api/v1/pay/:id' },
+    { m: 'GET', p: '/api/v1/pay-extra/:id' },
+    { m: 'GET', p: '/health/live' },
+  ]);
+  assert.equal(policy.find('GET', '/api/v1/pay/settings/').p, '/api/v1/pay/settings');
+  assert.equal(policy.find('POST', '/api/v1/pay/settings').p, '/api/v1/pay/:id');
+  assert.equal(policy.find('GET', '/api/v1/pay/1').p, '/api/v1/pay/:id');
+  assert.equal(policy.find('GET', '/api/v1/pay-extra/1').p, '/api/v1/pay-extra/:id');
+  assert.equal(policy.find('GET', '/api/v1/other/1').p, '/api/v1/:module/:id');
+  assert.equal(policy.find('DELETE', '/api/v1/pay/settings'), null);
+  assert.equal(policy.find('GET', '/health/live').p, '/health/live');
+});

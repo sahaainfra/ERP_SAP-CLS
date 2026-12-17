@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { appliedMigrations, listMigrations, migrateDown, migrateUp } from '../src/server/platform/db/index.js';
-import { isEnabled, resolveFlag, setFlag } from '../src/server/modules/core/feature-flags/service.js';
+import { createFlagService, isEnabled, resolveFlag, setFlag } from '../src/server/modules/core/feature-flags/service.js';
 import { memoryDb } from './helpers.js';
 
 function seededDb() {
@@ -99,4 +99,34 @@ test('the reference seed defines the baseline flags OFF by default', () => {
   const db = memoryDb();
   assert.equal(isEnabled(db, 'ff.prog.p0002', { environment: 'production' }), false);
   assert.equal(isEnabled(db, 'ff.prog.p0002', { environment: 'development' }), true);
+});
+
+test('bulk flag evaluation reads once and preserves per-key precedence, isolation and live changes', () => {
+  const db = seededDb();
+  const queries = [];
+  const flags = createFlagService({
+    db: { prepare(sql) { queries.push(sql); return db.prepare(sql); } },
+    environment: 'production',
+  });
+  const keys = ['ff.t.x', 'ff.t.absent', 'ff.t.x', 'ff.t.base'];
+  db.prepare("INSERT INTO core_feature_flags (key, description, enabled, default_enabled) VALUES ('ff.t.base', 'base', 0, 1)").run();
+  assert.deepEqual(flags.evaluate({ companyId: 1 }, { keys: [] }), {});
+  assert.throws(() => flags.evaluate({ companyId: 1 }, { keys, companyId: 2 }), /own company/);
+  assert.equal(queries.length, 0);
+  const check = (companyId, projectId) => {
+    const before = queries.length;
+    const actual = flags.evaluate({ companyId }, { keys, projectId });
+    assert.equal(queries.length, before + 1);
+    for (const key of keys) {
+      assert.equal(actual[key], resolveFlag(db, key, { environment: 'production', companyId, projectId }).enabled, key);
+    }
+  };
+  check(1, 11);
+  check(1, 12);
+  check(2, 11);
+  check(null, null);
+  db.prepare("UPDATE core_feature_flags SET is_active = 0 WHERE key = 'ff.t.x' AND project_id = 11").run();
+  db.prepare("UPDATE core_feature_flags SET deleted_at = CURRENT_TIMESTAMP WHERE key = 'ff.t.base'").run();
+  check(1, 11);
+  db.close();
 });

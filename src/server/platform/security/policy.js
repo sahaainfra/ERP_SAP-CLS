@@ -15,6 +15,15 @@ import { patternRegex } from './routes.js';
 export function createPolicy(rules = ROUTE_POLICY) {
   const compiled = rules.map((r) => ({ ...r, re: patternRegex(r.p), params: (r.p.match(/:/g) ?? []).length, len: r.p.length }));
   compiled.sort((a, b) => a.params - b.params || b.len - a.len);
+  // Only literal module prefixes can exclude a rule. Keep generic patterns
+  // in every applicable list, in the same specificity order as the full scan.
+  const moduleOf = (path) => /^\/api\/v1\/[A-Za-z0-9_-]+(?=\/|$)/.exec(path)?.[0];
+  const prefixes = new Map(compiled.map((rule) => [rule, moduleOf(rule.p)]));
+  const byModule = new Map();
+  for (const prefix of new Set(prefixes.values())) {
+    if (prefix) byModule.set(prefix, compiled.filter((r) => !prefixes.get(r) || prefixes.get(r) === prefix));
+  }
+  const other = compiled.filter((r) => !prefixes.get(r));
   const keyOf = (m, p) => `${m} ${p}`;
   const exact = new Map(rules.map((r) => [keyOf(r.m, r.p), r]));
   return {
@@ -22,7 +31,8 @@ export function createPolicy(rules = ROUTE_POLICY) {
     exact: (method, pattern) => exact.get(keyOf(method, pattern)) ?? null,
     /** The rule for a real request path (parameters filled in), most specific first. */
     find(method, path) {
-      for (const r of compiled) if (r.m === method && r.re.test(path)) return r;
+      const candidates = byModule.get(moduleOf(path)) ?? other;
+      for (const r of candidates) if (r.m === method && r.re.test(path)) return r;
       return null;
     },
   };
