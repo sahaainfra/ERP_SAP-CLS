@@ -1,0 +1,9 @@
+shard,passed,failed,skipped,failures,job
+1,563,3,9,AI Features reference mismatches in all themes,https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50022394959/job/154199166382
+2,551,2,22,P559 CSV timeout and supplier portal screenshot,https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50022394959/job/154199166190
+3,563,4,9,Tablet registry references and high-contrast desktop header,https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50022394959/job/154199166152
+4,557,1,16,Read-only induction topics,https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50022394959/job/154199166024
+5,521,4,50,"Legacy comparison retry, supervisor list, high-contrast tablet header, missing supplier images",https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50022394959/job/154199165844
+6,503,1,69,P739 provider message,https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50022394959/job/154199166055
+7,415,1,155,Schedule approval,https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50022394959/job/154199165941
+8,319,1,254,Supplier portal screenshot,https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50022394959/job/154199166199

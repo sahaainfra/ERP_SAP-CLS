@@ -1,0 +1,74 @@
+source,case,result,ms,skipped in default run
+database,sqlite: the holiday story,pass,282.256033,no
+database,sqlite: a failed transaction leaves nothing; a failed savepoint only its own part,pass,1.337377,no
+database,sqlite: forty changes at once keep the audit chain whole and each transaction separate,pass,34.760289,no
+database,postgres: the holiday story,pass,101.177591,yes
+database,postgres: a failed transaction leaves nothing; a failed savepoint only its own part,pass,25.734319,yes
+database,postgres: forty changes at once keep the audit chain whole and each transaction separate,pass,346.78887,yes
+database,both engines answer the story the same way,pass,0.829929,yes
+database,"placeholders are numbered for PostgreSQL, but not inside quoted text",pass,0.32143,no
+database,DB_ENGINE: sqlite by default; postgres is refused with the reason until the application is on the layer,pass,81.392807,no
+database,"a migrated database with awkward values copies to PostgreSQL with every table matching, and behaves the same there",pass,26387.394232,yes
+database,"columns: types, identity keys, timestamp defaults, NOCASE as citext, reserved names quoted inside CHECKs too",pass,15.621297,no
+database,"expressions: null-safe IS, a comparison used as a number, json_extract, SQLite-only functions refused",pass,0.366427,no
+database,triggers: RAISE becomes RAISE EXCEPTION; a WHEN with a subquery moves into the function; other statements are kept,pass,1.290667,no
+database,FTS5: a table with a tsvector and trigram indexes; an external-content one is kept in step by a trigger,pass,0.733015,no
+database,"a schema: foreign keys in dependency order, the FTS sync triggers replaced, nothing skipped",pass,6.159278,no
+storage,"object storage + ClamAV: a file is scanned by ClamAV, kept encrypted in the bucket (not on disk) and served through the signed link",pass,6372.711013,yes
+storage,"object storage + ClamAV: a compressed EICAR inside a Word file, invisible to the built-in scanner, is found by ClamAV and quarantined in the bucket",pass,4492.504607,yes
+storage,object storage: readiness reports the bucket and ClamAV; FILE_DELIVERY=redirect sends the download to a short-lived presigned link,pass,4989.630661,yes
+storage,"[local] contract: put moves a file in, it reads back whole and by range, size is exact, missing is null and ENOENT",pass,51.920285,no
+storage,"[local] contract: putBuffer, move (quarantine) and remove; bad keys are refused",pass,5.777917,no
+storage,"[s3] contract: put moves a file in, it reads back whole and by range, size is exact, missing is null and ENOENT",pass,215.493795,yes
+storage,"[s3] contract: putBuffer, move (quarantine) and remove; bad keys are refused",pass,84.428136,yes
+storage,"[s3] every write is encrypted at rest (single put, buffer, multipart and the quarantine copy)",pass,734.403688,yes
+storage,"[s3] a large drawing goes up as a multipart upload in parts and comes back byte for byte, with its sha256 recorded",pass,1519.032614,yes
+storage,[s3] a multipart upload that fails part-way is aborted: no object and no parts are left behind,pass,294.803571,yes
+storage,"[s3] presigned links serve the object with the given type and disposition, expire, and cannot be altered",pass,41.491418,yes
+storage,[s3] readiness: the bucket answers; wrong credentials or a missing bucket fail,pass,6956.600792,yes
+storage,"SigV4 matches the published AWS examples (GET object with a range, and a presigned GET)",pass,1.226131,no
+storage,"the S3 adapter retries a transient 503 and a dropped connection, and gives up on a refusal",pass,602.757308,no
+storage,the S3 adapter sends server-side encryption headers and the sha256 metadata on writes (SSE-S3 and SSE-KMS),pass,1.256124,no
+storage,configuration: ClamAV is required in staging and production; S3 settings are checked,pass,9.259661,no
+storage,readiness: staging and production fail without an answering ClamAV; development only reports it,pass,3299.012322,no
+storage,[clamav] the real ClamAV answers readiness and finds EICAR in a stream; a clean file passes,pass,124.792089,yes
+storage,migration: every object is copied with its checksum and read back; a second run copies nothing; temporary uploads stay local,pass,16.708658,no
+storage,"[s3] migration into a real bucket: copied, verified by read-back, encrypted, repeatable",pass,1118.754319,yes
+connectors,T-01 FR-01 the bank statement sync reaches 23.06 and matches the payment; a second sync takes nothing twice; penny-drop compares the name,pass,5649.441364,no
+connectors,FR-07 a later configuration check preserves a failed sync diagnostic until the next run,pass,4816.337477,no
+connectors,"T-01 FR-03 BR-01 biometric punches go through attendance: mapped device users, a punch pulled twice stored once",pass,4170.033935,no
+connectors,"FR-02 FR-05 FR-07 Tally export with approved mappings and reconciliation; telematics; health, runs and roles",pass,6890.167957,no
+connectors,PACK-38 ADMS push: the device is known by its serial and address; its ATTLOG becomes device punches through the mapping; a resend is a replay; flag off 404,pass,4191.072805,no
+connectors,PACK-38 Tally: our export reads back balanced; a Tally masters file goes through the mapping report; a day book is reconciled against the chart,pass,4741.911824,no
+connectors,"PACK-38 the Tally reader is linear: a file of unclosed tags is refused or read at once, never slow",pass,13.530418,no
+connectors,"AC-05 who may see and change connectors: ITADM configures, SYSADM views, everyone else and anonymous nothing",pass,5609.722646,no
+connectors,FR-01 / BR-02 a connector is created by request: unusable until the System Administrator approves; the requester cannot approve,pass,7753.677331,no
+connectors,"input rules: unknown provider, wrong settings, credentials in settings, credentials the provider does not use",pass,7059.145829,no
+connectors,"FR-02 / BR-01 / T-03 credentials are write-only: no API response, log line or audit row ever holds a value",pass,5894.625474,no
+connectors,"AC-01 / AC-02 a sample email connector is configured, tested and used through the abstraction; the log shows the redacted calls with correlation IDs",pass,5952.637093,no
+connectors,FR-04 a real HTTP provider: bearer key and idempotency key are sent; a failing provider trips the breaker which the connector list shows; disabling is immediate,pass,6233.652487,no
+connectors,BR-02 changes and credential rotation are requests: nothing changes before approval; banking connectors also need the CFO,pass,6308.710746,no
+connectors,"T-02 inbound webhooks: signature checked, replays ignored, the verified payload becomes an event; unknown or unsigned ones are 404 or 401",pass,7876.125254,no
+connectors,"the integration screens are hidden while ff.core.p0108 is OFF for the company, and the webhook receiver stops too",pass,6930.81851,no
+connectors,connectors of one company are invisible to another,pass,6076.607343,no
+connectors,"the catalogue lists the types, their providers, settings and credentials, and which types need the CFO",pass,4766.077122,no
+connectors,"PACK-38 the providers' signature checks on their recorded bodies: Razorpay, Meta (WhatsApp Cloud), Cashfree, ours; a wrong or stale one is refused",pass,4.09929,no
+connectors,"PACK-38 a Razorpay webhook to a connector: flag off checked our way; on, by Razorpay's signature and only from allowed addresses; a replay is a duplicate",pass,5605.238643,no
+connectors,"AC-03 the vault encrypts at rest, binds a value to its slot, and detects tampering",pass,3.314769,no
+connectors,"AC-03 / T-03 stored secrets are ciphertext, reading is audited, and nothing but read() returns a value",pass,4371.563084,no
+connectors,"rotation: a staged value replaces the active one only on promotion, and an expired value is refused",pass,4991.167178,no
+connectors,"T-01 the circuit breaker opens after repeated failures, probes once after the reset time, and closes on recovery",pass,0.688859,no
+connectors,the rate limiter allows N calls per sliding minute,pass,1.142166,no
+connectors,"AC-01 a call goes through the abstraction: credentials from the vault, redacted log, idempotency key and correlation ID passed on",pass,5776.393486,no
+connectors,AC-01 the sandbox provider needs no network and keeps what it was sent,pass,3868.470532,no
+connectors,FR-04 retryable failures are retried with doubling back-off and the attempts are logged once,pass,4189.014815,no
+connectors,FR-04 a 4xx answer is not retried and does not count against the provider,pass,3893.831217,no
+connectors,FR-04 a provider that does not answer in time is a timeout,pass,3614.705462,no
+connectors,"T-01 the breaker trips after repeated failures, fails fast without calling out, then recovers; the change is announced as an event",pass,5084.721276,no
+connectors,FR-04 the rate limit is per connector and refuses with a retry hint,pass,3713.843547,no
+connectors,"a call is refused, and logged, when the connector is off, unapproved, mis-set or the request is invalid",pass,4047.982597,no
+connectors,T-03 a credential that comes back in a provider response or error never reaches the log,pass,3680.81694,no
+connectors,"FR-07 test connection records health, and a change of health is announced",pass,3627.65667,no
+connectors,FR-05 the log is purged per connector retention,pass,3459.866439,no
+connectors,T-02 a webhook needs a valid signature and a fresh timestamp; delivery IDs identify a replay,pass,5.145132,no
+connectors,"endpoint rules: https only, plain http only to localhost outside production, no private addresses in production",pass,2.990515,no
