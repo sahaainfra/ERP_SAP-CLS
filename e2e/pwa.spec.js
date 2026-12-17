@@ -86,7 +86,7 @@ test('FR-03 a copy kept for offline use is never shown to another person on the 
   await context.setOffline(false);
 });
 
-test('FR-03 a newer version waits for the person, who reloads into it from the notice', async ({ page }) => {
+async function checkUpdate(page, dropMessages) {
   test.setTimeout(90_000);
   await start(page);
   await expect(page.getByRole('heading', { name: 'Home', level: 1 })).toBeVisible();
@@ -104,6 +104,27 @@ test('FR-03 a newer version waits for the person, who reloads into it from the n
     expect(await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => Boolean(r.waiting)))).toBe(true);
     const loads = [];
     page.on('load', () => loads.push(1));
+    if (dropMessages) {
+      // Lose the first two requests to activate. The page must remain usable
+      // and offer another attempt without reloading into the old worker.
+      await page.evaluate(async () => {
+        const worker = (await navigator.serviceWorker.getRegistration()).waiting;
+        const send = worker.postMessage.bind(worker);
+        let attempts = 0;
+        worker.postMessage = (message, ...args) => {
+          if (message.type === 'SKIP_WAITING') {
+            sessionStorage.setItem('update-attempts', String(++attempts));
+            if (attempts <= 2) return;
+          }
+          send(message, ...args);
+        };
+      });
+      await page.getByRole('button', { name: 'Reload now' }).click();
+      await expect(page.getByTestId('pwa-update')).toContainText('update hasn’t started', { timeout: 10_000 });
+      expect(await page.evaluate(() => sessionStorage.getItem('update-attempts'))).toBe('2');
+      expect(loads).toHaveLength(0);
+      await expect(page.getByRole('heading', { name: 'Home', level: 1 })).toBeVisible();
+    }
     await page.getByRole('button', { name: 'Reload now' }).click();
     await expect.poll(() => loads.length, { timeout: 15_000 }).toBeGreaterThan(0);
     await expect(page.getByRole('heading', { name: 'Home', level: 1 })).toBeVisible();
@@ -112,6 +133,14 @@ test('FR-03 a newer version waits for the person, who reloads into it from the n
   } finally {
     writeFileSync(file, real);
   }
+}
+
+test('FR-03 a newer version waits for the person, who reloads into it from the notice', async ({ page }) => {
+  await checkUpdate(page, false);
+});
+
+test('FR-03 a worker that stays installed after two activation requests permits a manual retry', async ({ page }) => {
+  await checkUpdate(page, true);
 });
 
 test('FR-03 the install notice appears when the browser offers installation, installs on a click, and stays away for a while when dismissed', async ({ page }) => {

@@ -1,6 +1,7 @@
 // English text of the area `field` (part 03.09; one file per area since part 166.4, D-682).
 export default {
   "pwa.saveUnconfirmed": "We couldn’t confirm that your draft was saved. Your changes are still here. Check the form and try again.",
+  "pwa.activationFailed": "The update hasn’t started. You can keep working or try reloading again.",
   "board.daily": "Daily report",
   "board.punch": "Attendance",
   "board.material": "Material request",
