@@ -22,10 +22,7 @@ function ResolveDialog({ id, session, onClose, onDone }) {
     const dialog = dialogRef.current;
     dialog.showModal();
     dialog.addEventListener('close', onClose);
-    return () => {
-      dialog.removeEventListener('close', onClose);
-      document.getElementById(`open-violation-${id}`)?.focus();
-    };
+    return () => dialog.removeEventListener('close', onClose);
   }, [id, onClose]);
   const resolve = useResolveViolation();
   const [error, setError] = useState(null);
@@ -92,6 +89,18 @@ function ViolationsTab({ session, location }) {
   const [notice, setNotice] = useState('');
   const [scanError, setScanError] = useState('');
   const list = useSodViolations({ page, pageSize: 25, q, sort, filters });
+  // After a reload the dialog can finish loading before the row that opened it.
+  const returnTo = useRef(null);
+  useEffect(() => {
+    if (target) {
+      returnTo.current = target;
+      return;
+    }
+    if (!returnTo.current || list.isPending || list.isPlaceholderData) return;
+    const opener = document.getElementById(`open-violation-${returnTo.current}`);
+    returnTo.current = null;
+    if (document.activeElement === document.body || document.activeElement?.id === 'main') opener?.focus();
+  }, [target, list.isPending, list.isPlaceholderData]);
   const scan = useScanViolations();
   useAuditPageBounds(list, page, update);
   const rows = list.isPlaceholderData || list.isError ? [] : list.data?.data ?? [];

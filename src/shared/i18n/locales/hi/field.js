@@ -1,5 +1,6 @@
 // हिन्दी पाठ of the area "field" (part 03.09; one file per area since audit AUD-DEF-014, so no chunk of the Hindi text passes the bundle budget).
 export default {
+  "pwa.saveUnconfirmed": "ड्राफ़्ट सहेजे जाने की पुष्टि नहीं हुई। आपके बदलाव अभी भी यहाँ हैं। फ़ॉर्म जाँचें और फिर कोशिश करें।",
   "board.daily": "दैनिक रिपोर्ट",
   "board.punch": "उपस्थिति",
   "board.material": "सामग्री अनुरोध",

@@ -12,6 +12,7 @@ const listeners = new Set();
 const set = (patch) => { state = { ...state, ...patch }; listeners.forEach((l) => l()); };
 let registration = null;
 let reloading = false;
+let activationConfirmed = false;
 
 const isStandalone = () => Boolean(globalThis.matchMedia?.('(display-mode: standalone)')?.matches || globalThis.navigator?.standalone);
 // an iPad can present itself as a Mac, with a touch screen
@@ -45,7 +46,13 @@ export const pwa = {
         window.dispatchEvent(new PopStateEvent('popstate'));
       }
     });
-    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloading && (state.updateReady || state.applying)) { reloading = true; window.location.reload(); } });
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (reloading || !(state.updateReady || state.applying)) return;
+      // A second tab can activate the worker before this tab has saved its forms.
+      if (state.saveDraftsFirst && !activationConfirmed) return;
+      reloading = true;
+      window.location.reload();
+    });
     try {
       registration = await navigator.serviceWorker.register(url);
     } catch {
@@ -76,8 +83,13 @@ export const pwa = {
   /** Switch to the waiting version; the page reloads by itself once it has taken over. With the flag, the open drafts are saved first. */
   async applyUpdate() {
     if (state.applying) return;
-    set({ applying: true });
-    if (state.saveDraftsFirst) await flushDrafts();
+    set({ applying: true, saveUnconfirmed: false });
+    if (state.saveDraftsFirst && await flushDrafts({ requireAll: true }) === null) {
+      // Keep the current page and the waiting worker until the person can retry safely.
+      set({ applying: false, saveUnconfirmed: true });
+      return;
+    }
+    activationConfirmed = true;
     const waiting = registration?.waiting;
     if (waiting) waiting.postMessage({ type: 'SKIP_WAITING' });
     else window.location.reload();

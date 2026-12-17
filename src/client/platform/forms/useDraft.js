@@ -10,11 +10,14 @@ const BLUR_DEBOUNCE_MS = 1_500;
 // The open forms with unsaved changes (part 166.4, FR-04): reloading into a new version of the application saves each of them first.
 const openDrafts = new Set();
 
-/** Save every open draft that has changes; resolves with how many were saved, after at most `timeoutMs`. */
-export async function flushDrafts({ timeoutMs = 5000 } = {}) {
-  const saves = [...openDrafts].map((f) => f().then((r) => (r ? 1 : 0), () => 0));
-  const all = Promise.all(saves).then((n) => n.reduce((a, b) => a + b, 0));
-  return Promise.race([all, new Promise((resolve) => { setTimeout(() => resolve(0), timeoutMs); })]);
+/** Return the count saved within the time limit. A reload requires confirmation for every changed form. */
+export async function flushDrafts({ timeoutMs = 5000, requireAll = false } = {}) {
+  const saves = [...openDrafts].map(flush => flush().catch(() => null));
+  const all = Promise.all(saves).then(results =>
+    requireAll && results.includes(null) ? null : results.filter(Boolean).length);
+  let timer;
+  const limit = new Promise(resolve => { timer = setTimeout(() => resolve(requireAll ? null : 0), timeoutMs); });
+  try { return await Promise.race([all, limit]); } finally { clearTimeout(timer); }
 }
 
 const path = (formCode, entityKey) => `/ui/drafts/${formCode}${entityKey ? `/${encodeURIComponent(entityKey)}` : ''}`;
@@ -33,6 +36,7 @@ export function useDraft({ formCode, entityKey = '', values, dirty, enabled = tr
   latest.current = { values, dirty, title, projectId, siteId };
   const lastSent = useRef('');
   const blurTimer = useRef(null);
+  const saving = useRef(null);
 
   // Is there a draft from before? Asked on every mount: each run keeps only its own answer (React may mount twice in development).
   useEffect(() => {
@@ -51,7 +55,7 @@ export function useDraft({ formCode, entityKey = '', values, dirty, enabled = tr
     return () => { live = false; };
   }, [enabled, formCode, entityKey]);
 
-  const save = useCallback(async (savedBy = 'manual') => {
+  const write = useCallback(async (savedBy = 'manual') => {
     const cur = latest.current;
     const body = JSON.stringify(cur.values);
     if (savedBy !== 'manual' && (!cur.dirty || body === lastSent.current)) return null;
@@ -72,6 +76,17 @@ export function useDraft({ formCode, entityKey = '', values, dirty, enabled = tr
     }
   }, [formCode, entityKey]);
 
+  // A blur caused by clicking Reload can overlap an autosave. Never issue two writes at the same version.
+  const save = useCallback(async (savedBy = 'manual') => {
+    while (saving.current) {
+      const saved = await saving.current;
+      if (!saved || JSON.stringify(latest.current.values) === lastSent.current) return saved;
+    }
+    const request = write(savedBy);
+    saving.current = request;
+    try { return await request; } finally { saving.current = null; }
+  }, [write]);
+
   // autosave every 30 s while there are changes (FR-07)
   useEffect(() => {
     if (!enabled) return undefined;
@@ -82,7 +97,14 @@ export function useDraft({ formCode, entityKey = '', values, dirty, enabled = tr
   // a reload into a new version saves the changes first (FR-04 of 166.4); a draft waiting to be resumed is not overwritten
   useEffect(() => {
     if (!enabled) return undefined;
-    const flush = () => (latest.current.dirty && !found ? save('autosave') : Promise.resolve(null));
+    const flush = async () => {
+      clearTimeout(blurTimer.current);
+      if (!latest.current.dirty || (!saving.current && JSON.stringify(latest.current.values) === lastSent.current)) return false;
+      if (found) return null;
+      const saved = await save('autosave');
+      // More typing during the request must not be lost on reload.
+      return saved && JSON.stringify(latest.current.values) === lastSent.current ? true : null;
+    };
     openDrafts.add(flush);
     return () => { openDrafts.delete(flush); };
   }, [enabled, save, found]);

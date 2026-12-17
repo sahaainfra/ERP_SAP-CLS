@@ -126,10 +126,10 @@ test('FR-03 in low-bandwidth mode a chart is drawn as its table, and the chart o
 
 });
 
-test('FR-04 "A new version is ready — Reload": the half-filled form is saved as a draft first and offered back after the reload', async ({ page, request }, info) => {
+async function checkDraftOnUpdate({ page, request }, info, delaySave) {
   test.skip(info.project.name !== 'desktop', 'one run is enough: the worker file is shared');
   test.setTimeout(120_000);
-  const code = 'PF4D';
+  const code = delaySave ? 'PF4R' : 'PF4D';
   const post = async (path, roles, company, data) => {
     const res = await request.post(`/api/v1${path}`, { headers: H(roles, company, 'e2e-setup'), data });
     expect(res.status(), `${path}: ${await res.text()}`).toBeLessThan(300);
@@ -155,12 +155,42 @@ test('FR-04 "A new version is ready — Reload": the half-filled form is saved a
     const banner = page.getByTestId('pwa-update');
     await expect(banner).toContainText('A new version is ready');
     await expect(banner).toContainText('is kept as a draft first');
-    await shot(page, info, 'update-banner');
+    if (!delaySave) await shot(page, info, 'update-banner');
     await page.locator('#f-title').focus(); // still typing: nothing has been saved by leaving the field
+    if (delaySave) {
+      const hold = Promise.withResolvers();
+      const isSave = req => req.method() === 'PUT' && req.url().includes('/ui/drafts/');
+      let writes = 0;
+      await page.route('**/ui/drafts/**', async route => {
+        if (isSave(route.request())) {
+          writes++;
+          await hold.promise;
+        }
+        await route.continue();
+      });
+      try {
+        await page.getByRole('button', { name: 'Reload now' }).click();
+        await expect(banner).toContainText('couldn’t confirm', { timeout: 10_000 });
+        await page.evaluate(() => navigator.serviceWorker.dispatchEvent(new Event('controllerchange')));
+        await expect(page.locator('#f-title')).toHaveValue('Bearings for pier P7');
+        expect(writes).toBe(1);
+        const response = page.waitForResponse(res => isSave(res.request()));
+        hold.resolve();
+        expect((await response).ok()).toBe(true);
+      } finally { hold.resolve(); }
+    }
     await page.getByRole('button', { name: 'Reload now' }).click();
     await expect(page.getByTestId('draft-banner')).toContainText('Bearings for pier P7', { timeout: 20_000 });
     await expect(page.getByTestId('pwa-update')).toHaveCount(0);
   } finally {
     writeFileSync(file, real);
   }
+}
+
+test('FR-04 "A new version is ready — Reload": the half-filled form is saved as a draft first and offered back after the reload', async ({ page, request }, info) => {
+  await checkDraftOnUpdate({ page, request }, info, false);
+});
+
+test('FR-04 a slow draft save keeps the form open and permits a safe retry', async ({ page, request }, info) => {
+  await checkDraftOnUpdate({ page, request }, info, true);
 });

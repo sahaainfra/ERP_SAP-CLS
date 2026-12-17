@@ -1,5 +1,6 @@
 // తెలుగు పాఠం of the area "field" (part 166.3; one file per area since PACK-59, as for Hindi and English, so no chunk of the Telugu text passes the bundle budget).
 export default {
+  "pwa.saveUnconfirmed": "మీ డ్రాఫ్ట్ సేవ్ అయిందో లేదో నిర్ధారించలేకపోయాం. మీ మార్పులు ఇక్కడే ఉన్నాయి. ఫారమ్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.",
   "board.daily": "రోజువారీ ప్రగతి నివేదిక",
   "board.punch": "హాజరు",
   "board.material": "సామగ్రి అభ్యర్థన",
