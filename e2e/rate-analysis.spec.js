@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { openSecondaryActions } from './shell-helpers.js';
 
 // Development-header mode (port 3100).
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
@@ -68,8 +69,7 @@ async function setup(request, code) {
 
 test('FR-01 FR-02 the rate library and a schedule of rates: filters, a new rate, items pasted and the edition put in use', async ({ browser, request }, info) => {
   test.setTimeout(240_000);
-  const phone = info.project.name === 'mobile';
-  const g = await setup(request, phone ? 'RLM' : 'RLD');
+  const g = await setup(request, 'RL' + info.project.name[0].toUpperCase());
   const { page } = await open(browser, info, g.c, 'EST', g.u.est, '/admin/rate-library');
   const errors = watch(page);
   await expect(page.getByTestId('rl-row').first()).toBeVisible();
@@ -98,12 +98,13 @@ test('FR-01 FR-02 the rate library and a schedule of rates: filters, a new rate,
 
 test('FR-03 FR-04 BR-01 T-03 an M25 analysis from the template, priced from the library, released by the director, locked and amended', async ({ browser, request }, info) => {
   test.setTimeout(240_000);
-  const phone = info.project.name === 'mobile';
-  const g = await setup(request, phone ? 'RAM' : 'RAD');
+  const g = await setup(request, 'RATE' + info.project.name[0].toUpperCase());
   const { page } = await open(browser, info, g.c, 'EST', g.u.est, '/admin/rate-analyses');
   const errors = watch(page);
   await expect(page.getByTestId('rate-analyses')).toContainText('No rate analysis yet');
+  await openSecondaryActions(page);
   await page.getByTestId('ra-template').selectOption('CONCRETE_M25');
+  if (info.project.name === 'mobile') await page.keyboard.press('Escape');
   await page.getByTestId('ra-new').click();
   await expect(page.getByTestId('rad-line')).toHaveCount(7);
   await page.getByTestId('rad-work').click();
@@ -137,8 +138,7 @@ test('FR-03 FR-04 BR-01 T-03 an M25 analysis from the template, priced from the 
 
 test('FR-05 T-02 the impact of a cement price rise on the analyses, read by the quantity surveyor', async ({ browser, request }, info) => {
   test.setTimeout(240_000);
-  const phone = info.project.name === 'mobile';
-  const g = await setup(request, phone ? 'RIM' : 'RID');
+  const g = await setup(request, 'RI' + info.project.name[0].toUpperCase());
   const lines = [[g.it.cement, 'MT', '0.4', '2'], [g.it.sand, 'CUM', '0.42', '5'], [g.it.agg, 'CUM', '0.84', '5'], [g.it.mason, 'DAY', '0.17', '0'], [g.it.beldar, 'DAY', '2.5', '0'], [g.it.mixer, 'DAY', '0.07', '0'], [g.it.vib, 'DAY', '0.07', '0']].map(([itemId, uom, qty, wastagePct]) => ({ itemId, uom, qty, wastagePct }));
   await api(request, g.c, 'EST', g.u.est, 'post', '/mdm/analyses', { workItemId: g.it.m25, basisQty: '1', addons: { water: '1', overhead: '7.5', profit: '7.5' }, lines });
   const { page } = await open(browser, info, g.c, 'QS', g.u.qs, '/admin/rate-analyses/impact');
@@ -161,7 +161,7 @@ test('FR-05 T-02 the impact of a cement price rise on the analyses, read by the 
 for (const [lang, heading, empty] of [['te', 'రేట్ విశ్లేషణలు', 'ఇంకా రేట్ విశ్లేషణ లేదు'], ['hi', 'दर विश्लेषण', 'अभी कोई दर विश्लेषण नहीं']]) {
   test(`PACK-29 the rate analysis register in ${lang}`, async ({ browser, request }, info) => {
     test.setTimeout(120_000);
-    const g = await setup(request, `RA${lang.toUpperCase()}${info.project.name === 'mobile' ? 'M' : 'D'}`);
+    const g = await setup(request, `RA${lang.toUpperCase()}${info.project.name[0].toUpperCase()}`);
     const { page } = await open(browser, info, g.c, 'EST', g.u.est, '/admin/rate-analyses', lang); const errors = watch(page);
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading); await expect(page.getByTestId('rate-analyses')).toContainText(empty);
