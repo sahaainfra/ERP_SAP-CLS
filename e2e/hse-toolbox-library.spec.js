@@ -18,7 +18,8 @@ test('Toolbox register and induction library', async ({ browser, request }, info
   await expect(row).toBeVisible();
   await noOverflow(page);
   await page.screenshot({ path: evidence('docs/erp/screenshots/p547/' + device + '.png'), fullPage: true });
-  const engineer = (await open(browser, info, c, 'HSEE', s.u('he'), '/hse/library')).page;
+  const { page: engineer, settle } = await open(browser, info, c, 'HSEE', s.u('he'), '/hse/library', { probe: true });
+  await settle();
   const topics = engineer.getByTestId('list-hse.toolbox_topics');
   await expect(topics).toContainText('Walkway inspection');
   await noOverflow(engineer);
