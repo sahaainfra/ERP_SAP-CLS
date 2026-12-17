@@ -69,7 +69,7 @@ for (const route of routes) {
     await expect(denied.page.getByTestId(route.page)).toHaveCount(0);
     await expect((await menu(denied.page)).locator(`a[href="${route.path}"]`)).toHaveCount(0);
     await denied.context.close();
-    const { page } = await open(browser, info, w.c, role, w.s.u(user), at);
+    const { page, settle } = await open(browser, info, w.c, role, w.s.u(user), at, { probe: true });
     await expect(page.getByTestId(route.page)).toBeVisible();
     await expect((await menu(page)).locator(`a[href="${route.path}"]`)).toHaveCount(1);
     await page.keyboard.press('Escape');
@@ -82,7 +82,8 @@ for (const route of routes) {
     await expect(error).toHaveCount(0);
     const root = page.getByTestId(route.page);
     await expect(root).toBeVisible();
-    await page.waitForLoadState('networkidle');
+    await settle();
+    await page.evaluate(() => document.fonts.ready);
     await noOverflow(page);
     await bigEnough(root);
     await loadAxe(page);
