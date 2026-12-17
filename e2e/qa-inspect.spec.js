@@ -13,6 +13,18 @@ function watch(page) {
 }
 const noOverflow = async (page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 const api = async (request, c, roles, user, method, path, data) => { const res = await request[method](`/api/v1${path}`, { headers: H(roles, c, user), data }); expect(res.status(), `${method} ${path}: ${await res.text()}`).toBeLessThan(300); return (await res.json()).data; };
+// After a long UI flow the connection can reset on the first read. Playwright
+// retries ECONNRESET only, never HTTP errors. Do not replay inspection writes.
+async function readInspections(request, companyId, user, query = '') {
+  const res = await request.get(`/api/v1/qa/inspections${query}`, {
+    headers: H('QCE', companyId, user),
+    maxRetries: 1,
+  });
+  expect(res.status()).toBe(200);
+  const { data } = await res.json();
+  expect(Array.isArray(data)).toBe(true);
+  return data;
+}
 async function company(request, code) {
   const id = (await api(request, 1, 'SYSADM', 'e2e-setup', 'post', '/iam/org/companies', { code, legalName: `${code} Infra Pvt Ltd`, shortName: code })).id;
   const get = await request.get('/api/v1/core/company-settings', { headers: H('SYSADM', id, 'e2e-setup') }); const version = get.ok() ? (await get.json()).data?.version : undefined;
@@ -75,7 +87,16 @@ test('Quality: template designer with preview, ITP applied to an activity, an in
   await p.evaluate(() => window.scrollTo(0, 0));
   await shot(p, '3-perform', info);
   await p.getByTestId('perf-send').click(); await expect(p.getByTestId('qa-inspection-object').or(p.getByTestId('qa-perform-sent'))).toBeVisible({ timeout: 30_000 });
-  let iid = null; for (let i = 0; i < 40 && !iid; i += 1) { const res = await request.get('/api/v1/qa/inspections', { headers: H('QCE', c, s.u('qe')) }); iid = (await res.json()).data?.[0]?.id ?? null; if (!iid) await p.waitForTimeout(1000); }
+  let iid = null;
+  for (let i = 0; i < 40 && !iid; i += 1) {
+    const entries = await readInspections(request, c, s.u('qe'));
+    if (entries.length) {
+      expect(entries).toHaveLength(1);
+      expect(entries[0]).toMatchObject({ subject: 'Footing F1', projectId: s.A, siteId: s.site });
+      iid = entries[0].id;
+    }
+    if (!iid) await p.waitForTimeout(1000);
+  }
   expect(iid).toBeTruthy(); const inUrl = `/qa/inspections?id=${iid}`; await p.goto(inUrl); await expect(p.getByTestId('qa-inspection-object')).toBeVisible();
   if ((await p.getByTestId('qa-inspection-object').getAttribute('data-status')) === 'DRAFT') { await p.getByTestId('qa-submit').click(); }
   await expect(p.getByTestId('qa-inspection-object')).toHaveAttribute('data-status', 'SUBMITTED', { timeout: 15_000 }); await expect(p.getByTestId('qa-inspection-object')).toHaveAttribute('data-result', 'FAIL'); await expect(p.getByTestId('ins-defects')).toContainText('Q2'); await noOverflow(p); await shot(p, '4-inspection', info);
@@ -142,8 +163,7 @@ test('Quality: template designer with preview, ITP applied to an activity, an in
   await expect(p.getByTestId('perf-queued')).toContainText('Saved on this phone');
   await qe.context.setOffline(false);
   await expect.poll(async () => {
-    const res = await request.get('/api/v1/qa/inspections?q=Unanswered%20offline%20draft', { headers: H('QCE', c, s.u('qe')) });
-    const entries = (await res.json()).data ?? [];
+    const entries = await readInspections(request, c, s.u('qe'), '?q=Unanswered%20offline%20draft');
     return entries.map(row => row.status);
   }, { timeout: 30_000 }).toEqual(['DRAFT']);
 
