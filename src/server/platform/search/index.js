@@ -1,3 +1,4 @@
+import { setImmediate } from 'node:timers/promises';
 import { transaction } from '../db/index.js';
 import { codeKey, hasIndic, normalise, phoneticText, transliterate } from '../../../shared/search/text.js';
 import { searchEntities } from './registry.js';
@@ -6,13 +7,14 @@ export { commandRegistry, searchEntities } from './registry.js';
 
 const matches = (pattern, type) => (pattern.endsWith('.*') ? type.startsWith(pattern.slice(0, -1)) : pattern === type);
 const BATCH = 500;
+const REPAIR_BATCH = 100;
 const MAX_BODY = 4000;
 const MAX_PHON = 2000;
 
 /**
  * The search index service (FR-01): writes the index row of a record from the document its module's `load` returns, keeps the index current
- * after domain events, finds what a missed event left behind, and rebuilds a type (BR-02). Everything is synchronous so a handler's writes
- * commit with its inbox row.
+ * after domain events, finds what a missed event left behind, and rebuilds a type (BR-02). Event handlers stay synchronous so their
+ * writes commit with the inbox row. Only the background reconciliation job yields between transactions.
  */
 export function createSearchIndex({ db, now = () => new Date() }) {
   const stamp = () => now().toISOString();
@@ -114,15 +116,25 @@ export function createSearchIndex({ db, now = () => new Date() }) {
     return db.prepare(`SELECT i.id FROM core_search_index i WHERE i.entity = ? AND NOT EXISTS (SELECT 1 FROM ${def.table} s WHERE s.id = i.entity_id)`).all(type).map((r) => r.id);
   }
 
-  /** The cheap repair run on a schedule (and at start): index what changed without an event, drop what is gone. */
-  function reconcile() {
+  /** Repair missed events at startup and on the schedule without blocking requests for the entire import. */
+  async function reconcile() {
     const out = { checked: 0, indexed: 0, removed: 0 };
     for (const def of searchEntities.list()) {
       const ids = stale(def.type);
       out.checked += ids.length;
-      transaction(db, () => { for (const id of ids) { const r = upsert(def.type, id); if (r === 'added' || r === 'changed') out.indexed += 1; if (r === 'removed') out.removed += 1; } });
+      for (let start = 0; start < ids.length; start += REPAIR_BATCH) {
+        // Only IDs survive the yield. Reload each document inside its batch so intervening edits and removals win.
+        transaction(db, () => {
+          for (const id of ids.slice(start, start + REPAIR_BATCH)) {
+            const r = upsert(def.type, id);
+            if (r === 'added' || r === 'changed') out.indexed += 1;
+            if (r === 'removed') out.removed += 1;
+          }
+        });
+        await setImmediate();
+      }
       const gone = orphans(def.type);
-      transaction(db, () => { for (const id of gone) removeRow(id); });
+      if (gone.length) transaction(db, () => { for (const id of gone) removeRow(id); });
       out.removed += gone.length;
     }
     return out;
