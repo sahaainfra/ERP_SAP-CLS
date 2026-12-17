@@ -1,3 +1,4 @@
+import WorkShortcut from '../ui/WorkShortcut.jsx';
 import { optionLabel } from './optionLabel.js';
 import Truncate from '../../platform/design/Truncate.jsx';
 import { ActionBar } from '../../platform/forms/layout.jsx';
@@ -57,6 +58,7 @@ export default function Employee360Page() {
       {sp.get('sent') === '1' && <p className="mdm-banner" role="status" data-testid="e3-sent">{t('employee360.sentForApprovalTo')}</p>}
       <header className="op-header">
         <PageHeader id="e3-title" title={<>{e.code} · {e.name}</>} status={<StatusBadge status={recStatus} label={optionLabel(recLabel)} />} actions={<>{e.status === 'APPROVED' && <StatusBadge status={empStatus} label={optionLabel(empLabel)} />}</>} />
+      <WorkShortcut />
         <dl className="op-figures">
           <div><dt>{t('employee360.department')}</dt><dd data-testid="e3-department">{e.department ?? '—'}</dd></div><div><dt>{t('employee360.designation')}</dt><dd data-testid="e3-designation">{e.designation ?? '—'}{e.grade ? ` (${e.grade})` : ''}</dd></div><div><dt>{t('employee360.type')}</dt><dd>{e.employmentTypeLabel}</dd></div>
           <div><dt>{t('employee360.joined')}</dt><dd>{formatDate(e.doj)}</dd></div><div><dt>{t('employee360.reportsTo')}</dt><dd>{e.manager ? <Link to={`/hr/employees/employee?id=${e.managerId}`}>{e.manager.emp_code} {e.manager.full_name}</Link> : '—'}</dd></div>

@@ -767,6 +767,8 @@ export const ROUTE_POLICY = [
   { m: 'POST', p: '/api/v1/iam/users/import', g: 'permission', k: 'iam.user.manage', s: null, scope: 'company', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/iam/users/import/template', g: 'permission', k: 'iam.user.manage', s: null, scope: 'company', rate: 'export', audit: false },
   { m: 'GET', p: '/api/v1/iam/users/roles', g: 'permission', k: 'iam.user.view', s: 'parseRoleList', scope: 'company', rate: 'read', audit: false },
+  { m: 'GET', p: '/api/v1/ui/agentic', g: 'record', k: null, s: null, scope: 'company', rate: 'read', audit: false },
+  { m: 'POST', p: '/api/v1/ui/agentic', g: 'record', k: null, s: null, scope: 'company', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/ui/bell', g: 'self', k: null, s: null, scope: 'company', rate: 'read', audit: false },
   { m: 'PUT', p: '/api/v1/ui/context', g: 'self', k: null, s: 'parseContext', scope: 'company', rate: 'write', audit: true },
   { m: 'GET', p: '/api/v1/ui/context-options', g: 'self', k: null, s: null, scope: 'company', rate: 'read', audit: false },
