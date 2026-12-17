@@ -1,7 +1,7 @@
 // Part 02.07 FR-03 covers rate limits and the Retry-After contract for setup requests.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { api } from '../e2e/cls-page-helpers.js';
+import { api, seedApi } from '../e2e/cls-page-helpers.js';
 
 function fixture(statuses, delay = '1') {
   const sent = [];
@@ -47,4 +47,13 @@ test('FR-03 business actions, explicit refusals and server errors are never retr
   assert.equal(response.status(), 429);
   await assert.rejects(setup(request), /500/);
   assert.equal(request.sent.length, 3);
+});
+
+test('FR-03 a synthetic lead seed honors Retry-After without changing its maker or request key', async () => {
+  const request = fixture([429, 201]);
+  assert.deepEqual(await seedApi(request, 8, 'BD', 'maker', 'post', '/bd/leads', { title: 'Fixture' }), { id: 8 });
+  assert.equal(request.sent.length, 2);
+  assert.equal(request.sent[0].options.headers['x-erp-user'], 'maker');
+  assert.ok(request.sent[0].options.headers['idempotency-key']);
+  assert.deepEqual(request.sent[1], request.sent[0]);
 });
