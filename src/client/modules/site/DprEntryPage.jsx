@@ -189,7 +189,8 @@ export default function DprEntryPage() {
   if (sitesQ.error?.status === 403) return <NoPermission what={t('dpr.entry')} permission="site.dpr.create" />;
   const reasonField = (sec, i, line) => (need.includes(`${sec}.${i}`) ? <Field label={t('dpr.reason')} name={`${sec}.${i}.reason`} error={error}><input id={`dpr-${sec}-${i}-reason`} className="st-big-input" value={line.reason} aria-invalid={bad(`${sec}.${i}.reason`)} onChange={(e) => setLine(sec, i, { reason: e.target.value })} maxLength={500} data-testid={`dpr-reason-${sec}`} /></Field> : null);
   const removeBtn = (sec, i, name) => <button type="button" className="btn" onClick={() => drop(sec, i)} aria-label={t('dpr.removeOf', { s: t(`dpr.s.${sec}`), n: i + 1, l: name })} data-testid={`dpr-remove-${sec}`}>{t('act.remove')}</button>;
-  const Nav = ({ last = false }) => (
+  // Keep the buttons mounted when a draft, option or network update re-renders the page.
+  const renderNav = (last = false) => (
     <div className="actions-row st-big st-nav">
       <button type="button" className="btn" onClick={() => goToStep(step - 1)} disabled={step === (editId ? 1 : 0)} data-testid="dpr-back">{t('dpr.back')}</button>
       {!last && <button type="button" className="btn btn-primary" onClick={() => goToStep(step + 1)} data-testid="dpr-next">{t('dpr.next')}</button>}
@@ -229,7 +230,7 @@ export default function DprEntryPage() {
               {reasonField('work', i, w)}{removeBtn('work', i, w.waNo)}
             </fieldset>
           ))}
-          <Nav />
+          {renderNav()}
         </div>
       )}
 
@@ -248,7 +249,7 @@ export default function DprEntryPage() {
             </fieldset>
           ))}
           <AddLabour t={t} contractors={contractors} onAdd={(l) => add('labour', l)} />
-          <Nav />
+          {renderNav()}
         </div>
       )}
 
@@ -272,7 +273,7 @@ export default function DprEntryPage() {
             </fieldset>
           ))}
           <AddEquipment t={t} onAdd={(e) => add('equipment', e)} />
-          <Nav />
+          {renderNav()}
         </div>
       )}
 
@@ -286,7 +287,7 @@ export default function DprEntryPage() {
           {form.notes.map((n, i) => <fieldset key={i} className="mdm-panel" data-testid="dpr-note-line"><legend>{t(`dpr.n.${n.type}`)}</legend><textarea className="st-big-input st-wide" aria-label={t(`dpr.n.${n.type}`)} value={n.text} onChange={(e) => setLine('notes', i, { text: e.target.value })} rows={2} maxLength={2000} />{removeBtn('notes', i, t(`dpr.n.${n.type}`))}</fieldset>)}
           <AddNote t={t} onAdd={(n) => add('notes', n)} />
           <Field label={t('dpr.n.NEXT_DAY')} name="nextDay"><textarea className="st-big-input" value={form.nextDay} onChange={(e) => set('nextDay', e.target.value)} rows={2} maxLength={2000} data-testid="dpr-nextday" /></Field>
-          <Nav />
+          {renderNav()}
         </div>
       )}
 
@@ -295,7 +296,7 @@ export default function DprEntryPage() {
           <label className="btn btn-primary st-file">{t('dpr.takePhoto')}<input type="file" accept="image/*" capture="environment" multiple onChange={async (e) => { const files = [...e.target.files]; e.target.value = ''; const lines = fieldOn ? await stampedPhotos(files) : files.map((file) => ({ file, caption: '' })); setPhotos((p) => [...p, ...lines]); }} data-testid="dpr-photo-input" /></label>
           <ul className="st-plain">{photos.map((p, i) => <li key={i} className="mdm-panel" data-testid="dpr-photo-line"><strong>{p.file.name}</strong> · {p.info ? tf('photo.made', { before: `${Math.round(p.info.before / 1024)} KB`, after: `${Math.round(p.info.after / 1024)} KB` }) : `${Math.round(p.file.size / 1024)} KB`}{p.info?.stamp && <span className="muted small" data-testid="dpr-photo-stamp"> · {p.info.stamp}</span>} <input className="st-big-input" aria-label={t('dpr.captionOf', { n: i + 1 })} placeholder={t('dpr.caption')} value={p.caption} onChange={(e) => setPhotos((l) => l.map((x, j) => (j === i ? { ...x, caption: e.target.value } : x)))} maxLength={300} /> <button type="button" className="btn" onClick={() => setPhotos((l) => l.filter((_, j) => j !== i))} aria-label={t('dpr.removePhoto', { n: i + 1 })}>{t('act.remove')}</button></li>)}</ul>
           {fieldOn && <VoiceNote value={voice} onChange={setVoice} testid="dpr-voice" />}
-          <Nav />
+          {renderNav()}
         </div>
       )}
 
@@ -309,7 +310,7 @@ export default function DprEntryPage() {
           ) : (
             <div className="actions-row st-big"><button type="button" className="btn" disabled={Boolean(busy)} aria-busy={busy === 'draft'} onClick={() => send(false)} data-testid="dpr-save">{label('draft', t('dpr.saveDraft'))}</button><button type="button" className="btn btn-primary" disabled={Boolean(busy)} aria-busy={busy === 'submit'} onClick={() => send(true)} data-testid="dpr-submit">{label('submit', t('dpr.sendApproval'))}</button></div>
           )}
-          <Nav last />
+          {renderNav(true)}
         </div>
       )}
     </section>

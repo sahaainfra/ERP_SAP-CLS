@@ -76,6 +76,18 @@ for (const [language, [site, date, start, work, failure]] of Object.entries(labe
     await expect(page.getByTestId('dpr-back')).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(page.getByTestId('dpr-next')).toBeFocused();
+    // Network state updates while a person is navigating must preserve the focused control.
+    if (language === 'en') {
+      try {
+        await page.context().setOffline(true);
+        await expect(page.getByTestId('dpr-net')).toHaveClass(/is-off/);
+        await expect(page.getByTestId('dpr-next')).toBeFocused();
+      } finally {
+        await page.context().setOffline(false);
+      }
+      await expect(page.getByTestId('dpr-net')).not.toHaveClass(/is-off/);
+      await expect(page.getByTestId('dpr-next')).toBeFocused();
+    }
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('dpr-labour').getByRole('heading')).toBeFocused();
     await page.getByTestId('dpr-step-materials').press('Enter');
