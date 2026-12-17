@@ -1,5 +1,5 @@
 import { DatabaseSync } from 'node:sqlite';
-import { api, company } from './cls-page-helpers.js';
+import { api, company, seedApi } from './cls-page-helpers.js';
 import { verhoeffValid } from '../src/shared/forms/indian-ids.js';
 
 // Synthetic HR data for the CLS checks of P173-P175 and P176-P185 (gates, the employee master and recruitment): a company with HR managers (maker and checker), payroll, a project manager, a site
@@ -174,15 +174,15 @@ export async function attSeed(request, code) {
   const punch = (e, date, type, hhmm) => { k += 1; one("INSERT INTO att_punches (company_id, person_type, person_id, punch_site_id, punch_type, work_date, device_time, server_time, effective_time, method, recorded_by, client_uuid, result, project_id, site_id, created_by, source_type) VALUES (?, 'EMPLOYEE', ?, ?, ?, ?, ?, ?, ?, 'MOBILE', 'e2e', ?, 'ACCEPTED', ?, ?, 'e2e', 'e2e')", c, e, s1, type, date, iso(date, hhmm), iso(date, hhmm), iso(date, hhmm), `${String(c).padStart(8, '0')}-${String(e).padStart(4, '0')}-4000-8000-${String(k).padStart(12, '0')}`, p1, s1); };
   for (const d of days) for (const e of [people.asha, people.bhanu, people.sup]) { punch(e, d, 'IN', '09:05'); if (!(e === people.asha && d === days[2])) punch(e, d, 'OUT', '18:10'); }
   db.close();
-  await api(request, c, 'HRMGR', u.hr, 'post', '/att/recompute', { siteId: s1, from: `${month}-01`, to: days[4] });
+  await seedApi(request, c, 'HRMGR', u.hr, 'post', '/att/recompute', { siteId: s1, from: `${month}-01`, to: days[4] });
   // today: Asha inside the fence, Bhanu 700 m north of it (refused, an outside-fence anomaly)
   const now = new Date().toISOString();
   const today = {
-    asha: await api(request, c, 'EMP', u.emp, 'post', '/att/punches', { siteId: s1, punchType: 'IN', deviceTime: now, lat: ATT_LAT, lng: ATT_LNG, accuracyM: 12, deviceId: `${t}-phone-a` }),
-    bhanu: await api(request, c, 'EMP', u.emp2, 'post', '/att/punches', { siteId: s1, punchType: 'IN', deviceTime: now, lat: ATT_LAT + 700 / 111_000, lng: ATT_LNG, accuracyM: 15, deviceId: `${t}-phone-b` }),
+    asha: await seedApi(request, c, 'EMP', u.emp, 'post', '/att/punches', { siteId: s1, punchType: 'IN', deviceTime: now, lat: ATT_LAT, lng: ATT_LNG, accuracyM: 12, deviceId: `${t}-phone-a` }),
+    bhanu: await seedApi(request, c, 'EMP', u.emp2, 'post', '/att/punches', { siteId: s1, punchType: 'IN', deviceTime: now, lat: ATT_LAT + 700 / 111_000, lng: ATT_LNG, accuracyM: 15, deviceId: `${t}-phone-b` }),
   };
-  const reg = await api(request, c, 'EMP', u.emp, 'post', '/hr/regularisations', { employeeId: people.asha, workDate: days[2], requestedOut: `${days[2]}T18:00`, reason: 'Forgot to punch out at the gate', submit: true });
-  const draft = await api(request, c, 'HRMGR', u.hr, 'post', '/hr/att/policies', { code: 'PO2', name: 'Site attendance (winter)', effectiveFrom: dayIST(10), rules: {}, submit: false });
+  const reg = await seedApi(request, c, 'EMP', u.emp, 'post', '/hr/regularisations', { employeeId: people.asha, workDate: days[2], requestedOut: `${days[2]}T18:00`, reason: 'Forgot to punch out at the gate', submit: true });
+  const draft = await seedApi(request, c, 'HRMGR', u.hr, 'post', '/hr/att/policies', { code: 'PO2', name: 'Site attendance (winter)', effectiveFrom: dayIST(10), rules: {}, submit: false });
   return { c, u, users, dept, des, p1, s1, people, crew, workers, shift, policy, assignment, month, days, today, reg: reg.id, draft: draft.id, code: (x) => `${T}${x}` };
 }
 
@@ -403,9 +403,9 @@ export async function exitSeed(request, code) {
 export async function dscSeed(request, code) {
   const g = await attSeed(request, code);
   const { c, u, people } = g;
-  const open = (employeeId, category, severity, incident) => api(request, c, 'HRMGR', u.hr, 'post', '/hr/disciplinary', { employeeId, incidentDate: dayIST(-4), category, severity, incident });
+  const open = (employeeId, category, severity, incident) => seedApi(request, c, 'HRMGR', u.hr, 'post', '/hr/disciplinary', { employeeId, incidentDate: dayIST(-4), category, severity, incident });
   const asha = await open(people.asha, 'SAFETY_BREACH', 'MAJOR', 'Allowed work at height without harnesses on block C.');
-  await api(request, c, 'HRMGR', u.hr, 'post', `/hr/disciplinary/${asha.id}/step`, { stage: 'SHOW_CAUSE', text: 'Explain why the permit to work was not followed.', dueDate: dayIST(3), version: asha.rowVersion });
+  await seedApi(request, c, 'HRMGR', u.hr, 'post', `/hr/disciplinary/${asha.id}/step`, { stage: 'SHOW_CAUSE', text: 'Explain why the permit to work was not followed.', dueDate: dayIST(3), version: asha.rowVersion });
   const bhanu = await open(people.bhanu, 'ATTENDANCE', 'MINOR', 'Absent without leave on three days of the last fortnight.');
   return { ...g, cases: { asha: asha.id, ashaNo: asha.docNo, bhanu: bhanu.id, bhanuNo: bhanu.docNo } };
 }
