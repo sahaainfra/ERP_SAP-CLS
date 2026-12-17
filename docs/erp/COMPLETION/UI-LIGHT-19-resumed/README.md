@@ -157,3 +157,38 @@ The last source change at this point is `ac3e02413fee65ce8fbc93a9ffdb78d143002ed
 [All 87 populated pages rechecked](populated-recheck.csv) on the production build containing `ac3e02413` matched the approved roles and headings and stayed within the 1% diagnostic limit at 360, 820 and 1280 px. No access refusals, page errors or horizontal overflow occurred. Fifty-four images had nonzero Playwright pixel differences from the preceding 10:08 set. Both sets are preserved separately. This is an automated comparison, not owner approval.
 
 The updated external `Prompt19-checkpoint-review.zip` has 657 entries in the viewer and 1,076 files. SHA-256 is `46fffea68df57d1decf6c0c0fc4d7fcbee8165c02faf17068d0a6871b18a9b40`. It uses the new 87 populated screens and three verified desktop headers and includes the earlier 522 registry, nine AI Features and 36 remaining shared comparisons. All images were checked against their recorded hashes. There are 87 populated screens within tolerance, 30 passing shared comparisons, 150 differing images and 390 missing references. The 531 registry views all show access refusals. The prior approvals apply to the original business set. The archive's integrity check passed. The managed browser blocks direct file navigation, so the extracted viewer was exercised via a temporary loopback server. Navigation, filtering, before/after views and differences loaded without page or resource errors.
+
+### Recovery after 0d7c18e56
+
+[GitHub Actions 50041511651](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50041511651) finished with 28 successful jobs, seven failures and two skips. The [full job list](github-50041511651.csv) includes all four successful unit shards, eight successful browser sweeps and a passing performance smoke. The [eight numbered shards](browser-50041511651.csv) had 3,996 passes, 13 failures and 584 skips. Shards 4, 6 and 7 passed. The other five failed. Dependency review was unavailable on the repository and the verify gate failed. Package and staging did not run.
+
+#### Browser checks
+
+The [reproductions and retests](browser-recovery.csv) distinguish deliberate failure cases in disposable copies from ordinary tests. The production client in both copies was byte-identical to the preceding verified build.
+
+- On E2E 2, P700 did not see the saved notice. Holding the real HTTP 201 response for six seconds reproduced the five-second visibility failure. The test now listens for the create request before clicking, checks that the response is 201, waits for completion and verifies both the notice and cleared input. The same delayed case passed.
+- On E2E 5, the tablet daily progress report measured 194 px overflow. Delaying media query events 350 ms gave the same 194 px at a 320 px viewport while React still reported tablet mode. Waiting for the expected layout before each measurement passed at widths 320, 360, 375, 390, 430, 768, 1024, 1366 and 1920. The zero-overflow assertion remains. Each device now owns its contractor company fixture.
+- On E2E 5, a registry cleanup GET hit ECONNRESET. Playwright may retry that read once on connection reset. A loopback check observed two attempts on a transient reset, one attempt returning HTTP 500 unchanged, and a rejection after two persistent resets. The change and approval POSTs have no retry. Cleanup now requires the create response and approval to succeed and reads the saved label and context requirement back.
+- The same shard reported a 4,303-pixel difference in the high-contrast tablet header. The local 820 px render matched the reference with zero differing pixels. Individual missing-control simulations gave different counts. The cause is unconfirmed. The existing assertion now reports the visible control classes and rectangles on failure, without user content. All nine local header tests passed again with that diagnostic. No reference image, mask or threshold changed.
+- The other failures concern AI Features and supplier portal images. Registry captures with permission refusals do not establish the content of a permitted page. No new baselines can be accepted without the independent review in [E2E evidence §3](../../E2E_EVIDENCE.md#3-visual-baselines-tohavescreenshot).
+
+#### Scheduled backup latency
+
+The [individual measurements](snapshot-load.csv) include unsuccessful runs. Although GitHub smoke passed, a local smoke on 0d7c18e56 missed the p95 limits for the approvals inbox (2,001.98 ms) and employee record (2,425.68 ms) with zero HTTP errors. Five subsequent valid smoke runs passed. One separate profiler setup attempt had no server because its startup import was absent. It was discarded as an invalid measurement and the import was restored.
+
+To test the effect of a scheduled snapshot, a disposable copy of the smoke driver moved only the enabled snapshot schedule's next run to three seconds after startup on the temporary database. The transaction mix, thresholds and verdict were unchanged. The original server verified a 33,660,928-byte snapshot in 2,129 ms. Its CPU profile showed about 2.13 s on the main thread. Four p95 targets failed. This establishes a cause of long stalls during backups. It does not prove what caused the two initial misses.
+
+In f926b9d78 the scheduled file-backed snapshot copies the database via a separate read-only connection and runs integrity, checksum and encrypted off-site readback checks in a worker. The parent awaits the result, records the manifest using the copy's migration version, and writes the status and event. Manual, full and in-memory backups retain their synchronous interface. No schema change was needed. A new test failed on the old synchronous implementation because the job had already finished when control returned. With the worker it observed the running job, performed a concurrent write, decrypted and verified the copy and manifest, and checked the failure event when off-site storage was unavailable. All 35 focused backup, restore, jobs and catalogue tests passed.
+
+The first worker overlap run verified a 33,681,408-byte copy in 2,315 ms while 5,524 requests completed without an HTTP error. All 16 p95 targets passed.
+
+| Journey | Target in ms | Original overlap p95 in ms | Worker overlap p95 in ms |
+| --- | ---: | ---: | ---: |
+| Punch in | 800 | 1690.64 | 30.39 |
+| Employees list | 500 | 1543.86 | 38.00 |
+| Daily progress reports | 500 | 1456.28 | 25.88 |
+| Site punches | 500 | 1734.95 | 31.72 |
+
+#### Validation at e6be11e5c
+
+The earlier full run on 945d9c504 completed with 2,404 passes and zero skips in 2,289 s. The next full service-enabled run started at 14:58 UTC on f926b9d78, before changes limited to browser tests and documentation. The first combined Playwright report and its status file recorded 54 passes, three existing device skips and no failures. The surrounding multi-command script returned 1. A separate run on e6be11e5c is capturing the direct return code. Lint, type checking, isolated header comparisons and the 504-spec isolation audit passed.
