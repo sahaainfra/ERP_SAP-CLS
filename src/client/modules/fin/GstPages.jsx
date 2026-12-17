@@ -149,6 +149,7 @@ function EwbAction({ kind, x, busy, run, onClose, onReload }) {
   const labels = { value: vehicle ? t('ewb.vehicle') : t('ewb.kmLeft'), place: t('gx.fromPlace'), remark: t('gx.remark'), vehicleNo: t('ewb.vehicle'), remainingKm: t('ewb.kmLeft'), fromPlace: t('gx.fromPlace') };
   const go = async (e) => {
     e.preventDefault();
+    if (busy) return;
     if (!check(setErr, { value: vehicle ? !VEHICLE.test(plate(f.value)) && t('gx.v.vehicle') : !(INT.test(f.value.trim()) && Number(f.value) >= 1 && Number(f.value) <= 4000) && t('gx.v.km'), place: f.place.trim().length < 3 && t('gx.v.fromPlace'), remark: f.remark.trim().length < 3 && t('gx.v.remark') }, summary(tf))) return;
     setErr(null);
     const r = await run(() => (vehicle ? gst.ewbAct(x.id, 'vehicle', { vehicleNo: f.value, fromPlace: f.place.trim(), reasonCode: '4', remark: f.remark.trim(), version: x.version }) : gst.ewbAct(x.id, 'extend', { remainingKm: Number(f.value), fromPlace: f.place.trim(), reasonCode: '99', remark: f.remark.trim() })), vehicle ? t('ewb.vehicleDone') : t('ewb.extended'));
@@ -187,7 +188,7 @@ function Ewb({ id, base }) {
       {!open && <FormErrors error={error} testid="gst-ewb-errors" />}{note && <p className="mdm-banner" role="status" data-testid="gst-note">{note}</p>}{x.error && x.status === 'FAILED' && <p className="field-error" role="alert">{x.error}</p>}
       <KpiRow label={t('ewb.one')}><KpiTile label={t('ewb.validUntil')} value={x.validUntil ? new Date(x.validUntil).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : '—'} valueTestid="gst-ewb-valid" /><KpiTile label={t('ewb.hoursLeft')} value={x.hoursLeft == null ? '—' : String(Math.round(x.hoursLeft))} /><KpiTile label={t('ewb.extensions')} value={String(x.extensions)} /></KpiRow>
       <div className="mdm-panel"><Rows rows={[[t('ewb.fromGstin'), x.fromGstin], [t('ewb.toGstin'), x.toGstin ?? 'URP'], [t('ewb.pins'), `${x.fromPin} → ${x.toPin}`], [t('ewb.hsn'), x.hsn], [t('ewb.valueL'), money(x.value)], [t('ewb.vehicle'), x.vehicleNo ?? t('ewb.noVehicle')], [t('ewb.generatedAt'), x.ewbDate?.slice(0, 19).replace('T', ' ')]]} /></div>
-      {open === 'vehicle' || open === 'extend' ? <EwbAction kind={open} x={{ ...x, runError: error }} busy={busy} run={run} onClose={cancelled => { returnTo.current = cancelled; setOpen(null); }} onReload={() => { setError(null); q.refetch(); }} />
+      {open === 'vehicle' || open === 'extend' ? <EwbAction kind={open} x={{ ...x, runError: error }} busy={busy || q.isFetching} run={run} onClose={cancelled => { returnTo.current = cancelled; setOpen(null); }} onReload={() => { setError(null); q.refetch(); }} />
         : open === 'cancel' ? <AskPanel title={`${t('ewb.cancel')} · ${x.ewbNo ?? x.docNo}`} question={t('gx.cancelEwbQ')} needReason reasonMax={50} confirm={t('ewb.cancel')} busy={busy} serverError={error} onClose={() => setOpen(null)} onConfirm={({ reason }) => run(() => gst.ewbAct(x.id, 'cancel', { reasonCode: '4', remark: reason }), t('ewb.cancelledNote')).then((r) => { if (r) setOpen(null); })} testid="gst-ask" />
           : <div className="actions-row ff-actionbar">
             {x.can.vehicle && <button type="button" className="btn btn-primary" disabled={busy} ref={restoreFocus('vehicle')} onClick={() => opening('vehicle')} data-testid="gst-ewb-vehicle-open">{t('ewb.updateVehicle')}</button>}
