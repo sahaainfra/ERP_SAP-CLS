@@ -115,8 +115,15 @@ run,job_id,project,location,case
 49985253127,154075681995,mobile,ui-speed.spec.js:62:3,"FR-01 first usable control, stable layout and page width on /tasks"
 49985253127,154075681995,mobile,ui-speed.spec.js:62:3,"FR-01 first usable control, stable layout and page width on /home"
 49985253127,154075682410,tablet,hse-toolbox-library.spec.js:114:1,Toolbox page bounds and independent library lists recover in the current role
+50007965516,154150075731,mobile,pack11-dialogs.spec.js:98:1,PACK-11 List Report filter sheet on a phone: Escape closes it and focus returns to the Filters button
+50007965516,154150075731,mobile,pa-p2310.spec.js:44:1,"AC-01 a month recognised by the project controls manager, approved by the accounts manager and the CFO; project trial balance and WIP on desktop and phone"
+50007965516,154150075731,mobile,ui-speed.spec.js:75:3,"FR-01 first usable control, stable layout and page width on /tasks"
+50007965516,154150075731,mobile,ui-speed.spec.js:75:3,"FR-01 first usable control, stable layout and page width on /home"
+50007965516,154150075771,desktop,migration.spec.js:30:1,"FR-06 FR-07 BR-02 the tracker: progress by module, filters, a defect blocks verification, the owner verifies, the module is signed off, the export"
 50007965516,154150075781,tablet,a0-visual.spec.js:34:3,"T-01 FR-05 visual baseline of every page, light theme, at 360, 768 and 1280 px"
 50007965516,154150075781,desktop,shell-visual.spec.js:8:3,FR-01 FR-04 shell navigation and header in high-contrast
+50007965516,154150075865,tablet,portal-p2501.spec.js:21:1,"external portal sign-in, account workflows and supplier transactions fit the viewport"
+50007965516,154150075865,tablet,pack14-dpr-accessibility.spec.js:26:3,"DPR keyboard, accessible names and retry in en"
 50007965516,154150075989,desktop,eng-activity-samples.spec.js:9:1,"FR-04 P120 Project Activity Feed totals, IST dates, pages, address and scope"
 50007965516,154150075989,desktop,a0-visual.spec.js:34:3,"T-01 FR-05 visual baseline of every page, high-contrast theme, at 360, 768 and 1280 px"
 50007965516,154150075989,desktop,a0-visual.spec.js:34:3,"T-01 FR-05 visual baseline of every page, dark theme, at 360, 768 and 1280 px"
