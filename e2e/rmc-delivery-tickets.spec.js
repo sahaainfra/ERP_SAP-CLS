@@ -17,7 +17,7 @@ test('P588 delivery ticket register', async ({ browser, request }, info) => {
     fill(d, 'bp_delivery_tickets', { ...org, doc_no: no, ticket_no: no, qr_code: 'ERP:RMC:' + no, grade, qty_milli: qty * 1000, truck_no: 'MH12-' + grade, plant_id: plant, requisition_id: req, departed_at: '2026-12-11T09:30' });
   }
   d.close();
-  for (const device of info.project.name === 'desktop' ? ['desktop', 'tablet'] : ['mobile']) {
+  for (const device of info.project.name === 'desktop' ? ['desktop', 'tablet'] : [info.project.name]) {
     const { page, context } = await open(browser, info, c, 'PLANTMGR', s.u('pl'), '/rmc/delivery-tickets');
     if (device === 'tablet') await page.setViewportSize({ width: 768, height: 1024 });
     const list = page.getByTestId('list-rmc.delivery_tickets');

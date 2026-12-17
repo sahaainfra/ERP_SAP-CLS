@@ -132,7 +132,7 @@ test('Quality: pour card with approved inspections, pour and cubes, a failing re
     await page.unroute(downloadUrl);
     const [download] = await Promise.all([page.waitForEvent('download'), action.click()]);
     expect(await readFile(await download.path(), 'utf8')).toContain('Footing F1');
-    await list.getByTestId('export-menu').locator('summary').click();
+    await list.getByTestId('export-menu').getByTestId('list-more').click();
     await noOverflow(page);
     const csv = list.getByRole('button', { name: 'CSV', exact: true });
     expect((await csv.boundingBox()).height).toBeGreaterThanOrEqual(44);
