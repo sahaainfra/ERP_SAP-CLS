@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import '../src/server/modules/registry.js';
 import { backupsOf, createBackupService, executeApprovedRestore } from '../src/server/modules/admin/backups.js';
+import { copySnapshotFromFile } from '../src/server/modules/admin/backup-worker.mjs';
 import { compareWithManifest, decryptFile, sha256File } from '../src/server/platform/backup/index.js';
 import { migrateUp, openDatabase } from '../src/server/platform/db/index.js';
 import { setupCompany, startApi } from './helpers.js';
@@ -29,6 +30,31 @@ async function setup() {
   const call = (who, method, path, body) => api.call(method, path, { ...who, headers: key(), body });
   return { api, db, call, storage };
 }
+
+test('FR-01 FR-03 a snapshot reads only committed rows and never creates a missing source', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'erp-snapshot-read-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const source = join(dir, 'source.sqlite');
+  const file = join(dir, 'snapshot.sqlite');
+  const options = { file, encPath: file + '.enc', secret: DEV_KEY };
+  assert.throws(() => copySnapshotFromFile(source, options), /unable to open database file/);
+  assert.equal(existsSync(source), false);
+  assert.equal(existsSync(file), false);
+  const db = openDatabase(source);
+  try {
+    db.exec('CREATE TABLE ledger (id INTEGER PRIMARY KEY); INSERT INTO ledger VALUES (1); BEGIN; INSERT INTO ledger VALUES (2)');
+    const copy = copySnapshotFromFile(source, options);
+    assert.equal(copy.sums.tables.ledger.rows, 1);
+    assert.equal(sha256File(file), copy.plainSha);
+    assert.equal(sha256File(options.encPath), copy.encSha);
+    db.exec('COMMIT');
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM ledger').get().n, 2);
+    const snapshot = new DatabaseSync(file, { readOnly: true });
+    try {
+      assert.deepEqual(snapshot.prepare('SELECT id FROM ledger').all().map(row => row.id), [1]);
+    } finally { snapshot.close(); }
+  } finally { db.close(); }
+});
 
 test('FR-01 FR-03 scheduled snapshots let requests run and verify the encrypted copy before publishing success', async t => {
   const storagePath = mkdtempSync(join(tmpdir(), 'erp-snapshot-'));

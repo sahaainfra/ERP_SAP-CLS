@@ -2,8 +2,12 @@ import { DatabaseSync } from 'node:sqlite';
 import { parentPort, workerData } from 'node:worker_threads';
 import { copyAndVerify } from './backup-copy.mjs';
 
-const db = new DatabaseSync(workerData.source, { readOnly: true });
-try {
-  db.exec('PRAGMA busy_timeout = 10000');
-  parentPort.postMessage(copyAndVerify(db, workerData.options));
-} finally { db.close(); }
+export function copySnapshotFromFile(source, options) {
+  const db = new DatabaseSync(source, { readOnly: true });
+  try {
+    db.exec('PRAGMA busy_timeout = 10000');
+    return copyAndVerify(db, options);
+  } finally { db.close(); }
+}
+
+if (parentPort) parentPort.postMessage(copySnapshotFromFile(workerData.source, workerData.options));
