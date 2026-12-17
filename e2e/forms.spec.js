@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { isolatedCompany } from './fixtures.js';
 
 // Development-header mode (port 3100). The data-entry framework (part 03.02): the components gallery, the reference form (context
 // auto-fill, dependent lookups, paste from Excel, server errors on fields, submit and numbering), drafts after a crash, My Drafts, and a
@@ -32,13 +33,13 @@ async function tabTo(page, isIt, max = 60) {
 }
 
 /** A company with a financial year, numbering for the reference form, a project with a site and its cost centre. */
-async function world(request, code) {
+async function world(request, prefix, info) {
   const post = async (path, roles, company, data, user = 'e2e-setup') => {
     const res = await request.post(`/api/v1${path}`, { headers: H(roles, company, user), data });
     expect(res.status(), `${path}: ${await res.text()}`).toBeLessThan(300);
     return (await res.json()).data;
   };
-  const company = (await post('/iam/org/companies', 'SYSADM', 1, { code, legalName: `${code} Infra Pvt Ltd`, shortName: code })).id;
+  const { id: company, code } = await isolatedCompany(request, prefix, info);
   const current = await request.get('/api/v1/core/company-settings', { headers: H('SYSADM', company, 'e2e-setup') });
   const version = current.ok() ? (await current.json()).data?.version : undefined; // other specs use fixed company ids, so settings may exist
   const put = await request.put('/api/v1/core/company-settings', { headers: H('SYSADM', company, 'e2e-setup'), data: { legalName: `${code} Infra Pvt Ltd`, reason: 'initial set-up', ...(version ? { version } : {}) } });
@@ -87,7 +88,7 @@ test('Form Components gallery: every field type in five states, the line grid an
 
 test('Reference form AC-02 T-01: context auto-fill, dependent lookups, 50 rows pasted from Excel, server errors on fields, submit and numbering', async ({ page, request }, info) => {
   test.setTimeout(90_000);
-  const w = await world(request, pick(info, 'FRMD', 'FRMM'));
+  const w = await world(request, 'FRM', info);
   const errors = watch(page);
   await open(page, w.company, 'PM', '/admin/sample-requests', pick(info, 'e2e-pm-d', 'e2e-pm-m'), { projectId: w.project.id, siteId: w.site.id });
   await expect(page.getByRole('heading', { name: 'Sample Material Requests', exact: true })).toBeVisible();
@@ -149,7 +150,7 @@ test('Reference form AC-02 T-01: context auto-fill, dependent lookups, 50 rows p
 });
 
 test('Drafts T-02: a half-filled form survives a crash, is offered back, and is listed and discarded in My Drafts', async ({ page, context, request }, info) => {
-  const w = await world(request, pick(info, 'DRFD', 'DRFM'));
+  const w = await world(request, 'DRF', info);
   const user = pick(info, 'e2e-draft-d', 'e2e-draft-m');
   await open(page, w.company, 'PM', '/admin/sample-requests?new=1', user, { projectId: w.project.id, siteId: w.site.id });
   await page.locator('#f-title').fill('Shuttering plates for pier P4');
@@ -177,7 +178,7 @@ test('Drafts T-02: a half-filled form survives a crash, is offered back, and is 
 
 test('T-04 a request completed with the keyboard alone', async ({ page, request }, info) => {
   test.skip(info.project.name === 'mobile', 'keyboard-only entry is a desktop concern; the mobile run covers touch layout');
-  const w = await world(request, 'KBDD');
+  const w = await world(request, 'KBD', info);
   await open(page, w.company, 'PM', '/admin/sample-requests?new=1', 'e2e-kbd', { projectId: w.project.id, siteId: w.site.id });
   await expect(page.locator('#f-costCentreId')).toHaveValue(/Km 12 camp cost/);
   await page.locator('#f-title').focus();

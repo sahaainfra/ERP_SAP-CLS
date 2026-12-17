@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { isolatedCompany } from './fixtures.js';
 
 // PACK-09: drafts on long forms. With ff.forms.pack09 on, the rows pasted into Import Client BOQ are kept on the server when the person
 // leaves the field; after a reload (a closed tab, a crash) the page offers the draft back, and resuming it restores the rows. While the
@@ -11,10 +12,7 @@ test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) awai
 
 test('PACK-09 a draft of pasted BOQ rows survives a reload, is offered back and restores the rows; leaving with unsaved rows asks first', async ({ browser, request }, info) => {
   test.setTimeout(120_000);
-  const code = pick(info, 'FDRD', 'FDRM');
-  const res = await request.post('/api/v1/iam/org/companies', { headers: H('SYSADM', 1, 'e2e-setup'), data: { code, legalName: `${code} Infra Pvt Ltd`, shortName: code } });
-  expect(res.status(), await res.text()).toBeLessThan(300);
-  const c = (await res.json()).data.id;
+  const { id: c } = await isolatedCompany(request, 'FDR', info);
   for (const key of ['ff.forms.pack09', 'ff.est.p0901']) {
     const f = await request.patch(`/api/v1/core/feature-flags/${key}`, { headers: H('SYSADM', c, 'e2e-setup'), data: { scope: { level: 'company', companyId: c }, enabled: true, reason: 'e2e: PACK-09 drafts' } });
     expect(f.status(), `${key}: ${await f.text()}`).toBe(200);
@@ -26,7 +24,27 @@ test('PACK-09 a draft of pasted BOQ rows survives a reload, is offered back and 
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles: 'EST', company: String(c) });
-  await page.goto('/est/import');
+  if (info.project.name === 'mobile') {
+    // Let the estimates arrive before the flag. A paste must not be possible
+    // while the form still doesn't know whether it should save on blur.
+    const flag = '**/core/feature-flags/evaluate?keys=ff.forms.pack09';
+    const release = Promise.withResolvers();
+    await page.route(flag, async route => {
+      await release.promise;
+      await route.continue();
+    }, { times: 1 });
+    try {
+      await Promise.all([
+        page.waitForRequest(flag),
+        page.waitForResponse(r => r.url().includes('/est/estimates?') && r.ok()),
+        page.goto('/est/import'),
+      ]);
+      await expect(page.getByRole('status', { name: 'Import Client BOQ' })).toBeVisible();
+      await expect(page.getByTestId('imp-text')).toHaveCount(0);
+    } finally { release.resolve(); }
+  } else {
+    await page.goto('/est/import');
+  }
   await expect(page.getByTestId('boq-import')).toBeVisible();
   await expect(page.getByTestId('draft-banner')).toHaveCount(0);
 
@@ -70,10 +88,7 @@ test('PACK-09 a draft of pasted BOQ rows survives a reload, is offered back and 
 });
 
 test('PACK-09 with the flag off the page keeps no draft and asks nothing (no change for companies that have not turned it on)', async ({ browser, request }, info) => {
-  const code = pick(info, 'FDOD', 'FDOM');
-  const res = await request.post('/api/v1/iam/org/companies', { headers: H('SYSADM', 1, 'e2e-setup'), data: { code, legalName: `${code} Infra Pvt Ltd`, shortName: code } });
-  expect(res.status(), await res.text()).toBeLessThan(300);
-  const c = (await res.json()).data.id;
+  const { id: c } = await isolatedCompany(request, 'FDO', info);
   const f = await request.patch('/api/v1/core/feature-flags/ff.est.p0901', { headers: H('SYSADM', c, 'e2e-setup'), data: { scope: { level: 'company', companyId: c }, enabled: true, reason: 'e2e: PACK-09 flag off' } });
   expect(f.status(), await f.text()).toBe(200);
   const { baseURL, viewport, hasTouch } = info.project.use;
@@ -95,10 +110,7 @@ test('PACK-09 with the flag off the page keeps no draft and asks nothing (no cha
 });
 
 test('PACK-09 identifier fields on Register Worker tidy and check the value when the person leaves the field; the server checks the same', async ({ browser, request }, info) => {
-  const code = pick(info, 'FIDD', 'FIDM');
-  const res = await request.post('/api/v1/iam/org/companies', { headers: H('SYSADM', 1, 'e2e-setup'), data: { code, legalName: `${code} Infra Pvt Ltd`, shortName: code } });
-  expect(res.status(), await res.text()).toBeLessThan(300);
-  const c = (await res.json()).data.id;
+  const { id: c } = await isolatedCompany(request, 'FID', info);
   for (const key of ['ff.forms.pack09', 'ff.hr.p0708']) {
     const f = await request.patch(`/api/v1/core/feature-flags/${key}`, { headers: H('SYSADM', c, 'e2e-setup'), data: { scope: { level: 'company', companyId: c }, enabled: true, reason: 'e2e: PACK-09 identifiers' } });
     expect(f.status(), `${key}: ${await f.text()}`).toBe(200);
