@@ -480,6 +480,7 @@ test('P082 field decisions retain reasons during recovery and submit once', asyn
   await reason.fill('Fix');
   await expect(submit).toBeDisabled();
   await reason.fill('Please correct the quantities');
+  await expect(submit).toBeEnabled();
   await page.context().setOffline(true);
   await expect(submit).toBeDisabled();
   await page.context().setOffline(false);
@@ -489,6 +490,8 @@ test('P082 field decisions retain reasons during recovery and submit once', asyn
     attempts++;
     return route.fulfill({ status: 409, json: { error: { code: 'CONFLICT', message: 'This task has changed' } } });
   });
+  // evaluate() does not wait for the browser's online event or button actionability.
+  await expect(submit).toBeEnabled();
   await submit.evaluate((button) => { button.click(); button.click(); });
   await expect(page.getByRole('alert')).toContainText('This task has changed');
   expect(attempts).toBe(1);

@@ -161,7 +161,7 @@ test('FR-05 T-02 the impact of a cement price rise on the analyses, read by the 
 for (const [lang, heading, empty] of [['te', 'రేట్ విశ్లేషణలు', 'ఇంకా రేట్ విశ్లేషణ లేదు'], ['hi', 'दर विश्लेषण', 'अभी कोई दर विश्लेषण नहीं']]) {
   test(`PACK-29 the rate analysis register in ${lang}`, async ({ browser, request }, info) => {
     test.setTimeout(120_000);
-    const g = await setup(request, `RA${lang.toUpperCase()}${info.project.name[0].toUpperCase()}`);
+    const g = await setup(request, `RALANG${lang.toUpperCase()}${info.project.name[0].toUpperCase()}`);
     const { page } = await open(browser, info, g.c, 'EST', g.u.est, '/admin/rate-analyses', lang); const errors = watch(page);
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading); await expect(page.getByTestId('rate-analyses')).toContainText(empty);

@@ -141,6 +141,8 @@ test.describe('progress periods, productivity, project control and material requ
     await expect(page.getByTestId('pr-total-lost')).toContainText(/man-days/);
     await page.reload();
     await expect(page.getByTestId('pr-groupby')).toHaveValue('CREW');
+    // The grouping comes from the URL. Wait for the report containing the loss rows.
+    await expect(page.getByTestId('pr-total-lost')).toContainText(/man-days/);
     const before = await page.getByTestId('pr-loss-row').count();
     await page.getByTestId('pr-loss-site').selectOption({ index: 1 });
     await page.getByTestId('pr-loss-hours').fill('300');
