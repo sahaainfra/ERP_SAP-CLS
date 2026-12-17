@@ -43,9 +43,20 @@ test('AC-04 P036 export follows confirmed page and recovers the current filters'
   try { await expect(exp).toBeDisabled(); } finally { release(); }
   await expect(page.getByRole('alert')).toContainText('p036-retry');
   await page.unroute('**/iam/legacy-comparison?**');
-  await page.getByRole('button', { name: 'Try again' }).click();
+  const loadSecondPage = async navigate => {
+    const [response] = await Promise.all([
+      page.waitForResponse(r => {
+        const url = new URL(r.url());
+        return r.request().method() === 'GET' && url.pathname === api && url.searchParams.get('page') === '2';
+      }),
+      navigate(),
+    ]);
+    expect(response.status()).toBe(200);
+    await response.finished();
+  };
+  await loadSecondPage(() => page.getByRole('button', { name: 'Try again' }).click());
   await expect(rows).toHaveCount(1);
-  await page.reload();
+  await loadSecondPage(() => page.reload());
   await expect(page.getByText('26 users, page 2 of 2')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Next' })).toBeDisabled();
   const data = await (await request.get(api + '?page=2&pageSize=25', { headers: co.headers('ITADM') })).json();
