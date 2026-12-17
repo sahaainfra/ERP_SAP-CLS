@@ -4,7 +4,8 @@ import { join } from 'node:path';
 import { createApprovalEngine } from '../../platform/approvals/index.js';
 import { writeAudit } from '../../platform/audit/index.js';
 import { hasPermissionAnywhere } from '../../platform/auth/index.js';
-import { compareWithManifest, databaseChecksums, decryptFile, encryptFile, sha256File } from '../../platform/backup/index.js';
+import { copyAndVerify, scheduleCopy } from './backup-copy.mjs';
+import { compareWithManifest, decryptFile, sha256File } from '../../platform/backup/index.js';
 import { transaction } from '../../platform/db/index.js';
 import { publishEvent } from '../../platform/events/index.js';
 import { writeExport } from '../../platform/export/index.js';
@@ -64,40 +65,42 @@ export function createBackupService(context, { jobs, scheduler, storagePath, con
 
   // ---------------------------------------------------------------- taking a backup (FR-01)
   /** A FULL or SNAPSHOT backup: copy, checksums, encrypted off-site copy with its hash checked. Never throws: a failure is a FAILED record. */
-  function take(type, by = 'system') {
+  function take(type, by = 'system', scheduled = false) {
     const started = iso(); const name = `${type.toLowerCase()}-${started.replace(/[-:.TZ]/g, '').slice(0, 17)}`;
     const id = Number(db.prepare("INSERT INTO ops_backups (backup_type, name, started_at, status, created_by, source_type) VALUES (?, ?, ?, 'RUNNING', ?, 'backup')").run(type, name, started, by).lastInsertRowid);
     const file = join(local, `${name}.sqlite`);
-    try {
-      mkdirSync(local, { recursive: true }); rmSync(file, { force: true });
-      if (db.isTransaction) throw new Error('A backup cannot run inside a transaction.');
-      db.exec(`VACUUM INTO '${file.replace(/'/g, "''")}'`);
-      const copy = new DatabaseSync(file, { readOnly: true });
-      let sums; let integrity;
-      try { integrity = copy.prepare('PRAGMA integrity_check').all().every((r) => r.integrity_check === 'ok'); sums = databaseChecksums(copy); } finally { copy.close(); }
-      if (!integrity) throw new Error('The copy failed SQLite\'s integrity check.');
-      const plainSha = sha256File(file);
-      const encPath = join(offsite, `${name}.sqlite.enc`);
-      const encSha = encryptFile(file, encPath, secret);
-      if (sha256File(encPath) !== encSha) throw new Error('The off-site copy does not match after it was written.');
+    const encPath = join(offsite, `${name}.sqlite.enc`);
+    const record = () => db.prepare('SELECT * FROM ops_backups WHERE id = ?').get(id);
+    function verified({ sums, migration, plainSha, encSha }) {
       const rows = Object.values(sums.tables).reduce((a, t) => a + t.rows, 0);
       const files = type === 'FULL' ? replicateFiles() : null;
       const manifest = { format: 1, name, schemaSha256: sums.schemaSha256, tables: sums.tables };
       // PACK-49: the manifest goes off site with the copy, so a restore on a clean machine (scripts/dr_clean_restore.mjs) can verify the copy
       // with nothing from this host: the hashes of the encrypted and the plain file, the tables' checksums, the schema version and the moment
       // the copy is consistent to (the start of VACUUM INTO).
-      const migration = (() => { try { return db.prepare('SELECT MAX(id) AS v FROM core_schema_migrations').get().v; } catch { return null; } })();
       writeFileSync(join(offsite, `${name}.manifest.json`), `${JSON.stringify({ ...manifest, type, consistentAt: started, plainSha256: plainSha, encryptedSha256: encSha, encryption: 'AES-256-GCM', migration }, null, 1)}\n`);
       const tiers = type === 'FULL' ? tiersOf(new Date(started)) : [];
       db.prepare(`UPDATE ops_backups SET finished_at = ?, size_bytes = ?, location = ?, offsite_location = ?, checksum = ?, offsite_checksum = ?, encrypted = 1, table_count = ?, row_count = ?, manifest_json = ?, tiers_json = ?, files_json = ?, status = 'VERIFIED', updated_at = ? WHERE id = ?`)
         .run(iso(), statSync(file).size, file, encPath, plainSha, encSha, Object.keys(sums.tables).length, rows, JSON.stringify(manifest), JSON.stringify(tiers), files ? JSON.stringify(files) : null, iso(), id);
       publishEvent(db, { type: 'admin.backup.completed', entity: 'ops_backups', entityId: id, actorId: by, companyId: null, data: { type, name, rows } });
-    } catch (e) {
+      return record();
+    }
+    function failed(e) {
       rmSync(file, { force: true });
       db.prepare("UPDATE ops_backups SET finished_at = ?, status = 'FAILED', error = ?, updated_at = ? WHERE id = ?").run(iso(), String(e?.message ?? e).slice(0, 500), iso(), id);
       publishEvent(db, { type: 'admin.backup.failed', entity: 'ops_backups', entityId: id, actorId: by, companyId: null, data: { type, error: String(e?.message ?? e).slice(0, 200) } });
+      return record();
     }
-    return db.prepare('SELECT * FROM ops_backups WHERE id = ?').get(id);
+    try {
+      if (db.isTransaction) throw new Error('A backup cannot run inside a transaction.');
+      mkdirSync(local, { recursive: true });
+      rmSync(file, { force: true });
+      const options = { file, encPath, secret };
+      // In-memory databases have no second connection. Manual backup callers also expect the result synchronously.
+      const source = scheduled && type === 'SNAPSHOT' && db.location();
+      if (source) return scheduleCopy(source, options).then(verified).catch(failed);
+      return verified(copyAndVerify(db, options));
+    } catch (e) { return failed(e); }
   }
   /** FR-01 file storage replication: every stored file present in the second location with the same size. */
   function replicateFiles() {
@@ -280,7 +283,7 @@ export function createBackupService(context, { jobs, scheduler, storagePath, con
   services.set(db, svc);
   if (jobs) {
     jobs.register('admin.backup.full', async () => ({ status: take('FULL').status }), { description: 'Daily full backup with its encrypted off-site copy and file replication (part 29.06).' });
-    jobs.register('admin.backup.snapshot', async () => ({ status: take('SNAPSHOT').status }), { description: 'Snapshot every 15 minutes: the recovery point between fulls (part 29.06).' });
+    jobs.register('admin.backup.snapshot', async () => ({ status: (await take('SNAPSHOT', 'system', true)).status }), { description: 'Snapshot every 15 minutes: the recovery point between fulls (part 29.06).' });
     jobs.register('admin.backup.retention', async () => applyRetention(), { description: 'Applies the backup retention policy (part 29.06).' });
     jobs.register('admin.backup.monitor', async () => monitor(), { description: 'Checks backups and drills and alerts IT (part 29.06).' });
     scheduler?.define({ code: 'admin.backup.full', cron: '40 20 * * *', jobType: 'admin.backup.full', description: 'Daily full backup at 02:10 IST.' });

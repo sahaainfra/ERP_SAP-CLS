@@ -5,8 +5,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import '../src/server/modules/registry.js';
-import { backupsOf, executeApprovedRestore } from '../src/server/modules/admin/backups.js';
+import { backupsOf, createBackupService, executeApprovedRestore } from '../src/server/modules/admin/backups.js';
 import { compareWithManifest, decryptFile, sha256File } from '../src/server/platform/backup/index.js';
+import { migrateUp, openDatabase } from '../src/server/platform/db/index.js';
 import { setupCompany, startApi } from './helpers.js';
 
 // Part 29.06: backup, restore and disaster recovery.
@@ -28,6 +29,45 @@ async function setup() {
   const call = (who, method, path, body) => api.call(method, path, { ...who, headers: key(), body });
   return { api, db, call, storage };
 }
+
+test('FR-01 FR-03 scheduled snapshots let requests run and verify the encrypted copy before publishing success', async t => {
+  const storagePath = mkdtempSync(join(tmpdir(), 'erp-snapshot-'));
+  const db = openDatabase(join(storagePath, 'live.sqlite'));
+  t.after(() => { db.close(); rmSync(storagePath, { recursive: true, force: true }); });
+  migrateUp(db);
+  const handlers = new Map();
+  const jobs = { register: (code, run) => handlers.set(code, run) };
+  createBackupService({ db }, { storagePath, jobs, config: {} });
+  const snapshot = handlers.get('admin.backup.snapshot');
+  const latest = () => db.prepare('SELECT * FROM ops_backups ORDER BY id DESC LIMIT 1').get();
+  const pending = snapshot();
+  await new Promise(resolve => setImmediate(resolve));
+  const observed = latest().status;
+  db.exec('CREATE TABLE concurrent_write (id INTEGER PRIMARY KEY)');
+  const result = await pending;
+  assert.equal(observed, 'RUNNING', 'the server can service requests during a snapshot');
+  assert.equal(result.status, 'VERIFIED');
+  const copy = latest();
+  assert.equal(copy.status, 'VERIFIED');
+  assert.equal(sha256File(copy.offsite_location), copy.offsite_checksum);
+  const restored = join(storagePath, 'checked.sqlite');
+  decryptFile(copy.offsite_location, restored, DEV_KEY);
+  assert.equal(sha256File(restored), copy.checksum);
+  const check = new DatabaseSync(restored, { readOnly: true });
+  try {
+    assert.deepEqual(compareWithManifest(check, JSON.parse(copy.manifest_json)), []);
+    assert.equal(check.prepare('PRAGMA integrity_check').get().integrity_check, 'ok');
+  } finally { check.close(); }
+  const blocked = join(storagePath, 'unavailable');
+  writeFileSync(blocked, 'not a directory');
+  createBackupService({ db }, { storagePath, jobs, config: { backupOffsiteDir: blocked } });
+  const failed = await handlers.get('admin.backup.snapshot')();
+  assert.equal(failed.status, 'FAILED');
+  assert.equal(latest().status, 'FAILED');
+  assert.ok(latest().error);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM core_outbox WHERE event_type = 'admin.backup.completed'").get().n, 1);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM core_outbox WHERE event_type = 'admin.backup.failed'").get().n, 1);
+});
 
 test('FR-01 FR-03 a full backup is verified and copied encrypted off site; a restore test in isolation validates it; a tampered copy fails; roles', async () => {
   const t = await setup();
