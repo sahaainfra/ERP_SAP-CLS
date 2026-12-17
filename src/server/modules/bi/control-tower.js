@@ -327,8 +327,12 @@ export function createControlTower(context, { jobs, scheduler, bus, environment 
     const pageSize = Math.min(Math.max(Number(query.pageSize ?? 25), 1), 100);
     const page = Math.max(Number(query.page ?? 1), 1);
     const total = db.prepare(`SELECT COUNT(*) AS n FROM exec_alerts a WHERE ${where.join(' AND ')}`).get(params).n;
+    // With both ranks fixed, the company/status/severity index already gives
+    // the requested date order. ACTIVE spans two statuses and still needs ranking.
+    const rank = params.status && params.severity ? '' :
+      "CASE a.status WHEN 'OPEN' THEN 0 WHEN 'ACKNOWLEDGED' THEN 1 ELSE 2 END, CASE a.severity WHEN 'CRITICAL' THEN 0 WHEN 'WARNING' THEN 1 ELSE 2 END, ";
     const rows = db.prepare(`${SELECT_ALERT} WHERE ${where.join(' AND ')}
-      ORDER BY CASE a.status WHEN 'OPEN' THEN 0 WHEN 'ACKNOWLEDGED' THEN 1 ELSE 2 END, CASE a.severity WHEN 'CRITICAL' THEN 0 WHEN 'WARNING' THEN 1 ELSE 2 END, a.raised_at DESC, a.id DESC
+      ORDER BY ${rank}a.raised_at DESC, a.id DESC
       LIMIT :limit OFFSET :offset`).all({ ...params, limit: pageSize, offset: (page - 1) * pageSize });
     return { rows: rows.map(presentAlert), total, page, pageSize };
   }
