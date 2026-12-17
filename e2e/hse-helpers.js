@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
+import { trackPageRequests } from './page-requests.js';
 
 // Shared pieces of the HSE browser tests (M19): development-header sign-in, a company set-up, a project with a site, and raw row inserts for what the pages do not create.
 export const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
@@ -27,9 +28,12 @@ export async function company(request, code) {
   await api(request, id, 'SYSADM', 'e2e-setup', 'put', '/core/company-settings', { legalName: `${code} Infra Pvt Ltd`, reason: 'initial set-up', ...(version ? { version } : {}) });
   await api(request, id, 'SYSADM', 'e2e-setup', 'post', '/core/financial-years', { startDate: '2026-04-01' }); return id;
 }
-export const open = async (browser, info, c, roles, user, path) => {
+export const open = async (browser, info, c, roles, user, path, { probe = false } = {}) => {
   const { baseURL, viewport, hasTouch } = info.project.use; const context = await browser.newContext({ baseURL, viewport, hasTouch, acceptDownloads: true }); const page = await context.newPage();
-  await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company: String(c) }); await page.goto(path); return { page, context };
+  // Audit probes need settled page data. The shell keeps polling even when the page is ready.
+  const pending = probe && trackPageRequests(page);
+  const settle = probe && (() => expect.poll(pending, { timeout: 20_000, message: 'Page requests settled for ' + path }).toEqual([]));
+  await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company: String(c) }); await page.goto(path); return { page, context, settle };
 };
 export const iso = (n) => new Date(Date.now() + 5.5 * 3600_000 + n * 86_400_000).toISOString().slice(0, 10);
 export const JPEG = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=', 'base64');

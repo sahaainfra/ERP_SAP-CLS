@@ -22,7 +22,7 @@ const ROUTES = [
   ['P682', 'consolidation-pl', (w) => `/finance/consolidation?period=${w.last}`, ['ACCMGR'], 'con-page', tab('con-tab-PL', 'con-PL')],
   ['P682', 'consolidation-el', (w) => `/finance/consolidation?period=${w.last}`, ['CFO'], 'con-page', tab('con-tab-EL', 'con-EL')],
   ['P682', 'consolidation-this-month', () => '/finance/consolidation', ['CFO'], 'con-page', month(thisMonth(), 'con-check')],
-  ['P682', 'consolidation-no-year', () => '/finance/consolidation', ['ACCMGR'], 'con-page', async (page) => { await page.getByTestId('con-period').fill('2019-06'); await page.waitForLoadState('networkidle'); }],
+  ['P682', 'consolidation-no-year', () => '/finance/consolidation', ['ACCMGR'], 'con-page', async (page) => { await page.getByTestId('con-period').fill('2019-06'); }],
 ];
 let shared;
 
@@ -41,7 +41,7 @@ test('P681–P682 probe of the two routes', async ({ browser, request }, info) =
   for (const [p, name, at, roles, testid, act, who, withMenu] of ROUTES) {
     for (const role of roles) {
       const { c, user } = who ? who(w) : { c: w.c, user: userOf(w, role) };
-      const { page, context } = await open(browser, info, c, role, user, at(w));
+      const { page, context, settle } = await open(browser, info, c, role, user, at(w), { probe: true });
       const errors = watch(page);
       const root = page.getByTestId(testid);
       const state = await Promise.race([
@@ -49,10 +49,10 @@ test('P681–P682 probe of the two routes', async ({ browser, request }, info) =
         page.getByTestId('no-permission').waitFor({ timeout: 20_000 }).then(() => 'denied'),
         page.getByTestId('error-state').waitFor({ timeout: 20_000 }).then(() => 'error'),
       ]).catch(() => 'timeout');
-      await page.waitForLoadState('networkidle').catch(() => {});
+      await settle();
       const entry = { state };
       if (state === 'page') entry.innerDenied = await root.getByTestId('no-permission').count();
-      if (state === 'page' && act) await act(page, w).catch((e) => { entry.actError = String(e.message).slice(0, 200); });
+      if (state === 'page' && act) await act(page, w).then(settle).catch((e) => { entry.actError = String(e.message).slice(0, 200); });
       if (state === 'page') entry.innerError = await root.getByTestId('error-state').count();
       const scope = state === 'page' ? root : page.locator('main');
       entry.controls = await scope.locator('button:visible, a:visible').evaluateAll((ns) => ns.map((n) => `${n.tagName === 'A' ? 'link' : 'button'}:${(n.getAttribute('aria-label') || n.textContent || '').trim().slice(0, 50)}${n.dataset.testid ? `#${n.dataset.testid}` : ''}`));
