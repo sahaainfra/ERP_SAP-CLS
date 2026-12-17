@@ -59,9 +59,9 @@ const day = (n) => new Date(Date.now() + 5.5 * 3_600_000 + n * 86_400_000).toISO
 test('AC-01 credentials, EMD, submission, opening results, award and EMD refund, in the browser', async ({ browser, request }, info) => {
   test.setTimeout(240_000);
   const phone = info.project.name === 'mobile';
-  const sfx = phone ? '-mobile' : '';
-  const c = await company(request, phone ? 'AWM' : 'AWD');
-  const t = phone ? 'awm' : 'awd';
+  const sfx = info.project.name === 'desktop' ? '' : '-' + info.project.name;
+  const t = 'aw' + info.project.name[0];
+  const c = await company(request, t.toUpperCase());
   const g = seed(c, t);
   const shot = async (page, name) => { await page.waitForTimeout(400); await page.screenshot({ path: `${OUT}/${name}${sfx}.png`, fullPage: true }); };
   const E = ['EST', c, g.u('est')]; const E2 = ['EST', c, g.u('est2')]; const D = ['DIR', c, g.u('dir')]; const A = ['ACCMGR', c, g.u('acc')]; const F = ['CFO', c, g.u('cfo')];
@@ -134,7 +134,9 @@ test('AC-01 credentials, EMD, submission, opening results, award and EMD refund,
   const sub = await call(E, 'get', `/bd/tenders/${tn.id}/submission`);
   await approve(E2, sub.workflowInstanceId); await approve(D, sub.workflowInstanceId);
   await est.page.reload();
-  await est.page.getByTestId('sub-at').fill(`${day(0)}T11:30`); await est.page.getByTestId('sub-ref').fill('CPPP/ACK/2027/55102');
+  // The upload must have happened already, even on a run before 11:30 IST.
+  const uploadedAt = new Date(Date.now() + 5.5 * 3_600_000 - 60_000).toISOString().slice(0, 16);
+  await est.page.getByTestId('sub-at').fill(uploadedAt); await est.page.getByTestId('sub-ref').fill('CPPP/ACK/2027/55102');
   await est.page.getByTestId('sub-record-save').click();
   await expect(est.page.getByTestId('sub-submitted')).toContainText('CPPP/ACK/2027/55102');
 

@@ -173,9 +173,10 @@ test('P724 execution: site rows = tiles; the valuation = the overview = export; 
 test('P725 morning report: exceptions add up; export and verify said; a future day, a missing report and a backwards range said; a configuration checked, a duplicate refused, decided by another; refusals (M-01)', async ({ browser, request }, info) => {
   test.setTimeout(300_000);
   const w = await worldOf(request, info, 'r');
-  const rep = await data(await call(request, w, 'DIR', 'get', '/bi/morning-reports/current'));
+  // Use the last closed day for snapshot assertions. Today's report is unavailable before 06:00 IST.
+  const rep = await data(await call(request, w, 'DIR', 'get', `/bi/morning-reports/current?date=${w.reportDate}`));
   const sev = ['CRITICAL', 'WARNING', 'INFO'].map((s) => rep.snapshot.exceptions.filter((e) => e.severity === s).length);
-  const { page, context } = await as(browser, info, w, 'DIR', '/bi/morning-report');
+  const { page, context } = await as(browser, info, w, 'DIR', `/bi/morning-report?date=${w.reportDate}`);
   await expect(page.getByTestId('mr-k-exceptions')).toContainText(String(rep.snapshot.exceptions.length));
   await expect(page.getByTestId('mr-k-exceptions')).toContainText(`${sev[0]} critical · ${sev[1]} warning · ${sev[2]} info`);
   await expect(page.getByTestId('mr-scope')).toContainText('Your own report');
@@ -188,7 +189,17 @@ test('P725 morning report: exceptions add up; export and verify said; a future d
   const ahead = new Date(Date.parse(`${w.today}T00:00:00Z`) + 3 * 86_400_000).toISOString().slice(0, 10);
   await page.goto(`/bi/morning-report?date=${ahead}`);
   await expect(page.getByTestId('mr-date-errors')).toBeVisible(); await expect(page.getByTestId('mr-f-date')).toHaveValue(ahead);
-  await page.getByTestId('mr-today').click(); await expect(page.getByTestId('mr-k-exceptions')).toBeVisible();
+  const todayResponse = page.waitForResponse(r => new URL(r.url()).pathname === '/api/v1/bi/morning-reports/current');
+  await page.getByTestId('mr-today').click();
+  await expect(page).toHaveURL(/\/bi\/morning-report$/);
+  const current = await todayResponse;
+  if (current.status() === 400) {
+    expect((await current.json()).error.message).toContain('can be generated after 06:00 IST');
+    await expect(page.getByTestId('mr-date-errors')).toBeVisible();
+  } else {
+    expect(current.status()).toBe(200);
+    await expect(page.getByTestId('mr-k-exceptions')).toBeVisible();
+  }
   // a report that is not theirs; a backwards range in the archive, said before asking
   await page.goto('/bi/morning-report?id=999999');
   await expect(page.getByTestId('bi-missing')).toContainText('This report is not in your archive');
