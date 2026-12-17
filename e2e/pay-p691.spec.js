@@ -67,6 +67,8 @@ test('P691 wage run: a new run checked, refused where it overlaps, computed; a w
   // deleting the draft is asked on the page; Not now leaves it
   await page.getByTestId('wr-delete').click(); await expect(page.getByTestId('wr-delete-ask')).toBeVisible();
   await page.getByTestId('wr-delete-ask-cancel').click(); await expect(page.getByTestId('wr-delete-ask')).toHaveCount(0); await expect(page.getByTestId('wr-run')).toHaveAttribute('data-status', 'DRAFT');
+  // AskPanel restores the recreated Delete button on the next animation frame.
+  await expect(page.getByTestId('wr-delete')).toBeFocused();
   // keyboard: the steps are tabs that the arrow keys move between
   await page.getByTestId('wr-step-muster').focus(); await page.keyboard.press('ArrowRight');
   await expect(page.getByTestId('wr-step-review')).toHaveAttribute('aria-selected', 'true'); await expect(page.getByTestId('wr-step-review')).toBeFocused();
