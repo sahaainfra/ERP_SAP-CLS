@@ -22,7 +22,9 @@ const as = async (browser, info, company, roles, user, path, { language = 'en' }
 };
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
 
-async function company(request, code) {
+async function company(request, info, prefix) {
+  // Company codes are unique across all projects sharing an E2E database.
+  const code = prefix + info.project.name[0].toUpperCase();
   const post = async (path, data) => {
     const res = await request.post(`/api/v1${path}`, { headers: H('SYSADM', 1, 'e2e-setup'), data });
     expect(res.status(), `${path}: ${await res.text()}`).toBeLessThan(300);
@@ -33,7 +35,7 @@ async function company(request, code) {
 
 test('T-01 AC-01 the field screens, the shell and the palette in Hindi: every text is Hindi, none is missing, and English comes back', async ({ browser, request }, info) => {
   test.setTimeout(120_000);
-  const c = await company(request, pick(info, 'I18D', 'I18M'));
+  const c = await company(request, info, 'I18');
   const page = await as(browser, info, c, 'SE', pick(info, 'e2e-se-d', 'e2e-se-m'), '/field');
   const errors = watch(page);
   // part 166.3 (ff.field.p16603 ON in test): the field home's heading is the greeting; "Field Home" is the line in the band
@@ -78,7 +80,7 @@ test('T-01 AC-01 the field screens, the shell and the palette in Hindi: every te
 
 test('AC-05 FR-02 the Translations page: a change of wording is a request another administrator approves; the workbook for translators', async ({ browser, request }, info) => {
   test.setTimeout(150_000);
-  const c = await company(request, pick(info, 'TRD', 'TRM'));
+  const c = await company(request, info, 'TR');
   const first = pick(info, 'e2e-sys-1d', 'e2e-sys-1m');
   const second = pick(info, 'e2e-sys-2d', 'e2e-sys-2m');
   const page = await as(browser, info, c, 'SYSADM', first, '/admin/translations');
@@ -123,4 +125,34 @@ test('AC-05 FR-02 the Translations page: a change of wording is a request anothe
   // a person without the right
   const denied = await as(browser, info, c, 'PM', pick(info, 'e2e-pm-td', 'e2e-pm-tm'), '/admin/translations');
   await expect(denied.getByTestId('no-permission')).toBeVisible();
+});
+
+test('a language selected while preferences load survives a slow response and reload', async ({ page, request }, info) => {
+  const c = await company(request, info, 'PREF');
+  const identity = { company: String(c), user: 'pref-reader', roles: 'SE' };
+  const headers = H(identity.roles, c, identity.user);
+  const saved = await request.patch('/api/v1/ui/preferences', { headers, data: { language: 'en', theme: 'dark' } });
+  expect(saved.ok()).toBeTruthy();
+  await page.addInitScript(actor => localStorage.setItem('erp.dev.identity', JSON.stringify(actor)), identity);
+  const hold = Promise.withResolvers();
+  const pending = page.waitForRequest('**/api/v1/ui/preferences');
+  await page.route('**/api/v1/ui/preferences', async route => {
+    const response = await route.fetch();
+    await hold.promise;
+    await route.fulfill({ response });
+  }, { times: 1 });
+  await page.goto('/field', { waitUntil: 'domcontentloaded' });
+  try {
+    await pending;
+    await (await userMenu(page)).getByLabel('Language').selectOption('hi');
+    await expect(page.getByTestId('field-title')).toHaveText('फ़ील्ड होम');
+  } finally {
+    hold.resolve();
+  }
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'hi');
+  await expect.poll(async () => (await (await request.get('/api/v1/ui/preferences', { headers })).json()).data.language).toBe('hi');
+  await page.reload();
+  await expect(page.getByTestId('field-title')).toHaveText('फ़ील्ड होम');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
