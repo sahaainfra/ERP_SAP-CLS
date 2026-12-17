@@ -1,6 +1,6 @@
 // Part 26.04 (briefs P713–P715): a closeout, the lessons learned and the benchmarks.
 import { test, expect } from '@playwright/test';
-import { H, noOverflow, open } from './hse-helpers.js';
+import { expectDeniedRoute, H, noOverflow, open } from './hse-helpers.js';
 import { menu } from './shell-helpers.js';
 import { clsWorld } from './cls-fixture.js';
 
@@ -15,7 +15,7 @@ const worldOf = (request, info, own) => { const k = `${info.project.name}${own}`
 const as = (browser, info, w, role, path) => open(browser, info, w.c, role, w.u(role), path);
 const call = (request, w, role, method, path, data) => request[method](`/api/v1${path}`, { headers: H(role, w.c, w.u(role)), data });
 const draftOf = async (request, w, role, code) => { const r = await call(request, w, role, 'get', `/ui/drafts/${code}`); return r.ok() ? (await r.json()).data ?? null : null; };
-const denied = async (browser, info, w, role, path) => { const { page, context } = await as(browser, info, w, role, path); await expect(page.getByTestId('no-permission')).toBeVisible(); const nav = await menu(page); await expect(nav.locator(`a[href="${path.split('?')[0]}"]`)).toHaveCount(0); await context.close(); };
+const denied = (browser, info, w, role, path) => expectDeniedRoute(browser, info, w.c, role, w.u(role), path);
 const pdf = (name) => ({ name, mimeType: 'application/pdf', buffer: Buffer.from(`%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n% ${name}\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n`) });
 
 test('P713 a closeout: none and missing, items recorded with evidence, the final account checked and saved, a stale save reloaded; readers and refusals (M-01)', async ({ browser, request }, info) => {

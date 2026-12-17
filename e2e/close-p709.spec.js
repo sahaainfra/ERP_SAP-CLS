@@ -1,7 +1,7 @@
 // Parts 26.03 and 26.04 (briefs P709–P712): the defects liability overview, a period, the complaints and the closeouts.
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { H, noOverflow, open } from './hse-helpers.js';
+import { expectDeniedRoute, H, noOverflow, open } from './hse-helpers.js';
 import { menu, openSecondaryActions } from './shell-helpers.js';
 import { dlpWorld } from './dlp-fixture.js';
 
@@ -15,18 +15,7 @@ const worlds = {};
 const worldOf = (request, info, own) => { const k = `${info.project.name}${own}`; worlds[k] ??= dlpWorld(request, `d${own}${info.project.name[0]}${Date.now().toString(36).slice(-4)}`); return worlds[k]; };
 const as = (browser, info, w, role, path) => open(browser, info, w.c, role, w.u(role), path);
 const call = (request, w, role, method, path, data) => request[method](`/api/v1${path}`, { headers: H(role, w.c, w.u(role)), data });
-const denied = async (browser, info, w, role, path) => {
-  // The route guard cannot decide until the navigation request has completed.
-  const { page, context, settle } = await open(browser, info, w.c, role, w.u(role), path, { probe: true });
-  try {
-    await settle();
-    await expect(page.getByTestId('no-permission')).toBeVisible();
-    const nav = await menu(page);
-    await expect(nav.locator(`a[href="${path}"]`)).toHaveCount(0);
-  } finally {
-    await context.close();
-  }
-};
+const denied = (browser, info, w, role, path) => expectDeniedRoute(browser, info, w.c, role, w.u(role), path);
 const pdf = (name) => ({ name, mimeType: 'application/pdf', buffer: Buffer.from(`%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n% ${name}\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n`) });
 const row = (page, testid, attr, value) => page.locator(`[data-testid="${testid}"][${attr}="${value}"]`);
 const download = async (page, testid) => { const [d] = await Promise.all([page.waitForEvent('download'), page.getByTestId(testid).click()]); return readFileSync(await d.path(), 'utf8'); };

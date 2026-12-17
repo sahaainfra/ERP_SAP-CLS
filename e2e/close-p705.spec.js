@@ -1,7 +1,7 @@
 // Parts 26.01 and 26.02 (briefs P705–P708): the commissioning certificates, the handovers, a handover and the client asset register.
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { H, noOverflow, open } from './hse-helpers.js';
+import { expectDeniedRoute, H, noOverflow, open } from './hse-helpers.js';
 import { menu, openSecondaryActions } from './shell-helpers.js';
 import { SIGNED, hoWorld } from './ho-fixture.js';
 
@@ -16,7 +16,7 @@ const worlds = {};
 const worldOf = (request, info, own) => { const k = `${info.project.name}${own}`; worlds[k] ??= hoWorld(request, `h${own}${info.project.name[0]}${Date.now().toString(36).slice(-4)}`); return worlds[k]; };
 const as = (browser, info, w, role, path) => open(browser, info, w.c, role, w.u(role), path);
 const call = (request, w, role, method, path, data) => request[method](`/api/v1${path}`, { headers: H(role, w.c, w.u(role)), data });
-const denied = async (browser, info, w, role, path) => { const { page, context } = await as(browser, info, w, role, path); await expect(page.getByTestId('no-permission')).toBeVisible(); const nav = await menu(page); await expect(nav.locator(`a[href="${path}"]`)).toHaveCount(0); await context.close(); };
+const denied = (browser, info, w, role, path) => expectDeniedRoute(browser, info, w.c, role, w.u(role), path);
 const draftOf = async (request, w, role, code) => { const r = await call(request, w, role, 'get', `/ui/drafts/${code}`); return r.ok() ? (await r.json()).data ?? null : null; };
 const pdf = (name) => ({ name, mimeType: 'application/pdf', buffer: Buffer.from(`%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n% ${name}\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n`) });
 const row = (page, testid, attr, value) => page.locator(`[data-testid="${testid}"][${attr}="${value}"]`);

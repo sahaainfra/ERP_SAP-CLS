@@ -1,6 +1,6 @@
 // Parts 24.03 and 24.04 (briefs P691–P695): the wage run, the wage register, contractor wage verification, the statutory calendar and the registers.
 import { test, expect } from '@playwright/test';
-import { H, iso, noOverflow, open } from './hse-helpers.js';
+import { expectDeniedRoute, H, iso, noOverflow, open } from './hse-helpers.js';
 import { menu } from './shell-helpers.js';
 import { wageWorld } from './wage-fixture.js';
 
@@ -15,7 +15,7 @@ const worlds = {};
 const worldOf = (request, info) => { worlds[info.project.name] ??= wageWorld(request, `wg${info.project.name[0]}${Date.now().toString(36).slice(-4)}`); return worlds[info.project.name]; };
 const as = (browser, info, w, role, path) => open(browser, info, w.c, role, w.u(role), path);
 const refused = async (request, w, role, method, path, data) => { const res = await request[method](`/api/v1${path}`, { headers: H(role, w.c, w.u(role)), data }); expect(res.status()).toBe(403); };
-const denied = async (browser, info, w, role, path) => { const { page, context } = await as(browser, info, w, role, path); await expect(page.getByTestId('no-permission')).toBeVisible(); const nav = await menu(page); await expect(nav.locator(`a[href="${path}"]`)).toHaveCount(0); await context.close(); };
+const denied = (browser, info, w, role, path) => expectDeniedRoute(browser, info, w.c, role, w.u(role), path);
 // a task of the workflow decided by a role, with this test's own request context
 const decide = async (request, w, role, docId) => { const res = await request.get('/api/v1/workflow/tasks?mine=assigned', { headers: H(role, w.c, w.u(role)) }); const task = (await res.json()).data.rows.find((x) => x.instance?.docId === String(docId)); expect(task, `${role} task of ${docId}`).toBeTruthy(); expect((await request.post(`/api/v1/workflow/tasks/${task.id}/act`, { headers: H(role, w.c, w.u(role)), data: { action: 'approve' } })).status()).toBe(200); };
 const fyNow = () => { const d = iso(0); const y = Number(d.slice(5, 7)) >= 4 ? Number(d.slice(0, 4)) : Number(d.slice(0, 4)) - 1; return `${y}-${String((y + 1) % 100).padStart(2, '0')}`; };

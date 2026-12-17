@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { trackPageRequests } from './page-requests.js';
+import { menu } from './shell-helpers.js';
 
 // Shared pieces of the HSE browser tests (M19): development-header sign-in, a company set-up, a project with a site, and raw row inserts for what the pages do not create.
 export const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
@@ -35,6 +36,21 @@ export const open = async (browser, info, c, roles, user, path, { probe = false 
   const settle = probe && (() => expect.poll(pending, { timeout: 20_000, message: 'Page requests settled for ' + path }).toEqual([]));
   await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company: String(c) }); await page.goto(path); return { page, context, settle };
 };
+// A route guard needs the signed-in menu before it can show the refusal.
+// Check the menu route too, even when the direct link identifies a record.
+export async function expectDeniedRoute(browser, info, companyId, roles, user, path) {
+  const { page, context, settle } = await open(browser, info, companyId, roles, user, path, { probe: true });
+  try {
+    await settle();
+    await expect(page.getByTestId('no-permission')).toBeVisible();
+    const nav = await menu(page);
+    const route = new URL(path, info.project.use.baseURL).pathname;
+    await expect(nav.locator(`a[href="${route}"], a[href^="${route}?"]`)).toHaveCount(0);
+  } finally {
+    await context.close();
+  }
+}
+
 export const iso = (n) => new Date(Date.now() + 5.5 * 3600_000 + n * 86_400_000).toISOString().slice(0, 10);
 export const JPEG = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=', 'base64');
 export const jpeg = (tag) => Buffer.concat([JPEG, Buffer.from(String(tag))]);

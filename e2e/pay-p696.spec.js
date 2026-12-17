@@ -1,7 +1,7 @@
 // Parts 24.05, 24.02 and 25.01 (briefs P696–P700): post payroll and create payment, full-and-final settlement, my payslips, tax declarations and the
 // portal users.
 import { test, expect } from '@playwright/test';
-import { H, iso, noOverflow, open } from './hse-helpers.js';
+import { expectDeniedRoute, H, iso, noOverflow, open } from './hse-helpers.js';
 import { menu } from './shell-helpers.js';
 import { settleWorld } from './settle-fixture.js';
 
@@ -18,7 +18,7 @@ const worldOf = (request, info) => { worlds[info.project.name] ??= settleWorld(r
 const as = (browser, info, w, role, path) => open(browser, info, w.c, role, w.u(role), path);
 const call = (request, w, role, method, path, data) => request[method](`/api/v1${path}`, { headers: H(role, w.c, w.u(role)), data });
 const refused = async (request, w, role, method, path, data) => expect((await call(request, w, role, method, path, data)).status()).toBe(403);
-const denied = async (browser, info, w, role, path) => { const { page, context } = await as(browser, info, w, role, path); await expect(page.getByTestId('no-permission')).toBeVisible(); const nav = await menu(page); await expect(nav.locator(`a[href="${path}"]`)).toHaveCount(0); await context.close(); };
+const denied = (browser, info, w, role, path) => expectDeniedRoute(browser, info, w.c, role, w.u(role), path);
 const param = (page, k) => new URL(page.url()).searchParams.get(k);
 
 test('P696 posting and payment: posted from the page; the transfer form checked and refused below the RTGS floor; a hold asked on the page; the bank answer checked line by line; read-only roles; missing records (M-01)', async ({ browser, request }, info) => {
@@ -114,7 +114,9 @@ test('P697 full and final: adjustments checked, kept after a stale version and s
   await page.goto('/payroll/fnf?id=999999'); await expect(page.getByTestId('pay-missing')).toBeVisible();
   await noOverflow(page); await context.close();
   // the auditor: no prepare, no export, the adjustments read-only; the CFO reads the adjustments
-  const aud = await as(browser, info, w, 'AUD', '/payroll/fnf');
+  // The list is lazy-loaded after the auditor's menu resolves.
+  const aud = await open(browser, info, w.c, 'AUD', w.u('AUD'), '/payroll/fnf', { probe: true });
+  await aud.settle();
   await expect(aud.page.getByTestId(`ff-row-${w.fnf}`)).toBeVisible(); await expect(aud.page.getByTestId(`ff-start-${w.sepArjun}`)).toHaveCount(0); await expect(aud.page.getByTestId('ff-export')).toHaveCount(0);
   await expect(aud.page.getByTestId('ff-who-prepares')).toBeVisible();
   await aud.page.goto(`/payroll/fnf?id=${w.fnf}&tab=adjust`); await expect(aud.page.getByTestId('ff-adjust-readonly')).toBeVisible(); await expect(aud.page.getByTestId('ff-save')).toHaveCount(0);

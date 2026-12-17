@@ -1,6 +1,6 @@
 // Parts 25.01 and 26.01 (briefs P701–P704): the portal invitation form, the commissioning register, a commissioning system and the test pack report.
 import { test, expect } from '@playwright/test';
-import { H, noOverflow, open } from './hse-helpers.js';
+import { expectDeniedRoute, H, noOverflow, open } from './hse-helpers.js';
 import { menu, openSecondaryActions } from './shell-helpers.js';
 import { DATES, tncWorld } from './tnc-fixture.js';
 
@@ -16,7 +16,7 @@ const worlds = {};
 const worldOf = (request, info, own = '') => { const k = `${info.project.name}${own}`; worlds[k] ??= tncWorld(request, `t${own || 'p'}${info.project.name[0]}${Date.now().toString(36).slice(-4)}`); return worlds[k]; };
 const as = (browser, info, w, role, path) => open(browser, info, w.c, w.rolesOf(role), w.u(role), path);
 const call = (request, w, role, method, path, data) => request[method](`/api/v1${path}`, { headers: H(w.rolesOf(role), w.c, w.u(role)), data });
-const denied = async (browser, info, w, role, path) => { const { page, context } = await as(browser, info, w, role, path); await expect(page.getByTestId('no-permission')).toBeVisible(); const nav = await menu(page); await expect(nav.locator(`a[href="${path}"]`)).toHaveCount(0); await context.close(); };
+const denied = (browser, info, w, role, path) => expectDeniedRoute(browser, info, w.c, w.rolesOf(role), w.u(role), path);
 const draftOf = async (request, w, role, code) => { const r = await call(request, w, role, 'get', `/ui/drafts/${code}`); return r.ok() ? (await r.json()).data ?? null : null; };
 
 test('P701 invite a portal user: checked fields in a summary, a current invitation refused at the form, the link shown once, drafts kept and not made untouched, roles without the grant refused (M-01)', async ({ browser, request }, info) => {
