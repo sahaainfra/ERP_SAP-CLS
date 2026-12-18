@@ -4,6 +4,11 @@ import { api, company, db, fill, jpeg, noOverflow, open, world } from './hse-hel
 import { menu } from './shell-helpers.js';
 import { evidence } from './output.js';
 
+// Each role has its own browser context. Retire its background polling at the end of the case.
+test.afterEach(async ({ browser }) => {
+  for (const context of browser.contexts()) await context.close();
+});
+
 test('Toolbox register and induction library', async ({ browser, request }, info) => {
   test.setTimeout(120_000);
   const device = info.project.name;
@@ -99,7 +104,10 @@ test('Officer maintains induction content and supervisor records talk evidence',
   await page.getByTestId('hse-tp-title').fill('Walkway briefing');
   await page.getByTestId('hse-tp-save').click();
   await expect(page.getByTestId('list-hse.toolbox_topics')).toContainText('Walkway briefing');
-  const supervisor = (await open(browser, info, c, 'CSUP', s.u('supervisor'), '/hse/toolbox?new=1')).page;
+  await page.context().close();
+  const { page: supervisor } = await open(browser, info, c, 'CSUP', s.u('supervisor'), '/hse/toolbox?new=1', {
+    reportPath: '/api/v1/hse/toolbox-talks/options',
+  });
   await supervisor.getByTestId('hse-project').selectOption(String(s.A));
   await supervisor.getByTestId('hse-site').selectOption(String(s.site));
   await supervisor.getByTestId('hse-tbt-topic').selectOption({ label: 'Walkway briefing' });
