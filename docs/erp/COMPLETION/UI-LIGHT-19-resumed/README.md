@@ -441,3 +441,29 @@ node scripts/e2e_isolation_audit.mjs
 ```
 
 Local Playwright used Linux Chrome with a disposable launcher configuration on ports 3430 and 3431. Trace collection was off and snapshot updates disabled.
+
+### Tablet replay and visitor security
+
+The [local replay of job 4](tablet-replay-50218790433.csv) uses the exact 578 tablet identities from the original numbered shard on `62d6666bc`. Each ordinal was matched against its project, file, location and title. Two workspace interruptions required three runs with fresh disposable databases. The first ran the numbered shard. The next two used Playwright's `--test-list` with only the outstanding lines from the original inventory. Discovery matched the remaining lists before execution. The recorded results are segmented local coverage. They do not establish that an uninterrupted GitHub job with one shared database would pass.
+
+| Segment | Ordinals | Passed | Failed | Existing skips |
+| --- | --- | ---: | ---: | ---: |
+| 1 | 1–256 | 252 | 0 | 4 |
+| 2 | 257–501 | 233 | 1 | 11 |
+| 3 | 502–578 | 76 | 0 | 1 |
+| Total | 1–578 | 561 | 1 | 16 |
+
+All four P086 and all three P571 tests passed. Case 487, `hse-security.spec.js:8`, timed out after five seconds looking for `hse-visitor-gate`. The failure capture already showed the guard on the correct page and the visitor registration section still loading. In [controlled checks](hse-security-50244048384.csv) the old test failed at this same assertion with the first successful session response held for 6.2 seconds. The revised test passed under the same conditions. Returning HTTP 503 for the options request failed explicitly with the endpoint and status.
+
+Commit `7006a638c` uses the existing `openWithReport` helper by passing `/api/v1/hse/visitors/options` to the initial guard navigation. It requires the registration options request to succeed and finish. The form, badge, host approval, patrol, roster, incident, error and layout checks are unchanged. No delay, mocking or new timeout was added to the tracked spec.
+
+The subsequent ordinary run passed all 27 browser cases across desktop, tablet and mobile, including case 487 on tablet. Seven server tests, lint, type checking, isolation, diff checks and secret scanning passed. The 27 focused results are separate from the replay totals.
+
+```sh
+npx playwright test e2e/hse-security.spec.js e2e/hse-visitor-gate.spec.js e2e/hse-visitors-patrol.spec.js --workers=1 --update-snapshots=none
+ERP_TEST_TIME_FACTOR=3 node --test --test-concurrency=1 --test-reporter=spec tests/hse-security.test.js
+```
+
+### GitHub run 50244048384 on 1a7b66627
+
+The checkpoint `checkpoint/ui-light-19-20261218-0656`, working branch and PR head all matched `1a7b666278fc6dce25ddc138456583d5787d645e`. Both secret scans passed. The remote ref check preserved main and 15 earlier checkpoints. The [observation at 07:10:58 UTC](github-50244048384.csv) had 14 successful jobs, one failure and 19 still running. All four unit shards, security, client build and budget, integration threads, CodeQL, DAST, container scan, PostgreSQL, storage with ClamAV and deployment rehearsal passed. The [performance smoke](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50244048384/job/154963269072) passed on the first attempt, including both the load test and the unchanged verdict. [Dependency review](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50244048384/job/154963268926) again requested that the repository dependency graph be enabled. The observation predates the visitor test correction. It is not a final CI result.

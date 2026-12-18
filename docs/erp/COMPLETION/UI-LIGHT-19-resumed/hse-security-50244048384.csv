@@ -1,0 +1,31 @@
+revision,control,project,spec,outcome,time,test
+1a7b66627,session +6200 ms,tablet,hse-security.spec.js,failed,5.6s,"Security: visitor gate with host approval, patrol scan, roster board, security incident"
+revised,session +6200 ms,tablet,hse-security.spec.js,passed,14.4s,"Security: visitor gate with host approval, patrol scan, roster board, security incident"
+revised,options HTTP 503,tablet,hse-security.spec.js,failed,937ms,"Security: visitor gate with host approval, patrol scan, roster board, security incident"
+revised,none,desktop,hse-security.spec.js,passed,14.3s,"Security: visitor gate with host approval, patrol scan, roster board, security incident"
+revised,none,desktop,hse-visitor-gate.spec.js,passed,2.0s,P571 walk-in form at the guard gate
+revised,none,desktop,hse-visitor-gate.spec.js,passed,3.6s,P571 retains gate inputs and retries committed operations once
+revised,none,desktop,hse-visitor-gate.spec.js,passed,2.0s,P571 enforces the gate permission and company flag
+revised,none,desktop,hse-visitors-patrol.spec.js,passed,2.6s,Visitor register and patrol scan in their role shells
+revised,none,desktop,hse-visitors-patrol.spec.js,passed,6.1s,"P572 visitor filters, host decision, badge and authorized downloads"
+revised,none,desktop,hse-visitors-patrol.spec.js,passed,1.4s,"P573 a lost scan response keeps the badge, checkpoint and original coordinates"
+revised,none,desktop,hse-visitors-patrol.spec.js,passed,3.5s,"P572 and P573 enforce direct links, menu permissions and flag"
+revised,none,desktop,hse-visitors-patrol.spec.js,passed,2.0s,P572 restores the sorted second page and exports its selected visit
+revised,none,tablet,hse-security.spec.js,passed,11.7s,"Security: visitor gate with host approval, patrol scan, roster board, security incident"
+revised,none,tablet,hse-visitor-gate.spec.js,passed,1.7s,P571 walk-in form at the guard gate
+revised,none,tablet,hse-visitor-gate.spec.js,passed,3.3s,P571 retains gate inputs and retries committed operations once
+revised,none,tablet,hse-visitor-gate.spec.js,passed,2.6s,P571 enforces the gate permission and company flag
+revised,none,tablet,hse-visitors-patrol.spec.js,passed,2.3s,Visitor register and patrol scan in their role shells
+revised,none,tablet,hse-visitors-patrol.spec.js,passed,3.4s,"P572 visitor filters, host decision, badge and authorized downloads"
+revised,none,tablet,hse-visitors-patrol.spec.js,passed,1.6s,"P573 a lost scan response keeps the badge, checkpoint and original coordinates"
+revised,none,tablet,hse-visitors-patrol.spec.js,passed,3.5s,"P572 and P573 enforce direct links, menu permissions and flag"
+revised,none,tablet,hse-visitors-patrol.spec.js,passed,1.6s,P572 restores the sorted second page and exports its selected visit
+revised,none,mobile,hse-security.spec.js,passed,11.0s,"Security: visitor gate with host approval, patrol scan, roster board, security incident"
+revised,none,mobile,hse-visitor-gate.spec.js,passed,2.2s,P571 walk-in form at the guard gate
+revised,none,mobile,hse-visitor-gate.spec.js,passed,3.4s,P571 retains gate inputs and retries committed operations once
+revised,none,mobile,hse-visitor-gate.spec.js,passed,2.9s,P571 enforces the gate permission and company flag
+revised,none,mobile,hse-visitors-patrol.spec.js,passed,3.0s,Visitor register and patrol scan in their role shells
+revised,none,mobile,hse-visitors-patrol.spec.js,passed,3.7s,"P572 visitor filters, host decision, badge and authorized downloads"
+revised,none,mobile,hse-visitors-patrol.spec.js,passed,1.6s,"P573 a lost scan response keeps the badge, checkpoint and original coordinates"
+revised,none,mobile,hse-visitors-patrol.spec.js,passed,4.2s,"P572 and P573 enforce direct links, menu permissions and flag"
+revised,none,mobile,hse-visitors-patrol.spec.js,passed,1.3s,P572 restores the sorted second page and exports its selected visit
