@@ -363,3 +363,24 @@ A final run against the actual stored images in a separate directory failed six 
 [All 204 cases](all53-cases.csv) ran on `53ddfeec2` with the GitHub reporters enabled, the byte-identical production build and a separate throw-away database per project. The run included all 13 Prompt 19 specs and the seven affected award, BI, dashboard, HSE, QA and search specs. All 68 desktop and 68 tablet tests passed. Mobile passed 57 with eleven existing skips. Ten award scenarios already exercise all widths in the other projects, and the tablet-specific P559 check skips the mobile repeat. All 120 payroll and close-out cases passed with no skips, including P691, P700 and P712. The later one-line fixture change in the separate visual spec is covered by the six visual sweeps above.
 
 [Uncontended smoke at 20c29850f](performance-20c29850f.csv) passed all 16 journeys with 3,352 requests and zero errors. Navigation p95 was 44.30 ms, site punches 29.10 ms and the sample document list 67.38 ms. The secret scan, full lint, type check and spec isolation audit passed again. Module-owner review, hosted performance, dependency review and the final GitHub gate must be assessed separately.
+
+### GitHub run 50203734768 on d92a90880
+
+The [original workflow](github-50203734768-final.csv) on `d92a908800ee9cb6479b8ec983503b4bea7ea7dd` ended on 18 December with 25 successful jobs, ten failures and two skipped jobs. The earlier [in-progress snapshot](github-50203734768.csv) is preserved. All four unit shards, combined unit/API/static checks, security, client build, both clock suites and all eight separate browser sweeps succeeded. The [numbered browser jobs](browser-50203734768.csv) reported 4,000 passes, 13 failures and 586 skips. P559, the QA inspection read and the search administration case were absent from the failures.
+
+| Shard | Failures |
+| --- | --- |
+| 1 | Three desktop AI Features image comparisons |
+| 2 | Desktop supplier sign-in image |
+| 3 | Three tablet visual tests with missing references and P290 estimate creation |
+| 4 | Dashboard fixture database lock and P571 visitor gate timeout |
+| 5 | Tablet supplier portal images |
+| 6 | P724 measured a button during the menu entrance |
+| 7 | None |
+| 8 | Mobile supplier sign-in image |
+
+The [18 image entries](screens-50203734768.csv) include five differences and thirteen missing files across nine tests. This is the published subset of visual failures. The first 17 local image hashes match the preceding review set. The additional file is the 360 px Vision Suggestions screen. The four AI routes were checked in tablet mode at 360, 768 and 1280 px. Each reported its expected permission and no horizontal overflow. The desktop-project AI captures and portal captures use the previously verified local production build. The archive `Prompt19-CI-review-50203734768.zip` has SHA-256 `a35fae2b7ab59b9a922ac7c389cbc83b9741c0e2c66972c3d459be8300006bd0`. All 30 entries were checked and every image linked from the index exists in the archive.
+
+The [original smoke measurements](performance-50203734768.csv) include three failed hosted p95 targets with zero errors. After the run completed, GitHub accepted a repeat of that individual job with the same source and thresholds. Both load generation and the verdict passed in [job 154879623247](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50203734768/job/154879623247). The [repeat and its downstream results](github-50203734768-retry.csv) are separate from the original run. GitHub carried forward the unrelated jobs. The combined result was 26 successes, nine failures and two skips. Verify remained red and package and staging rehearsal were skipped. The successful repeat does not explain the earlier latency spike.
+
+At 03:38 UTC GitHub still reported zero indexed dependency manifests and no reviews for PR #172. The repository owner must check dependency graph availability and indexing. The independent review must identify the images on the PR. No branch protection, permission, stored image, test threshold or required job was changed.
