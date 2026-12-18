@@ -37,6 +37,14 @@ const denied = async (browser, info, c, roles, user, path, permission) => {
 const meta = async (request, c, roles, user, path) => (await (await api(request, c, roles, user, 'get', path, undefined, false)).json()).meta;
 const listRows = (page, root) => page.locator(`[data-testid="${root}"] tbody tr[data-testid^="row-"]`);
 
+// Observe a fresh request so an in-flight response from before reload cannot satisfy the check.
+async function expectBdRequest(page, method, path, key, value) {
+  const request = await page.waitForRequest((r) => r.method() === method && new URL(r.url()).pathname === `/api/v1/bd/${path}`);
+  if (key) expect(new URL(request.url()).searchParams.get(key), `${path} ${key}`).toBe(value);
+  const response = await request.response();
+  expect(response?.status(), `${method} /bd/${path}`).toBe(200);
+}
+
 test.beforeEach(async ({ browserName: _b }, info) => { test.skip(info.project.name === 'mobile', 'each scenario checks the three sizes itself'); test.setTimeout(240_000); });
 
 test('FR-101 P261 disciplinary cases: the cases the server\'s, the case in the address, a new case and a step checked before sending with the values kept, a drop asked first, India time, denied', async ({ browser, request }, info) => {
@@ -141,7 +149,7 @@ test('FR-103 P263 business development: the figures the server\'s, the filters i
   await expect(page).toHaveURL(/sector=ROADS/);
   const roads = await api(request, g.c, 'BD', g.u.bd1, 'get', '/bd/reports/dashboard?sector=ROADS');
   await expect(page.getByTestId('tile-open')).toHaveText(String(roads.tiles.openCount));
-  await page.reload();
+  await Promise.all([expectBdRequest(page, 'GET', 'reports/dashboard', 'sector', 'ROADS'), page.reload()]);
   await expect(page.getByTestId('bd-sector')).toHaveValue('ROADS');
   await expect(page.getByTestId('tile-open')).toHaveText(String(roads.tiles.openCount));
   // a period that ends before it starts: said, the figures stay
@@ -289,9 +297,10 @@ test('FR-107 P267 pipeline: the totals the server\'s, the filters in the address
   await expect(page.getByTestId('pp-count')).toHaveText(String(open6));
   await expect(page.getByTestId('pp-asof')).toHaveText(READ);
   await everySize(page, page.getByTestId('pipeline'), 'p267-after', { selector: TARGETS });
-  await page.getByTestId('pp-sector').selectOption('BUILDING');
+  const board = () => expectBdRequest(page, 'GET', 'reports/board', 'sector', 'BUILDING');
+  await Promise.all([board(), page.getByTestId('pp-sector').selectOption('BUILDING')]);
   await expect(page).toHaveURL(/sector=BUILDING/);
-  await page.reload();
+  await Promise.all([board(), page.reload()]);
   await expect(page.getByTestId('pp-sector')).toHaveValue('BUILDING');
   await expect(page.getByTestId('pp-card')).toHaveCount(1);
   // a move: asked first; no sends nothing and the card stays
@@ -303,8 +312,12 @@ test('FR-107 P267 pipeline: the totals the server\'s, the filters in the address
   expect(writes).toEqual([]);
   await expect(page.locator('[data-testid="pp-col"][data-stage="IDENTIFIED"] [data-testid="pp-card"]')).toHaveCount(1);
   const yes = answer(page, true);
-  await card.getByTestId('pp-move').selectOption('QUALIFIED');
-  await yes;
+  await Promise.all([
+    expectBdRequest(page, 'POST', `opportunities/${g.opps.ident}/track`),
+    board(),
+    card.getByTestId('pp-move').selectOption('QUALIFIED'),
+    yes,
+  ]);
   await expect(page.locator(`[data-testid="pp-col"][data-stage="QUALIFIED"] [data-testid="pp-card"][data-id="${g.opps.ident}"]`)).toHaveCount(1);
   await expect(page.getByTestId('pp-note')).toContainText('moved to Qualified');
   expect(writes).toHaveLength(1);
@@ -323,9 +336,10 @@ test('FR-108 P268 opportunities: the count the server\'s, the filters and search
   await expect(rows).toHaveCount(all);
   await everySize(page, page.getByTestId('opportunities'), 'p268-after', { selector: TARGETS });
   const search = page.getByRole('searchbox', { name: /Search Opportunities/ });
-  await search.fill('Solapur');
+  const results = () => expectBdRequest(page, 'GET', 'opportunities', 'q', 'Solapur');
+  await Promise.all([results(), search.fill('Solapur')]);
   await expect(page).toHaveURL(/q=Solapur/);
-  await page.reload();
+  await Promise.all([results(), page.reload()]);
   await expect(search).toHaveValue('Solapur');
   await expect(rows).toHaveCount(1);
   await rows.first().getByRole('link').first().click();
@@ -335,7 +349,7 @@ test('FR-108 P268 opportunities: the count the server\'s, the filters and search
   // a filter in the address (the dashboard's drill-down) applies on reload
   await page.goto('/bd/opportunities?filter[sector]=BUILDING');
   await expect(rows).toHaveCount(1);
-  await page.reload();
+  await Promise.all([expectBdRequest(page, 'GET', 'opportunities', 'filter[sector]', 'BUILDING'), page.reload()]);
   await expect(rows).toHaveCount(1);
   await expect(page.getByTestId('opportunities-links').getByRole('link', { name: 'Opportunity Pipeline' })).toBeVisible();
   await denied(browser, info, g.c, 'EMP', `${g.u.bd1}-e`, '/bd/opportunities', 'bd.opportunity.view');
