@@ -1,0 +1,16 @@
+run,ordinal,project,contexts_at_start,control,result,duration,test
+toolbox-pre-76,1,desktop,0,none,passed,10.4s,Toolbox register and induction library
+toolbox-pre-76,2,desktop,3,HTTP 503,timeout,30.0s,Officer maintains induction content and supervisor records talk evidence
+toolbox-pre-76,3,desktop,0,none,passed,3.0s,Toolbox page bounds and independent library lists recover in the current role
+toolbox-negative-76,1,desktop,0,none,passed,10.2s,Toolbox register and induction library
+toolbox-negative-76,2,desktop,0,HTTP 503,failed,2.4s,Officer maintains induction content and supervisor records talk evidence
+toolbox-negative-76,3,desktop,0,none,passed,2.6s,Toolbox page bounds and independent library lists recover in the current role
+toolbox-live-76,1,desktop,,none,passed,9.5s,Toolbox register and induction library
+toolbox-live-76,2,desktop,,none,passed,3.3s,Officer maintains induction content and supervisor records talk evidence
+toolbox-live-76,3,desktop,,none,passed,3.5s,Toolbox page bounds and independent library lists recover in the current role
+toolbox-live-76,4,tablet,,none,passed,9.9s,Toolbox register and induction library
+toolbox-live-76,5,tablet,,none,passed,3.7s,Officer maintains induction content and supervisor records talk evidence
+toolbox-live-76,6,tablet,,none,passed,3.7s,Toolbox page bounds and independent library lists recover in the current role
+toolbox-live-76,7,mobile,,none,passed,6.2s,Toolbox register and induction library
+toolbox-live-76,8,mobile,,none,passed,2.1s,Officer maintains induction content and supervisor records talk evidence
+toolbox-live-76,9,mobile,,none,passed,2.4s,Toolbox page bounds and independent library lists recover in the current role

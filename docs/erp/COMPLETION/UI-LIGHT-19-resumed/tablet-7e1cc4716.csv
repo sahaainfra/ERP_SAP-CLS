@@ -1,0 +1,579 @@
+ordinal,segment,result,duration,spec,test
+1,1,passed,6.4s,bi-p722.spec.js:33:1,P722 variance explainer: tiles = contributors = export; no data is not zero; a bad month and a missing project said; drill-down; refusals (M-01)
+2,1,passed,7.2s,bi-p722.spec.js:70:1,P723 monthly close: the board adds up; a duplicate start reloads; an empty reason and open steps are said; a stale close reloads and is sent; Budget Master = export; refusals (M-01)
+3,1,passed,4.6s,bi-p722.spec.js:139:1,P724 execution: site rows = tiles; the valuation = the overview = export; a day without a capture is no data; a bad date and a missing project said; refusals (M-01)
+4,1,passed,8.9s,bi-p722.spec.js:183:1,"P725 morning report: exceptions add up; export and verify said; a future day, a missing report and a backwards range said; a configuration checked, a duplicate refused, decided by another; refusals (M-01)"
+5,1,passed,6.7s,bi-p726.spec.js:21:1,P726 report archive: the person's own reports; both dates of a range kept; the total row adds up; a bad or backwards date said; drill to the report; refusals (M-01)
+6,1,passed,7.0s,bi-p726.spec.js:64:1,"P727 metric catalogue: scope and count; a certification checked, refused as a duplicate with Reload, decided by another; no data is not zero; capture; refusals (M-01)"
+7,1,passed,4.8s,bi-p726.spec.js:121:1,"P728 report catalogue: what the role may open; a search and a filter said, with the way back; the export said; the client's catalogue (M-01)"
+8,1,passed,9.8s,bi-p729.spec.js:24:1,"P729 governed reports: scope; a run checked, reconciled, paged and read as of a month; save, open by address and Back, delete; schedule; certification by maker-checker with Reload; refusals (M-01)"
+9,1,passed,5.8s,bi-p729.spec.js:162:1,"P730 report builder: a name, fields and roles checked; a name already used and a version changed elsewhere; preview, empty state and export; delete; refusals (M-01)"
+10,1,passed,2.7s,bi-p731.spec.js:19:1,"P731 report subscriptions: owner and scoped consumer, draft, duplicate, valid, stale, pause, remove, refusals"
+11,1,passed,2.6s,bi-p731.spec.js:112:1,"P732 report usage: period and scope, totals, the 90-day window, no data and limited connectivity, refusals"
+12,1,passed,6.8s,bi-p731.spec.js:159:1,"P733 AI features: kill switch reason, provider checks, a draft version, usage reconciled with the log and its export, refusals"
+13,1,passed,9.0s,bi-reports.spec.js:25:1,"BI reports, subscriptions and metric catalogue work on desktop and phone"
+14,1,passed,4.0s,bi-role-dashboards.spec.js:49:1,Every role opens its role dashboard with its cards loaded
+15,1,passed,1.7s,bi-role-dashboards.spec.js:76:1,"Dashboard Inventory: widgets, role coverage, dashboards and a clean scan"
+16,1,passed,4.0s,bi-scenarios.spec.js:24:1,"Scenario Builder: drivers, live impact, save and compare without touching live data"
+17,1,passed,41.4s,bill-baseline-p616.spec.js:13:1,P616–P620 baseline
+18,1,passed,57.3s,bill-baseline-p621.spec.js:16:1,P621–P625 baseline
+19,1,passed,1.1m,bill-baseline-p626.spec.js:17:1,P626–P630 baseline
+20,1,passed,4.2s,bill-cert-p621.spec.js:37:1,"FR-01 P621 bill abstract: totals reconcile with the bill, scope shown, the PDF downloads and a failure says so, a missing bill says so"
+21,1,passed,5.1s,bill-cert-p621.spec.js:54:1,"FR-05 P625 submitted vs certified: read by the accounts manager and the CFO, project and filter in the address, totals reconcile"
+22,1,passed,3.6s,bill-cert-p621.spec.js:75:1,"FR-01 P622 record a certification: checked field by field, the values stay, a valid one saves, a bill is certified once, refused without the grant"
+23,1,passed,4.3s,bill-cert-p621.spec.js:95:1,"FR-01 FR-05 P623 certifications: Record and export by permission, the export keeps the search, Back keeps the list"
+24,1,passed,6.1s,bill-cert-p621.spec.js:108:1,"FR-02 BR-01 P624 tax invoices: Make and export by permission, the invoice and the IRN checked field by field, the IRN recorded"
+25,1,passed,4.7s,bill-cert.spec.js:10:1,"FR-01 FR-02 FR-05 Certification, tax invoice, IRN and the submitted against certified analysis"
+26,1,passed,6.7s,bill-client.spec.js:10:1,"FR-01 FR-02 FR-04 FR-05 Client RA bill: prepare from the certified measurements, approve, send to the client, abstract"
+27,1,passed,9.0s,bill-cvr-p632.spec.js:8:1,"P632 CVR register, outputs and role access"
+28,1,passed,3.4s,bill-cvr.spec.js:10:1,"FR-01 FR-03 FR-04 CVR: workbench, approval and lock, control tower"
+29,1,passed,6.5s,bill-hub-p631.spec.js:8:1,"P631 invoice hub filters, invoice navigation and access"
+30,1,passed,6.1s,bill-ledger-p633.spec.js:14:1,"P633 control tower: figures reconcile, project kept in the address, export only with its grant"
+31,1,passed,2.3s,bill-ledger-p633.spec.js:52:1,"P634 QS dashboard: drill-down in the address, focus moves and returns, export only with its grant"
+32,1,passed,3.6s,bill-ledger-p633.spec.js:78:1,"P635 retention: totals reconcile, side and ledger kept in the address, release request carries the project"
+33,1,passed,4.8s,bill-ledger-p633.spec.js:118:1,"P636 P637 advances and releases: list state, export, missing record, checked form and the create grant"
+34,1,passed,4.2s,bill-ledger.spec.js:10:1,"FR-01 FR-02 FR-03 Ledgers: retention summary, advance recovery, release request"
+35,1,passed,3.5s,bill-mb-p613.spec.js:20:1,"FR-01 P613 record a measurement: field checks with a summary, kept values, the server quantity; refused to who may not record"
+36,1,passed,7.2s,bill-mb-p613.spec.js:38:1,"FR-01 FR-04 P614 measurement book: New and export by permission, the export keeps the search, withdraw and cancel ask in the page, the check is checked"
+37,1,passed,2.2s,bill-mb-p613.spec.js:71:1,"FR-05 FR-06 P615 MB abstract: read by the project manager, the project and period in the address, the book in print"
+38,1,passed,7.1s,bill-mb.spec.js:9:1,"FR-01 FR-04 FR-05 BR-02 Measurement book: record on the phone, check measurement, certification, lock, warning beyond the BOQ, abstract and book"
+39,1,passed,3.7s,bill-pack30.spec.js:12:1,PACK-30 a certification short of the bill raises a cost claim; the bill shows its secured advance; Prepare RA Bill takes the materials at site
+40,1,passed,1.9s,bill-qsdash.spec.js:9:1,"FR-01 FR-02 FR-03 QS dashboard: tiles, drill-down, queues, margin right"
+41,1,passed,4.5s,bill-qty-p616.spec.js:29:1,"FR-01 FR-04 P616 quantity reconciliation: filters in the address, the forecast checked field by field, export by permission, no data and refused"
+42,1,passed,1.6s,bill-qty-p616.spec.js:59:1,FR-04 P617 quantity limits: the project stays in the address and the items near their limit are listed
+43,1,passed,7.6s,bill-qty-p616.spec.js:70:1,"FR-02 FR-03 BR-01 P618 deviations: New and export by permission, the export keeps the search, the forms checked, withdraw asks in the page"
+44,1,passed,4.3s,bill-qty-p616.spec.js:105:1,"FR-04 FR-05 BR-02 P619 client bills: Prepare and export by permission, the export keeps the search, Back keeps the list"
+45,1,passed,3.5s,bill-qty-p616.spec.js:123:1,"FR-01 FR-02 FR-04 BR-01 P620 prepare an RA bill: checked with a summary and a message on each field, the values stay, a valid bill saves"
+46,1,passed,6.3s,bill-recon.spec.js:10:1,"FR-01 FR-02 FR-03 FR-04 Quantity reconciliation, forecast, limits, deviation statement to the client and the extra item"
+47,1,passed,12.5s,bill-sub-p626.spec.js:47:1,"FR-01 P626 subcontractor measurement: Record and export by permission, search kept, checked form, cancellation asked on the page"
+48,1,passed,6.9s,bill-sub-p626.spec.js:74:1,"FR-02 P627 subcontractor bills: Prepare and export by permission, columns filled, the export keeps the search, Back keeps the list"
+49,1,passed,5.6s,bill-sub-p626.spec.js:90:1,"FR-02 FR-03 P628 prepare subcontractor bill: checked field by field, values kept, a valid bill saves, a second open bill is refused"
+50,1,passed,8.5s,bill-sub-p626.spec.js:111:1,"FR-02 P629 invoice matching queue: shared list, queue and search kept in the address, export of the queue as shown, by permission"
+51,1,passed,5.7s,bill-sub-p626.spec.js:130:1,"FR-01 BR-01 P630 register vendor invoice: checked field by field, a duplicate said on the invoice number, a matched invoice saves"
+52,1,passed,6.8s,bill-sub.spec.js:9:1,"FR-01 FR-03 FR-05 Subcontractor measurement, signature, verification, bill with recoveries, approval"
+53,1,passed,7.1s,bill-vinv.spec.js:10:1,"FR-01 FR-02 FR-03 FR-05 Vendor invoice: register, match, exception, debit note, approval, hub"
+54,1,passed,16.3s,boq.spec.js:62:1,"AC-01 client BOQ imported with the wizard, mapped to the WBS with norms, frozen with approval, and reported, in the browser"
+55,1,passed,12.0s,budget-changes.spec.js:83:1,"AC-01 revision, transfer check, contingency drawdown and the version comparison, in the browser"
+56,1,passed,5.4s,budget-check.spec.js:79:1,"AC-01 setting proposed and approved, PO committed, GRN consumed, ledger report, drill-down and availability probe, in the browser"
+57,1,passed,3.5s,budget-check.spec.js:146:1,"PACK-69 cost code control: level, alert and acknowledgement in the browser; flag off: no panel"
+58,1,passed,10.4s,budget.spec.js:70:1,"AC-01 generate from the baseline, adjust, phase, approve and revise, in the browser"
+59,1,passed,2.8s,calculations.spec.js:22:1,AC-01 the registry lists every business calculation and the test bench shows result and trace
+60,1,passed,2.7s,calculations.spec.js:48:1,FR-03 / T-02 unit conversion on the page: an item factor chains with the generic one and beats a generic factor for the same pair
+61,1,passed,1.3s,calculations.spec.js:80:1,"AC-02 / AC-03 a bill is calculated by the engine and ""Show calculation"" opens the steps and the formula version"
+62,1,passed,10.5s,calculations.spec.js:112:1,"AC-06 a new version goes draft, shadow, comparison, request, two approvals and only then takes over"
+63,1,passed,650ms,calculations.spec.js:202:1,PM gets the no-access state on the registry and no navigation to it
+64,1,passed,3.6s,calculations.spec.js:208:1,Approvals: the requester cannot decide their own request and an empty inbox says so
+65,1,passed,5.4s,cash-p2306.spec.js:59:1,AC-01 a statement imported and matched; an imprest voucher with its bill photo from the phone; the daily position
+66,1,passed,854ms,cash-p2306.spec.js:102:1,PACK-29 imports Excel through bank reconciliation and skips duplicate statement lines
+67,1,passed,4.0s,cf-p2313.spec.js:45:1,"AC-01 the cash position, the forecast of this week adjusted and published by the CFO, the project cash curve on desktop and phone"
+68,1,passed,4.1s,cl-p2314.spec.js:45:1,"AC-01 the month closed through its checklist and locks, the statements and the dashboard on desktop and phone"
+69,1,passed,6.6s,cl-p676.spec.js:23:1,P676 period close: the month checked and a duplicate said in the summary; the evidence its check asks for; reopening asked on the page; a missing close says so (M-01)
+70,1,passed,2.8s,cl-p676.spec.js:117:1,"P677 statements: month, period and tab kept in the address; a later month said at its field; a line opens its accounts; a month outside the years says so; export with the grant (M-01)"
+71,1,passed,2.9s,cl-p676.spec.js:163:1,"P678 dashboard: the decision figures first with their date; the tiles, the exact table, the chart table and the profit and loss agree when the month changes; nothing posted and no year say so (M-01)"
+72,1,passed,3.9s,cl-p676.spec.js:206:1,P679 year end: the closing entries made by the finance maker and approved; closing the year asked with its note; a missing year says so (M-01)
+73,1,passed,7.6s,cl-p676.spec.js:256:1,"P680 inter-company: the new transaction checks and keeps values; deleting, disputing and dropping are asked; tab and direction kept; relationships and export with their grant; a missing one says so (M-01)"
+74,1,passed,3.8s,close-commissioning.spec.js:12:1,"commissioning: a system, its check sheet and the MC certificate request"
+75,1,passed,5.5s,close-commissioning.spec.js:62:1,"closeout pages: a handover with its checklist, the defects liability overview, a closeout and a lesson"
+76,1,passed,2.7s,close-commissioning.spec.js:122:1,a project manager records and assigns a complaint against an issued handover
+77,1,passed,11.7s,close-p701.spec.js:22:1,"P701 invite a portal user: checked fields in a summary, a current invitation refused at the form, the link shown once, drafts kept and not made untouched, roles without the grant refused (M-01)"
+78,1,passed,7.9s,close-p701.spec.js:66:1,"P702 commissioning register: the new system form checked and its duplicate code refused at the field, offered only to who may make one, project filter in the address, menu and direct link (M-01)"
+79,1,passed,5.6s,close-p701.spec.js:99:1,"P703 commissioning system: a failure needs its note at the row, each test pack recorded with its own witness and date, a future date refused, read-only roles, a missing system and the way back (M-01)"
+80,1,passed,7.2s,close-p701.spec.js:134:1,"P704 test pack report: scope and date context, totals that add up to the rows, a project kept to itself, an inclusive day, a range that ends before it starts, an empty result (M-01)"
+81,1,passed,7.6s,close-p705.spec.js:25:1,"P705 certificates: filters in the address, the signature offered only to the project manager, checked in a summary, a future day refused, a valid one issues it (M-01)"
+82,1,passed,11.1s,close-p705.spec.js:65:1,"P706 handovers: new handover only for who may start one, checked in a summary, a second whole-project handover refused at the scope, drafts, filters in the address (M-01)"
+83,1,passed,11.6s,close-p705.spec.js:117:1,"P707 a handover: each item recorded with its evidence, a reason for not applicable, a change by someone else caught, assets checked, read-only roles, the signature, missing and none (M-01)"
+84,1,passed,7.0s,close-p705.spec.js:188:1,"P708 client asset register: server filters, counts, pages and the export in the address; Back from a record keeps the view; export only with ho.export; a filter sheet on a phone (M-01)"
+85,1,passed,6.6s,close-p709.spec.js:24:1,"P709 defects liability overview: filters in the address, tiles and total add up to the rows shown, scope and day, readers and refusals (M-01)"
+86,1,passed,11.5s,close-p709.spec.js:56:1,"P710 a period: complaints and claims checked in a summary, assigned, rectified, verified with a recovery, a stale claim reloaded, completion requested; readers told (M-01)"
+87,1,passed,7.4s,close-p709.spec.js:137:1,"P711 complaints: status, overdue and project in the address, rows open their period, export with the same filters only for dlp.export (M-01)"
+88,1,passed,8.0s,close-p709.spec.js:171:1,"P712 closeouts: started only by who may, the project checked and an existing closeout said at it, export only for cls.export with its scope (M-01)"
+89,1,passed,7.0s,close-p713.spec.js:21:1,"P713 a closeout: none and missing, items recorded with evidence, the final account checked and saved, a stale save reloaded; readers and refusals (M-01)"
+90,1,passed,12.5s,close-p713.spec.js:74:1,"P714 lessons: written by who may, checked, kept as a draft, submitted by the author; the link marks its lesson; readers and refusals (M-01)"
+91,1,passed,8.0s,close-p713.spec.js:115:1,"P715 benchmarks: scope, units, values per project and a total that reconcile with the server; the metric in the address; refusals (M-01)"
+92,1,passed,3.0s,collab.spec.js:37:1,"AC-01 AC-02 FR-01 FR-02 FR-03 FR-04 FR-05 Discussion, Timeline and Trace on a record; a thread, a reaction, an edit, a mention of no one, the mentions inbox and the project feed"
+93,1,passed,5.3s,comcenter-pages.spec.js:29:1,"FR-02 FR-06 P128 Communication Center figures, time, refresh offline, acknowledge, resolve an escalation and scope"
+94,1,passed,5.4s,comcenter-pages.spec.js:95:1,"FR-03 P129 Pending Acknowledgements order, totals, together and one by one, offline answer kept and scope"
+95,1,passed,9.1s,comcenter-pages.spec.js:166:1,"FR-03 P130 Instruction Register filters and pages in the address, server totals, IST dates, export scope, Back after an instruction, cancel and access"
+96,1,skipped,,comcenter-screenshots.spec.js:50:1,screenshots of the Communication Center pages
+97,1,passed,4.3s,comcenter.spec.js:54:1,"AC-01 AC-02 FR-02 FR-03 FR-05 the Center, an instruction with acknowledgement and register, a message turned into a task"
+98,1,passed,4.4s,comcenter.spec.js:122:1,"AC-01 AC-02 FR-04 an announcement with a quiz: written, counted, published, read, confirmed, tracked"
+99,1,passed,2.7s,comcenter.spec.js:167:1,"AC-04 FR-01 auto group rules: changed only after approval, then the discipline group has the people assigned to the project"
+100,1,passed,6.8s,common-master-pages.spec.js:37:1,"FR-01 P145 GST Rates: a change from a later date waits, is approved, and the rate is shown as of the day before and the day of the change"
+101,1,passed,3.6s,common-master-pages.spec.js:96:1,"FR-02 P146 HSN/SAC Codes: kind and search in the address, an export that matches the total, an empty result, a row and its history with Back"
+102,1,passed,4.5s,common-master-pages.spec.js:130:1,"FR-03 P147 TDS/TCS Sections: kind in the address, totals, a viewer without the tax right sees no change and an employee is refused"
+103,1,passed,3.5s,common-master-pages.spec.js:154:1,FR-04 P148 States & Places of Supply: the districts register keeps its own state filter and open row in the address; Back closes the row
+104,1,passed,4.3s,common-master-pages.spec.js:187:1,"FR-05 P149 Currencies & Exchange Rates: an empty register, a rate added in rupees, filtered by currency in the address and exported"
+105,1,passed,5.6s,common-master-pages.spec.js:221:1,"FR-06 P150 Banks & IFSC: an invalid IFSC in the summary with the values kept, one bank after a lost answer, a failed refresh keeps the rows"
+106,1,skipped,,common-masters-screenshots.spec.js:66:1,screenshots of the common master pages
+107,1,passed,2.8s,common-masters.spec.js:64:1,"T-01 FR-02 a GST change of an HSN code from a date: proposed on the page, approved, and the rate as of a date"
+108,1,passed,6.7s,common-masters.spec.js:102:1,T-02 T-03 FR-06 FR-08 banks reject an invalid IFSC; the lookup list manager saves Hindi labels; every register page loads
+109,1,passed,4.2s,communication.spec.js:46:1,AC-01 AC-05 Channel Settings: a change is sent for approval and the settings in force stay; the log shows a sample and a blocked text message with the reason; the consent register records a choice
+110,1,passed,1.7s,communication.spec.js:123:1,"AC-06 pages refuse a person without the permission, with the permission named"
+111,1,skipped,,communication.spec.js:132:1,"P095 Channel Settings form, actions and access"
+112,1,skipped,,communication.spec.js:247:1,"P096 consent registration, import, history and filters"
+113,1,passed,2.1s,company-settings.spec.js:15:1,"company defaults, GST field errors and recovery from a failed save"
+114,1,passed,855ms,company-settings.spec.js:71:1,version conflict retains the draft until explicit reload and preserves the company logo
+115,1,passed,781ms,company-settings.spec.js:104:1,company settings enforces direct and menu access and the company flag
+116,1,passed,1.3s,company-settings.spec.js:119:1,a completed write still shows the saved record when the follow-up read fails
+117,1,passed,712ms,configuration.spec.js:19:1,Company Settings: the System Administrator saves the tax identity and gets field errors for a bad PAN
+118,1,passed,408ms,configuration.spec.js:35:1,Company Settings: the Accounts Manager can read but not change
+119,1,passed,2.6s,configuration.spec.js:42:1,"Financial Years: create a year, see twelve open periods, soft-close one module"
+120,1,passed,1.9s,configuration.spec.js:94:1,Financial Years: menu and direct link enforce permission and company flag
+121,1,passed,745ms,configuration.spec.js:120:1,Numbering: the live preview shows the number and flags a format that would repeat
+122,1,passed,1.4s,configuration.spec.js:142:1,Parameters: set a company value and see it in the history; PM has no access
+123,1,passed,1.1s,configuration.spec.js:156:1,"Holidays: add a calendar and a holiday, a duplicate date is refused, then delete it"
+124,1,passed,343ms,configuration.spec.js:185:1,the new pages show the no-access state for a role without the permission
+125,1,passed,1.8s,configuration.spec.js:190:1,Financial Years: reopening a closed module requires both approval steps
+126,1,passed,855ms,controls-dashboard.spec.js:33:1,"P086 auditor sees active exposure, charts and rollout through menu and direct entry"
+127,1,passed,1.6s,controls-dashboard.spec.js:46:1,"P086 project and period reconcile with register, chart table and downloads"
+128,1,passed,1.4s,controls-dashboard.spec.js:85:1,"P086 empty dashboard, denied requester and disabled company flag"
+129,1,passed,1.7s,controls-dashboard.spec.js:108:1,P086 failed refresh recovers without showing another period or a false zero
+130,1,passed,823ms,controls-pages.spec.js:12:3,"p083 menu, direct entry, and scoped device layout"
+131,1,passed,828ms,controls-pages.spec.js:12:3,"p084 menu, direct entry, and scoped device layout"
+132,1,passed,716ms,controls-pages.spec.js:12:3,"p085 menu, direct entry, and scoped device layout"
+133,1,passed,768ms,controls-pages.spec.js:32:1,P084 changing the selected reason loads its fields and retains an offline draft
+134,1,passed,888ms,controls-pages.spec.js:52:1,P085 filters survive history and failed exports can be retried
+135,1,passed,975ms,controls-pages.spec.js:75:1,P083–P085 company flag removes menu entries and blocks direct entry
+136,1,passed,805ms,controls-pages.spec.js:89:1,P083 a rejected change keeps the entered values and an offline form cannot submit
+137,1,passed,4.0s,controls.spec.js:48:1,"AC-01 FR-02 FR-03 FR-05 FR-07 a control stops a sample document, an exception is raised from the dialog with evidence, the project manager approves it, the document goes ahead; the register and the dashboard show it"
+138,1,passed,2.1s,controls.spec.js:124:1,FR-01 FR-04 FR-06 the registry shows the mode and what a control would have stopped; reason codes are one master; a person without the permission is told so
+139,1,passed,19.1s,ctr-baseline-p600.spec.js:9:1,P600–P609 baseline
+140,1,passed,24.0s,ctr-baseline-p610.spec.js:12:1,P610–P615 baseline
+141,1,passed,4.6s,ctr-claims.spec.js:10:1,"FR-01 FR-03 FR-04 FR-05 FR-06 Claims: claim, notice, quantum, evidence, approval, submission, determination with EOT, dispute, watchlist"
+142,1,passed,6.3s,ctr-contracts.spec.js:10:1,"FR-01 FR-02 FR-03 FR-06 Client contract: from baseline, clause, obligation, three-level activation, obligations calendar, amendment"
+143,1,passed,5.2s,ctr-docbar.spec.js:15:1,"FR-06 DocBar withdraw, cancel and amend ask in the page and keep the reason; a failed print shows in the page"
+144,1,passed,2.9s,ctr-docbar.spec.js:49:1,FR-03 FR-06 obligation done and amendment value ask in the page; a short note or a value past the limit is named on its field
+145,1,passed,3.1s,ctr-docbar.spec.js:70:1,FR-04 FR-03 milestone achieved and policy renewal ask in the page; short evidence or a short reason is named on its field
+146,1,passed,4.3s,ctr-pvc-p610.spec.js:21:1,FR-01 FR-02 P610 PVC: the QS checks the formula and the index field by field; the filter follows the address; a reader sees no form
+147,1,passed,4.6s,ctr-pvc-p610.spec.js:48:1,"FR-03 P611 escalations: New only for who may compute, the computation checked field by field, one print that says when it fails, Back keeps the list"
+148,1,passed,3.6s,ctr-pvc-p610.spec.js:76:1,"FR-05 P612 LD exposure: the project from the address, a CSV of that project, the deduction checked field by field, none for a reader"
+149,1,passed,4.6s,ctr-pvc.spec.js:10:1,"FR-01 FR-02 FR-03 FR-05 PVC and LD: indices, formula, escalation with workings, approval, LD exposure and deduction"
+150,1,passed,6.0s,ctr-registers-p600.spec.js:25:1,"FR-04 FR-05 BR-01 P600 P601 work orders and the back-to-back margin: register, export, Back, acceptance in the page, the negative filter in the address"
+151,1,passed,4.3s,ctr-registers-p600.spec.js:50:1,"FR-01 FR-02 FR-03 P602 P603 P604 subcontractor workspace, compliance and labour strength: filters in the address, actions by grant, the manpower form explains what to fix"
+152,1,passed,4.5s,ctr-registers-p600.spec.js:76:1,"FR-05 P605 P606 variation register and summary: register, export, Back, the kind in the address, no data shown as nothing rather than zero"
+153,1,passed,4.4s,ctr-registers-p600.spec.js:92:1,"FR-01 FR-06 P607 P608 P609 claims, time-bar watchlist and disputes: registers, exports, Back, the event form explains what to fix, actions by grant"
+154,1,passed,6.2s,ctr-registers.spec.js:21:1,"FR-01 FR-06 P594 P596 contract register and amendments: columns, filtered exports, Back keeps the list, actions by grant"
+155,1,passed,2.8s,ctr-registers.spec.js:43:1,"FR-03 P595 obligations calendar: the filter follows the address and Back, a failed export recovers, export by grant"
+156,1,passed,5.0s,ctr-registers.spec.js:64:1,"FR-01 FR-03 P597 P598 guarantee and policy registers: Bank, Type and Expiry shown, filtered exports, Back keeps the list, actions by grant"
+157,1,passed,3.4s,ctr-registers.spec.js:103:1,"FR-05 P599 securities exposure: money figures, the period in the address, bank limits only for their managers, validation keeps the entry"
+158,1,passed,6.0s,ctr-registers.spec.js:124:1,"P2103 to P2107 registers: Export follows the export grant and the filtered list, and the search follows the address"
+159,1,passed,5.0s,ctr-route-access.spec.js:63:3,"P594 /ctr/contracts respects menu access, recovers after a failed read and follows its flag"
+160,1,passed,4.4s,ctr-route-access.spec.js:63:3,"P595 /ctr/obligations respects menu access, recovers after a failed read and follows its flag"
+161,1,passed,4.4s,ctr-route-access.spec.js:63:3,"P596 /ctr/amendments respects menu access, recovers after a failed read and follows its flag"
+162,1,passed,4.7s,ctr-route-access.spec.js:63:3,"P597 /ctr/bank-guarantees respects menu access, recovers after a failed read and follows its flag"
+163,1,passed,4.6s,ctr-route-access.spec.js:63:3,"P598 /ctr/insurances respects menu access, recovers after a failed read and follows its flag"
+164,1,passed,4.1s,ctr-route-access.spec.js:63:3,"P599 /ctr/securities respects menu access, recovers after a failed read and follows its flag"
+165,1,passed,4.8s,ctr-route-access.spec.js:63:3,"P600 /ctr/work-orders respects menu access, recovers after a failed read and follows its flag"
+166,1,passed,3.7s,ctr-route-access.spec.js:63:3,"P601 /ctr/wo-margin respects menu access, recovers after a failed read and follows its flag"
+167,1,passed,3.6s,ctr-route-access.spec.js:63:3,"P602 /ctr/subcontractors respects menu access, recovers after a failed read and follows its flag"
+168,1,passed,4.0s,ctr-route-access.spec.js:63:3,"P603 /ctr/sub-compliance respects menu access, recovers after a failed read and follows its flag"
+169,1,passed,3.9s,ctr-route-access.spec.js:63:3,"P604 /ctr/sub-strength respects menu access, recovers after a failed read and follows its flag"
+170,1,passed,3.9s,ctr-route-access.spec.js:63:3,"P605 /ctr/variations respects menu access, recovers after a failed read and follows its flag"
+171,1,passed,3.6s,ctr-route-access.spec.js:63:3,"P606 /ctr/variation-summary respects menu access, recovers after a failed read and follows its flag"
+172,1,passed,4.0s,ctr-route-access.spec.js:63:3,"P607 /ctr/claims respects menu access, recovers after a failed read and follows its flag"
+173,1,passed,3.5s,ctr-route-access.spec.js:63:3,"P608 /ctr/claim-watchlist respects menu access, recovers after a failed read and follows its flag"
+174,1,passed,3.9s,ctr-route-access.spec.js:63:3,"P609 /ctr/disputes respects menu access, recovers after a failed read and follows its flag"
+175,1,passed,5.1s,ctr-route-access.spec.js:63:3,"P610 /ctr/pvc respects menu access, recovers after a failed read and follows its flag"
+176,1,passed,4.0s,ctr-route-access.spec.js:63:3,"P611 /ctr/escalations respects menu access, recovers after a failed read and follows its flag"
+177,1,passed,4.1s,ctr-route-access.spec.js:63:3,"P612 /ctr/ld-exposure respects menu access, recovers after a failed read and follows its flag"
+178,1,passed,4.5s,ctr-route-access.spec.js:63:3,"P613 /bill/mb-record respects menu access, recovers after a failed read and follows its flag"
+179,1,passed,4.7s,ctr-route-access.spec.js:63:3,"P614 /bill/mb-entries respects menu access, recovers after a failed read and follows its flag"
+180,1,passed,3.8s,ctr-route-access.spec.js:63:3,"P615 /bill/mb-abstract respects menu access, recovers after a failed read and follows its flag"
+181,1,passed,3.6s,ctr-route-access.spec.js:63:3,"P616 /bill/qty-recon respects menu access, recovers after a failed read and follows its flag"
+182,1,passed,3.8s,ctr-route-access.spec.js:63:3,"P617 /bill/qty-limits respects menu access, recovers after a failed read and follows its flag"
+183,1,passed,4.1s,ctr-route-access.spec.js:63:3,"P618 /bill/deviations respects menu access, recovers after a failed read and follows its flag"
+184,1,passed,4.1s,ctr-route-access.spec.js:63:3,"P619 /bill/client-bills respects menu access, recovers after a failed read and follows its flag"
+185,1,passed,3.8s,ctr-route-access.spec.js:63:3,"P620 /bill/client-bill-new respects menu access, recovers after a failed read and follows its flag"
+186,1,passed,3.8s,ctr-route-access.spec.js:63:3,"P621 /bill/client-bill-abstract respects menu access, recovers after a failed read and follows its flag"
+187,1,passed,3.7s,ctr-route-access.spec.js:63:3,"P622 /bill/certification-new respects menu access, recovers after a failed read and follows its flag"
+188,1,passed,3.9s,ctr-route-access.spec.js:63:3,"P623 /bill/certifications respects menu access, recovers after a failed read and follows its flag"
+189,1,passed,4.0s,ctr-route-access.spec.js:63:3,"P624 /bill/tax-invoices respects menu access, recovers after a failed read and follows its flag"
+190,1,passed,3.7s,ctr-route-access.spec.js:63:3,"P625 /bill/cert-analysis respects menu access, recovers after a failed read and follows its flag"
+191,1,passed,4.4s,ctr-route-access.spec.js:63:3,"P626 /bill/sub-measure respects menu access, recovers after a failed read and follows its flag"
+192,1,passed,3.8s,ctr-route-access.spec.js:63:3,"P627 /bill/sub-bills respects menu access, recovers after a failed read and follows its flag"
+193,1,passed,3.6s,ctr-route-access.spec.js:63:3,"P628 /bill/sub-bill-new respects menu access, recovers after a failed read and follows its flag"
+194,1,passed,3.8s,ctr-route-access.spec.js:63:3,"P629 /bill/vendor-invoices respects menu access, recovers after a failed read and follows its flag"
+195,1,passed,3.6s,ctr-route-access.spec.js:63:3,"P630 /bill/vendor-invoice-new respects menu access, recovers after a failed read and follows its flag"
+196,1,passed,4.9s,ctr-securities.spec.js:10:1,"FR-01 FR-02 FR-03 FR-05 Securities: guarantee approval, extension request and confirmation, policy and claim, exposure against the bank limit"
+197,1,passed,6.8s,ctr-subcontractors.spec.js:9:1,"FR-01 FR-02 FR-03 FR-06 Subcontractor workspace: compliance, hold, waiver request, verification, strength, rating"
+198,1,passed,14.1s,ctr-variations.spec.js:9:1,"FR-01 FR-02 FR-03 FR-04 FR-05 Variation: change request, review, evaluation, approval, client answer, variation order, register"
+199,1,passed,15.1s,ctr-workorders.spec.js:10:1,"FR-01 FR-04 FR-05 FR-06 FR-07 Work order: from the client BOQ, margin, approval, acceptance, amendment, margin report, closure"
+200,1,passed,19.7s,dashboard.spec.js:58:1,"FR-01 FR-05 FR-06 BR-02 AC-01 T-02 My Work is live, empty where nothing exists yet, and every figure opens the list with the same filters and count"
+201,1,passed,2.2s,dashboard.spec.js:110:1,FR-03 FR-04 T-03 a person arranges their own dashboard by buttons or dragging; it is kept on the server and follows them to another device; reset returns the default
+202,1,passed,3.8s,dashboard.spec.js:172:1,"FR-08 the Requests Overview: charts have a tooltip, a legend and the same figures as a table, export to CSV and PNG, drill to the list, and follow the dark theme"
+203,1,passed,9.3s,dashboard.spec.js:227:1,Requests Overview keeps register links scoped through filter changes and retry
+204,1,passed,7.3s,dashboard.spec.js:309:1,"FR-03 AC-02 AC-05 the designer: an administrator asks for the default of a role, another approves, and a new person of that role sees it; changes are recorded"
+205,1,passed,1.8s,dashboard.spec.js:349:1,AC-02 P055 opens the designer for the system administrator in a populated company
+206,1,passed,3.3s,dashboard.spec.js:361:1,"FR-05 P055 reconciles the preview, chart table and drilldown across filter changes"
+207,1,passed,3.9s,dashboard.spec.js:403:1,AC-05 P055 keeps imported drafts and retryable history scoped to the selected role
+208,1,passed,726ms,dashboard.spec.js:445:1,"sorting loaded tasks keeps their links, selected order and query count"
+209,1,passed,1.5s,data-health.spec.js:24:1,"before any run the page lists every check as ""not run yet"" and offers to run them"
+210,1,passed,1.5s,data-health.spec.js:55:3,"Clean installation › ITADM runs the checks: the summary updates, nothing fails, tables with nothing to check say so"
+211,1,passed,1.8s,data-health.spec.js:68:1,drill-down: a check's history shows its earlier results
+212,1,passed,382ms,data-health.spec.js:81:1,SYSADM can read the report but the run button is disabled with a reason
+213,1,passed,1.0s,data-health.spec.js:89:1,other roles get the no-permission state and no check data; the nav entry is hidden
+214,1,passed,453ms,data-health.spec.js:96:1,the report exports a CSV
+215,1,passed,688ms,data-health.spec.js:104:1,turning the feature flag OFF hides the entry and the page at once
+216,1,passed,1.1s,data-health.spec.js:123:1,a server failure shows the error state with the correlation id and a retry
+217,1,passed,1.3s,data-health.spec.js:137:1,a failing run is reported when the server cannot complete it
+218,1,passed,566ms,data-health.spec.js:162:1,"no horizontal scroll with wide fonts, in every theme"
+219,1,passed,1.6s,data-health.spec.js:173:1,SYSADM opens Data Health from the role menu
+220,1,passed,2.3s,data-health.spec.js:180:1,"latest results reconcile with history, KPI counts and the downloaded CSV"
+221,1,passed,2.2s,dead-letters.spec.js:42:1,SYSADM filters and exports the exact page and restores the masked payload with browser history
+222,1,passed,791ms,dead-letters.spec.js:99:1,"ITADM can discard and re-drive with a reason, audit and outbox event"
+223,1,passed,2.1s,dead-letters.spec.js:119:1,"read failures recover and empty, denied and disabled companies see the correct state"
+224,1,passed,1.2s,deep-link-signin.spec.js:10:1,PACK-07 a deep link survives the sign-in: the page and its query open after signing in
+225,1,passed,13.5s,deployments.spec.js:70:1,"AC-01 deployment, board with a move, crew, transfer with handover, in the browser"
+226,1,passed,1.4s,deployments.spec.js:192:1,AC-03 a site engineer sees the board of nothing and cannot deploy; a pages sweep has no console errors
+227,1,passed,7.5s,dept-budget.spec.js:62:1,"AC-01 department budget prepared, approved by the chain, compared with a new version, set against actual, and the overhead allocated, in the browser"
+228,1,passed,1.4s,design-gallery-reports.spec.js:14:1,filtered contrast rows reconcile with the source and the JSON export stays complete
+229,1,passed,1.8s,design-gallery-reports.spec.js:47:1,form examples retain edits across search and registry retry
+230,1,passed,585ms,design-gallery-reports.spec.js:74:1,field access follows the registry on direct links and in the menu
+231,1,passed,2.3s,design-gallery-reports.spec.js:84:1,the gallery flags apply independently to each company
+232,1,passed,598ms,design-gallery-reports.spec.js:110:1,an empty form registry reports zero while the date and line examples remain usable
+233,1,passed,771ms,design-system-docs.spec.js:13:1,FR-01 P064 P065 styleguide pages open in the administrator shell
+234,1,passed,1.9s,design-system-docs.spec.js:26:1,FR-01 BR-01 P064 live columns match the signed-in schema and recover after failure
+235,1,passed,789ms,design-system-docs.spec.js:59:1,FR-07 P065 the preview is independent of real connectivity
+236,1,passed,3.1s,design-system-docs.spec.js:76:1,"AC-01 P064 P065 menus, bookmarks and reference actions follow company flags and role"
+237,1,passed,1.2s,design.spec.js:20:1,"Style guide: themes side by side, the contrast report, typography with the served fonts, density, status, and every icon"
+238,1,passed,1.3s,design.spec.js:66:1,"T-02 the theme changes every component at once, without a reload, and the choice follows the person to another device"
+239,1,passed,467ms,design.spec.js:101:1,a first visit follows the device: a device that asks for dark gets the dark theme until the person chooses
+240,1,passed,1.0s,docflow-p16607.spec.js:62:1,"T-02 the document flow of a purchase order: MR, PR, PO, GRN and vendor invoice in order with their statuses; no step listed as not yet available (30.01)"
+241,1,passed,708ms,docflow-p16607.spec.js:83:1,FR-01 a list shows its title with the count and groups its rows; FR-04 on a phone its filters open in a sheet
+242,1,passed,11.3s,documents.spec.js:60:1,"AC-01 FR-01 FR-02 FR-05 FR-07 register a document in the form, attach the file, approve it; the viewer shows it and keeps a markup"
+243,1,passed,1.6s,documents.spec.js:112:1,AC-02 FR-02 FR-06 an issued document is distributed; the controller sees who has not yet acknowledged and the revisions
+244,1,passed,577ms,documents.spec.js:146:1,AC-03 FR-03 Document Types & Folder Templates: the configuration is shown and a change is sent for approval
+245,1,passed,9.5s,employees-screenshots.spec.js:66:1,screenshots of the HR pages
+246,1,passed,6.6s,employees.spec.js:77:1,"FR-01 FR-02 FR-06 FR-09 AC-01 the wizard: the duplicate PAN shown while typing, the documents, sent for approval, approved by another HR manager, Employee 360 with history and masking"
+247,1,passed,3.9s,employees.spec.js:161:1,FR-02 FR-07 BR-02 an employment change asked for on Employee 360 is approved and applied on its date; the overview and the directory show the live figures; the employee asks for a change of their own
+248,1,passed,8.1s,eng-activity-samples.spec.js:9:1,"FR-04 P120 Project Activity Feed totals, IST dates, pages, address and scope"
+249,1,passed,7.6s,eng-activity-samples.spec.js:112:1,"AC-01 FR-02 P121 Sample Documents validation, kept values, retries, conflicts, address and access"
+250,1,passed,6.9s,engg-docs-pages.spec.js:33:1,"FR-181 P341 RFI Register: the server's RFIs, the list state in the address and kept on Back, Raise by right for the project, read for QS, denied to BD"
+251,1,passed,7.9s,engg-docs-pages.spec.js:61:1,"FR-182 P342 RFI: reached from the register and not the menu, the tab in the address, the question and the response said first, a change by another person refused, sending and deleting asked, cancelling asks why, read for QS, denied to BD"
+252,1,passed,4.7s,engg-docs-pages.spec.js:132:1,"FR-183 P343 Raise RFI: the RFI said first with the values kept, the project in the address, a send that failed half-way taken up without raising twice, denied to BD"
+253,1,passed,6.7s,engg-docs-pages.spec.js:168:1,"FR-184 P344 Submittal Register: the server's submittals, a new one said first, the list state in the address and kept on Back, New by right, read for QS, denied to BD"
+254,1,passed,8.2s,engg-docs-pages.spec.js:205:1,"FR-185 P345 Submittal: reached from the register and not the menu, the tab in the address, the response and the resubmission said first, sending and deleting asked, cancelling asks why, read for QS, denied to BD"
+255,1,passed,4.8s,engg-docs-pages.spec.js:259:1,"FR-186 P346 Submittal Schedule: the server's counts read in India time, the project in the address and kept on Back, read for QS, denied to BD"
+256,1,passed,5.1s,engg-docs-pages.spec.js:284:1,"FR-187 P347 Engineering Progress: the server's figures read in India time, the project in the address, a tile opens the register for the project, the S-curve as a table, read for QS, denied to BD"
+257,1,passed,7.1s,engg-docs-pages.spec.js:310:1,"FR-188 P348 Deliverable Register: the server's deliverables, a new one said first, the list state in the address and kept on Back, New by right, read for QS, denied to BD"
+258,1,passed,5.8s,engg-docs-pages.spec.js:347:1,"FR-189 P349 Deliverable: reached from the register and not the menu, the tab in the address, a comment, a reply and a hold said first, recording asked, clearing a hold asks how on the page, read for QS, denied to BD"
+259,1,passed,6.3s,engg-docs-pages.spec.js:398:1,"FR-190 P350 VDR Tracker: the server's totals read in India time, the project in the address, a new requirement said first and created once, read for PM, denied to BD"
+260,1,passed,10.7s,engg.spec.js:62:1,"AC-01 T-01 T-02 register, IFC approval, controlled copy, supersession, comparison, transmittal and responses, in the browser"
+261,1,passed,452ms,engg.spec.js:214:1,AC-03 a person without the right sees the no-permission state
+262,1,passed,5.4s,epc.spec.js:57:1,"AC-01 deliverable register with weighted progress, S-curve, comments, holds and vendor document tracking, in the browser"
+263,1,passed,641ms,epc.spec.js:156:1,AC-03 a person without the right sees the no-permission state
+264,1,passed,8.3s,ess.spec.js:71:1,"AC-01 My HR, My Attendance, a letter from request to PDF, a profile change, My Team and Hindi, in the browser"
+265,1,passed,3.1s,est-mto-pages.spec.js:33:1,"FR-131 P291 Import Client BOQ: what is missing said first, the server's problems in the summary, adding asked first, the estimate in the address, denied to QS"
+266,1,passed,2.7s,est-mto-pages.spec.js:76:1,"FR-132 P292 Version Comparison: the changes and counts the server's, said in words, the versions and ""only changes"" in the address, the same version twice said and not asked, denied"
+267,1,passed,3.4s,est-mto-pages.spec.js:106:1,"FR-133 P293 Resource Summary: the headline figures and the rows the server's, the estimate and kind in the address, no resources told apart from zero, denied"
+268,1,passed,3.6s,est-mto-pages.spec.js:136:1,"FR-134 P294 Take-off Sheets: rows the server's count, the search in the address kept on reload and Back, links by right, denied"
+269,1,passed,7.2s,est-mto-pages.spec.js:160:1,"FR-135 P295 Take-off Sheet: header and lines checked first, named by line and field, values kept; the golden quantities; sending asked first; withdraw on the page; read only for the design lead; denied"
+270,1,passed,4.1s,est-mto-pages.spec.js:222:1,"FR-136 P296 Bar Bending Schedules: rows the server's count, the search in the address kept on reload and Back, links by right, denied"
+271,1,passed,6.3s,est-mto-pages.spec.js:246:1,FR-137 P297 BBS Editor: the released weights the golden case; marks checked first by mark and field; a mark not worked out said in words; sending asked first; read only for the design lead; denied
+272,1,passed,3.1s,est-mto-pages.spec.js:291:1,"FR-138 P298 BBS Summary by Diameter: the totals the server's and the golden case, the project in the address, no released schedule told apart from zero, denied"
+273,1,passed,2.8s,est-mto-pages.spec.js:318:1,"FR-139 P299 Revision Delta Report: the changes and counts the server's, the scope said, the first release said, denied"
+274,1,passed,3.2s,est-mto-pages.spec.js:340:1,"FR-140 P300 Material Requirement Explosion: the quantities the server's and the golden case, stored or live said, denied"
+275,1,passed,4.7s,est-proj-pages.spec.js:32:1,"FR-141 P301 Estimate Review: the checklist said before sending, the approval asked first, the tab in the address, history in India time, masked for QS, denied to PM"
+276,1,passed,4.0s,est-proj-pages.spec.js:73:1,"FR-142 P302 Bid Price: the discount and its reason said first, sending asked first and only once saved, withdrawing asks why on the page, read-only for the commercial manager, denied to PM"
+277,1,passed,5.1s,est-proj-pages.spec.js:119:1,"FR-143 P303 Projects: the server's projects, the list state in the address, the ways to start by right, denied to EST"
+278,1,passed,4.9s,est-proj-pages.spec.js:145:1,"FR-144 P304 Project: reached from the list and not the menu, the tab in the address, a milestone said first, withdrawing asks why on the page, deleting asked, read-only for PM, denied to EST"
+279,1,passed,4.3s,est-proj-pages.spec.js:188:1,"FR-145 P305 Project Setup Wizard: Next says what the step needs and links the field, the draft restored and cleared only when asked, denied to PM"
+280,1,passed,4.1s,est-proj-pages.spec.js:215:1,"FR-146 P306 Project from Award: the code, the name and half a clause said first, creating asked first with what is copied, the pack opened, denied to PM"
+281,1,passed,4.8s,est-proj-pages.spec.js:245:1,"FR-147 P307 Baseline Packs: the server's packs, the list state in the address, the links by right, denied to QS"
+282,1,passed,5.1s,est-proj-pages.spec.js:267:1,"FR-148 P308 Baseline Pack: signed off in India time, correcting asks why on the page, half a clause and a meeting without attendees said first, deleting asked, denied to QS"
+283,1,passed,3.3s,est-proj-pages.spec.js:317:1,"FR-149 P309 Baseline vs Current: the project in the address, the baseline the server's by section, the table labelled, denied to QS"
+284,1,passed,9.4s,est-proj-pages.spec.js:337:1,"FR-150 P310 WBS Editor: a node said first, balancing and deleting asked, the tab in the address, Excel with its file, read-only for SE, denied to BD"
+285,1,passed,13.9s,estimate.spec.js:61:1,"AC-01 an estimate built from the pasted client BOQ with analyses, indirects and the resource summary; versions compared; approved; masked for QS, in the browser"
+286,1,passed,6.6s,ex-pages.spec.js:42:1,"FR-91 P251 claim approvals: the counts the server's, the kind in the address, an approval asked first, a return's reason and a payment reference on the page, denied"
+287,1,passed,5.2s,ex-pages.spec.js:112:1,"FR-92 P252 expense analysis: the figures the server's for the year to date, a wrong period said without reading, the period in the address kept on reload, the links by permission, denied"
+288,1,passed,6.4s,ex-pages.spec.js:151:1,"FR-93 P253 expense policies: the rows the server's, a summary before saving with the values kept, the policy edited in the address, an activation asked first, denied"
+289,1,passed,3.8s,ex-pages.spec.js:201:1,"FR-94 P254 resignation: a summary before sending with the values kept, sending asked first and done once, a withdrawal's reason on the page, India time, denied"
+290,1,passed,6.1s,ex-pages.spec.js:248:1,"FR-95 P255 separations: the count the server's, the search and the open form in the address, a summary before sending, closing a typed form asked first, the analysis, denied"
+291,1,passed,4.5s,ex-pages.spec.js:304:1,"FR-96 P256 separation: direct link only, the clearances and the full-and-final the server's, a waiver's reason on the page, the history in India time and words, denied"
+292,1,passed,4.4s,ex-pages.spec.js:346:1,"FR-97 P257 my clearance items: the counts the server's, a figure shows its clearances in the address, a wrong amount said before saving with the values kept, saved once, denied"
+293,1,passed,5.8s,ex-pages.spec.js:389:1,"FR-98 P258 grievances: the count the server's, the search in the address and never the code, a wrong code said before asking, accepting asked first, a reopening's reason on the page, denied"
+294,1,passed,4.5s,ex-pages.spec.js:448:1,"FR-99 P259 raise grievance: a summary before sending with the values kept, an anonymous send asked first and done once, the code shown once, a draft opens its page, denied"
+295,1,passed,6.2s,ex-pages.spec.js:495:1,"FR-100 P260 grievance: direct link only, a short note or officer said before sending with the text kept, each action's text on the page, accepting and sending asked first, India time, denied"
+296,1,passed,3.6s,excel.spec.js:47:1,"AC-01 AC-02 FR-01 FR-02 FR-03 FR-04 FR-05 the Import Center end to end: template, upload, preview, row errors, error file, commit of the correct rows, history"
+297,1,passed,2.8s,excel.spec.js:100:1,"AC-04 AC-03 the template designer: a change waits for a second person, takes effect when a director approves it; a person without the right sees nothing"
+298,1,passed,6.5s,excel.spec.js:132:1,FR-01 FR-02 FR-06 BR-01 P113 Import Center responsive draft and retry
+299,1,passed,6.8s,excel.spec.js:197:1,"FR-03 FR-04 BR-01 P114 Import Job scope, report and recovery"
+300,1,passed,1.8s,excel.spec.js:283:1,"FR-03 FR-04 P114 Import Job pagination, date boundary and cancellation"
+301,1,passed,9.3s,excel.spec.js:333:1,"FR-01 BR-01 P115 Import Template Designer draft, validation, retry and maker-checker"
+302,1,passed,17.6s,exit.spec.js:74:1,"T-01 resignation, approvals, interview, a termination whose last day passed, clearance, F&F and letter, an anonymous grievance, a disciplinary case and Hindi, in the browser"
+303,1,passed,15.0s,expenses.spec.js:74:1,"AC-01 policy, a claim with a bill photo and a flag, the approvals by band, pass for payment, a salary advance, the analysis and Hindi, in the browser"
+304,1,passed,5.6s,fa-p2309.spec.js:42:1,AC-01 an asset capitalised from a capex bill and approved; depreciation run; the register and the schedule on desktop and phone
+305,1,passed,5.0s,fa-p666.spec.js:26:1,"P666 assets: search, tab and verification kept in the address and on Back; export with the grant; a missing asset says so; the transfer checks and gives the focus back (M-01)"
+306,1,passed,5.4s,fa-p666.spec.js:89:1,P667 asset accounting: steps by grant and in the address; capitalising checks then sends; posting the depreciation is asked; a month after now is said (M-01)
+307,1,passed,4.2s,fa-p666.spec.js:144:1,"P668 revenue recognition: the run checks the month, the project and the survey; the decision and withdraw ask; tab in the address; export by grant (M-01)"
+308,1,passed,2.6s,fa-p666.spec.js:201:1,"P669 project accounts: the project, the dates and the tab kept in the address; a range that ends before it starts is said; export by grant (M-01)"
+309,1,passed,4.5s,fa-p666.spec.js:238:1,P670 cost forecasts: the month in the address; the line and the header check and keep values; a newer version offers Reload; delete asks; read-only by grant (M-01)
+310,1,passed,6.2s,fc-p2311.spec.js:42:1,"AC-01 a forecast prepared with a method per line, its bridge, approved by PCMGR, PM and PD; the reports on desktop and phone"
+311,1,passed,1.0s,feature-flags.spec.js:22:1,"SYSADM sees the flags, toggles one with a reason and the page chip reacts at once"
+312,1,passed,798ms,feature-flags.spec.js:51:1,a too-short reason is blocked and the dialog can be cancelled
+313,1,passed,492ms,feature-flags.spec.js:62:1,ITADM can view but the toggles are disabled with a reason
+314,1,passed,342ms,feature-flags.spec.js:69:1,a role without access sees the no-permission state
+315,1,passed,585ms,feature-flags.spec.js:74:1,search narrows the list and shows an empty state with a clear action
+316,1,passed,836ms,feature-flags.spec.js:82:1,a server failure shows the error state with a correlation id and retry
+317,1,passed,539ms,feature-flags.spec.js:95:1,CSV export downloads the filtered rows and existing columns
+318,1,passed,988ms,feature-flags.spec.js:109:1,no horizontal page scroll and themes apply
+319,1,passed,2.1s,feature-flags.spec.js:124:1,PACK-70 the go-live card shows what the company still has to switch on or off; hidden with the flag off
+320,1,passed,986ms,feature-flags.spec.js:143:1,project override requires its project and retains the draft after a conflict
+321,1,passed,1.6s,feature-flags.spec.js:171:1,a failed CSV download can be retried
+322,1,passed,2.2s,feature-flags.spec.js:183:1,SYSADM opens Feature Flags from the Technical Console and cancels an untouched override
+323,1,skipped,,field-p16603.spec.js:64:1,T-01 FR-01 FR-02 each field role reaches its daily task in one tap from Home; the task opens on its first step
+324,1,skipped,,field-p16603.spec.js:92:1,"FR-01 the field home: greeting band, today's tasks from the records, quick actions of the role, what is not sent yet"
+325,1,skipped,,field-p16603.spec.js:117:1,"FR-01 the field home on a desktop: the same band, cards and tiles, laid out wide"
+326,1,skipped,,field-p16603.spec.js:130:1,"T-03 FR-07 the field pages in Telugu: Telugu text, no missing key, the Telugu typeface, nothing scrolls sideways at 360 px"
+327,1,passed,1.3s,field-p16603.spec.js:165:1,Photo opens the photo step after choosing a report site and day
+328,1,skipped,,field-p16603.spec.js:183:1,"T-04 FR-03 a 4 MB camera photo is stored at 300 KB or less, with the time and position burnt in"
+329,1,passed,768ms,field-p16603.spec.js:229:1,FR-01 P056 reconciles Field Home cards with the site engineer report
+330,1,passed,1.2s,field-p16603.spec.js:248:1,"FR-01 P056 separates stale, unavailable and zero counts and refreshes at Indian midnight"
+331,1,passed,3.0s,field-p16603.spec.js:292:1,"AC-04 P056 follows the signed-in company, navigation flag and sync feature"
+332,1,passed,1.7s,field.spec.js:61:1,"FR-07 BR-01 a site person lands on the field home: quick actions for the role, whether the device is online, what waits to be sent, and the location notice"
+333,1,skipped,,field.spec.js:97:1,"FR-01 on a phone the bottom navigation has Home, My Work, Scan and More; More opens the whole menu; every target is thumb-sized"
+334,1,skipped,,field.spec.js:125:1,"FR-01 a tablet has a rail that opens on demand, a computer the full sidebar"
+335,1,passed,4.1s,field.spec.js:146:1,"FR-04 the scanner takes a typed number to the record, tells a wrong code from one it may not open, and reads a code with the camera"
+336,1,passed,1.8s,field.spec.js:191:1,"FR-04 the scanner says so when the camera cannot be used, and the typed way still works"
+337,1,passed,2.3s,field.spec.js:207:1,"BR-01 FR-04 the position is read once, on the button, with the notice; its accuracy and signs of a mocked position are shown; nothing is followed"
+338,1,passed,942ms,field.spec.js:237:1,"BR-02 FR-04 FR-06 a photo is made smaller before it goes anywhere, the time and position the camera wrote stay in it, and low-bandwidth mode makes it smaller still"
+339,1,skipped,,field.spec.js:285:1,"FR-05 on a phone a list row is swiped to show its actions, and a pull down refreshes the list"
+340,1,passed,2.2s,field.spec.js:322:1,FR-04 P057 a project manager can revisit a scanned request from this session
+341,1,passed,3.4s,field.spec.js:346:1,"FR-04 P057 history follows the company, person and roles and the scanner follows the company flag"
+342,1,passed,3.4s,field.spec.js:376:1,FR-04 P057 a photo lookup can be retried after reconnecting
+343,1,passed,2.0s,field.spec.js:428:1,FR-04 P057 an ambiguous lookup opens only the selected match
+344,1,passed,3.9s,files.spec.js:48:1,"AC-01 upload by drag-and-drop style input: progress, scan, preview and a short-lived link that really downloads"
+345,1,passed,856ms,files.spec.js:85:1,"FR-03 bad files are refused with a clear message: wrong type, a program renamed to .pdf"
+346,1,passed,3.0s,files.spec.js:99:1,"T-01 a file that fails the virus scan is quarantined, cannot be opened, and shows on the administrator overview"
+347,1,passed,6.6s,files.spec.js:116:1,"FR-02 a large file goes up in chunks, then a new version replaces it; submitting locks the record so files cannot be removed"
+348,1,passed,2.9s,files.spec.js:138:1,Removing a file asks for a reason and hides it from the record
+349,1,passed,2.9s,files.spec.js:153:1,FR-08 the camera button is there on a phone-sized screen and asks for the rear camera
+350,1,passed,2.6s,files.spec.js:166:1,"AC-06 file settings: SYSADM asks, ITADM approves, and the limit changes; PM has no access"
+351,1,passed,3.4s,fin-p638.spec.js:14:1,"P638 chart of accounts: filters and tab in the address, keyboard tabs, checked form, restricted role"
+352,1,passed,2.2s,fin-p638.spec.js:53:1,"P639 account: tab in the address, reason checked, delete asks first, a conflict reloads keeping the typing, a missing account says so"
+353,1,passed,2.2s,fin-p638.spec.js:91:1,"P640 cost codes: chosen head in the address, named heads and changes, checked form, edit only with the grant"
+354,1,passed,1.2s,fin-p638.spec.js:121:3,P639 conflict reload preserves account properties until the fresh version arrives
+355,1,passed,883ms,fin-p638.spec.js:121:3,P639 conflict reload preserves dimension rules until the fresh version arrives
+356,1,skipped,,fin-screenshots.spec.js:50:1,screenshots of the finance master pages
+357,1,passed,2.9s,fin.spec.js:61:1,"FR-01 FR-02 the chart of accounts: tree and filters, a new account proposed and approved by the CFO; a project manager only reads"
+358,1,passed,3.4s,fin.spec.js:100:1,T-01 FR-04 the account page: a manual posting without a project is rejected; a dimension rule change goes to the CFO; BR-01 a control account
+359,1,passed,4.0s,fin.spec.js:132:1,"FR-03 FR-05 FR-06 cost codes by project controls (accounts manager, then CFO), the item category mapping is complete, a Tally ledger list gives its mapping report"
+360,1,passed,1.7s,flag-changes.spec.js:7:1,"a flag change waiting for approval: the requester cannot approve it, an IT administrator applies it"
+361,1,passed,9.0s,focus-first-render.spec.js:6:1,D-828 a Tab pressed as soon as the shell shows keeps its focus while the home page finishes drawing
+362,1,passed,3.6s,forms-drafts.spec.js:13:1,"PACK-09 a draft of pasted BOQ rows survives a reload, is offered back and restores the rows; leaving with unsaved rows asks first"
+363,1,passed,3.1s,forms-drafts.spec.js:90:1,PACK-09 with the flag off the page keeps no draft and asks nothing (no change for companies that have not turned it on)
+364,1,passed,736ms,forms-drafts.spec.js:112:1,PACK-09 identifier fields on Register Worker tidy and check the value when the person leaves the field; the server checks the same
+365,1,passed,1.5s,forms.spec.js:55:1,"Form Components gallery: every field type in five states, the line grid and the live registry"
+366,1,passed,2.3s,forms.spec.js:89:1,"Reference form AC-02 T-01: context auto-fill, dependent lookups, 50 rows pasted from Excel, server errors on fields, submit and numbering"
+367,1,passed,3.8s,forms.spec.js:152:1,"Drafts T-02: a half-filled form survives a crash, is offered back, and is listed and discarded in My Drafts"
+368,1,passed,4.0s,forms.spec.js:179:1,T-04 a request completed with the keyboard alone
+369,1,passed,865ms,gates-p0714.spec.js:33:1,"the workforce dashboard: attendance today and contract labour first, each card from its HR service, no sideways scroll on a phone"
+370,1,passed,2.3s,gates-p0714.spec.js:49:1,"T-G2 a gate page: evidence opens, a criterion is met or not met with a reason, sign-off is refused while criteria are open, the report downloads"
+371,1,skipped,,gates-p0714.spec.js:85:1,"a gate signed by the technical lead and the director is shown as passed, with its sign-off"
+372,1,passed,7.7s,gis.spec.js:61:1,"AC-01 project map with layers and overlays, list mode, progress and the chainage strip chart, in the browser"
+373,1,passed,5.5s,gl-p2301.spec.js:28:1,"AC-01 T-01 a manual journal typed with its dimensions, balanced live, approved and posted; the ledger and the trial balance"
+374,1,passed,2.7s,gl-p641.spec.js:22:1,"P641 journals: search in the address and kept on Back, export only with its grant, a missing journal says so (M-01)"
+375,1,passed,3.1s,gl-p641.spec.js:54:1,"P642 manual journal: an untouched draft is checked on the page, values are kept, a conflict reloads keeping the typing, a posted journal is not edited (M-01)"
+376,1,passed,4.7s,gl-p641.spec.js:99:1,"P643 P644 ledger and trial balance: figures reconcile, dates checked, page kept on Back, export only with its grant, a failed read recovers (M-01)"
+377,1,passed,5.0s,gl-p641.spec.js:165:1,"P645 recurring journals: search in the address, export with the grant, status asks why on the page, the form is checked, readers cannot set one up (M-01)"
+378,1,passed,1.0s,gl-p641.spec.js:204:1,"P641 journal actions ask on the page: delete can be put off, a reversal needs a reason and a date and opens the mirror journal (M-01)"
+379,1,passed,5.3s,gst-p2307.spec.js:54:1,AC-01 an IRN from the worklist through the sandbox with its QR; an e-way bill for the invoice; the register and the settings on desktop and phone
+380,1,passed,5.1s,gst-p661.spec.js:27:1,"P661 e-invoices: search and tab in the address and kept on Back, export with the grant, a missing e-invoice says so, cancel asks on the page (M-01)"
+381,1,passed,4.0s,gst-p661.spec.js:76:1,"P662 e-way bills: the store opens them under their own route, the vehicle form checks and keeps what was typed, a changed bill asks to reload, the new form is refused by link to the CFO (M-01)"
+382,1,passed,3.9s,gst-p661.spec.js:151:1,"P663 GST settings: the form checks every field with units and keeps what was typed, a valid version goes to the CFO, a bad import is said, the decision needs a comment, the roles see only what they hold (M-01)"
+383,1,passed,5.2s,gst-p661.spec.js:208:1,"P664 reconciliation: period and category in the address, the file is required, follow-up asks on the page, the ITC review keeps its link and is offered only to who reads it, exports with the grant (M-01)"
+384,1,passed,3.5s,gst-p661.spec.js:262:1,"P665 returns: scope and totals of the period, export only with the grant, marking filed asks for the ARN on the page, the TDS quarter and challan are checked, the tab is kept (M-01)"
+385,1,passed,3.7s,gstrecon-p2308.spec.js:48:1,AC-01 GSTR-2B imported and matched; the ITC review approved by the CFO; GSTR-1/3B; desktop and phone
+386,1,passed,2.4s,guides-pack51.spec.js:8:1,PACK-51 Help on the DPR page opens its guide steps in Telugu and links to the module manual
+387,1,passed,1.2s,home-navigation-recovery.spec.js:12:1,Home recovers from a failed launchpad read without reporting zero counts
+388,1,passed,900ms,home-navigation-recovery.spec.js:29:1,an unchanged group raises no request and a failed edit retains the draft
+389,1,passed,596ms,home-navigation-recovery.spec.js:58:1,field staff can open Home and cannot open Navigation Registry
+390,1,passed,1.0s,home-navigation-recovery.spec.js:70:1,the company shell flag gates both direct links
+391,1,passed,5.2s,hr-deploy-pages.spec.js:81:1,"FR-26 P186 Offer Builder: opened from Offers, the facts the server's with the time read, a short reason said before anything is sent, the form's problems in a summary, Cancel asks, the saved CTC the server's, a reader, a role without access and no candidate"
+392,1,passed,5.0s,hr-deploy-pages.spec.js:139:1,"FR-27 P187 Onboarding Checklist: the counts and rows the server's, the status in the address kept on reload and on Back, complete and waive on the page with a short reason said first, the department's own tasks, a role without access and nothing open"
+393,1,passed,5.1s,hr-deploy-pages.spec.js:194:1,"FR-28 P188 Deployment Board: the counts the server's with the totals and the time read, the day and site in the address kept on reload and on Back, a move and its Undo, a role without access and a company with no deployment"
+394,1,passed,8.2s,hr-deploy-pages.spec.js:240:1,"FR-29 P189 Deployments: the count the server's for HR and for the project manager, the export the same rows, search in the address kept on reload and Back, a role without access and an empty company"
+395,1,passed,5.9s,hr-deploy-pages.spec.js:248:1,"FR-30 P190 Deployment: opened from Deployments, the tab in the address kept on reload, the time read, a short reason said before anything is sent, a withdrawal the server's, an approver, a role without access and no deployment chosen"
+396,1,passed,4.2s,hr-deploy-pages.spec.js:288:1,"FR-31 P191 New Deployment: opened from Deployments, the problems said in a summary before anything is sent, the Bulk tab in the address, Cancel asks, a secondary posting sent once, and a role that may not deploy"
+397,1,passed,9.3s,hr-deploy-pages.spec.js:339:1,"FR-32 P192 Crews & Gangs: the count the server's, the export the same rows, search in the address kept on reload and Back, the New crew form in the address with its problems said first, a role without access and an empty company"
+398,1,passed,4.8s,hr-deploy-pages.spec.js:372:1,"FR-33 P193 Crew: opened from Crews, the members the server's with the time read, the tab in the address kept on reload, a member added once and ended after a question, a reader, a role without access and no crew chosen"
+399,1,passed,6.3s,hr-deploy-pages.spec.js:423:1,"FR-34 P194 Transfers: the count the server's for HR and for the auditor, the export the same rows, search in the address kept on reload and Back, a role without access and an empty company"
+400,1,passed,4.7s,hr-deploy-pages.spec.js:431:1,"FR-35 P195 Transfer: opened from Transfers, the tab in the address kept on reload, the time read, a short reason said before anything is sent, a withdrawal the server's, the receiving manager, a role without access and no transfer chosen"
+401,1,passed,3.9s,hr-deploy-pages.spec.js:469:1,"FR-36 P196 Transfer Request: opened from Transfers, the server's rules said in a summary before anything is sent, Cancel asks, a transfer sent once, and a role that may not"
+402,1,passed,6.2s,hr-deploy-pages.spec.js:509:1,"FR-37 P197 Shifts: the count the server's for HR and a site engineer, the export the same rows, search in the address kept on reload and Back, a role without access and an empty company"
+403,1,passed,4.6s,hr-deploy-pages.spec.js:517:1,"FR-38 P198 Shift Editor: opened from Shifts, the time read, the server's rules said in a summary before anything is saved, Close asks, a change saved once, a reader who cannot change, and a role without access"
+404,1,passed,6.0s,hr-deploy-pages.spec.js:567:1,"FR-39 P199 Roster Planner: the people and days the server's with the time read, the site, days and crew in the address kept on reload and on Back, a change refused on the page without a reason and sent once with one, a pattern checked first, a role without access and no site chosen"
+405,1,passed,6.4s,hr-deploy-pages.spec.js:627:1,"FR-40 P200 Attendance Policies: the count the server's for HR and payroll, the export the same rows, search in the address kept on reload and Back, a role without access and an empty company"
+406,1,passed,5.8s,hr-pages.spec.js:21:1,"FR-13 P173 HR Overview: each card the server's figure for its period, the drilldown counting the same people, a period switch recounted, no data said apart from zero, chart and table the same, the detailed page in the address, a wrong period refused, and a role without access"
+407,1,passed,4.0s,hr-pages.spec.js:88:1,"FR-14 P174 Workforce Dashboard: the site cards first, each card from its HR service with its source, the headcount by site the employee overview's, each card opening the list behind it, and a role without access"
+408,1,passed,3.3s,hr-pages.spec.js:131:1,"FR-15 P175 Programme Gates: totals the sum of the server's gates, a status in the address kept on reload and Back from a gate, a status no gate has said, the reader without review, and a role without access"
+409,1,passed,4.0s,hr-recruit-pages.spec.js:21:1,"FR-16 P176 Gate: the counts the server's, the criteria filter in the address kept on reload and Back, what is shown said with the time read, a filter no criterion has, the report, a reader, a role without access and the parent link"
+410,1,passed,5.7s,hr-recruit-pages.spec.js:87:1,"FR-17 P177 Employee Directory: the count the server's, quick filters and search in the address kept on reload and Back from an employee, the export the same rows, no match said with Clear, a supervisor's team, and an employee without access"
+411,1,passed,3.6s,hr-recruit-pages.spec.js:147:1,"FR-18 P178 Employee 360: the header the server's record, the tab in the address kept on reload and Back, the time read, a tab the person may not see, the record of another for an employee, and their own record not linked"
+412,1,passed,4.0s,hr-recruit-pages.spec.js:183:1,"FR-19 P179 New Employee: an untouched form keeps nothing, a kept draft offered with Resume and Start again, the summary of what is missing with links to the fields, values kept after an error, a valid draft saved once, and a role that may not"
+413,1,passed,5.1s,hr-recruit-pages.spec.js:250:1,"FR-20 P180 Manpower Requisitions: the count the server's for HR and for the hiring manager, search in the address kept on reload and Back from a requisition, the export the same rows, and a role without access"
+414,1,passed,3.4s,hr-recruit-pages.spec.js:284:1,"FR-21 P181 Requisition: the figures the server's, the tab in the address, a draft sent once, a short reason refused on the page before anything is sent, a withdrawal with a reason, and a role without access"
+415,1,passed,4.5s,hr-recruit-pages.spec.js:326:1,"FR-22 P182 New Requisition: untouched Cancel leaves, every problem said in a summary with links before anything is sent, values kept, a valid requisition sent once with the plan check, and a role that may not"
+416,1,passed,4.4s,hr-recruit-pages.spec.js:381:1,"FR-23 P183 Candidate Pipeline: the count the server's board, the requisition and the search in the address kept on reload and Back from a candidate, a move, a rejection with its reason asked on the page, and a role without access"
+417,1,passed,4.3s,hr-recruit-pages.spec.js:433:1,"FR-24 P184 Candidate: the header the server's, the tab in the address, the panel member without pay or HR tabs, a short reason refused on the page, an interview cancelled with its reason, and a role without access"
+418,1,passed,4.4s,hr-recruit-pages.spec.js:481:1,"FR-25 P185 Offers: the count the server's, search in the address kept on reload and Back from an offer, the export the same rows, the auditor reading, and a role without access"
+419,1,passed,690ms,hse-allocation.spec.js:15:1,Supervisor opens the two-bed camp board
+420,1,passed,4.6s,hse-allocation.spec.js:26:1,Recover bed assignment and movements and enforce read-only access
+421,1,passed,1.3s,hse-allocation.spec.js:95:1,"Resident register restores its sorted page, filters and board selection"
+422,1,passed,902ms,hse-camp-inspections.spec.js:15:1,HSE engineer sees the latest welfare result and register
+423,1,passed,3.8s,hse-camp-inspections.spec.js:27:1,Retry a failed inspection response once and respect route permissions
+424,1,passed,1.2s,hse-camp-inspections.spec.js:72:1,"Register restores search, result filter, sort and page after Back"
+425,1,passed,829ms,hse-camp-setup.spec.js:7:1,Camp register in the HSE engineer shell
+426,1,passed,2.7s,hse-camp-setup.spec.js:19:1,Filtered camp list restores its page and respects access
+427,1,passed,3.9s,hse-camp-setup.spec.js:65:1,"Camp, room and asset saves recover after a lost response"
+428,1,passed,4.4s,hse-camp.spec.js:9:1,"Camp: set-up, bed by badge, check-in, muster, meals, welfare inspection, month recovery"
+429,1,passed,1.1s,hse-carbon-consents.spec.js:8:1,Carbon and consents in the engineer shell
+430,1,passed,2.5s,hse-carbon-consents.spec.js:27:1,"Carbon periods, scoped downloads and recovery"
+431,1,passed,3.7s,hse-carbon-consents.spec.js:81:1,"Consent register pagination, draft recovery, role and flag"
+432,1,passed,5.7s,hse-compliance-request.spec.js:7:1,Compliance filters and permit request
+433,1,passed,2.8s,hse-compliance-request.spec.js:103:1,"Site supervisor changes project, recovers lookups and submits once"
+434,1,passed,2.6s,hse-contractor-scores.spec.js:8:1,Monthly contractor scores and the CSV agree
+435,1,passed,797ms,hse-contractor-scores.spec.js:76:1,No contractors and a measured zero score are distinct
+436,1,passed,809ms,hse-emission-factors.spec.js:9:1,Engineer factor register and navigation
+437,1,passed,3.9s,hse-emission-factors.spec.js:23:1,"Factor versions, retry and independent approval"
+438,1,passed,971ms,hse-emission-factors.spec.js:100:1,Factor register preserves its sorted page and saved view
+439,1,passed,4.2s,hse-equipment.spec.js:7:1,Safety equipment register preserves the filtered view
+440,1,passed,1.9s,hse-equipment.spec.js:85:1,HSEE can retry equipment registration after a lost response
+441,1,passed,6.7s,hse-esg-registers.spec.js:6:1,"ESG dashboard totals, scoped registers, permissions and recovery"
+442,1,passed,1.3s,hse-esg-registers.spec.js:93:1,"Waste pagination, saved view, manifest validation and retry after a lost response"
+443,1,passed,4.0s,hse-esg.spec.js:9:1,"ESG: monthly data, factor maker-checker, carbon report, waste, consents, dashboard"
+444,1,passed,5.1s,hse-incident-register.spec.js:8:1,"Incident register filters, records and downloads follow the viewer"
+445,1,passed,1.2s,hse-incident-register.spec.js:87:1,A selected incident stays inside the filtered export
+446,1,passed,2.0s,hse-incident-report.spec.js:8:1,Site supervisor opens Report Incident
+447,1,passed,1.9s,hse-incident-report.spec.js:35:1,Reporter recovers options and evidence without duplicating the incident
+448,1,passed,8.2s,hse-incidents.spec.js:9:1,"Incident: report, classify, investigate, actions, statutory, closure approval, lesson shared"
+449,1,passed,5.0s,hse-induction.spec.js:8:3,P546 induction register
+450,1,passed,4.7s,hse-induction.spec.js:8:3,P546 induction register on tablet
+451,1,passed,831ms,hse-induction.spec.js:123:1,P546 returns to the sorted second page of failed attempts
+452,1,passed,4.6s,hse-jsa.spec.js:8:3,P545 JSA list and record
+453,1,passed,4.9s,hse-jsa.spec.js:8:3,P545 JSA list and record on tablet
+454,1,passed,896ms,hse-jsa.spec.js:78:1,P545 restores the filtered second page in server sort order
+455,1,passed,6.8s,hse-kpi.spec.js:12:1,"HSE dashboard: rates from man-hours and incidents, safe man-hours, leading indicators, trend, sites, export and monthly report"
+456,1,passed,3.1s,hse-observations.spec.js:42:3,P559 observation register
+457,1,passed,2.7s,hse-observations.spec.js:42:3,P559 observation register on tablet
+458,1,passed,6.9s,hse-p557-p558.spec.js:7:3,P557 and P558 scoped HSE routes
+459,1,passed,6.6s,hse-p557-p558.spec.js:7:3,P557 and P558 scoped HSE routes on tablet
+460,1,skipped,,hse-pack32.spec.js:7:1,"PACK-32 incident reported on a 360 px phone in Telugu with location, photo and voice note, in under 60 seconds"
+461,1,passed,3.5s,hse-permit-board.spec.js:5:1,A site supervisor filters the board and recovers both reads
+462,1,passed,829ms,hse-permit-board.spec.js:48:1,HSEE sees each board state in order with its record link and warning
+463,1,passed,4.6s,hse-permit-register.spec.js:8:1,HSEE permit register shows the site records
+464,1,passed,1.5s,hse-permit-register.spec.js:91:1,A selected permit on the last page stays inside the filtered export
+465,1,passed,4.5s,hse-permit-types.spec.js:8:1,HSEE reads permit types in the role shell
+466,1,passed,2.5s,hse-permit-types.spec.js:77:1,HSEO retains permit type requirements and safely retries creation
+467,1,passed,8.6s,hse-permits.spec.js:10:1,"Permit to work: type, request, issue, board, gas-test suspension, resume and closure with handback"
+468,1,passed,15.3s,hse-permits.spec.js:64:1,Permit Approvals menu and direct link respect the approver permission and rollout
+469,1,passed,9.2s,hse-permits.spec.js:83:1,HSEE returns and rejects submitted permits with a reason
+470,1,failed,1.5m,hse-plans.spec.js:12:1,"HSE: plan and HIRA with their approvals, JSA, induction by badge with the quiz, toolbox talk attendance, library and compliance"
+471,1,passed,12.3s,hse-plans.spec.js:46:1,P544 HIRA register preserves the scoped assessment list
+472,1,passed,2.9s,hse-ppe-issue.spec.js:7:3,P560 PPE issue by QR
+473,1,passed,2.9s,hse-ppe-issue.spec.js:7:3,P560 PPE issue by QR on tablet
+474,1,passed,4.2s,hse-ppe-register.spec.js:7:3,P561 PPE register by person
+475,1,passed,3.7s,hse-ppe-register.spec.js:7:3,P561 PPE register by person on tablet
+476,1,passed,3.1s,hse-rmc-registers.spec.js:24:1,P581 to P583 show the scoped registers
+477,1,passed,3.4s,hse-rmc-registers.spec.js:38:1,read and edit roles see the available register actions
+478,1,passed,3.4s,hse-rmc-registers.spec.js:70:1,register access follows company rollout and the active role
+479,1,passed,2.1s,hse-rmc-registers.spec.js:92:1,plant outputs follow the filter and Back restores the list
+480,1,passed,865ms,hse-rmc-registers.spec.js:132:1,meal entry survives a lost acknowledgement
+481,1,passed,6.9s,hse-safety.spec.js:9:1,"Safety: observation card, action and verification, PPE issue by QR, equipment register, contractor scorecard"
+482,1,passed,4.9s,hse-schedules.spec.js:15:1,HSEE reads and returns to a filtered inspection schedule
+483,1,passed,3.2s,hse-schedules.spec.js:90:1,HSEE creates one schedule when lookup and save responses are interrupted
+484,1,passed,7.2s,hse-security-boards.spec.js:7:1,Patrol compliance and guard board show the selected site and date
+485,1,passed,9.2s,hse-security-register-camp-report.spec.js:7:1,Security register and live camp occupancy in the HSE engineer shell
+486,1,passed,3.7s,hse-security-register-camp-report.spec.js:109:1,A lost incident creation response recovers one report and the closure is approved
+487,1,passed,10.0s,hse-security.spec.js:8:1,"Security: visitor gate with host approval, patrol scan, roster board, security incident"
+488,1,passed,7.1s,hse-toolbox-library.spec.js:7:1,Toolbox register and induction library
+489,1,passed,3.4s,hse-toolbox-library.spec.js:81:1,Officer maintains induction content and supervisor records talk evidence
+490,1,passed,2.9s,hse-toolbox-library.spec.js:116:1,Toolbox page bounds and independent library lists recover in the current role
+491,1,passed,1.4s,hse-visitor-gate.spec.js:14:1,P571 walk-in form at the guard gate
+492,1,passed,2.9s,hse-visitor-gate.spec.js:35:1,P571 retains gate inputs and retries committed operations once
+493,1,passed,1.8s,hse-visitor-gate.spec.js:98:1,P571 enforces the gate permission and company flag
+494,1,passed,2.7s,hse-visitors-patrol.spec.js:28:1,Visitor register and patrol scan in their role shells
+495,1,passed,3.1s,hse-visitors-patrol.spec.js:43:1,"P572 visitor filters, host decision, badge and authorized downloads"
+496,1,passed,1.5s,hse-visitors-patrol.spec.js:90:1,"P573 a lost scan response keeps the badge, checkpoint and original coordinates"
+497,1,passed,3.5s,hse-visitors-patrol.spec.js:139:1,"P572 and P573 enforce direct links, menu permissions and flag"
+498,1,passed,1.8s,hse-visitors-patrol.spec.js:163:1,P572 restores the sorted second page and exports its selected visit
+499,1,passed,5.8s,i18n.spec.js:36:1,"T-01 AC-01 the field screens, the shell and the palette in Hindi: every text is Hindi, none is missing, and English comes back"
+500,1,passed,14.3s,i18n.spec.js:81:1,AC-05 FR-02 the Translations page: a change of wording is a request another administrator approves; the workbook for translators
+501,1,passed,2.6s,i18n.spec.js:130:1,a language selected while preferences load survives a slow response and reload
+502,1,passed,8.5s,ic-p2315.spec.js:41:1,"AC-01 a charge mirrored in both companies, reconciled and eliminated in the consolidated statements on desktop and phone"
+503,1,passed,6.1s,icr-p681.spec.js:22:1,"P681 reconciliation: the day kept in the address and a later day said at its field; the pair, the one-sided line and the waiting charge from both sides; menu and direct link with the grant (M-01)"
+504,1,passed,11.4s,icr-p681.spec.js:75:1,"P682 consolidation: month, period and statement kept in the address; keyboard tabs; a later month and a month outside the years; a draft run, finalising asked with the refusal and the conflict shown; read-only roles (M-01)"
+505,1,passed,4.4s,inbox.spec.js:46:1,"AC-01 FR-01 FR-04 the inbox: counts, filters, a saved variant, approving several together, the one with a risk flag left for its own decision"
+506,1,passed,4.3s,inbox.spec.js:90:1,"AC-01 FR-02 FR-03 the task page: the document, the evidence, the history and the decision; then a secure link works once"
+507,1,passed,2.6s,inbox.spec.js:128:1,"FR-05 AC-01 on a phone: cards in order of urgency, one tap to approve, a reason to reject, nothing scrolls sideways"
+508,1,passed,4.1s,inbox.spec.js:157:1,FR-07 My Submissions & Watch List: what I raised with who it waits for; what I follow; the approval settings of the document types
+509,1,passed,4.9s,inbox.spec.js:179:1,P079 Back restores the filtered page and the last decision returns to an available page
+510,1,passed,10.0s,inbox.spec.js:235:1,P079 the inbox isolates makers and unrelated requesters and recovers from a failed read
+511,1,passed,2.4s,inbox.spec.js:268:1,P079 saved variants retain the name and selection when a write fails
+512,1,passed,5.7s,inbox.spec.js:300:1,P080 the task preserves the decision on failure and supports keyboard section navigation
+513,1,passed,7.6s,inbox.spec.js:349:1,"P080 menu entry, maker, unrelated requester and disabled flag"
+514,1,passed,3.8s,inbox.spec.js:373:1,P081 filtered watch list restores on Back and recovers when stopping a watch fails
+515,1,passed,6.6s,inbox.spec.js:425:1,"P081 submissions respect ownership, company and feature flag and recover a failed read"
+516,1,passed,6.1s,inbox.spec.js:463:1,P082 field decisions retain reasons during recovery and submit once
+517,1,passed,1.4s,inbox.spec.js:529:1,P082 canceling a rejection keeps its reason off the approval record
+518,1,passed,4.1s,integration-log.spec.js:35:1,"filtered pages, audited CSV, redacted detail, and Back agree with company records"
+519,1,passed,2.5s,integration-log.spec.js:104:1,new filters suppress stale exports and support retry and empty states
+520,1,passed,1.2s,integration-log.spec.js:135:1,log route and menu enforce permission and company flag
+521,1,passed,4.3s,integrations.spec.js:35:1,"Connectors: create by request, approve, test, send a sample through the abstraction and read the redacted log"
+522,1,passed,2.7s,integrations.spec.js:125:1,Connector configuration: a change and a key rotation are requests; the connector can be switched off at once
+523,1,passed,1.6s,integrations.spec.js:193:1,Integrations: SYSADM can view but not act; a project manager has no access; CFO sees the bank request in Approvals
+524,1,passed,2.3s,integrations.spec.js:217:1,"P017 SYSADM menu and direct links respect view, configure and the company flag"
+525,1,passed,11.6s,inv-asset.spec.js:51:1,"Tools and small assets: register and approve, calibration blocks the issue, issue by QR with the receiver code, the custody statement, and a loss approved by CM, PM and HR"
+526,1,passed,10.0s,inv-count.spec.js:43:1,"Physical verification: a plan is approved, started, counted blind with a recount, closed, reviewed and adjusted; scrap is entered and written off; expiry is shown"
+527,1,passed,12.3s,inv-gate.spec.js:47:1,"Gate: a delivery is entered, weighed, handed over and leaves; an unexpected one is held; a returnable gate pass is approved, verified once by QR, overdue and marked back"
+528,1,passed,8.3s,inv-grn.spec.js:47:1,"Goods receipt: made from the gate entry, approved and posted; QC passes part and fails part; the failed and rejected material goes back on an approved return"
+529,1,passed,9.5s,inv-issue.spec.js:53:1,"Material issue: issued against a work authorisation with the receiver code, stopped beyond it, returned at the issue rate, and a subcontractor free issue reconciled against the norms"
+530,1,passed,3.0s,inv-mmd.spec.js:50:1,"Materials dashboard: the value equals the ledger, a tile opens its records, queues and the lifecycle funnel open the documents; the storekeeper is refused"
+531,1,passed,7.0s,inv-mrc.spec.js:53:1,"Monthly material reconciliation: the site is flagged missing, the QS makes it, explains the excess, the project manager and director approve and lock it; the month can be closed"
+532,1,passed,6.4s,inv-reorder.spec.js:43:1,"Reorder control: parameters approved by a second person, a suggestion becomes a draft material request, ageing and redeployment shown, labels made, a scanned code fills a transfer line"
+533,1,passed,11.9s,inv-rta.spec.js:51:1,"Returnable site assets: issue on the phone and approval, dashboard and reconciliation, return good / repairable / lost, recoveries approved, a hired-in lot billed and checked"
+534,1,passed,9.7s,inv-stock.spec.js:41:1,"Stores: a store is approved, stock is received and issued at the weighted average, adjusted with approval, valued; the keeper sees no values"
+535,1,passed,1.6s,inv-stock.spec.js:66:1,Stores: a project manager reads the stores and the dashboard; a storekeeper of another store sees none
+536,1,passed,7.8s,inv-transfer.spec.js:43:1,"Stock transfer: requested, approved, dispatched into transit, received with a damaged bag and a shortage, reported in transit, and both discrepancies resolved"
+537,1,passed,5.4s,item-lookup-pages.spec.js:38:1,"FR-01 P156 Labour Code Rules: the code filter in the address (refused by the server before), totals and export, the day before and the day the Codes apply, read-only for the checker"
+538,1,passed,5.3s,item-lookup-pages.spec.js:69:1,"FR-02 P157 Pay Components: the wage class in the address (refused by the server before), totals and export, an empty result said, a viewer and an employee"
+539,1,passed,17.2s,item-lookup-pages.spec.js:98:1,"FR-03 P158 Lookup List Manager: list and search in the address, totals, the grid checked with an error summary, unsaved edits asked before switching, someone else's change met, a lost answer saved once"
+540,1,passed,9.9s,item-lookup-pages.spec.js:192:1,"FR-04 P159 Item Master: the category and the list's search in the address match the server, kept through an item and Back, the tree folded on a phone, an unknown category said"
+541,1,passed,9.1s,item-lookup-pages.spec.js:234:1,"FR-05 P160 Item: the tab in the address, a change checked with an error summary and the entries kept, someone else's change met, a lost answer acted on once, read-only for a non-steward"
+542,1,passed,4.2s,item-rate-pages.spec.js:43:1,"FR-01 P161 New Item: each step checked with links to the field, the step in the address, a kept draft offered, Start again asked, a lost answer sent once"
+543,1,passed,10.5s,item-rate-pages.spec.js:121:1,"FR-02 P162 Item Categories: the open category in the address, the template checked with links, someone else's change met, a switch with edits asked, read-only for an engineer"
+544,1,passed,7.0s,item-rate-pages.spec.js:167:1,"FR-03 P163 Item Migration: where found and the state in the address, totals that match the rows, the export, a refused mapping said on its row, a lost answer mapped once, a failed refresh kept"
+545,1,passed,9.4s,item-rate-pages.spec.js:211:1,"FR-04 P164 Resource Rate Library: filters and page in the address matching the server, totals and an export with the source of each rate, a new rate checked, a duplicate met, a lost answer added once"
+546,1,passed,6.4s,item-rate-pages.spec.js:292:1,"FR-05 P165 Schedule of Rates: the edition in the address, a new schedule checked and a duplicate code met, the paste previewed, putting in use and a new edition asked, a lost answer done once, read-only for a surveyor"
+547,1,passed,11.5s,item-rate-pages.spec.js:371:1,"FR-06 P166 Rate Analyses: filters and page in the address matching the server, kept after opening an analysis and Back, totals, the export of what matches, a failed refresh kept, a page past the end, the checker and a role without access"
+548,1,passed,15.9s,item-rate-pages.spec.js:462:1,"FR-07 P167 Rate Analysis: the form checked with links to each field and line, entries kept, unsaved changes offered back and an untouched form keeping nothing, a lost answer saved once, someone else's change met, Delete and Amend asked first, the tab in the address, the checker and a role without access"
+549,1,passed,7.4s,item-rate-pages.spec.js:578:1,"FR-08 P168 Rate Change Impact: the question checked with links to the field, the answer matching the server, the question in the address kept on reload and Back, the export of the rows shown, an item no analysis uses, a failure with Try again, the checker and a role without access"
+550,1,skipped,,items-screenshots.spec.js:74:1,screenshots of the item master pages
+551,1,passed,3.8s,items.spec.js:72:1,"T-02 FR-01 FR-07 the New Item wizard: template attributes, units, the duplicate warning before sending; approval by the steward"
+552,1,passed,5.5s,items.spec.js:117:1,FR-04 FR-06 AC-01 a bill of resources kept with the selector; the Item Master list; catalogue items into the lines of a sample request
+553,1,passed,2.4s,jobs-page.spec.js:32:1,"SYSADM opens Jobs from the menu, filters, pages, inspects the log and exports the displayed page"
+554,1,passed,1.0s,jobs-page.spec.js:87:1,ITADM cancels a queued job and retries it with a reason
+555,1,passed,4.3s,jobs-page.spec.js:114:1,"read failures recover and empty, denied and disabled companies see the correct state"
+556,1,passed,6.1s,jvm-p683.spec.js:19:1,P683 JV partner statement: project and range kept and checked; nothing posted and a missing project say so; a partner added after its checks with the server refusals at their fields; read-only roles (M-01)
+557,1,passed,5.1s,jvm-p683.spec.js:98:1,P684 category mapping: what changed counted and checked; a category sent meanwhile said and dropped; the rest sent and approved by the CFO; read-only roles; menu and direct link (M-01)
+558,1,passed,10.7s,labour-pages.spec.js:43:1,"FR-61 P221 workers register: the count the server's, the search in the address kept on reload and Back from a worker, nothing matched, a reader without Register worker, denied"
+559,1,passed,7.6s,labour-pages.spec.js:83:1,"FR-62 P222 register worker: a summary before sending (each line moves to its field) with nothing sent, under 18 refused, the server's refusal with the values kept, sent once, Cancel asks, denied"
+560,1,passed,8.9s,labour-pages.spec.js:137:1,"FR-63 P223 worker: the record the server's with its read time, the tab in the address kept on reload, a reason asked on the page before anything is sent, a draft deleted only when confirmed, a reader without actions, denied"
+561,1,passed,8.7s,labour-pages.spec.js:194:1,"FR-64 P224 contractors: the contractors and their strength the server's, the count needing attention, the day in the address kept on reload and Back from a contractor, a reader, denied"
+562,1,passed,7.0s,labour-pages.spec.js:226:1,"FR-65 P225 contractor compliance: the record the server's, a summary before saving with the values kept and nothing sent, saved once, a change made meanwhile refused, a reader who cannot change it, denied"
+563,1,passed,8.4s,labour-pages.spec.js:272:1,"FR-66 P226 wage rates: the rates the server's, the open form in the address, a summary before sending with nothing sent, the minimum wage refusal with the values kept, what to pay, a reader without New rate, denied"
+564,1,passed,5.2s,labour-pages.spec.js:319:1,"FR-67 P227 labour cards: the approved workers the server's, the contractor and the workers picked in the address, a reissue asked first, the cards made once, denied without the print right"
+565,1,passed,5.8s,labour-pages.spec.js:361:1,"FR-68 P228 my HR: my day, month, balances and what waits the server's, the read time with Refresh, each count opening its list, the manager's door, denied without self-service"
+566,1,passed,6.2s,labour-pages.spec.js:391:1,"FR-69 P229 my attendance: the days and totals of the month the server's, the month in the address kept on reload and Back, a month to come refused, today's punch in India time, denied"
+567,1,passed,5.1s,labour-pages.spec.js:432:1,"FR-70 P230 profile change: my requests the server's, a summary before sending with nothing sent, the server's refusal with the values kept, sent once, denied"
+568,1,passed,10.0s,labour.spec.js:61:1,"AC-01 register a worker, approve, clear, deploy-ready, print the card, set the licence and the wage rates, in the browser"
+569,1,passed,4.9s,leave-pages.spec.js:42:1,"FR-51 P211 overtime: the requests and hours the server's, the month and status in the address, a summary before sending with the values kept, the policy-exception band, no deciding one's own"
+570,1,passed,6.6s,leave-pages.spec.js:91:1,"FR-52 P212 attendance approvals: the worklist the server's, the kind in the address kept on reload and Back, the reason asked at the note, asks before deciding, a reader, the requester refused"
+571,1,passed,9.1s,leave-pages.spec.js:141:1,"FR-53 P213 period lock: the checklist the server's, the period and site in the address, asks before locking, refused while open, the reason to reopen checked with the value kept, a reader, denied"
+572,1,passed,5.9s,leave-pages.spec.js:200:1,"FR-54 P214 apply leave: the type and dates from the address, the days and balance the server's, the team away, a summary before sending with the values kept, saved once, denied"
+573,1,passed,7.1s,leave-pages.spec.js:245:1,"FR-55 P215 my leave: the balances and applications the server's, the year and status in the address, the reason asked on the page, asks before deleting, nothing twice, denied"
+574,1,passed,6.3s,leave-pages.spec.js:303:1,"FR-56 P216 leave approvals: the worklist the server's, the type in the address, the reason asked at the note, asks before deciding, the requester never sees their own, a reader refused"
+575,1,passed,6.7s,leave-pages.spec.js:348:1,"FR-57 P217 team calendar: the people and marks the server's, the month and site in the address kept on reload and Back, an empty month, a reader, denied"
+576,1,passed,13.9s,leave-pages.spec.js:378:1,"FR-58 P218 leave balances: the count and totals the server's, the year as a year, the search in the address kept on reload and Back, nothing matched, the export the same rows, denied"
+577,1,passed,7.5s,leave-pages.spec.js:412:1,"FR-59 P219 leave types: the types the server's, the open type in the address, a summary before saving with the values kept, a change made meanwhile refused, readers without New or Edit, denied"
+578,1,passed,5.3s,leave-pages.spec.js:465:1,"FR-60 P220 year-end: the plan and totals the server's, the year in the address, a year that is not one said at the field, why it cannot run, asks before running, run once, denied"

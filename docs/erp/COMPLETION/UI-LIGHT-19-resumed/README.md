@@ -467,3 +467,57 @@ ERP_TEST_TIME_FACTOR=3 node --test --test-concurrency=1 --test-reporter=spec tes
 ### GitHub run 50244048384 on 1a7b66627
 
 The checkpoint `checkpoint/ui-light-19-20261218-0656`, working branch and PR head all matched `1a7b666278fc6dce25ddc138456583d5787d645e`. Both secret scans passed. The remote ref check preserved main and 15 earlier checkpoints. The [observation at 07:10:58 UTC](github-50244048384.csv) had 14 successful jobs, one failure and 19 still running. All four unit shards, security, client build and budget, integration threads, CodeQL, DAST, container scan, PostgreSQL, storage with ClamAV and deployment rehearsal passed. The [performance smoke](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50244048384/job/154963269072) passed on the first attempt, including both the load test and the unchanged verdict. [Dependency review](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50244048384/job/154963268926) again requested that the repository dependency graph be enabled. The observation predates the visitor test correction. It is not a final CI result.
+
+### Keyboard lookup defect found during the uninterrupted tablet run
+
+The [complete local shard at 74b019097](tablet-74b019097.csv) ran the 578 recorded tablet identities against one fresh database in 48.3 minutes. It passed 560 cases with 16 existing skips and two failures. Case 487 and all P086, P571 and P712 cases passed. The failures are preserved in that file.
+
+- Case 368 used a generated company code containing `KG`. After keyboard navigation, the project, site and cost centre lookups were all still expanded. The unit search matched three unrelated options. A deterministic company code containing both `KG` and `NOS` reproduced the ambiguity. A separate check on the old client confirmed that the project field still had `aria-expanded="true"`.
+- Case 462 timed out at 30 seconds in browser setup before permit board navigation. The last step reported was `page.addInitScript`. A separate test server missed its 60-second startup deadline at the same time during concurrent local verification. The permit case passed on all three projects in both subsequent combined runs. No permit code or timeout changed. Resource contention is plausible but unconfirmed.
+
+**User impact.** Tab could move from a prefilled field through its Clear button and leave its menu open. A separate experiment populated the initial unit list, typed KG and immediately pressed Enter. The field selected ACRE Acre from the prior results. In `182139b6c` the lookup watches focus leaving the whole control, preserves pointer selection and hides stale options until the current search has results. Additional pages may reuse results only for the same lookup, query and parent. The regression tests check closed menus, hold the real unit response in flight, reject selection during that interval and verify the saved line units KG and NOS, the saved total 23125.00 and the submission notice. The original keyboard path and total assertion are retained. No schema, calculation or server behavior changed.
+
+**Isolation.** In the first repeated run, the shell setup used the same four company codes on repetition, causing four HTTP 409 responses. Fix `7e1cc4716` adds the Playwright repetition index for subsequent repeats. The first invocation still uses the previous code. The server continues to reject duplicates.
+
+The [browser evidence](forms-keyboard-checks.csv) distinguishes the intermediate builds and deliberate failures. Do not add these overlapping runs together.
+
+| Run | Result |
+| --- | --- |
+| forms-before-74, forms-assert-old-74 | Original collision and open menu reproduced on the old client |
+| forms-all-74 | 11 passed and one mobile project skip after the initial focus change |
+| forms-regression-74 | 12 passed and four company setup conflicts on repetition |
+| forms-recheck-74 | Server startup timeout before any cases ran, no case rows |
+| forms-recheck-b74 | 15 passed, one old test copy calculated only 2,500.00 out of 23,125.00 |
+| unit-early-74 | Wrong unit ACRE reproduced on the intermediate client |
+| forms-combo75 | 20 passed with one skip after requiring current lookup results |
+| forms-repeat76 | All 16 passed including the original broad lookup assertion with a colliding company code and the strengthened keyboard test |
+| forms-full76 | 65 passed and four existing project skips across forms, shell, permits, visitor security, visitor gate and P709–P712 |
+| lookup76-old, lookup76-new | Three successful captures per build with the same synthetic context |
+
+The final production build matched all 3,457 files of the separately tested build. The initial gzip size remained 227.9 KB. Eight existing ineffective dynamic import warnings concerned English locale modules. All 58 focused Node tests passed. Lint, type checking, isolation across 504 specs, the bundle budget, diff checks and secret scanning passed.
+
+**Comparison.** [Six full-page pairs](keyboard-lookup.csv) are in `Prompt19-keyboard-lookup.zip`, SHA-256 `e2cf45668629f705cca4cb975194a78059744221409fdaf6aa5bb63dc12a9e04`. On opening, desktop and tablet matched byte for byte. Twenty pixels differed at phone action button edges within x=190–334 and y=559–609. After tabbing to the first item, the old build showed three unrelated lists on each device and the corrected build showed zero. Desktop full-page width went from 1,337 to 1,280 px and tablet from 860 to 820 px. Phone width stayed 360 px. No stored baseline or mask was changed.
+
+### Toolbox supervisor check after 50244048384
+
+[GitHub browser job 2](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50244048384/job/154963269224) reported a 30-second timeout while waiting for the supervisor project selector in the combined library and toolbox workflow. The selector is rendered only after the options request succeeds. A [controlled failure](toolbox-50244048384.csv) of that request with HTTP 503 reproduced the timeout at the same step. The hosted annotation does not reveal the actual response, so it cannot establish that GitHub received a 503.
+
+The local probe also counted three open browser contexts left by the previous case. In `66a455471` the suite closes its role contexts between cases and closes the officer page after verifying creation of the topic. The supervisor navigation requires a successful options response using the same helper as the register. The revised fault injection began with zero inherited contexts and failed with the exact endpoint and HTTP 503 after 2.4 seconds. The test still requires topic selection, attendance, evidence upload and approved status within the original time limit.
+
+All nine unmodified browser cases passed on the new production build. The officer-to-supervisor flow took 3.3 seconds on desktop, 3.7 seconds on tablet and 2.1 seconds on mobile. All 11 tests in `tests/hse-induction.test.js` passed. Targeted lint, the isolation audit and the secret scan passed.
+
+### Final hosted results for 50244048384
+
+On `1a7b666278fc6dce25ddc138456583d5787d645e`, [all 37 jobs](github-50244048384-final.csv) reached terminal states. There were 28 passes, seven failures and two skips. The earlier observation is preserved. All four unit shards, both date-specific suites, the combined checks, all eight browser sweeps, security, performance and the rehearsed deployment passed. Package and staging rehearsal were skipped after verify failed.
+
+[All eight numbered browser summaries](browser-50244048384.csv) account for 4,599 tests with 4,003 passes, 10 failures and 586 skips. Shard 4 completed on GitHub with 562 passes, 16 skips and no failures. Shards 6 and 7 also passed. P263, P267 and P268 no longer failed in shard 1. The nine screenshot cases across shards 1, 2, 3, 5 and 8 and the toolbox timeout in shard 2 were the only reported browser failures. The CI run predates changes to the shared lookup and visitor, forms, shell and toolbox tests.
+
+[All 18 published image findings](screens-50244048384.csv) matched the previous record for filename, status, changed pixels, required permission and local and stored image hashes. The locally assembled archive `Prompt19-CI-review-50244048384.zip` has SHA-256 `972474c8917753bc58c1991428315683c3d4decc16b512196faa192f6a2c4f68`. Its captures predate the keyboard correction. At 08:44 UTC GitHub listed zero PR reviews and zero indexed manifests, and the dependency comparison endpoint still returned HTTP 403. Owner action and a successful exact-candidate workflow remain necessary.
+
+### HSE role session cleanup
+
+The [second full local run](tablet-7e1cc4716.csv) used the production build with the keyboard and shell fixes at `7e1cc4716`. It began before the toolbox and shared context changes. Cases 368 (keyboard) and 462 (permit board) both passed. At 08:46:34 UTC the workspace reported 17,179,754,496 of 17,179,869,184 bytes in use, one out-of-memory kill and 171 children of the test browser's zygote. The runner stopped advancing after 469 completed cases. Only its dedicated headless Chrome process was terminated to recover memory. Playwright counted case 470 as failed and used a new worker for the remaining cases. The original 561 passes, 16 skips and one failure remain in the record.
+
+Each of the 36 HSE specs now uses a test-scoped fixture that closes the browser contexts created by the current case. It leaves contexts present when the case began alone. This consolidates the first toolbox cleanup and keeps role-specific storage separate. A comparison to `66a455471` confirmed that only the test imports and the superseded toolbox cleanup changed in those specs. Full Playwright discovery returned the same 4,617 project, file and title combinations in the same order. No existing skip, threshold or assertion was removed.
+
+[Verification of the affected cases](hse-role-contexts.csv) used fresh databases and the same production files. Tablet passed 79 with one existing skip. Desktop and mobile together passed 153 with seven existing skips. The 240 cases matched the HSE inventory. The previously interrupted plan, HIRA, JSA, induction, library and attendance scenario passed on all three devices. [Process samples](hse-browser-memory.csv) were taken about every six seconds. Both runs peaked at 21 observed Chrome processes descended from their runner. This count includes the browser and helper processes. The earlier zygote child count and these sampled counts use different scopes. Workspace memory includes concurrent processes. The out-of-memory counter did not increase. This is focused post-fix verification. The next hosted run must still confirm the complete candidate.
