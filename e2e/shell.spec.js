@@ -35,7 +35,9 @@ const as = async (browser, info, company, roles, user, path) => {
 };
 
 async function world(request, info, prefix) {
-  const code = prefix + info.project.name[0].toUpperCase();
+  // Repeats share the server database. Keep the first run's codes for existing evidence.
+  const repeat = info.repeatEachIndex ? `R${info.repeatEachIndex}` : '';
+  const code = prefix + info.project.name[0].toUpperCase() + repeat;
   const post = async (path, roles, company, data, user = 'e2e-setup') => {
     const res = await request.post(`/api/v1${path}`, { headers: H(roles, company, user), data });
     expect(res.status(), `${path}: ${await res.text()}`).toBeLessThan(300);
