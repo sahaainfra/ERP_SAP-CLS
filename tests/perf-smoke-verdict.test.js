@@ -45,3 +45,14 @@ test('FR-02 failed smoke journeys expose the measured value and error count on G
   assert.equal(local.status, 1);
   assert.doesNotMatch(local.stdout, /::error/);
 });
+
+test('FR-02 the CI failure includes latency distribution and request count without response bodies', (t) => {
+  const row = { model: 'USERS', journey: 'Navigation menu', sloKind: 'RECORD', requests: 73, errors: 0,
+    p50: 18, p95: 328.38, p99: 1526, max: 1581, _sample: 'private response text' };
+  const run = verdict(t, [...sample(), row]);
+  assert.equal(run.status, 1);
+  const annotation = run.stdout.split('\n').find(line => line.startsWith('::error'));
+  assert.match(annotation, /Navigation menu.*328\.38 ms \/ 300 ms.*requests 73.*p50 18 ms.*p99 1526 ms.*max 1581 ms/);
+  assert.doesNotMatch(run.stdout, /private response text/);
+  assert.equal(verdict(t, [...sample(), { ...row, p95: 300 }]).status, 0);
+});
