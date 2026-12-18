@@ -137,6 +137,29 @@ test('observation exports honor selection, severity and sort across page boundar
   assert.equal((await r.api.raw('GET', '/api/v1/ui/lists/hse.observations/export?format=xlsx', U.hsee)).status, 404);
 });
 
+test('P559 the observation export limit applies across users on one address and a refusal creates no download audit', async () => {
+  const r = await ready(opened);
+  const record = await raise(r, U.se);
+  const path = '/api/v1/hse/observations/export';
+  // Stay within the ten per-person exports, then check the shared limit of twenty.
+  for (const actor of [U.hsee, U.hsee2]) {
+    for (let n = 0; n < 10; n++) {
+      const csv = await r.api.raw('GET', path, actor);
+      assert.equal(csv.status, 200);
+      assert.equal(csv.headers.get('x-export-rows'), '1');
+      assert.ok(csv.buffer.toString().includes(record.docNo));
+    }
+  }
+  const limited = await r.api.raw('GET', path, U.hseo);
+  assert.equal(limited.status, 429);
+  assert.equal(JSON.parse(limited.buffer.toString()).error.code, 'RATE_LIMITED');
+  const seconds = Number(limited.headers.get('retry-after'));
+  assert.ok(Number.isInteger(seconds) && seconds >= 1 && seconds <= 60);
+  assert.equal(limited.headers.get('x-export-rows'), null);
+  const audit = r.d.prepare("SELECT count(*) AS n FROM core_audit_log WHERE entity = 'hse_observations' AND action = 'export'").get();
+  assert.equal(audit.n, 20);
+});
+
 test('PPE issue and inspection schedule creation offer only sites in the engineer’s scope', async () => {
   const { authzOf } = await import('../src/server/platform/authz/index.js');
   const r = await ready(opened);
