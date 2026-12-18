@@ -34,7 +34,8 @@ for (const theme of THEMES) {
     const { pages, withoutBaseline } = selectVisualPages(registry, only, info.config.updateSnapshots, hasBaseline);
     if (withoutBaseline.length) info.annotations.push({ type: 'no baseline yet (D-914)', description: withoutBaseline.join(', ') });
     test.setTimeout(7_200_000); // 633 pages x 3 widths at part 166.2: about 1 900 screenshots a theme
-    const c = await company(request, `VIS${theme.slice(0, 2).toUpperCase()}`);
+    // Desktop and tablet can share one database in an unsharded run.
+    const c = await company(request, `VIS${theme.slice(0, 2).toUpperCase()}${info.project.name === 'tablet' ? 'T' : ''}`);
     const context = await browser.newContext({ baseURL: info.project.use.baseURL, viewport: SIZES[2], reducedMotion: 'reduce' });
     await context.addInitScript(([v, th]) => { localStorage.setItem('erp.dev.identity', JSON.stringify(v)); localStorage.setItem('erp.appearance', JSON.stringify({ theme: th, density: 'comfortable', language: 'en' })); localStorage.setItem('erp.shell.closed-groups', JSON.stringify([])); }, [{ user: 'e2e-visual', roles: 'SUPADM', company: String(c) }, theme]);
     const page = await context.newPage();
