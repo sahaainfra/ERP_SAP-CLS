@@ -384,3 +384,60 @@ The [18 image entries](screens-50203734768.csv) include five differences and thi
 The [original smoke measurements](performance-50203734768.csv) include three failed hosted p95 targets with zero errors. After the run completed, GitHub accepted a repeat of that individual job with the same source and thresholds. Both load generation and the verdict passed in [job 154879623247](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50203734768/job/154879623247). The [repeat and its downstream results](github-50203734768-retry.csv) are separate from the original run. GitHub carried forward the unrelated jobs. The combined result was 26 successes, nine failures and two skips. Verify remained red and package and staging rehearsal were skipped. The successful repeat does not explain the earlier latency spike.
 
 At 03:38 UTC GitHub still reported zero indexed dependency manifests and no reviews for PR #172. The repository owner must check dependency graph availability and indexing. The independent review must identify the images on the PR. No branch protection, permission, stored image, test threshold or required job was changed.
+
+### GitHub run 50218790433 on 62d6666bc
+
+[PR #172](https://github.com/sahaainfra/ERP_SAP-CLS/pull/172) and checkpoint `checkpoint/ui-light-19-20261218-0339` both matched `62d6666bc834a2bad21b963c5a4b0077f60da053`. Before and after the push, the secret scan passed. A remote comparison confirmed the same main and 14 older Prompt 19 branches. The working tree was clean. The [first attempt](github-50218790433-final.csv) finished with 26 successful jobs, nine failures and two skips. All four unit shards, the two calendar runs, the combined checks, client build, security, CodeQL, DAST, container scan, PostgreSQL and storage integrations, deployment rehearsal and eight browser sweeps passed.
+
+[Seven numbered browser jobs](browser-50218790433.csv) supplied summaries covering 4,021 cases. They reported 3,439 passes, 12 failures and 570 skips. The 578 cases assigned to [job 4](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50218790433/job/154880995763) have no hosted totals. Its only failure annotation was “The operation was canceled.” after about 34 minutes. The other seven include no new P290 or P724 failure. GitHub cannot confirm P086 or P571 from that canceled job.
+
+| Browser job | GitHub outcome |
+| --- | --- |
+| 1 | Three AI Features image differences and failures in P263, P267 and P268 |
+| 2 | Desktop supplier sign-in image |
+| 3 | Three tablet visual tests missing reference files |
+| 4 | Canceled during execution, job recorded as failed |
+| 5 | Three missing tablet supplier images in one test |
+| 6 and 7 | Passed |
+| 8 | Mobile supplier sign-in image |
+
+The [18 published image findings](screens-50218790433.csv) agree with the prior run on all filenames, missing files, pixel counts, reference hashes and hashes of the local captures. The focused review archive `Prompt19-CI-review-50218790433.zip` has SHA-256 `ab3e0840aa78fb0c46f0658310437a15fd4c2c07ffc01038293caac548c0420f`. It reuses those local captures. GitHub's annotation limit and the first failing comparison in a loop mean there can be additional differences beyond this subset. The recorded approval of 87 populated comparisons stands. Nine visual tests still fail against stored references. Preserve the permission denials and require [independent review](../../E2E_EVIDENCE.md#3-visual-baselines-tohavescreenshot) before accepting new images.
+
+#### Performance investigation for 50218790433
+
+The [measurements](performance-50218790433.csv) contain the five failing hosted journeys and six sets of 16 local journeys. The hosted p95 values were 1,168.97 ms for approvals, 1,949.24 ms for employees, 2,660 ms for event delivery, 325.17 ms for the session check and 1,707.46 ms for the sample list. None of these requests failed. A [single repeat](github-50218790433-retry.csv) of the performance job on the identical SHA passed both load generation and the original verdict. The aggregate then had 27 successes, eight failures and two skips. Verify remained red. Package and staging rehearsal did not run. Both hosted report downloads were forbidden, so successful retry percentiles are unavailable.
+
+Local controls used disposable copies with the same limits. A 10 ms timer recorded stalls over 85 ms. The workload variations below are diagnostic experiments. No extra event backlog or artificial storage delay was inferred on GitHub.
+
+| Local experiment | Requests | Longest timer gap | Result |
+| --- | ---: | ---: | --- |
+| Four periodic jobs scheduled 10 seconds into the smoke run | 3,885 | 160 ms | All 16 passed |
+| Add 1,000 sample document events | 4,215 | 678 ms | All 16 passed |
+| Add 4,000 events | 5,121 | 705 ms | Navigation, DPR list and event delivery exceeded p95 |
+| Same 4,000 events with a yield between bus rounds | 5,103 | 106 ms | Event delivery exceeded p95 |
+| Add 4 ms per SQLite commit during seconds 17–24 of startup | 3,939 | 371 ms | All 16 passed |
+| Same storage delay with the yield | 3,737 | 389 ms | All 16 passed |
+
+Both consumers processed every added event and all six runs had zero request errors. The temporary yield reduced the 4,000-event navigation and DPR p95 values from 320.62 and 581.74 ms to 109.79 and 87.75 ms. Event delivery regressed from 7,285 to 7,938 ms. The prototype was excluded. The hosted source of the stalls remains unproven. The CSV hashes refer to each hosted failure message or each local result JSON.
+
+At 06:49 UTC on 18 December, GitHub reported no PR reviews and zero indexed manifests. Its dependency comparison endpoint returned HTTP 403. The repository owner still needs to enable or restore indexing in [security settings](https://github.com/sahaainfra/ERP_SAP-CLS/settings/security_analysis). The dependency check and merge conditions remain intact.
+
+#### Business development checks after 50218790433
+
+[Desktop job 1](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50218790433/job/154880995839) reported three five-second locator timeouts. P263 could not find the sector after reload. P267 did not yet show the moved card in Qualified. P268 could not find the search box after reload. A disposable copy delayed delivery of the first successful session response after the reload by 6.2 seconds for P263 and P268. P267 held the successful board response for 6.2 seconds after the move was confirmed. All three original tests failed at the corresponding locator with the same expected and observed states. This verifies a timing vulnerability. The hosted trace was unavailable, so the exact hosted delay is unknown.
+
+The [case results](bd-50218790433.csv) distinguish controls from ordinary runs. The revised tests in `ffae17345` observe requests before the action, verify the query parameters and require HTTP 200 on the resulting requests. The move checks both the specific opportunity write and board refresh. All three passed with the delayed responses. Returning HTTP 503 for the board refresh produced the expected test failure at the response check. No artificial delay, forced response or retry is present in the committed tests. The original assertions for the URL, fields, data, cancellation, one confirmed write, role restrictions and layouts remain.
+
+The complete unmodified run of `e2e/bd-pages.spec.js` passed 20 desktop and tablet cases. Ten mobile cases were skipped by the existing project rule because the other projects each exercise the three widths. All 41 focused Node tests passed. Project lint, type checking and isolation passed. The audit counted 504 specs and zero shared writers. The only executable change since 62d6666bc is the test spec. The application, CI workflow, database, dependencies, images, validation rules and test limits are unchanged.
+
+Reproduce with a fresh pair of test databases and the current production client.
+
+```sh
+npx playwright test e2e/bd-pages.spec.js --workers=1 --update-snapshots=none
+ERP_TEST_TIME_FACTOR=3 node --test --test-concurrency=1 --test-reporter=spec tests/{bd,bd-cls-checks,bd-cls-tender-checks,bd-cls-award-checks,tender,award,estimate,visual-pages,ci-gate,e2e-failures}.test.js
+npm run lint
+npm run typecheck
+node scripts/e2e_isolation_audit.mjs
+```
+
+Local Playwright used Linux Chrome with a disposable launcher configuration on ports 3430 and 3431. Trace collection was off and snapshot updates disabled.
