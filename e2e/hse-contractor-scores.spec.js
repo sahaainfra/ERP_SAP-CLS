@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './role-test.js';
 import { api, company, db, noOverflow, open, worker, world } from './hse-helpers.js';
 import { menu } from './shell-helpers.js';
 import { evidence } from './output.js';

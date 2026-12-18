@@ -1,7 +1,7 @@
 import { withDashboardFilters } from './dashboard-filters.js';
 import { readFile } from 'node:fs/promises';
 import { menu } from './shell-helpers.js';
-import { test, expect } from '@playwright/test';
+import { test, expect } from './role-test.js';
 import { api, company, db, fill, noOverflow, open, watch, world } from './hse-helpers.js';
 import { evidence } from './output.js';
 

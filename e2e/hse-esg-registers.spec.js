@@ -1,5 +1,5 @@
 import { withDashboardFilters } from './dashboard-filters.js';
-import { test, expect } from '@playwright/test';
+import { test, expect } from './role-test.js';
 import { api, company, noOverflow, open, world } from './hse-helpers.js';
 import { menu } from './shell-helpers.js';
 

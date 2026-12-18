@@ -1,13 +1,8 @@
 import { readFile } from 'node:fs/promises';
-import { test, expect } from '@playwright/test';
+import { test, expect } from './role-test.js';
 import { api, company, db, fill, jpeg, noOverflow, open, world } from './hse-helpers.js';
 import { menu } from './shell-helpers.js';
 import { evidence } from './output.js';
-
-// Each role has its own browser context. Retire its background polling at the end of the case.
-test.afterEach(async ({ browser }) => {
-  for (const context of browser.contexts()) await context.close();
-});
 
 test('Toolbox register and induction library', async ({ browser, request }, info) => {
   test.setTimeout(120_000);
