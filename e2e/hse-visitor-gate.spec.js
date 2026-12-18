@@ -97,12 +97,17 @@ test('P571 retains gate inputs and retries committed operations once', async ({ 
 
 test('P571 enforces the gate permission and company flag', async ({ request, browser }, info) => {
   const { c, s, page, context } = await fixture(browser, request, info);
-  for (const role of ['HSEE', 'CSUP']) {
+  // The two denials are independent reads in separate contexts. Both must
+  // finish before the company flag changes or the refusal could be ambiguous.
+  await Promise.all(['HSEE', 'CSUP'].map(async role => {
     const denied = await open(browser, info, c, role, role.toLowerCase(), gate);
-    await expect(denied.page.getByTestId('no-permission')).toContainText('hse.visitor.checkin');
-    await expect((await menu(denied.page)).locator('a[href="' + gate + '"]')).toHaveCount(0);
-    await denied.context.close();
-  }
+    try {
+      await expect(denied.page.getByTestId('no-permission'), role).toContainText('hse.visitor.checkin');
+      await expect((await menu(denied.page)).locator('a[href="' + gate + '"]'), role).toHaveCount(0);
+    } finally {
+      await denied.context.close();
+    }
+  }));
   await api(request, c, 'SYSADM', s.u('admin'), 'patch', '/core/feature-flags/ff.hse.p1906', {
     scope: { level: 'company', companyId: c }, enabled: false, reason: 'Gate availability check',
   });
