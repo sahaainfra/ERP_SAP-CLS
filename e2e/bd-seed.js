@@ -1,4 +1,5 @@
 import { DatabaseSync } from 'node:sqlite';
+import { expect } from '@playwright/test';
 import { api, company, seedApi } from './cls-page-helpers.js';
 
 const dayIST = (n = 0) => new Date(Date.now() + 5.5 * 3_600_000 + n * 86_400_000).toISOString().slice(0, 10);
@@ -109,7 +110,9 @@ export async function awdSeed(request, code) {
   await E('patch', `/bd/submissions/${sub.id}`, { items: s0.items.map((i) => ({ code: i.code, done: true, note: null })), version: s0.rowVersion });
   const s1 = await E('get', `/bd/tenders/${id}/submission`);
   await E('patch', `/bd/submissions/${sub.id}`, { estimate: 498_000_000, estimateRef: 'EST-MANUAL-1', bidAmount: 495_000_000, adjustmentReason: 'Steel prices eased since the estimate', version: s1.rowVersion });
-  await E('post', `/bd/tenders/${id}/credentials`, { credentialId: g.creds.old, purpose: 'Similar work' }).catch(() => null);
+  const expired = await api(request, c, 'EST', u.est, 'post', `/bd/tenders/${id}/credentials`, { credentialId: g.creds.old, purpose: 'Similar work' }, false);
+  expect(expired.status()).toBe(422);
+  expect((await expired.json()).error).toMatchObject({ code: 'BUSINESS_RULE', message: expect.stringContaining('expired on') });
   const sent = await E('post', `/bd/submissions/${sub.id}/submit`, {});
   await chain(sent.workflowInstanceId ?? (await E('get', `/bd/tenders/${id}/submission`)).workflowInstanceId, [['EST', u.est2], ['DIR', u.dir]]);
   await E('post', `/bd/submissions/${sub.id}/record`, { submittedAt: `${dayIST(-1)}T11:30`, portalRef: 'CPPP/ACK/55102' });

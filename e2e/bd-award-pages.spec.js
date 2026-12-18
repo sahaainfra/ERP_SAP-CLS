@@ -468,7 +468,15 @@ test('FR-130 P290 new estimate: reached from the list, the header checked before
   const { page } = await open(browser, info, g.c, 'EST', g.u.est, '/est/estimates');
   const errors = watch(page);
   await notInMenu(page, '/est/estimate/new');
-  await page.getByRole('button', { name: 'New estimate' }).first().click();
+  // The form can render before its approved tenders arrive.
+  const [tenders] = await Promise.all([
+    page.waitForResponse(response => {
+      const url = new URL(response.url());
+      return response.request().method() === 'GET' && url.pathname === '/api/v1/bd/tenders' && url.searchParams.get('filter[status]') === 'APPROVED';
+    }),
+    page.getByRole('button', { name: 'New estimate' }).first().click(),
+  ]);
+  expect(tenders.status()).toBe(200);
   await expect(page).toHaveURL(/\/est\/estimate\/new$/);
   await expect(page.getByTestId('est-new-asof')).toContainText(READ);
   await everySize(page, page.getByTestId('estimate-new'), 'p290-after', { selector: TARGETS });
@@ -493,8 +501,14 @@ test('FR-130 P290 new estimate: reached from the list, the header checked before
   await page.getByTestId('est-basis').fill(dayIST(0));
   await page.getByTestId('est-region').fill('MH');
   await page.getByTestId('est-gstPct').fill('18');
-  await page.getByTestId('est-create').click();
-  await expect(page).toHaveURL(/\/est\/estimate\?id=\d+/);
+  const [created] = await Promise.all([
+    page.waitForResponse(response => response.request().method() === 'POST' && new URL(response.url()).pathname === '/api/v1/est/estimates'),
+    page.getByTestId('est-create').click(),
+  ]);
+  expect(created.status()).toBe(201);
+  const id = (await created.json()).data.id;
+  expect(id).toBeGreaterThan(0);
+  await expect(page).toHaveURL(`/est/estimate?id=${id}`);
   await expect(page.getByTestId('estimate')).toHaveAttribute('data-status', 'DRAFT');
   expect(writes).toHaveLength(1);
   // a company with no registered tender
