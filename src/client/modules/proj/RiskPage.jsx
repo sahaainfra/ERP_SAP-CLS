@@ -155,7 +155,7 @@ export default function RiskPage() {
               <tbody>{form.actions.map((a, i) => (
                 <tr key={i} data-testid={`rk-action-${i}`}><td>{i + 1}</td>
                   <td>{editing ? <input aria-label={`${t('rk.action')} ${i + 1}`} value={a.description} onChange={(e) => upd('actions', i, 'description', e.target.value)} maxLength={1000} id={`rk-ad-${i}`} data-testid={`rk-ad-${i}`} /> : a.description}</td>
-                  <td>{editing ? <LookupField id={`rk-ao-${i}`} label={t('rk.col.owner')} lookup="proj/people" valueKey="code" value={a.ownerUser} onChange={(v) => upd('actions', i, 'ownerUser', v)} /> : a.ownerUser}</td>
+                  <td className="rk-action-owner">{editing ? <LookupField id={`rk-ao-${i}`} label={t('rk.col.owner')} lookup="proj/people" valueKey="code" value={a.ownerUser} onChange={(v) => upd('actions', i, 'ownerUser', v)} /> : a.ownerUser}</td>
                   <td>{editing ? <input type="date" aria-label={`${t('rk.due')} ${i + 1}`} value={a.dueDate} onChange={(e) => upd('actions', i, 'dueDate', e.target.value)} id={`rk-adue-${i}`} data-testid={`rk-adue-${i}`} /> : a.dueDate}</td>
                   <td>{r.actions[i] ? `${r.actions[i].statusLabel}${r.actions[i].overdue ? ` · ${t('rk.overdue')}` : ''}` : t('rk.unsaved')}{editing && <button type="button" className="btn" onClick={() => set('actions', form.actions.filter((_, j) => j !== i))} aria-label={`${t('act.remove')}: ${t('rk.action')} ${i + 1}`}>{t('act.remove')}</button>}</td></tr>
               ))}</tbody></table></div>

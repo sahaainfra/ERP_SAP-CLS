@@ -71,6 +71,10 @@ test('AC-01 planners edit the schedule on the Gantt, histograms show the resourc
   // ---- the Gantt ----
   const r = await open(browser, info, c, 'PLAN', planner, `/plan/gantt?scheduleId=${sch.id}`); const errors = watch(r.page); const page = r.page;
   await expect(page.getByRole('heading', { name: 'Gantt Planner', level: 1 })).toBeVisible();
+  if (info.project.name === 'mobile') {
+    await expect(page.getByTestId('pgt-view')).toHaveValue('table');
+    await page.getByTestId('pgt-view').selectOption('chart');
+  }
   await expect(page.getByTestId('pgt-bar')).toHaveCount(4); await expect(page.getByTestId('pgt-wbs').first()).toBeVisible();
   const f0 = await finish(page); expect(f0).toContain('2026');
   await shot(page, 'gantt', info); await noOverflow(page);

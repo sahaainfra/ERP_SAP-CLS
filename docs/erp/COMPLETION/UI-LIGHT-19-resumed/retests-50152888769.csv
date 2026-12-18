@@ -1,0 +1,14 @@
+attempt,scope,expected_process_exit,observed_process_exit,result,log_sha256
+hse-search-orig,517c03d84 shared database,1,1,"11 passed, 3 company conflicts, 1 device skip",b5e52914f92baed8d271f7dd049bc064708cbe1bfdb8e6d80ce433ad05cbb2e3
+search-delayed-original,517c03d84 navigation delayed 6 seconds,1,1,SYSADM heading timed out,90491dfdc1c86d10e93e3cc026a8e25ef69bd31a492a387df955ba3daecebe06
+hse-csv-original,517c03d84 desktop HSE sequence,1,1,"14 passed, 1 P559 timeout after HTTP 429",70fc8c69b5e58bcbb8a7831ea1ed710188e8ebad5dd7c2434797fdad7f4a38fb
+hse-csv-corrected,Intermediate retry using response body,1,1,"14 passed, 1 timed out on first 429",ef5707a6ec351f604acd65ef3bae80481113d51acf2b3e99c2ce49fd92a8a46c
+throttle-real-debug,Diagnostic with prefilled limiter in disposable server,1,1,Stopped while reading unconsumed HTTP 429 body,a2676bcbbb99fd8d1581ce4c1dbdfccdde92492580183106cfa3e30a68a79c3a
+hse-csv-final,Full desktop HSE sequence,0,0,"15 passed, initial exports aged out before CSV",64e6543c97c7e70cc4183c44374d1c78e18799b029876e12085ecb2972d8b7e7
+hse-csv-burst,Consecutive export-heavy suites,0,0,"12 passed, real HTTP 429, waited 9 seconds, HTTP 200, one row",6c6e9bd823869f7f4cfbc63192d360f31eae11f584d003fc84cd79d2fd19e72e
+final-network-controls-18,Four injected export responses and a delayed SYSADM navigation,1,1,"2 passed, 3 expected failures. Reject missing header, 503 and repeated 429",3514db3ef971f131bf7cacd0c915eca9494fae6e298cc51acab80b61104cf6e7
+ai-diag-18,"AI light theme boundary check, tablet project",0,0,"9 access refusals, no overflow. Diagnostic only",a672f75ab386d8c225f0425e05b1993eee5b25084b716eddef06f3b97b67d5d6
+18-typecheck,typecheck,0,0,Passed,d5c5d6410714a58bc3e70e8998f6d3bba9a77b699f2dbc3456817fc8d6619db9
+18-lint,lint,0,0,Passed,40ad458bdd8df0f4f34fdab777614857add3b16f9b87b22ef89c1c251bd8d395
+final-18-node,Six Node suites,0,0,"57 passed, no skips",099daeb3b17acb293667d349835363b3cd0ed9affa42417ca5d1c6885568ad1c
+final-all-three-18,"Unmodified server, all three changed Playwright suites",0,0,"20 passed, 1 existing redundant tablet skip on phone",bd540efe7534b6463c05f34f0faf4daa01c37c97b58512f6fb8138566f6086c6

@@ -1,0 +1,241 @@
+run,ordinal,project,spec,result,duration,test
+role76,1,tablet,hse-allocation.spec.js,passed,2.0s,Supervisor opens the two-bed camp board
+role76,2,tablet,hse-allocation.spec.js,passed,7.3s,Recover bed assignment and movements and enforce read-only access
+role76,3,tablet,hse-allocation.spec.js,passed,1.7s,"Resident register restores its sorted page, filters and board selection"
+role76,4,tablet,hse-camp-inspections.spec.js,passed,1.6s,HSE engineer sees the latest welfare result and register
+role76,5,tablet,hse-camp-inspections.spec.js,passed,4.7s,Retry a failed inspection response once and respect route permissions
+role76,6,tablet,hse-camp-inspections.spec.js,passed,1.9s,"Register restores search, result filter, sort and page after Back"
+role76,7,tablet,hse-camp-setup.spec.js,passed,1.3s,Camp register in the HSE engineer shell
+role76,8,tablet,hse-camp-setup.spec.js,passed,4.6s,Filtered camp list restores its page and respects access
+role76,9,tablet,hse-camp-setup.spec.js,passed,4.8s,"Camp, room and asset saves recover after a lost response"
+role76,10,tablet,hse-camp.spec.js,passed,6.8s,"Camp: set-up, bed by badge, check-in, muster, meals, welfare inspection, month recovery"
+role76,11,tablet,hse-carbon-consents.spec.js,passed,1.7s,Carbon and consents in the engineer shell
+role76,12,tablet,hse-carbon-consents.spec.js,passed,3.0s,"Carbon periods, scoped downloads and recovery"
+role76,13,tablet,hse-carbon-consents.spec.js,passed,4.9s,"Consent register pagination, draft recovery, role and flag"
+role76,14,tablet,hse-compliance-request.spec.js,passed,7.7s,Compliance filters and permit request
+role76,15,tablet,hse-compliance-request.spec.js,passed,4.0s,"Site supervisor changes project, recovers lookups and submits once"
+role76,16,tablet,hse-contractor-scores.spec.js,passed,6.0s,Monthly contractor scores and the CSV agree
+role76,17,tablet,hse-contractor-scores.spec.js,passed,1.9s,No contractors and a measured zero score are distinct
+role76,18,tablet,hse-emission-factors.spec.js,passed,1.1s,Engineer factor register and navigation
+role76,19,tablet,hse-emission-factors.spec.js,passed,8.5s,"Factor versions, retry and independent approval"
+role76,20,tablet,hse-emission-factors.spec.js,passed,2.4s,Factor register preserves its sorted page and saved view
+role76,21,tablet,hse-equipment.spec.js,passed,5.9s,Safety equipment register preserves the filtered view
+role76,22,tablet,hse-equipment.spec.js,passed,2.8s,HSEE can retry equipment registration after a lost response
+role76,23,tablet,hse-esg-registers.spec.js,passed,13.0s,"ESG dashboard totals, scoped registers, permissions and recovery"
+role76,24,tablet,hse-esg-registers.spec.js,passed,2.3s,"Waste pagination, saved view, manifest validation and retry after a lost response"
+role76,25,tablet,hse-esg.spec.js,passed,8.1s,"ESG: monthly data, factor maker-checker, carbon report, waste, consents, dashboard"
+role76,26,tablet,hse-incident-register.spec.js,passed,8.7s,"Incident register filters, records and downloads follow the viewer"
+role76,27,tablet,hse-incident-register.spec.js,passed,1.3s,A selected incident stays inside the filtered export
+role76,28,tablet,hse-incident-report.spec.js,passed,4.7s,Site supervisor opens Report Incident
+role76,29,tablet,hse-incident-report.spec.js,passed,5.2s,Reporter recovers options and evidence without duplicating the incident
+role76,30,tablet,hse-incidents.spec.js,passed,13.7s,"Incident: report, classify, investigate, actions, statutory, closure approval, lesson shared"
+role76,31,tablet,hse-induction.spec.js,passed,7.6s,P546 induction register
+role76,32,tablet,hse-induction.spec.js,passed,7.8s,P546 induction register on tablet
+role76,33,tablet,hse-induction.spec.js,passed,2.0s,P546 returns to the sorted second page of failed attempts
+role76,34,tablet,hse-jsa.spec.js,passed,6.2s,P545 JSA list and record
+role76,35,tablet,hse-jsa.spec.js,passed,6.2s,P545 JSA list and record on tablet
+role76,36,tablet,hse-jsa.spec.js,passed,1.2s,P545 restores the filtered second page in server sort order
+role76,37,tablet,hse-kpi.spec.js,passed,6.7s,"HSE dashboard: rates from man-hours and incidents, safe man-hours, leading indicators, trend, sites, export and monthly report"
+role76,38,tablet,hse-observations.spec.js,passed,2.9s,P559 observation register
+role76,39,tablet,hse-observations.spec.js,passed,2.7s,P559 observation register on tablet
+role76,40,tablet,hse-p557-p558.spec.js,passed,9.6s,P557 and P558 scoped HSE routes
+role76,41,tablet,hse-p557-p558.spec.js,passed,8.8s,P557 and P558 scoped HSE routes on tablet
+role76,42,tablet,hse-pack32.spec.js,skipped,,"PACK-32 incident reported on a 360 px phone in Telugu with location, photo and voice note, in under 60 seconds"
+role76,43,tablet,hse-permit-board.spec.js,passed,3.9s,A site supervisor filters the board and recovers both reads
+role76,44,tablet,hse-permit-board.spec.js,passed,1.2s,HSEE sees each board state in order with its record link and warning
+role76,45,tablet,hse-permit-register.spec.js,passed,6.6s,HSEE permit register shows the site records
+role76,46,tablet,hse-permit-register.spec.js,passed,2.2s,A selected permit on the last page stays inside the filtered export
+role76,47,tablet,hse-permit-types.spec.js,passed,4.9s,HSEE reads permit types in the role shell
+role76,48,tablet,hse-permit-types.spec.js,passed,2.3s,HSEO retains permit type requirements and safely retries creation
+role76,49,tablet,hse-permits.spec.js,passed,7.7s,"Permit to work: type, request, issue, board, gas-test suspension, resume and closure with handback"
+role76,50,tablet,hse-permits.spec.js,passed,2.4s,Permit Approvals menu and direct link respect the approver permission and rollout
+role76,51,tablet,hse-permits.spec.js,passed,1.5s,HSEE returns and rejects submitted permits with a reason
+role76,52,tablet,hse-plans.spec.js,passed,12.2s,"HSE: plan and HIRA with their approvals, JSA, induction by badge with the quiz, toolbox talk attendance, library and compliance"
+role76,53,tablet,hse-plans.spec.js,passed,6.0s,P544 HIRA register preserves the scoped assessment list
+role76,54,tablet,hse-ppe-issue.spec.js,passed,3.0s,P560 PPE issue by QR
+role76,55,tablet,hse-ppe-issue.spec.js,passed,3.0s,P560 PPE issue by QR on tablet
+role76,56,tablet,hse-ppe-register.spec.js,passed,4.3s,P561 PPE register by person
+role76,57,tablet,hse-ppe-register.spec.js,passed,4.0s,P561 PPE register by person on tablet
+role76,58,tablet,hse-rmc-registers.spec.js,passed,2.9s,P581 to P583 show the scoped registers
+role76,59,tablet,hse-rmc-registers.spec.js,passed,3.5s,read and edit roles see the available register actions
+role76,60,tablet,hse-rmc-registers.spec.js,passed,3.8s,register access follows company rollout and the active role
+role76,61,tablet,hse-rmc-registers.spec.js,passed,2.5s,plant outputs follow the filter and Back restores the list
+role76,62,tablet,hse-rmc-registers.spec.js,passed,929ms,meal entry survives a lost acknowledgement
+role76,63,tablet,hse-safety.spec.js,passed,7.3s,"Safety: observation card, action and verification, PPE issue by QR, equipment register, contractor scorecard"
+role76,64,tablet,hse-schedules.spec.js,passed,5.7s,HSEE reads and returns to a filtered inspection schedule
+role76,65,tablet,hse-schedules.spec.js,passed,3.2s,HSEE creates one schedule when lookup and save responses are interrupted
+role76,66,tablet,hse-security-boards.spec.js,passed,9.0s,Patrol compliance and guard board show the selected site and date
+role76,67,tablet,hse-security-register-camp-report.spec.js,passed,8.9s,Security register and live camp occupancy in the HSE engineer shell
+role76,68,tablet,hse-security-register-camp-report.spec.js,passed,2.8s,A lost incident creation response recovers one report and the closure is approved
+role76,69,tablet,hse-security.spec.js,passed,8.3s,"Security: visitor gate with host approval, patrol scan, roster board, security incident"
+role76,70,tablet,hse-toolbox-library.spec.js,passed,7.1s,Toolbox register and induction library
+role76,71,tablet,hse-toolbox-library.spec.js,passed,2.3s,Officer maintains induction content and supervisor records talk evidence
+role76,72,tablet,hse-toolbox-library.spec.js,passed,2.9s,Toolbox page bounds and independent library lists recover in the current role
+role76,73,tablet,hse-visitor-gate.spec.js,passed,2.3s,P571 walk-in form at the guard gate
+role76,74,tablet,hse-visitor-gate.spec.js,passed,3.3s,P571 retains gate inputs and retries committed operations once
+role76,75,tablet,hse-visitor-gate.spec.js,passed,2.6s,P571 enforces the gate permission and company flag
+role76,76,tablet,hse-visitors-patrol.spec.js,passed,2.5s,Visitor register and patrol scan in their role shells
+role76,77,tablet,hse-visitors-patrol.spec.js,passed,3.7s,"P572 visitor filters, host decision, badge and authorized downloads"
+role76,78,tablet,hse-visitors-patrol.spec.js,passed,1.4s,"P573 a lost scan response keeps the badge, checkpoint and original coordinates"
+role76,79,tablet,hse-visitors-patrol.spec.js,passed,2.8s,"P572 and P573 enforce direct links, menu permissions and flag"
+role76,80,tablet,hse-visitors-patrol.spec.js,passed,1.8s,P572 restores the sorted second page and exports its selected visit
+role77,1,desktop,hse-allocation.spec.js,passed,2.0s,Supervisor opens the two-bed camp board
+role77,2,desktop,hse-allocation.spec.js,passed,6.5s,Recover bed assignment and movements and enforce read-only access
+role77,3,desktop,hse-allocation.spec.js,passed,2.6s,"Resident register restores its sorted page, filters and board selection"
+role77,4,desktop,hse-camp-inspections.spec.js,passed,1.5s,HSE engineer sees the latest welfare result and register
+role77,5,desktop,hse-camp-inspections.spec.js,passed,4.4s,Retry a failed inspection response once and respect route permissions
+role77,6,desktop,hse-camp-inspections.spec.js,passed,1.9s,"Register restores search, result filter, sort and page after Back"
+role77,7,desktop,hse-camp-setup.spec.js,passed,1.7s,Camp register in the HSE engineer shell
+role77,8,desktop,hse-camp-setup.spec.js,passed,4.0s,Filtered camp list restores its page and respects access
+role77,9,desktop,hse-camp-setup.spec.js,passed,4.6s,"Camp, room and asset saves recover after a lost response"
+role77,10,desktop,hse-camp.spec.js,passed,6.4s,"Camp: set-up, bed by badge, check-in, muster, meals, welfare inspection, month recovery"
+role77,11,desktop,hse-carbon-consents.spec.js,passed,2.7s,Carbon and consents in the engineer shell
+role77,12,desktop,hse-carbon-consents.spec.js,passed,3.0s,"Carbon periods, scoped downloads and recovery"
+role77,13,desktop,hse-carbon-consents.spec.js,passed,5.4s,"Consent register pagination, draft recovery, role and flag"
+role77,14,desktop,hse-compliance-request.spec.js,passed,7.6s,Compliance filters and permit request
+role77,15,desktop,hse-compliance-request.spec.js,passed,2.5s,"Site supervisor changes project, recovers lookups and submits once"
+role77,16,desktop,hse-contractor-scores.spec.js,passed,3.3s,Monthly contractor scores and the CSV agree
+role77,17,desktop,hse-contractor-scores.spec.js,passed,1.3s,No contractors and a measured zero score are distinct
+role77,18,desktop,hse-emission-factors.spec.js,passed,897ms,Engineer factor register and navigation
+role77,19,desktop,hse-emission-factors.spec.js,passed,5.3s,"Factor versions, retry and independent approval"
+role77,20,desktop,hse-emission-factors.spec.js,passed,2.1s,Factor register preserves its sorted page and saved view
+role77,21,desktop,hse-equipment.spec.js,passed,4.3s,Safety equipment register preserves the filtered view
+role77,22,desktop,hse-equipment.spec.js,passed,2.4s,HSEE can retry equipment registration after a lost response
+role77,23,desktop,hse-esg-registers.spec.js,passed,7.9s,"ESG dashboard totals, scoped registers, permissions and recovery"
+role77,24,desktop,hse-esg-registers.spec.js,passed,1.7s,"Waste pagination, saved view, manifest validation and retry after a lost response"
+role77,25,desktop,hse-esg.spec.js,passed,5.9s,"ESG: monthly data, factor maker-checker, carbon report, waste, consents, dashboard"
+role77,26,desktop,hse-incident-register.spec.js,passed,4.8s,"Incident register filters, records and downloads follow the viewer"
+role77,27,desktop,hse-incident-register.spec.js,passed,1.3s,A selected incident stays inside the filtered export
+role77,28,desktop,hse-incident-report.spec.js,passed,2.4s,Site supervisor opens Report Incident
+role77,29,desktop,hse-incident-report.spec.js,passed,2.2s,Reporter recovers options and evidence without duplicating the incident
+role77,30,desktop,hse-incidents.spec.js,passed,12.3s,"Incident: report, classify, investigate, actions, statutory, closure approval, lesson shared"
+role77,31,desktop,hse-induction.spec.js,passed,10.1s,P546 induction register
+role77,32,desktop,hse-induction.spec.js,passed,6.2s,P546 induction register on tablet
+role77,33,desktop,hse-induction.spec.js,passed,1.6s,P546 returns to the sorted second page of failed attempts
+role77,34,desktop,hse-jsa.spec.js,passed,4.7s,P545 JSA list and record
+role77,35,desktop,hse-jsa.spec.js,passed,8.1s,P545 JSA list and record on tablet
+role77,36,desktop,hse-jsa.spec.js,passed,2.8s,P545 restores the filtered second page in server sort order
+role77,37,desktop,hse-kpi.spec.js,passed,7.7s,"HSE dashboard: rates from man-hours and incidents, safe man-hours, leading indicators, trend, sites, export and monthly report"
+role77,38,desktop,hse-observations.spec.js,passed,6.6s,P559 observation register
+role77,39,desktop,hse-observations.spec.js,passed,3.0s,P559 observation register on tablet
+role77,40,desktop,hse-p557-p558.spec.js,passed,11.1s,P557 and P558 scoped HSE routes
+role77,41,desktop,hse-p557-p558.spec.js,passed,12.3s,P557 and P558 scoped HSE routes on tablet
+role77,42,desktop,hse-pack32.spec.js,skipped,,"PACK-32 incident reported on a 360 px phone in Telugu with location, photo and voice note, in under 60 seconds"
+role77,43,desktop,hse-permit-board.spec.js,passed,6.8s,A site supervisor filters the board and recovers both reads
+role77,44,desktop,hse-permit-board.spec.js,passed,741ms,HSEE sees each board state in order with its record link and warning
+role77,45,desktop,hse-permit-register.spec.js,passed,6.6s,HSEE permit register shows the site records
+role77,46,desktop,hse-permit-register.spec.js,passed,1.4s,A selected permit on the last page stays inside the filtered export
+role77,47,desktop,hse-permit-types.spec.js,passed,3.6s,HSEE reads permit types in the role shell
+role77,48,desktop,hse-permit-types.spec.js,passed,3.0s,HSEO retains permit type requirements and safely retries creation
+role77,49,desktop,hse-permits.spec.js,passed,9.9s,"Permit to work: type, request, issue, board, gas-test suspension, resume and closure with handback"
+role77,50,desktop,hse-permits.spec.js,passed,1.2s,Permit Approvals menu and direct link respect the approver permission and rollout
+role77,51,desktop,hse-permits.spec.js,passed,2.0s,HSEE returns and rejects submitted permits with a reason
+role77,52,desktop,hse-plans.spec.js,passed,9.2s,"HSE: plan and HIRA with their approvals, JSA, induction by badge with the quiz, toolbox talk attendance, library and compliance"
+role77,53,desktop,hse-plans.spec.js,passed,5.5s,P544 HIRA register preserves the scoped assessment list
+role77,54,desktop,hse-ppe-issue.spec.js,passed,4.0s,P560 PPE issue by QR
+role77,55,desktop,hse-ppe-issue.spec.js,passed,2.1s,P560 PPE issue by QR on tablet
+role77,56,desktop,hse-ppe-register.spec.js,passed,5.0s,P561 PPE register by person
+role77,57,desktop,hse-ppe-register.spec.js,passed,3.3s,P561 PPE register by person on tablet
+role77,58,desktop,hse-rmc-registers.spec.js,passed,2.0s,P581 to P583 show the scoped registers
+role77,59,desktop,hse-rmc-registers.spec.js,passed,2.3s,read and edit roles see the available register actions
+role77,60,desktop,hse-rmc-registers.spec.js,passed,3.4s,register access follows company rollout and the active role
+role77,61,desktop,hse-rmc-registers.spec.js,passed,2.0s,plant outputs follow the filter and Back restores the list
+role77,62,desktop,hse-rmc-registers.spec.js,passed,801ms,meal entry survives a lost acknowledgement
+role77,63,desktop,hse-safety.spec.js,passed,7.0s,"Safety: observation card, action and verification, PPE issue by QR, equipment register, contractor scorecard"
+role77,64,desktop,hse-schedules.spec.js,passed,4.6s,HSEE reads and returns to a filtered inspection schedule
+role77,65,desktop,hse-schedules.spec.js,passed,2.6s,HSEE creates one schedule when lookup and save responses are interrupted
+role77,66,desktop,hse-security-boards.spec.js,passed,6.0s,Patrol compliance and guard board show the selected site and date
+role77,67,desktop,hse-security-register-camp-report.spec.js,passed,5.8s,Security register and live camp occupancy in the HSE engineer shell
+role77,68,desktop,hse-security-register-camp-report.spec.js,passed,2.9s,A lost incident creation response recovers one report and the closure is approved
+role77,69,desktop,hse-security.spec.js,passed,6.8s,"Security: visitor gate with host approval, patrol scan, roster board, security incident"
+role77,70,desktop,hse-toolbox-library.spec.js,passed,7.4s,Toolbox register and induction library
+role77,71,desktop,hse-toolbox-library.spec.js,passed,1.8s,Officer maintains induction content and supervisor records talk evidence
+role77,72,desktop,hse-toolbox-library.spec.js,passed,2.1s,Toolbox page bounds and independent library lists recover in the current role
+role77,73,desktop,hse-visitor-gate.spec.js,passed,1.1s,P571 walk-in form at the guard gate
+role77,74,desktop,hse-visitor-gate.spec.js,passed,2.2s,P571 retains gate inputs and retries committed operations once
+role77,75,desktop,hse-visitor-gate.spec.js,passed,1.4s,P571 enforces the gate permission and company flag
+role77,76,desktop,hse-visitors-patrol.spec.js,passed,2.0s,Visitor register and patrol scan in their role shells
+role77,77,desktop,hse-visitors-patrol.spec.js,passed,2.5s,"P572 visitor filters, host decision, badge and authorized downloads"
+role77,78,desktop,hse-visitors-patrol.spec.js,passed,1.2s,"P573 a lost scan response keeps the badge, checkpoint and original coordinates"
+role77,79,desktop,hse-visitors-patrol.spec.js,passed,2.0s,"P572 and P573 enforce direct links, menu permissions and flag"
+role77,80,desktop,hse-visitors-patrol.spec.js,passed,1.3s,P572 restores the sorted second page and exports its selected visit
+role77,81,mobile,hse-allocation.spec.js,passed,2.5s,Supervisor opens the two-bed camp board
+role77,82,mobile,hse-allocation.spec.js,passed,4.9s,Recover bed assignment and movements and enforce read-only access
+role77,83,mobile,hse-allocation.spec.js,passed,1.0s,"Resident register restores its sorted page, filters and board selection"
+role77,84,mobile,hse-camp-inspections.spec.js,passed,766ms,HSE engineer sees the latest welfare result and register
+role77,85,mobile,hse-camp-inspections.spec.js,passed,3.8s,Retry a failed inspection response once and respect route permissions
+role77,86,mobile,hse-camp-inspections.spec.js,passed,1.1s,"Register restores search, result filter, sort and page after Back"
+role77,87,mobile,hse-camp-setup.spec.js,passed,902ms,Camp register in the HSE engineer shell
+role77,88,mobile,hse-camp-setup.spec.js,passed,2.0s,Filtered camp list restores its page and respects access
+role77,89,mobile,hse-camp-setup.spec.js,passed,3.6s,"Camp, room and asset saves recover after a lost response"
+role77,90,mobile,hse-camp.spec.js,passed,4.2s,"Camp: set-up, bed by badge, check-in, muster, meals, welfare inspection, month recovery"
+role77,91,mobile,hse-carbon-consents.spec.js,passed,958ms,Carbon and consents in the engineer shell
+role77,92,mobile,hse-carbon-consents.spec.js,passed,2.5s,"Carbon periods, scoped downloads and recovery"
+role77,93,mobile,hse-carbon-consents.spec.js,passed,3.5s,"Consent register pagination, draft recovery, role and flag"
+role77,94,mobile,hse-compliance-request.spec.js,passed,4.6s,Compliance filters and permit request
+role77,95,mobile,hse-compliance-request.spec.js,passed,2.8s,"Site supervisor changes project, recovers lookups and submits once"
+role77,96,mobile,hse-contractor-scores.spec.js,passed,2.9s,Monthly contractor scores and the CSV agree
+role77,97,mobile,hse-contractor-scores.spec.js,passed,663ms,No contractors and a measured zero score are distinct
+role77,98,mobile,hse-emission-factors.spec.js,passed,611ms,Engineer factor register and navigation
+role77,99,mobile,hse-emission-factors.spec.js,passed,3.8s,"Factor versions, retry and independent approval"
+role77,100,mobile,hse-emission-factors.spec.js,passed,1.0s,Factor register preserves its sorted page and saved view
+role77,101,mobile,hse-equipment.spec.js,passed,4.4s,Safety equipment register preserves the filtered view
+role77,102,mobile,hse-equipment.spec.js,passed,1.8s,HSEE can retry equipment registration after a lost response
+role77,103,mobile,hse-esg-registers.spec.js,passed,8.7s,"ESG dashboard totals, scoped registers, permissions and recovery"
+role77,104,mobile,hse-esg-registers.spec.js,passed,1.4s,"Waste pagination, saved view, manifest validation and retry after a lost response"
+role77,105,mobile,hse-esg.spec.js,passed,4.1s,"ESG: monthly data, factor maker-checker, carbon report, waste, consents, dashboard"
+role77,106,mobile,hse-incident-register.spec.js,passed,5.3s,"Incident register filters, records and downloads follow the viewer"
+role77,107,mobile,hse-incident-register.spec.js,passed,1.0s,A selected incident stays inside the filtered export
+role77,108,mobile,hse-incident-report.spec.js,passed,2.1s,Site supervisor opens Report Incident
+role77,109,mobile,hse-incident-report.spec.js,passed,2.0s,Reporter recovers options and evidence without duplicating the incident
+role77,110,mobile,hse-incidents.spec.js,passed,7.7s,"Incident: report, classify, investigate, actions, statutory, closure approval, lesson shared"
+role77,111,mobile,hse-induction.spec.js,passed,4.9s,P546 induction register
+role77,112,mobile,hse-induction.spec.js,skipped,,P546 induction register on tablet
+role77,113,mobile,hse-induction.spec.js,passed,1.4s,P546 returns to the sorted second page of failed attempts
+role77,114,mobile,hse-jsa.spec.js,passed,5.4s,P545 JSA list and record
+role77,115,mobile,hse-jsa.spec.js,skipped,,P545 JSA list and record on tablet
+role77,116,mobile,hse-jsa.spec.js,passed,754ms,P545 restores the filtered second page in server sort order
+role77,117,mobile,hse-kpi.spec.js,passed,6.4s,"HSE dashboard: rates from man-hours and incidents, safe man-hours, leading indicators, trend, sites, export and monthly report"
+role77,118,mobile,hse-observations.spec.js,passed,2.6s,P559 observation register
+role77,119,mobile,hse-observations.spec.js,skipped,,P559 observation register on tablet
+role77,120,mobile,hse-p557-p558.spec.js,passed,6.4s,P557 and P558 scoped HSE routes
+role77,121,mobile,hse-p557-p558.spec.js,skipped,,P557 and P558 scoped HSE routes on tablet
+role77,122,mobile,hse-pack32.spec.js,passed,1.4s,"PACK-32 incident reported on a 360 px phone in Telugu with location, photo and voice note, in under 60 seconds"
+role77,123,mobile,hse-permit-board.spec.js,passed,3.4s,A site supervisor filters the board and recovers both reads
+role77,124,mobile,hse-permit-board.spec.js,passed,844ms,HSEE sees each board state in order with its record link and warning
+role77,125,mobile,hse-permit-register.spec.js,passed,4.8s,HSEE permit register shows the site records
+role77,126,mobile,hse-permit-register.spec.js,passed,1.4s,A selected permit on the last page stays inside the filtered export
+role77,127,mobile,hse-permit-types.spec.js,passed,3.2s,HSEE reads permit types in the role shell
+role77,128,mobile,hse-permit-types.spec.js,passed,2.2s,HSEO retains permit type requirements and safely retries creation
+role77,129,mobile,hse-permits.spec.js,passed,6.0s,"Permit to work: type, request, issue, board, gas-test suspension, resume and closure with handback"
+role77,130,mobile,hse-permits.spec.js,passed,1.5s,Permit Approvals menu and direct link respect the approver permission and rollout
+role77,131,mobile,hse-permits.spec.js,passed,2.3s,HSEE returns and rejects submitted permits with a reason
+role77,132,mobile,hse-plans.spec.js,passed,8.1s,"HSE: plan and HIRA with their approvals, JSA, induction by badge with the quiz, toolbox talk attendance, library and compliance"
+role77,133,mobile,hse-plans.spec.js,passed,5.9s,P544 HIRA register preserves the scoped assessment list
+role77,134,mobile,hse-ppe-issue.spec.js,passed,2.0s,P560 PPE issue by QR
+role77,135,mobile,hse-ppe-issue.spec.js,skipped,,P560 PPE issue by QR on tablet
+role77,136,mobile,hse-ppe-register.spec.js,passed,3.8s,P561 PPE register by person
+role77,137,mobile,hse-ppe-register.spec.js,skipped,,P561 PPE register by person on tablet
+role77,138,mobile,hse-rmc-registers.spec.js,passed,2.6s,P581 to P583 show the scoped registers
+role77,139,mobile,hse-rmc-registers.spec.js,passed,2.4s,read and edit roles see the available register actions
+role77,140,mobile,hse-rmc-registers.spec.js,passed,3.1s,register access follows company rollout and the active role
+role77,141,mobile,hse-rmc-registers.spec.js,passed,1.9s,plant outputs follow the filter and Back restores the list
+role77,142,mobile,hse-rmc-registers.spec.js,passed,789ms,meal entry survives a lost acknowledgement
+role77,143,mobile,hse-safety.spec.js,passed,6.0s,"Safety: observation card, action and verification, PPE issue by QR, equipment register, contractor scorecard"
+role77,144,mobile,hse-schedules.spec.js,passed,4.6s,HSEE reads and returns to a filtered inspection schedule
+role77,145,mobile,hse-schedules.spec.js,passed,2.8s,HSEE creates one schedule when lookup and save responses are interrupted
+role77,146,mobile,hse-security-boards.spec.js,passed,6.2s,Patrol compliance and guard board show the selected site and date
+role77,147,mobile,hse-security-register-camp-report.spec.js,passed,6.0s,Security register and live camp occupancy in the HSE engineer shell
+role77,148,mobile,hse-security-register-camp-report.spec.js,passed,2.4s,A lost incident creation response recovers one report and the closure is approved
+role77,149,mobile,hse-security.spec.js,passed,6.2s,"Security: visitor gate with host approval, patrol scan, roster board, security incident"
+role77,150,mobile,hse-toolbox-library.spec.js,passed,6.6s,Toolbox register and induction library
+role77,151,mobile,hse-toolbox-library.spec.js,passed,1.7s,Officer maintains induction content and supervisor records talk evidence
+role77,152,mobile,hse-toolbox-library.spec.js,passed,2.7s,Toolbox page bounds and independent library lists recover in the current role
+role77,153,mobile,hse-visitor-gate.spec.js,passed,1.2s,P571 walk-in form at the guard gate
+role77,154,mobile,hse-visitor-gate.spec.js,passed,2.0s,P571 retains gate inputs and retries committed operations once
+role77,155,mobile,hse-visitor-gate.spec.js,passed,1.8s,P571 enforces the gate permission and company flag
+role77,156,mobile,hse-visitors-patrol.spec.js,passed,1.4s,Visitor register and patrol scan in their role shells
+role77,157,mobile,hse-visitors-patrol.spec.js,passed,2.7s,"P572 visitor filters, host decision, badge and authorized downloads"
+role77,158,mobile,hse-visitors-patrol.spec.js,passed,1.1s,"P573 a lost scan response keeps the badge, checkpoint and original coordinates"
+role77,159,mobile,hse-visitors-patrol.spec.js,passed,2.0s,"P572 and P573 enforce direct links, menu permissions and flag"
+role77,160,mobile,hse-visitors-patrol.spec.js,passed,854ms,P572 restores the sorted second page and exports its selected visit

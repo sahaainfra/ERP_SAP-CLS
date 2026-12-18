@@ -1,3 +1,4 @@
+import Truncate from '../../platform/design/Truncate.jsx';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useT } from '../../platform/i18n/index.js';
@@ -50,7 +51,7 @@ function NewRun({ t }) {
       <Field label={`${t('wr.contractor')} *`} name="contractorId" error={error} hint={t('wr.contractorHint')}><select name="contractorId" value={f.contractorId} onChange={set('contractorId')} data-testid="wr-contractor"><option value="">{t('wr.choose')}</option>{o.contractors.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.workers})</option>)}</select></Field>
       <Field label={t('wr.cycle')} name="cycle" error={error}><select name="cycle" value={f.cycle} onChange={set('cycle')} data-testid="wr-cycle">{o.cycles.map((c) => <option key={c} value={c}>{t(`wr.cy.${c}`)}</option>)}</select></Field>
       <Field label={t('wr.from')} name="periodFrom" error={error} hint={t(`wr.fromHint.${f.cycle}`)}><input type="date" name="periodFrom" max={istToday()} value={f.periodFrom} onChange={set('periodFrom')} data-testid="wr-from" /></Field></div>
-    <div className="actions-row"><button type="submit" className="btn btn-primary pay-full" disabled={busy} aria-busy={busy || undefined} data-testid="wr-create">{busy ? t('wr.computing') : t('wr.compute')}</button></div></form>);
+    <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary pay-full" disabled={busy} aria-busy={busy || undefined} data-testid="wr-create">{busy ? t('wr.computing') : t('wr.compute')}</button></div></form>);
 }
 
 function LineEdit({ l, x, t, onClose, onReload, said }) {
@@ -86,7 +87,7 @@ function LineEdit({ l, x, t, onClose, onReload, said }) {
       {num('allowances')}{num('advance')}{num('canteen')}{num('otherDeductions')}
       {num('days', t('wr.adjHint'))}{num('otHours')}
       {adjusting && <Field label={`${t('wr.reason')} *`} name="reason" error={shown}><input name="reason" value={f.reason} maxLength={300} onChange={set('reason')} data-testid="wr-edit-reason" /></Field>}</div>
-    <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="wr-edit-save">{busy ? t('wr.saving') : t('wr.saveLine')}</button><button type="button" className="btn" disabled={busy} onClick={onClose} data-testid="wr-edit-close">{t('wr.close')}</button></div></form>);
+    <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="wr-edit-save">{busy ? t('wr.saving') : t('wr.saveLine')}</button><button type="button" className="btn" disabled={busy} onClick={onClose} data-testid="wr-edit-close">{t('wr.close')}</button></div></form>);
 }
 
 function LineCard({ l, x, t, run, busy, mode, picked, pick, onReload, said }) {
@@ -95,7 +96,7 @@ function LineCard({ l, x, t, run, busy, mode, picked, pick, onReload, said }) {
     <div className="pay-row">
       {mode === 'pay' && x.can.disburse && !l.paidOn && <label className="pay-pick"><input type="checkbox" aria-label={t('wr.pick', { w: l.worker })} checked={picked} onChange={() => pick(l.id)} data-testid={`wr-pick-${l.workerCode}`} /></label>}
       <button type="button" className="btn-link pay-open pay-grow" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span className="pay-row"><strong>{l.workerCode} · {l.worker}</strong><span className="num">{money(l.net)}</span></span>
+        <span className="pay-row"><strong>{l.workerCode} · <Truncate text={l.worker} /></strong><span className="num">{money(l.net)}</span></span>
         <span className="small">{t('wr.daysLine', { days: l.days, ot: l.otHours, trade: l.trade ?? '', basis: t(l.basis === 'PIECE' ? 'wr.piece' : 'wr.daily') })}{l.rate != null && l.basis === 'DAILY' ? ` · ₹${l.rate}/${t('wr.day')}` : ''}</span>
         {l.paidOn && <span className="small">{t('wr.paidLine', { on: l.paidOn, mode: t(`wr.mode.${l.paidMode}`) })}{l.late ? ` · ${t('wr.late')}` : ''} · {t(`wr.ack.${l.ack}`)}</span>}
         <Flags flags={l.flags} t={t} /></button></div>
@@ -122,7 +123,7 @@ function Pay({ x, t, unpaid, picked, setPicked, said }) {
       <Field label={t('wr.modeL')} name="mode" error={error}><select name="mode" value={pay.mode} onChange={(e) => setPay({ ...pay, mode: e.target.value })} data-testid="wr-mode"><option value="CASH">{t('wr.mode.CASH')}</option><option value="BANK">{t('wr.mode.BANK')}</option></select></Field>
       <Field label={t('wr.paidOn')} name="paidOn" error={error} hint={t('wr.u.paidOn', { due: x.payDueOn })}><input type="date" name="paidOn" max={istToday()} value={pay.paidOn} onChange={(e) => setPay({ ...pay, paidOn: e.target.value })} data-testid="wr-paid-on" /></Field>
       {pay.mode === 'BANK' && <Field label={`${t('wr.reference')} *`} name="reference" error={error}><input name="reference" value={pay.reference} maxLength={80} onChange={(e) => setPay({ ...pay, reference: e.target.value })} data-testid="wr-reference" /></Field>}</div>
-    <div className="actions-row"><button type="button" name="lineIds" className="btn" onClick={() => setPicked(unpaid.map((l) => l.id))}>{t('wr.pickAll')}</button><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="wr-pay-go">{busy ? t('wr.saving') : t('wr.payN', { n: picked.length })}</button></div></form>);
+    <div className="actions-row ff-actionbar"><button type="button" name="lineIds" className="btn" onClick={() => setPicked(unpaid.map((l) => l.id))}>{t('wr.pickAll')}</button><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="wr-pay-go">{busy ? t('wr.saving') : t('wr.payN', { n: picked.length })}</button></div></form>);
 }
 
 function Run({ id }) {
@@ -133,7 +134,7 @@ function Run({ id }) {
   const pick = (lid) => setPicked((p) => (p.includes(lid) ? p.filter((v) => v !== lid) : [...p, lid])); const unpaid = x.lines.filter((l) => !l.paidOn);
   const acts = c.compute || c.submit || c.disburse || c.acknowledge || c.approve;
   const slips = () => { setSlipsFailed(false); openSlips(x.id, document.documentElement.lang === 'hi' ? 'hi' : 'en').catch(() => setSlipsFailed(true)); };
-  return (<section aria-labelledby="wr-h" data-testid="wr-run" data-status={x.status} className="fin-page fin-masters"><PageHeader id="wr-h" title={`${x.docNo} · ${x.site}`} subtitle={`${x.contractor} · ${t(`wr.cy.${x.cycle}`)} ${x.periodFrom} – ${x.periodTo} · ${t('wr.workersN', { n: x.workers })}`} meta={<StatusBadge status={TONE[x.status] ?? 'CANCELLED'} label={t(`wr.st.${x.status}`)} />} />
+  return (<section aria-labelledby="wr-h" data-testid="wr-run" data-status={x.status} className="fin-page fin-masters pay-page"><PageHeader id="wr-h" title={`${x.docNo} · ${x.site}`} subtitle={`${x.contractor} · ${t(`wr.cy.${x.cycle}`)} ${x.periodFrom} – ${x.periodTo} · ${t('wr.workersN', { n: x.workers })}`} meta={<StatusBadge status={TONE[x.status] ?? 'CANCELLED'} label={t(`wr.st.${x.status}`)} />} />
     <p className="actions-row"><Link to="/payroll/wage-runs">{t('wr.back')}</Link><Link to={`/payroll/wage-register?run=${x.id}`}>{t('wg.title')}</Link></p><GlError error={error} />{note && <p className="mdm-banner" role="status" data-testid="wr-note">{note}</p>}
     {!acts && <p className="muted small" data-testid="wr-readonly">{t('wr.readOnlyRun')}</p>}
     <Tabs tabs={STEPS.map((k, i) => [k, `${i + 1}. ${t(`wr.step.${k}`)}`])} tab={cur} setTab={setStep} label={t('wr.steps')} prefix="wr-step" />
@@ -146,11 +147,11 @@ function Run({ id }) {
       {x.lines.length === 0 ? <EmptyState compact title={t('wr.noWorkers')} message={t('wr.noWorkersBody')} /> : <ul className="lp-list" data-testid="wr-lines">{x.lines.map((l) => <LineCard key={l.id} l={l} x={x} t={t} run={run} busy={busy} mode={cur} picked={picked.includes(l.id)} pick={pick} onReload={() => q.refetch()} said={setNote} />)}</ul>}</>}
     {cur === 'review' && <><KpiRow label={t('wr.totals')}><KpiTile label={t('wr.net')} value={money(x.net)} amount={x.net ?? 0} kind="money" valueTestid="wr-net" /><KpiTile label={t('wr.gross')} value={money(x.gross)} amount={x.gross ?? 0} kind="money" /><KpiTile label={t('wr.employer')} value={money(x.employer)} amount={x.employer ?? 0} kind="money" /><KpiTile label={t('wr.daysOt')} value={`${x.days} · ${x.otHours} h`} /></KpiRow>
       {x.blocking > 0 && <p className="mdm-banner" role="alert" data-testid="wr-blocking">{t('wr.blockingLine', { n: x.blocking })}</p>}
-      {x.lines.some((l) => l.flags.some((f) => f.severity !== 'INFO')) ? <ul className="lp-list">{x.lines.filter((l) => l.flags.some((f) => f.severity !== 'INFO')).map((l) => <li key={l.id} className="mdm-panel pay-card"><strong>{l.workerCode} · {l.worker}</strong><Flags flags={l.flags} t={t} /></li>)}</ul> : <p className="muted small">{t('wr.noChecks')}</p>}</>}
+      {x.lines.some((l) => l.flags.some((f) => f.severity !== 'INFO')) ? <ul className="lp-list">{x.lines.filter((l) => l.flags.some((f) => f.severity !== 'INFO')).map((l) => <li key={l.id} className="mdm-panel pay-card"><strong>{l.workerCode} · <Truncate text={l.worker} /></strong><Flags flags={l.flags} t={t} /></li>)}</ul> : <p className="muted small">{t('wr.noChecks')}</p>}</>}
     {cur === 'approve' && <><Decide x={x} run={run} busy={busy} t={t} p="wr" testid="wr-decide" />{x.history?.approvals?.length > 0 ? <div className="mdm-panel"><h2>{t('wr.history')}</h2><ul className="lp-list">{x.history.approvals.map((h, i) => <li key={i} className="pay-line">{String(h.at).slice(0, 16).replace('T', ' ')} · {h.event}{h.step_code ? ` (${h.step_code})` : ''} · {h.actor}</li>)}</ul></div> : <p className="muted small">{t('wr.notSent')}</p>}</>}
     </div>
     {asking && <AskPanel title={t('wr.delete')} question={t('wr.confirmDelete')} confirm={t('wr.delete')} busy={busy} testid="wr-delete-ask" onClose={() => setAsking(false)} onConfirm={() => run(() => wages.remove(x.id), t('wr.deleted')).then((r) => r && navigateTo('/payroll/wage-runs'))} />}
-    <div className="actions-row ff-actionbar pay-unpin">
+    <div className="actions-row ff-actionbar">
       <span className="num small" data-testid="wr-total">{t('wr.net')} {money(x.net)}</span>
       {c.submit && <button type="button" className="btn btn-primary" disabled={busy || x.blocking > 0 || !x.workers} aria-busy={busy || undefined} onClick={() => run(() => wages.act(x.id, 'submit'), t('wr.sent'))} data-testid="wr-submit">{t('wr.submit')}</button>}
       {c.delete && !asking && <button type="button" className="btn" disabled={busy} onClick={() => setAsking(true)} data-testid="wr-delete">{t('wr.delete')}</button>}
@@ -162,8 +163,8 @@ export function WageRunsPage() {
   const t = useT('wr'); usePageTitle(t('wr.title')); const sp = useSearch(); const id = Number(sp.get('id')) || null;
   const lq = useQuery({ queryKey: ['gl', 'wr-runs'], queryFn: () => wages.list({ pageSize: 25 }), retry: false, enabled: !id });
   if (id) return <Run id={id} />;
-  return (<section aria-labelledby="wrl-h" data-testid="wr-page" className="fin-page fin-masters"><PageHeader id="wrl-h" title={t('wr.title')} subtitle={t('wr.intro')} meta={<Link to="/payroll/wage-register">{t('wg.title')}</Link>} />
-    <ol className="pay-steps" aria-label={t('wr.steps')}>{STEPS.map((k, i) => <li key={k} aria-current={i === 0 ? 'step' : undefined}>{`${i + 1}. ${t(`wr.step.${k}`)}`}</li>)}</ol>
+  return (<section aria-labelledby="wrl-h" data-testid="wr-page" className="fin-page fin-masters pay-page"><PageHeader id="wrl-h" title={t('wr.title')} subtitle={t('wr.intro')} meta={<Link to="/payroll/wage-register">{t('wg.title')}</Link>} />
+    <ol className="pay-steps" aria-label={t('wr.steps')}>{STEPS.map((k, i) => <li key={k} aria-current={i === 0 ? 'step' : undefined}><Truncate text={`${i + 1}. ${t(`wr.step.${k}`)}`} /></li>)}</ol>
     <NewRun t={t} />
     <h2 className="small pay-section">{t('wr.runs')}</h2>
     {guardOf(lq, t('wr.runs'), 'pay.wage_run.view') ?? (lq.data.length === 0 ? <EmptyState compact title={t('wr.none')} message={t('wr.noneBody')} /> : <ul className="lp-list" data-testid="wr-list">{lq.data.map((r) => <li key={r.id} className="mdm-panel pay-card"><Link to={`/payroll/wage-runs?id=${r.id}`} className="pay-open"><span className="pay-row"><strong>{r.docNo} · {r.site}</strong><span className="num">{money(r.net)}</span></span><span className="small"><StatusBadge status={TONE[r.status] ?? 'CANCELLED'} label={t(`wr.st.${r.status}`)} /> {r.periodFrom} – {r.periodTo} · {t('wr.workersN', { n: r.workers })}{r.status === 'APPROVED' ? ` · ${t('wr.paidOf', { p: r.paid, n: r.workers })}` : ''}</span></Link></li>)}</ul>)}
@@ -178,13 +179,13 @@ export function WageRegisterPage() {
   const runs = x ? [...new Map(x.rows.map((r) => [r.runId, r])).values()] : [];
   const err = { fields: { from: (!from.valid && t('wg.v.from')) || (!ordered && t('wg.v.order')) || null, to: !to.valid ? t('wr.v.date') : null } };
   const range = `from=${good.from}&to=${good.to}`;
-  return (<section aria-labelledby="wg-h" data-testid="wg-page" className="fin-page fin-masters"><PageHeader id="wg-h" title={t('wg.title')} subtitle={t('wg.intro')} meta={<Link to="/payroll/wage-runs">{t('wr.title')}</Link>} />
+  return (<section aria-labelledby="wg-h" data-testid="wg-page" className="fin-page fin-masters pay-page"><PageHeader id="wg-h" title={t('wg.title')} subtitle={t('wg.intro')} meta={<Link to="/payroll/wage-runs">{t('wr.title')}</Link>} />
     <div className="form-grid"><Field label={t('wg.from')} name="from" error={err} hint={t('wg.u.range')}><input type="date" name="from" value={from.typed} onChange={(e) => from.setTyped(e.target.value)} data-testid="wg-from" /></Field><Field label={t('wg.to')} name="to" error={err}><input type="date" name="to" value={to.typed} onChange={(e) => to.setTyped(e.target.value)} data-testid="wg-to" /></Field></div>
     {guardOf(q, t('wg.title'), 'pay.wage_run.view') ?? <>
       <p className="small" role="status" data-testid="wg-scope">{t('wg.scope', { from: good.from, to: good.to, runs: x.runs, n: x.rows.length })}</p>
       {x.rows.length === 0 ? <EmptyState compact title={t('wg.none')} message={t('wg.noneBody')} /> : <>
       <KpiRow label={t('wr.totals')}><KpiTile label={t('wr.net')} value={money(x.totals.net)} amount={x.totals.net} kind="money" valueTestid="wg-net" /><KpiTile label={t('wg.workers')} value={String(x.totals.workers)} /><KpiTile label={t('wg.days')} value={String(x.totals.days)} /><KpiTile label={t('wg.lateAck')} value={`${x.totals.late} · ${x.totals.acknowledged}/${x.totals.workers}`} valueTestid="wg-late" /></KpiRow>
-      <ul className="lp-list" data-testid="wg-rows">{x.rows.map((l) => <li key={`${l.runId}-${l.id}`} className={String(l.runId) === runId ? 'mdm-panel pay-card pay-picked' : 'mdm-panel pay-card'} data-picked={String(l.runId) === runId ? '1' : undefined}><div className="pay-row"><strong>{l.workerCode} · {l.worker}</strong><span className="num">{money(l.net)}</span></div><span className="small">{l.docNo} · {l.site} · {l.periodFrom} – {l.periodTo} · {t('wr.daysLine', { days: l.days, ot: l.otHours, trade: l.trade ?? '', basis: t(l.basis === 'PIECE' ? 'wr.piece' : 'wr.daily') })} · {l.paidOn ? `${t('wr.paidLine', { on: l.paidOn, mode: t(`wr.mode.${l.paidMode}`) })}${l.late ? ` · ${t('wr.late')}` : ''}` : t('wg.unpaid')}</span></li>)}</ul>
+      <ul className="lp-list" data-testid="wg-rows">{x.rows.map((l) => <li key={`${l.runId}-${l.id}`} className={String(l.runId) === runId ? 'mdm-panel pay-card pay-picked' : 'mdm-panel pay-card'} data-picked={String(l.runId) === runId ? '1' : undefined}><div className="pay-row"><strong>{l.workerCode} · <Truncate text={l.worker} /></strong><span className="num">{money(l.net)}</span></div><span className="small">{l.docNo} · {l.site} · {l.periodFrom} – {l.periodTo} · {t('wr.daysLine', { days: l.days, ot: l.otHours, trade: l.trade ?? '', basis: t(l.basis === 'PIECE' ? 'wr.piece' : 'wr.daily') })} · {l.paidOn ? `${t('wr.paidLine', { on: l.paidOn, mode: t(`wr.mode.${l.paidMode}`) })}${l.late ? ` · ${t('wr.late')}` : ''}` : t('wg.unpaid')}</span></li>)}</ul>
       {may('pay.wage_run.export') ? <>
         <div className="actions-row"><FileButton f={fl} path={`/wage-register/export?${range}`} name={`wage-register-${good.from}-${good.to}.csv`} label={t('wg.export')} testid="wg-export" /><FileButton f={fl} path={`/wage-register/export?${range}&format=pdf`} name={`wage-register-${good.from}-${good.to}.pdf`} label={t('wg.pdf')} testid="wg-pdf" /></div>
         <h2 className="small pay-section">{t('wg.muster')}</h2><ul className="lp-list">{runs.map((r) => <li key={r.runId} className="mdm-panel pay-card pay-row"><span>{r.docNo} · {r.site}</span><FileButton f={fl} path={`/wage-runs/${r.runId}/muster`} name={`muster-${r.docNo.replaceAll('/', '-')}.csv`} label={t('wg.musterCsv')} testid={`wg-muster-${r.runId}`} /></li>)}</ul>
@@ -202,7 +203,7 @@ function CheckDecide({ x, t, said }) {
     <FormErrors error={error} labels={{ note: t('wc.note') }} testid="wc-decide-errors" />
     {x.blocking > 0 && <p className="small" data-testid="wc-blocked">{t('wc.blockedNote', { n: x.blocking })}</p>}
     <Field label={t('wc.note')} name="note" error={error} hint={t('wc.u.note')}><textarea name="note" value={decNote} onChange={(e) => setDecNote(e.target.value)} rows={2} maxLength={500} /></Field>
-    <div className="actions-row"><button type="button" className="btn btn-primary" disabled={busy || x.blocking > 0} onClick={() => go('VERIFY')} data-testid="wc-verify">{t('wc.verify')}</button>
+    <div className="actions-row ff-actionbar"><button type="button" className="btn btn-primary" disabled={busy || x.blocking > 0} onClick={() => go('VERIFY')} data-testid="wc-verify">{t('wc.verify')}</button>
       <button type="button" className="btn" disabled={busy} onClick={() => go('RETURN')} data-testid="wc-return">{t('wc.return')}</button>
       <button type="button" className="btn" disabled={busy} onClick={() => go('HOLD')} data-testid="wc-hold">{t('wc.holdPay')}</button></div></form>);
 }
@@ -213,7 +214,7 @@ function CheckDetail({ id, t }) {
   const readCsv = async (ev) => { const fl = ev.target.files?.[0]; ev.target.value = ''; if (!fl) return; const text = await fl.text(); run(() => wages.sheet(x.id, { csv: text, version: x.version }), t('wc.sheetSaved')); };
   const shown = fold(error, (k) => (k.startsWith('csv.') ? k.slice(4) : k));
   const labels = { sheet: t('wc.sheet'), sheetFile: t('wc.sheetFile'), proofFile: t('wc.proofFile'), lines: t('wc.sheet') };
-  return (<section aria-labelledby="wc-h" data-testid="wc-detail" data-status={x.status} className="fin-page fin-masters"><PageHeader id="wc-h" title={`${x.docNo} · ${x.contractor}`} subtitle={`${x.project}${x.site ? ` · ${x.site}` : ''} · ${x.period}`} meta={<StatusBadge status={x.status === 'VERIFIED' ? 'APPROVED' : x.status === 'SUBMITTED' ? 'IN_REVIEW' : x.status === 'VARIANCE' ? 'REJECTED' : x.status === 'RETURNED' ? 'RETURNED' : 'DRAFT'} label={t(`wc.st.${x.status}`)} />} />
+  return (<section aria-labelledby="wc-h" data-testid="wc-detail" data-status={x.status} className="fin-page fin-masters pay-page"><PageHeader id="wc-h" title={`${x.docNo} · ${x.contractor}`} subtitle={`${x.project}${x.site ? ` · ${x.site}` : ''} · ${x.period}`} meta={<StatusBadge status={x.status === 'VERIFIED' ? 'APPROVED' : x.status === 'SUBMITTED' ? 'IN_REVIEW' : x.status === 'VARIANCE' ? 'REJECTED' : x.status === 'RETURNED' ? 'RETURNED' : 'DRAFT'} label={t(`wc.st.${x.status}`)} />} />
     <p className="actions-row"><Link to="/payroll/contractor-wages">{t('wc.back')}</Link></p>
     <FormErrors error={shown} labels={labels} testid="wc-errors" />{note && <p className="mdm-banner" role="status" data-testid="wc-note">{note}</p>}
     <KpiRow label={t('wc.compare')}><KpiTile label={t('wc.attDays')} value={String(x.attendanceDays)} /><KpiTile label={t('wc.sheetDays')} value={String(x.sheetDays)} /><KpiTile label={t('wc.variances')} value={`${x.variances} · ${x.blocking} ${t('wc.blocking')}`} valueTestid="wc-variances" /><KpiTile label={t('wc.sheetNet')} value={money(x.sheetNet)} amount={x.sheetNet} kind="money" /></KpiRow>
@@ -248,7 +249,7 @@ function NewCheck({ t, rows }) {
       <Field label={`${t('wr.site')} *`} name="siteId" error={shown}><select name="siteId" value={f.siteId} onChange={(e) => setF({ ...f, siteId: e.target.value })} data-testid="wc-site"><option value="">{t('wr.choose')}</option>{o.sites.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select></Field>
       <Field label={`${t('wr.contractor')} *`} name="contractorId" error={shown}><select name="contractorId" value={f.contractorId} onChange={(e) => setF({ ...f, contractorId: e.target.value })} data-testid="wc-contractor"><option value="">{t('wr.choose')}</option>{o.contractors.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
       <Field label={t('wc.period')} name="period" error={shown} hint={t('wc.u.period')}><input type="month" name="period" max={istToday().slice(0, 7)} value={f.period} onChange={(e) => setF({ ...f, period: e.target.value })} data-testid="wc-period" /></Field></div>
-    <button type="submit" className="btn btn-primary pay-full" disabled={busy} aria-busy={busy || undefined} data-testid="wc-create">{busy ? t('wr.saving') : t('wc.create')}</button></form></details>);
+    <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary pay-full" disabled={busy} aria-busy={busy || undefined} data-testid="wc-create">{busy ? t('wr.saving') : t('wc.create')}</button></div></form></details>);
 }
 
 export function ContractorWagesPage() {
@@ -256,7 +257,7 @@ export function ContractorWagesPage() {
   const q = useQuery({ queryKey: ['gl', 'wc-worklist'], queryFn: () => wages.worklist(), retry: false, enabled: !id });
   if (id) return <CheckDetail id={id} t={t} />;
   const verifier = q.data?.rows.some((x) => x.can.verify) || may('pay.wage_check.verify');
-  return (<section aria-labelledby="wc-h" data-testid="wc-page" className="fin-page fin-masters"><PageHeader id="wc-h" title={t('wc.title')} subtitle={t('wc.intro')} />
+  return (<section aria-labelledby="wc-h" data-testid="wc-page" className="fin-page fin-masters pay-page"><PageHeader id="wc-h" title={t('wc.title')} subtitle={t('wc.intro')} />
     <GlError error={asking ? null : error} />{note && <p className="mdm-banner" role="status" data-testid="wc-note">{note}</p>}
     {guardOf(q, t('wc.title'), 'pay.wage_check.view') ?? <><KpiRow label={t('wc.queue')}><KpiTile label={t('wc.toVerify')} value={String(q.data.counts.toVerify)} valueTestid="wc-count" /><KpiTile label={t('wc.overdue')} value={String(q.data.counts.overdue)} /><KpiTile label={t('wc.heldN')} value={String(q.data.counts.held)} /><KpiTile label={t('wc.openN')} value={String(q.data.counts.open)} /></KpiRow>
       {!verifier && !may('pay.wage_check.manage') && <p className="muted small" data-testid="wc-readonly">{t('wc.readOnly')}</p>}

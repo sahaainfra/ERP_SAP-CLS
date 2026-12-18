@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { isolatedCompany } from './fixtures.js';
 
 // Development-header mode (port 3100). The data-entry framework (part 03.02): the components gallery, the reference form (context
 // auto-fill, dependent lookups, paste from Excel, server errors on fields, submit and numbering), drafts after a crash, My Drafts, and a
@@ -32,13 +33,13 @@ async function tabTo(page, isIt, max = 60) {
 }
 
 /** A company with a financial year, numbering for the reference form, a project with a site and its cost centre. */
-async function world(request, code) {
+async function world(request, prefix, info) {
   const post = async (path, roles, company, data, user = 'e2e-setup') => {
     const res = await request.post(`/api/v1${path}`, { headers: H(roles, company, user), data });
     expect(res.status(), `${path}: ${await res.text()}`).toBeLessThan(300);
     return (await res.json()).data;
   };
-  const company = (await post('/iam/org/companies', 'SYSADM', 1, { code, legalName: `${code} Infra Pvt Ltd`, shortName: code })).id;
+  const { id: company, code } = await isolatedCompany(request, prefix, info);
   const current = await request.get('/api/v1/core/company-settings', { headers: H('SYSADM', company, 'e2e-setup') });
   const version = current.ok() ? (await current.json()).data?.version : undefined; // other specs use fixed company ids, so settings may exist
   const put = await request.put('/api/v1/core/company-settings', { headers: H('SYSADM', company, 'e2e-setup'), data: { legalName: `${code} Infra Pvt Ltd`, reason: 'initial set-up', ...(version ? { version } : {}) } });
@@ -87,7 +88,7 @@ test('Form Components gallery: every field type in five states, the line grid an
 
 test('Reference form AC-02 T-01: context auto-fill, dependent lookups, 50 rows pasted from Excel, server errors on fields, submit and numbering', async ({ page, request }, info) => {
   test.setTimeout(90_000);
-  const w = await world(request, pick(info, 'FRMD', 'FRMM'));
+  const w = await world(request, 'FRM', info);
   const errors = watch(page);
   await open(page, w.company, 'PM', '/admin/sample-requests', pick(info, 'e2e-pm-d', 'e2e-pm-m'), { projectId: w.project.id, siteId: w.site.id });
   await expect(page.getByRole('heading', { name: 'Sample Material Requests', exact: true })).toBeVisible();
@@ -149,7 +150,7 @@ test('Reference form AC-02 T-01: context auto-fill, dependent lookups, 50 rows p
 });
 
 test('Drafts T-02: a half-filled form survives a crash, is offered back, and is listed and discarded in My Drafts', async ({ page, context, request }, info) => {
-  const w = await world(request, pick(info, 'DRFD', 'DRFM'));
+  const w = await world(request, 'DRF', info);
   const user = pick(info, 'e2e-draft-d', 'e2e-draft-m');
   await open(page, w.company, 'PM', '/admin/sample-requests?new=1', user, { projectId: w.project.id, siteId: w.site.id });
   await page.locator('#f-title').fill('Shuttering plates for pier P4');
@@ -177,7 +178,36 @@ test('Drafts T-02: a half-filled form survives a crash, is offered back, and is 
 
 test('T-04 a request completed with the keyboard alone', async ({ page, request }, info) => {
   test.skip(info.project.name === 'mobile', 'keyboard-only entry is a desktop concern; the mobile run covers touch layout');
-  const w = await world(request, 'KBDD');
+  // Project and site codes can contain the same text as a unit. Keep that collision reproducible.
+  const w = await world(request, 'KBDKGNOS', info);
+  const selectUnit = async (row, code) => {
+    const field = { name: `Unit, row ${row}`, exact: true };
+    const input = page.getByRole('combobox', field);
+    const list = page.getByRole('listbox', field);
+    await expect(input).toBeFocused();
+    if (row === 1) {
+      // Start with a populated list. Enter during a search must never select the previous first unit.
+      await expect(list.getByRole('option').first()).toBeVisible();
+      const search = (url) => url.pathname === '/api/v1/core/lookups/uoms' && url.searchParams.get('q') === code;
+      let release;
+      const hold = new Promise((resolve) => { release = resolve; });
+      await page.route(search, async (route) => { await hold; await route.continue(); }, { times: 1 });
+      try {
+        const pending = page.waitForRequest((r) => search(new URL(r.url())));
+        await page.keyboard.type(code);
+        await page.keyboard.press('Enter');
+        await pending;
+        await expect(list.getByRole('option')).toHaveCount(0);
+        await expect(input).toHaveValue(code);
+        await expect(input).toHaveAttribute('aria-expanded', 'true');
+      } finally { release(); }
+    } else await page.keyboard.type(code);
+    const option = list.getByRole('option', { name: new RegExp(`^${code}\\b`) });
+    await expect(option).toBeVisible();
+    await expect(option).toHaveClass(/\bis-active\b/);
+    await page.keyboard.press('Enter');
+    await expect(input).toHaveValue(new RegExp(`^${code} `));
+  };
   await open(page, w.company, 'PM', '/admin/sample-requests?new=1', 'e2e-kbd', { projectId: w.project.id, siteId: w.site.id });
   await expect(page.locator('#f-costCentreId')).toHaveValue(/Km 12 camp cost/);
   await page.locator('#f-title').focus();
@@ -187,11 +217,12 @@ test('T-04 a request completed with the keyboard alone', async ({ page, request 
   await page.keyboard.press('Tab'); // required by
   await page.keyboard.type(inDays(5)); // a date in the future, worked out from today (part 166.2: 15-11-2026 had passed)
   await tabTo(page, (el) => el.id === 'f-lines-0-description');
+  for (const id of ['projectId', 'siteId', 'costCentreId']) {
+    await expect(page.locator(`#f-${id}`)).toHaveAttribute('aria-expanded', 'false');
+  }
   await page.keyboard.type('Binding wire 18 g');
   await page.keyboard.press('Tab');
-  await page.keyboard.type('KG');
-  await expect(page.getByRole('option', { name: /KG/ })).toBeVisible();
-  await page.keyboard.press('Enter');
+  await selectUnit(1, 'KG');
   await page.keyboard.press('Tab'); // clear button of the unit
   await page.keyboard.press('Tab');
   await page.keyboard.type('250');
@@ -201,9 +232,7 @@ test('T-04 a request completed with the keyboard alone', async ({ page, request 
   await expect(page.locator('#f-lines-1-description')).toBeFocused();
   await page.keyboard.type('Cover blocks 50 mm');
   await page.keyboard.press('Tab');
-  await page.keyboard.type('NOS');
-  await expect(page.getByRole('option', { name: /NOS/ })).toBeVisible();
-  await page.keyboard.press('Enter');
+  await selectUnit(2, 'NOS');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await page.keyboard.type('400');
@@ -211,6 +240,13 @@ test('T-04 a request completed with the keyboard alone', async ({ page, request 
   await page.keyboard.type('6.25');
   await expect(page.getByTestId('total-amount')).toHaveText('23,125.00');
   await tabTo(page, (el) => el.tagName === 'BUTTON' && el.textContent.trim() === 'Submit');
-  await page.keyboard.press('Enter');
+  const [created] = await Promise.all([
+    page.waitForResponse((res) => res.request().method() === 'POST' && new URL(res.url()).pathname === '/api/v1/ui/sample-requests'),
+    page.keyboard.press('Enter'),
+  ]);
+  expect(created.status()).toBe(201);
+  const { data } = await created.json();
+  expect(data.lines.map((line) => line.uom)).toEqual(['KG', 'NOS']);
+  expect(data.total).toBe('23125.00');
   await expect(page.getByTestId('toast-success')).toContainText('Submitted as MR/2026-27/0001');
 });

@@ -151,12 +151,13 @@ function MyTasks({ scope, session }) {
       <PageHeader id="mt-title" title={tt('myTasks.myTasks')} subtitle={tt('myTasks.whatYouMustDo')} />
       {notice && <p role="status" className="notice">{notice}</p>}
       {counts.isError && <ErrorState title={tt('myTasks.countsError')} error={counts.error} onRetry={() => counts.refetch()} />}
-      {c && <KpiRow aria-label={tt('myTasks.yourTasks')} data-testid="task-counts">
-        <KpiTile kind="count" label={tt('myTasks.open')} value={c.open} valueTestid="count-open" />
-        <KpiTile kind="risk" label={tt('myTasks.overdue')} value={c.overdue} valueTestid="count-overdue" />
-        <KpiTile kind="time" label={tt('myTasks.dueToday')} value={c.dueToday} />
-        {c.toAccept > 0 && <KpiTile kind="people" label={tt('myTasks.toAccept')} value={c.toAccept} />}
-        {c.toVerify > 0 && <KpiTile kind="count" label={tt('myTasks.toVerify')} value={c.toVerify} />}
+      {/* Reserve the three permanent tiles so the tabs stay under the pointer when counts arrive. */}
+      {(c || counts.isPending) && <KpiRow aria-label={tt('myTasks.yourTasks')} aria-busy={counts.isPending} data-testid="task-counts">
+        <KpiTile kind="count" label={tt('myTasks.open')} value={c?.open ?? '—'} valueTestid="count-open" />
+        <KpiTile kind="risk" label={tt('myTasks.overdue')} value={c?.overdue ?? '—'} valueTestid="count-overdue" />
+        <KpiTile kind="time" label={tt('myTasks.dueToday')} value={c?.dueToday ?? '—'} />
+        {c?.toAccept > 0 && <KpiTile kind="people" label={tt('myTasks.toAccept')} value={c.toAccept} />}
+        {c?.toVerify > 0 && <KpiTile kind="count" label={tt('myTasks.toVerify')} value={c.toVerify} />}
       </KpiRow>}
       <div className="srch-tools">
         <div className="op-tabs" role="tablist" aria-label={tt('myTasks.whoseTasks')}>{VIEWS.filter(([k]) => k !== 'team' || team).map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={view === k} className={view === k ? 'op-tab is-active' : 'op-tab'} onClick={() => { setView(k); setPage(1); }}><Truncate text={tt(l)} /></button>)}</div>

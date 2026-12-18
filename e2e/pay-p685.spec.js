@@ -1,6 +1,6 @@
 // Parts 24.01 and 24.02 (briefs P685–P690): pay components and structures, pay assignments, statutory parameters, the payroll calendar, the payroll run and the register.
 import { test, expect } from '@playwright/test';
-import { H, noOverflow, open } from './hse-helpers.js';
+import { expectDeniedRoute, H, noOverflow, open } from './hse-helpers.js';
 import { menu } from './shell-helpers.js';
 import { payWorld, userOf } from './pay-fixture.js';
 
@@ -14,7 +14,7 @@ const worlds = {};
 const worldOf = (request, info) => { worlds[info.project.name] ??= payWorld(request, `pay${info.project.name[0]}${Date.now().toString(36).slice(-4)}`); return worlds[info.project.name]; };
 const as = (browser, info, w, role, path) => open(browser, info, w.c, role, userOf(w, role), path);
 const refused = async (request, w, role, method, path, data) => { const res = await request[method](`/api/v1${path}`, { headers: H(role, w.c, userOf(w, role)), data }); expect(res.status()).toBe(403); };
-const denied = async (browser, info, w, role, path) => { const { page, context } = await as(browser, info, w, role, path); await expect(page.getByTestId('no-permission')).toBeVisible(); const nav = await menu(page); await expect(nav.locator(`a[href="${path}"]`)).toHaveCount(0); await context.close(); };
+const denied = (browser, info, w, role, path) => expectDeniedRoute(browser, info, w.c, role, userOf(w, role), path);
 
 test('P685 components and structures: the tab kept; a component checked, refused as a duplicate and on a stale version, saved; a structure previewed; read-only roles (M-01)', async ({ browser, request }, info) => {
   test.setTimeout(300_000);

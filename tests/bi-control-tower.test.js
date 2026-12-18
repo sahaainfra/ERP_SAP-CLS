@@ -324,7 +324,13 @@ test('27.04 volume: 60 projects and 100,000 executive alerts stay within the lis
     assert.ok(worst < limit, `${path} took ${Math.round(worst)} ms (limit ${limit} ms)`);
     return worst;
   };
-  await timed('/exec-alerts?status=RESOLVED&severity=CRITICAL&page=40', 500);
+  const filtered = '/exec-alerts?status=RESOLVED&severity=CRITICAL&page=40';
+  await timed(filtered, 500);
+  const { rows, total } = (await t.get(dir, filtered)).json.data;
+  assert.equal(total, 33_334);
+  // Every third alert is critical. Page 40 starts after 975 newer matches.
+  assert.deepEqual(rows.map(row => row.alertNo), Array.from({ length: 25 }, (_, i) =>
+    `EXA-V${String(99_999 - 3 * (975 + i)).padStart(6, '0')}`));
   await timed('/exec-alerts?status=ACTIVE', 500);
   await timed(`/exec-alerts?projectId=${projects[7]}`, 500);
   await timed('/control-tower', 800);

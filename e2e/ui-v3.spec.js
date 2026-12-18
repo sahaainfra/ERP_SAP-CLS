@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { once } from 'node:events';
+import { PASSWORD } from './iam-fixture-password.js';
 import { configureCompany, isolatedCompany } from './fixtures.js';
 import { trackPageRequests } from './page-requests.js';
 import { onlyRoutes, registeredPages } from './pages.js';
@@ -15,6 +17,32 @@ const only = onlyRoutes();
 const pages = registeredPages().filter((p) => !p.onboardingOnly && (!only || only.has(p.route)));
 // every internal role: the external portal roles (X-*), the guard, the employee and the subcontractor have shells of their own
 const ROLES = Object.keys(TEMPLATE_PERMISSIONS).filter((c) => !/^(X-.*|GUARD|EMP|SUBCO)$/.test(c)).join(',');
+
+// Only the separate work preview provides this route and its data. Use its actual
+// sign-in flow and a loopback port per worker, with no dev identity or shared users.
+async function withWorkPreview(browser, info, inspect) {
+  const { createWorkPreview } = await import('../scripts/work-preview-app.mjs');
+  const { app, db } = await createWorkPreview();
+  const server = app.listen(0, '127.0.0.1');
+  let preview;
+  try {
+    await once(server, 'listening');
+    const baseURL = `http://127.0.0.1:${server.address().port}`;
+    preview = await browser.newContext({ baseURL, viewport: info.project.use.viewport, hasTouch: info.project.use.hasTouch });
+    const page = await preview.newPage();
+    await page.goto('/');
+    await page.getByLabel('Username, email or mobile').fill('enga');
+    await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await expect(page.locator('main')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByLabel('Username, email or mobile')).toBeHidden({ timeout: 30_000 });
+    await inspect(page, trackPageRequests(page, { dataOnly: true }));
+  } finally {
+    await preview?.close();
+    await new Promise((resolve) => server.close(resolve));
+    db.close();
+  }
+}
 
 /** What the checks need, read from the page in one go. */
 const facts = () => {
@@ -49,8 +77,9 @@ test('T-01 T-02 T-03 T-04 every registered page has the page header, no key figu
   const phone = info.project.name === 'mobile';
   const problems = [];
   let tablesAsCards = 0; let tablesOptedOut = 0;
-  for (const p of pages) {
+  async function checkPage(page, settled, p) {
     await page.goto(p.route);
+    if (p.route === '/agentic') await expect(page.locator('.workdesk .records button').first()).toBeVisible({ timeout: 30_000 });
     await expect(page.locator('main')).toBeVisible({ timeout: 30_000 }); // the workspace can take more than 5 s to open on a loaded machine (audit E2E triage); the checks below allow 30 s too
     await expect(page.getByTestId('page-loading')).toHaveCount(0, { timeout: 30_000 });
     await expect(page.locator('main h1'), `Heading for ${p.route}`).toHaveCount(1, { timeout: 30_000 });
@@ -74,6 +103,15 @@ test('T-01 T-02 T-03 T-04 every registered page has the page header, no key figu
       const big = await page.evaluate(facts);
       for (const c2 of big.cut) problems.push(`${at} text 125%: cut off ${c2}`);
       if (big.overflow > 0) problems.push(`${at} text 125%: scrolls sideways by ${big.overflow}px`);
+    }
+  }
+  for (const p of pages) {
+    if (p.route === '/agentic') {
+      await page.goto(p.route);
+      await expect(page.getByTestId('no-permission')).toBeVisible({ timeout: 30_000 });
+      await withWorkPreview(browser, info, (preview, ready) => checkPage(preview, ready, p));
+    } else {
+      await checkPage(page, settled, p);
     }
   }
   info.annotations.push({ type: 'tables', description: `${tablesAsCards} tables shown as cards, ${tablesOptedOut} opted out (data-no-cards)` });

@@ -1,0 +1,73 @@
+Build,Project,State,Foreground,Background,WCAG contrast ratio
+before,mobile,disabled,"rgb(71, 85, 105)","rgb(241, 244, 248)",6.869
+before,mobile,enabled,"rgb(255, 255, 255)","rgb(241, 244, 248)",1.103
+before,mobile,frame 1,"rgb(255, 255, 255)","rgb(241, 244, 248)",1.103
+before,mobile,frame 2,"rgb(255, 255, 255)","rgb(209, 222, 242)",1.36
+before,mobile,frame 3,"rgb(255, 255, 255)","rgb(150, 182, 232)",2.068
+before,mobile,frame 4,"rgb(255, 255, 255)","rgb(132, 167, 224)",2.446
+before,mobile,frame 5,"rgb(255, 255, 255)","rgb(97, 140, 210)",3.392
+before,mobile,frame 6,"rgb(255, 255, 255)","rgb(70, 118, 198)",4.499
+before,mobile,frame 7,"rgb(255, 255, 255)","rgb(53, 105, 191)",5.351
+before,mobile,frame 8,"rgb(255, 255, 255)","rgb(43, 98, 187)",5.887
+before,mobile,frame 9,"rgb(255, 255, 255)","rgb(38, 93, 185)",6.271
+before,mobile,frame 10,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+before,mobile,frame 11,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+before,mobile,frame 12,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+before,mobile,frame 13,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+before,mobile,frame 14,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+before,mobile,frame 15,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+before,mobile,frame 16,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,desktop,disabled,"rgb(71, 85, 105)","rgb(241, 244, 248)",6.869
+after,desktop,enabled,"rgb(255, 255, 255)","rgb(47, 111, 214)",4.81
+after,desktop,frame 1,"rgb(255, 255, 255)","rgb(47, 111, 214)",4.81
+after,desktop,frame 2,"rgb(255, 255, 255)","rgb(47, 111, 214)",4.81
+after,desktop,frame 3,"rgb(255, 255, 255)","rgb(47, 111, 214)",4.81
+after,desktop,frame 4,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,desktop,frame 5,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,desktop,frame 6,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,desktop,frame 7,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,desktop,frame 8,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,desktop,frame 9,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,desktop,frame 10,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,desktop,frame 11,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,desktop,frame 12,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,desktop,frame 13,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,desktop,frame 14,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,desktop,frame 15,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,desktop,frame 16,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,tablet,disabled,"rgb(71, 85, 105)","rgb(241, 244, 248)",6.869
+after,tablet,enabled,"rgb(255, 255, 255)","rgb(47, 111, 214)",4.81
+after,tablet,frame 1,"rgb(255, 255, 255)","rgb(47, 111, 214)",4.81
+after,tablet,frame 2,"rgb(255, 255, 255)","rgb(47, 111, 214)",4.81
+after,tablet,frame 3,"rgb(255, 255, 255)","rgb(47, 111, 214)",4.81
+after,tablet,frame 4,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,tablet,frame 5,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,tablet,frame 6,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,tablet,frame 7,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,tablet,frame 8,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,tablet,frame 9,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,tablet,frame 10,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,tablet,frame 11,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,tablet,frame 12,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,tablet,frame 13,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,tablet,frame 14,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,tablet,frame 15,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,tablet,frame 16,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,mobile,disabled,"rgb(71, 85, 105)","rgb(241, 244, 248)",6.869
+after,mobile,enabled,"rgb(255, 255, 255)","rgb(47, 111, 214)",4.81
+after,mobile,frame 1,"rgb(255, 255, 255)","rgb(47, 111, 214)",4.81
+after,mobile,frame 2,"rgb(255, 255, 255)","rgb(47, 111, 214)",4.81
+after,mobile,frame 3,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,mobile,frame 4,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,mobile,frame 5,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,mobile,frame 6,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,mobile,frame 7,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,mobile,frame 8,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,mobile,frame 9,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,mobile,frame 10,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,mobile,frame 11,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,mobile,frame 12,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,mobile,frame 13,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,mobile,frame 14,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,mobile,frame 15,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367
+after,mobile,frame 16,"rgb(255, 255, 255)","rgb(36, 92, 184)",6.367

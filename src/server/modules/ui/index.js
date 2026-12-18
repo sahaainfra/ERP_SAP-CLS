@@ -202,7 +202,11 @@ export const ui = {
     if (searchReady) {
       runtime.bus.subscribe(searchEntities.eventPatterns(), (event) => searchApi.index.onEvent(event), { consumer: 'ui.search_index', reset: () => searchApi.index.clear() });
       runtime.jobs.register(REINDEX_JOB, (ctx) => searchApi.runReindex(ctx), { maxAttempts: 1, description: 'Rebuilds the search index of a type of record from its source, with progress.' });
-      runtime.jobs.register(RECONCILE_JOB, (ctx) => { const r = searchApi.index.reconcile(); ctx.log(`Checked ${r.checked}, indexed ${r.indexed}, removed ${r.removed}`); return r; }, { maxAttempts: 2, description: 'Indexes the records that changed or appeared without an event, and drops the ones that are gone.' });
+      runtime.jobs.register(RECONCILE_JOB, async (ctx) => {
+        const r = await searchApi.index.reconcile();
+        ctx.log(`Checked ${r.checked}, indexed ${r.indexed}, removed ${r.removed}`);
+        return r;
+      }, { maxAttempts: 2, description: 'Indexes the records that changed or appeared without an event, and drops the ones that are gone.' });
       runtime.jobs.register('ui.search_purge', (ctx) => {
         let removed = 0;
         for (const c of mountSql.all(db, 'org_companies.select')) removed += searchApi.index.purgeQueries(Number(createParameterStore(db).get('ui.search.retention_days', { companyId: c.id, date: todayIST() })));

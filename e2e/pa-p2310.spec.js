@@ -57,7 +57,17 @@ test('AC-01 a month recognised by the project controls manager, approved by the 
   await expect(pcm.page.getByTestId('rr-record')).toBeVisible(); const id = new URL(pcm.page.url()).searchParams.get('id');
   for (const [u, r] of [[w.acc, 'ACCMGR'], [w.cfo, 'CFO']]) {
     const s = await as(browser, info, { user: u, roles: r, company: w.company }); await s.page.goto(`/finance/revenue-recognition?id=${id}`);
-    await s.page.getByTestId('rr-approve').click(); await expect(s.page.getByTestId('rr-decide')).toHaveCount(0);
+    // Require a successful decision and a fresh copy of this record before checking the controls.
+    const approve = s.page.getByTestId('rr-approve');
+    await expect(approve).toBeEnabled();
+    const [decision, refreshed] = await Promise.all([
+      s.page.waitForResponse(res => res.request().method() === 'POST' && /^\/api\/v1\/workflow\/tasks\/\d+\/act$/.test(new URL(res.url()).pathname)),
+      s.page.waitForResponse(res => res.request().method() === 'GET' && new URL(res.url()).pathname === `/api/v1/fin/revenue-recognition/${id}`),
+      approve.click(),
+    ]);
+    expect(decision.ok()).toBeTruthy();
+    expect(refreshed.ok()).toBeTruthy();
+    await expect(s.page.getByTestId('rr-decide')).toHaveCount(0);
     if (r === 'CFO') { await expect(s.page.getByTestId('rr-journal')).toContainText('410090'); if (phone) await noOverflow(s.page); }
     await s.context.close();
   }

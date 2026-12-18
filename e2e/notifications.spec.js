@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { isolatedCompany } from './fixtures.js';
 import { menu } from './shell-helpers.js';
 import { test, expect } from '@playwright/test';
 
@@ -11,7 +12,9 @@ function watch(page) {
   page.on('pageerror', (e) => errors.push(String(e)));
   return errors;
 }
-const noOverflow = async (page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+// Allow the responsive shell to commit its new layout after a viewport change.
+const noOverflow = (page) => expect.poll(() => page.evaluate(() =>
+  document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 const as = async (browser, info, company, roles, user, path) => {
   const { baseURL, viewport, hasTouch } = info.project.use;
   const context = await browser.newContext({ baseURL, viewport, hasTouch });
@@ -21,13 +24,8 @@ const as = async (browser, info, company, roles, user, path) => {
   return page;
 };
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
-async function company(request, code) {
-  const post = async (path, data) => {
-    const res = await request.post(`/api/v1${path}`, { headers: H('SYSADM', 1, 'e2e-setup'), data });
-    expect(res.status(), `${path}: ${await res.text()}`).toBeLessThan(300);
-    return (await res.json()).data;
-  };
-  const id = (await post('/iam/org/companies', { code, legalName: `${code} Infra Pvt Ltd`, shortName: code })).id;
+async function company(request, prefix, info) {
+  const { id, code } = await isolatedCompany(request, prefix, info);
   const get = await request.get('/api/v1/core/company-settings', { headers: H('SYSADM', id, 'e2e-setup') });
   const version = get.ok() ? (await get.json()).data?.version : undefined;
   expect((await request.put('/api/v1/core/company-settings', { headers: H('SYSADM', id, 'e2e-setup'), data: { legalName: `${code} Infra Pvt Ltd`, reason: 'initial set-up', ...(version ? { version } : {}) } })).status()).toBeLessThan(300);
@@ -41,7 +39,7 @@ const api = async (request, c, roles, user, method, path, data) => {
 
 test('AC-01 FR-04 FR-07 a decision on a document reaches the originator\'s open screen at once: the bell counts it, the drawer shows it, the centre opens the document; read, archive and read-all work', async ({ browser, request }, info) => {
   test.setTimeout(150_000);
-  const c = await company(request, `NTA${info.project.name === 'mobile' ? 'M' : 'D'}`);
+  const c = await company(request, 'NTA', info);
   const pd = await as(browser, info, c, 'PD', 'e2e-pd', '/notifications');
   const errors = watch(pd);
   await expect(pd.getByRole('heading', { name: 'Notifications', level: 1 })).toBeVisible();
@@ -84,7 +82,7 @@ test('AC-01 FR-04 FR-07 a decision on a document reaches the originator\'s open 
 test('FR-05 AC-02 preferences are kept and respected; the templates are read in both languages, previewed, and a change waits for the IT administrator; the delivery log shows what left', async ({ browser, request }, info) => {
   test.skip(info.project.name === 'mobile', 'one pass at desktop width');
   test.setTimeout(180_000);
-  const c = await company(request, 'NTB');
+  const c = await company(request, 'NTB', info);
   const emp = await as(browser, info, c, 'PM', 'e2e-pref', '/notifications/preferences');
   const errors = watch(emp);
   await expect(emp.getByRole('heading', { name: 'Notification Preferences', level: 1 })).toBeVisible();
@@ -150,7 +148,7 @@ test('FR-05 AC-02 preferences are kept and respected; the templates are read in 
 test('P089 and P090 report and notification views', async ({ browser, request }, info) => {
   test.skip(info.project.name !== 'desktop', 'This scenario checks three viewport sizes.');
   test.setTimeout(120_000);
-  const c = await company(request, 'R89');
+  const c = await company(request, 'R89', info);
   const doc = await api(request, c, 'PD', 'fixture-pd', 'post', '/eng/sample-docs', { title: 'Site inspection', amount: '12000.00' });
   await api(request, c, 'PD', 'fixture-pd', 'post', `/eng/sample-docs/${doc.id}/submit`, {});
   const tasks = await api(request, c, 'PM', 'fixture-pm', 'get', '/workflow/tasks?mine=assigned');
@@ -199,14 +197,29 @@ test('P089 and P090 report and notification views', async ({ browser, request },
   await inbox.getByRole('tab', { name: 'All', exact: true }).focus();
   await inbox.keyboard.press('ArrowRight');
   await expect(inbox.getByRole('tab', { name: /Unread/ })).toBeFocused();
-  await inbox.getByLabel('Words').fill('Inspection');
-  await inbox.route('**/notifications/*/archive', route => route.fulfill({ status: 503, json: { error: { message: 'Please retry archive.' } } }));
+  const [filtered] = await Promise.all([
+    inbox.waitForResponse(response => {
+      const url = new URL(response.url());
+      return url.pathname === '/api/v1/ntf/notifications' && url.searchParams.get('q') === 'Inspection' && url.searchParams.get('state') === 'unread';
+    }),
+    inbox.getByLabel('Words').fill('Inspection'),
+  ]);
+  expect(filtered.ok()).toBe(true);
+  await expect(inbox.getByTestId('nc-list')).toContainText('Inspection requires a new date.');
+  const archiveUrl = '**/notifications/*/archive';
+  await inbox.route(archiveUrl, route => route.fulfill({ status: 503, json: { error: { code: 'SERVICE_UNAVAILABLE', message: 'Please retry archive.' } } }));
   const archive = inbox.getByRole('button', { name: /^Archive / }).first();
-  await archive.click();
-  await expect(inbox.getByTestId('notifications').getByRole('alert')).toBeVisible();
+  const [failure] = await Promise.all([inbox.waitForResponse(archiveUrl), archive.click()]);
+  expect(failure.status()).toBe(503);
+  const alert = inbox.getByTestId('notifications').getByRole('alert');
+  await expect(alert).toBeVisible();
+  await expect(alert).toHaveText('Please retry archive.');
   await expect(inbox.getByLabel('Words')).toHaveValue('Inspection');
-  await inbox.unroute('**/notifications/*/archive');
-  await archive.click();
+  await inbox.unroute(archiveUrl);
+  const [retry] = await Promise.all([inbox.waitForResponse(archiveUrl), archive.click()]);
+  expect(retry.url()).toBe(failure.url());
+  expect(retry.ok()).toBe(true);
+  await expect(alert).toHaveCount(0);
   await expect(inbox.getByTestId('nc-list')).toHaveCount(0);
   await inbox.getByRole('tab', { name: 'Archived' }).click();
   await expect(inbox.getByTestId('nc-list')).toContainText('Inspection');
@@ -235,7 +248,7 @@ test('P089 and P090 report and notification views', async ({ browser, request },
 test('P091 notification preferences in the personal role shell', async ({ browser, request }, info) => {
   test.skip(info.project.name !== 'desktop', 'Checks three explicit viewports.');
   test.setTimeout(120_000);
-  const c = await company(request, 'P91');
+  const c = await company(request, 'P91', info);
   const page = await as(browser, info, c, 'PM', 'fixture-pm', '/notifications/preferences');
   const screen = page.getByTestId('notification-preferences');
   const channel = screen.getByLabel('Approvals: E-mail', { exact: true });
@@ -344,7 +357,7 @@ test('P091 notification preferences in the personal role shell', async ({ browse
 test('P092 to P094 admin templates and filtered reports', async ({ browser, request }, info) => {
   test.skip(info.project.name !== 'desktop', 'Exercises three explicit viewport sizes.');
   test.setTimeout(150_000);
-  const c = await company(request, 'P92');
+  const c = await company(request, 'P92', info);
   await api(request, c, 'PM', 'fixture-pm', 'post', '/ntf/notifications/test', {});
   await api(request, c, 'ITADM', 'fixture-it', 'post', '/comm/channels/sample', { channel: 'EMAIL', to: 'fixture@example.com' });
   const routes = [

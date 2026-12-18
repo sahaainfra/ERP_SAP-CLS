@@ -7,7 +7,7 @@ import { useSession } from '../core/api/index.js';
 import { est, parsePasted, qty } from './api.js';
 import { EstimatePicker, useParam } from './parts.jsx';
 import PageHeader from '../../platform/design/PageHeader.jsx';
-import { useFlagOn } from '../../platform/shell/api.js';
+import { useFlag } from '../../platform/shell/api.js';
 import { useLongFormDraft } from '../../platform/forms/useLongFormDraft.js';
 import { DraftBanner } from '../../platform/forms/layout.jsx';
 import AsOf from '../hr/AsOf.jsx';
@@ -32,7 +32,7 @@ export default function ImportBoqPage() {
   const eq = useQuery({ queryKey: ['est', 'estimate', id], queryFn: () => est.get(id), enabled: Boolean(id), retry: false });
   const rows = parsePasted(text);
   // PACK-09: the pasted rows are kept as a draft on the server, and leaving with rows not yet added asks first
-  const pack09 = useFlagOn('ff.forms.pack09');
+  const { on: pack09, known: draftModeKnown } = useFlag('ff.forms.pack09');
   const ld = useLongFormDraft({ formCode: 'est.boq_import', values: { id, text, replace }, enabled: pack09, title: eq.data?.ref ?? '' });
   const setId = (v) => { setId0(v); setRes(null); setError(null); };
   const send = async (commit) => {
@@ -45,7 +45,8 @@ export default function ImportBoqPage() {
     const r = await run(commit ? 'commit' : 'check', () => est.boq(id, { rows, commit, replace, version: eq.data.rowVersion }));
     if (r && r !== true) { setRes(r); if (r.committed) { setText(''); if (pack09) await ld.done().catch(() => null); } }
   };
-  if (lq.isPending) return <Skeleton label={t('imp.title')} rows={3} />;
+  // A paste made before the draft flag resolves would become the initial, unchanged value.
+  if (lq.isPending || !draftModeKnown) return <Skeleton label={t('imp.title')} rows={3} />;
   if (lq.isError) return <ErrorState error={lq.error} onRetry={lq.refetch} />;
   const drafts = (lq.data?.data ?? []).filter((r) => ['DRAFT', 'RETURNED'].includes(r.status));
   const problems = res && !res.committed ? res.problems : [];

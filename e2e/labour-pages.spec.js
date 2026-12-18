@@ -390,6 +390,12 @@ test('FR-68 P228 my HR: my day, month, balances and what waits the server\'s, th
 
 test('FR-69 P229 my attendance: the days and totals of the month the server\'s, the month in the address kept on reload and Back, a month to come refused, today\'s punch in India time, denied', async ({ browser, request }, info) => {
   const g = await labSeed(request, `P229${run}`);
+  // Register rows are computed asynchronously after the seeded punch.
+  // Compare the browser and API only after both can read the same day.
+  await expect.poll(async () => {
+    const data = await api(request, g.c, 'EMP', g.u.emp, 'get', '/hr/ess/attendance');
+    return data.days.some(day => day.date === data.today.date);
+  }).toBe(true);
   const { page } = await open(browser, info, g.c, 'EMP', g.u.emp, '/my-hr/attendance');
   const errors = watch(page);
   await viaMenu(page, '/my-hr/attendance');

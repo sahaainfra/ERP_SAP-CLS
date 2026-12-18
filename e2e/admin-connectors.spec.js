@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { evidence } from './output.js';
 
 import { formatBusinessDate, formatDateTime, todayIST } from '../src/shared/dates.js'; // the business date (Asia/Kolkata), as the server reckons it
-// Part 29.02 (AC-01, T-01, T-UI-01, T-UI-02): business connectors on a 1280 px desktop and a 360 px phone. The connectors with their health;
+// Part 29.02 (AC-01, T-01, T-UI-01, T-UI-02): business connectors on desktop, tablet and phone. The connectors with their health;
 // the accounts manager fetches a bank statement that reaches 23.06 and matches the payment; IT proposes a device-user mapping and the HR
 // manager approves it; the biometric pull stores a punch pulled twice only once; the sync runs list them.
 
@@ -34,8 +34,8 @@ async function checkAppearance(page) {
 }
 
 test('Business connectors: health, a bank statement sync that matches, an approved mapping and a de-duplicated biometric pull', async ({ page, request }, info) => {
-  const phone = info.project.name === 'mobile';
-  const suffix = phone ? 'm' : 'd';
+  const device = info.project.name;
+  const suffix = device[0];
   const today = todayIST();
   const users = { it: `bc-it-${suffix}`, acc: `bc-acc-${suffix}`, hr: `bc-hr-${suffix}` };
   // the connected systems
@@ -89,7 +89,7 @@ test('Business connectors: health, a bank statement sync that matches, an approv
     await expect(bankCard).toContainText('Not checked');
     await expect(page.getByTestId('con-tally')).toBeVisible();
     await noOverflow();
-    await page.screenshot({ path: evidence(`docs/erp/screenshots/29.02/${phone ? 'mobile' : 'desktop'}-business-connectors-with-health.png`), fullPage: true });
+    await page.screenshot({ path: evidence(`docs/erp/screenshots/29.02/${device}-business-connectors-with-health.png`), fullPage: true });
     await checkAppearance(page);
     await bankCard.getByTestId('con-fetch').click();
     await expect(bankCard.getByTestId('con-result')).toContainText('1 matched, 1 to reconcile');

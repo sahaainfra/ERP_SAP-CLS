@@ -1,11 +1,11 @@
 import { readFile } from 'node:fs/promises';
-import { test, expect } from '@playwright/test';
+import { test, expect } from './role-test.js';
 import { api, company, hseViewport, noOverflow, open, worker, world } from './hse-helpers.js';
 import { menu } from './shell-helpers.js';
 import { evidence } from './output.js';
 
 for (const tablet of [false, true]) {
-  test('P546 induction register' + (tablet ? ' on tablet' : ''), async ({ browser, request }, info) => {
+  test('P546 induction register' + (tablet ? ' on tablet' : ''), async ({ browser, request, playwright, baseURL }, info) => {
     test.skip(tablet && info.project.name === 'mobile');
     const { device, companySuffix } = hseViewport(info, tablet);
     const c = await company(request, 'I546' + companySuffix);
@@ -106,9 +106,14 @@ for (const tablet of [false, true]) {
     await expect(denied.page.getByTestId('no-permission')).toContainText('hse.induction.view');
     await expect((await menu(denied.page)).locator('a[href="/hse/induction"]')).toHaveCount(0);
     await denied.context.close();
-    await api(request, c, 'SYSADM', device + '-admin', 'patch', '/core/feature-flags/ff.hse.p1901', {
-      scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify induction availability',
-    });
+    // The setup connection has been idle throughout the learner, officer and guard flows.
+    // Give the administrator a fresh connection and send the change exactly once.
+    const admin = await playwright.request.newContext({ baseURL });
+    try {
+      await api(admin, c, 'SYSADM', device + '-admin', 'patch', '/core/feature-flags/ff.hse.p1901', {
+        scope: { level: 'company', companyId: c }, enabled: false, reason: 'Verify induction availability',
+      });
+    } finally { await admin.dispose(); }
     await page.goto(path);
     await expect(page.getByTestId('flag-off')).toBeVisible();
     await context.close();

@@ -76,10 +76,18 @@ test('AC-03 P038 retains a record and filters on reload and Back and recovers af
   await dialog.getByRole('button', { name: 'Try again' }).click();
   await expect(dialog).toContainText('sample-user');
   await expect(dialog.locator('button[type=submit]')).toHaveCount(0);
-  await page.reload();
-  await expect(dialog).toContainText('sample-user');
-  await page.goBack();
-  await expect(dialog).toHaveCount(0);
+  const delayedList = Promise.withResolvers();
+  await page.route('**/iam/sod-violations?**', async route => {
+    await delayedList.promise;
+    await route.fallback();
+  }, { times: 1 });
+  try {
+    await page.reload();
+    await expect(dialog).toContainText('sample-user');
+    await page.goBack();
+    await expect(dialog).toHaveCount(0);
+    await expect(opener).toHaveCount(0);
+  } finally { delayedList.resolve(); }
   await expect(page.getByRole('searchbox')).toHaveValue('sample');
   await expect(opener).toBeFocused();
   expect((await opener.boundingBox()).height).toBeGreaterThanOrEqual(44);

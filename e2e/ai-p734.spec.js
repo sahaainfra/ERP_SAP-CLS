@@ -192,13 +192,40 @@ test('P735 extraction review: scope and export, search, untouched accept, valid 
   await p2.page.getByTestId('di-reject').click();
   await expect(p2.page.getByTestId('di-errors')).toContainText('changed');
   await expect(p2.page.getByLabel('Reason to reject')).toHaveValue('Not addressed to us');
-  await p2.page.getByTestId('di-reload').click();
+  // Keep the previous version on screen until the reviewer can see that decisions are locked.
+  const detail = '/api/v1/ai/documents/' + w.letter;
+  const reload = Promise.withResolvers();
+  await p2.page.route('**' + detail, async route => {
+    await reload.promise;
+    await route.fallback();
+  }, { times: 1 });
+  const isDetail = r => r.request().method() === 'GET' && new URL(r.url()).pathname === detail;
+  const [reloaded] = await Promise.all([
+    p2.page.waitForResponse(isDetail),
+    (async () => {
+      try {
+        await p2.page.getByTestId('di-reload').click();
+        await expect(p2.page.getByTestId('di-reject')).toBeDisabled();
+        await expect(p2.page.getByLabel('Reason to reject')).toHaveValue('Not addressed to us');
+      } finally { reload.resolve(); }
+    })(),
+  ]);
+  expect(reloaded.status()).toBe(200);
+  await reloaded.finished();
+  await expect(p2.page.getByTestId('di-reject')).toBeEnabled();
   await expect(p2.page.getByTestId('di-errors')).toHaveCount(0);
   await p2.page.getByLabel('Reason to reject').fill('No');
   await p2.page.getByTestId('di-reject').click();
   await expect(p2.page.getByTestId('di-errors')).toContainText('Reason to reject: Give a reason of at least 5 characters.');
   await p2.page.getByLabel('Reason to reject').fill('Not addressed to us');
-  await p2.page.getByTestId('di-reject').click();
+  const [rejection, refreshed] = await Promise.all([
+    p2.page.waitForResponse(r => r.request().method() === 'POST' && new URL(r.url()).pathname === detail + '/reject'),
+    p2.page.waitForResponse(isDetail),
+    p2.page.getByTestId('di-reject').click(),
+  ]);
+  expect(rejection.status()).toBe(200);
+  expect(refreshed.status()).toBe(200);
+  await refreshed.finished();
   await expect(p2.page.getByTestId('di-notice')).toHaveText('Rejected: rb-notice.pdf. Nothing was created.');
   await expect(p2.page.getByTestId('di-rejected')).toContainText('Not addressed to us');
   await p2.page.goto('/ai/documents?id=999999');

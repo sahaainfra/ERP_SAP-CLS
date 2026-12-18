@@ -23,11 +23,16 @@ async function send(request, method, path, options, setup = false) {
   }
   return res;
 }
-export const api = async (request, c, roles, user, method, path, data, ok = true) => {
-  const res = await send(request, method, path, { headers: H(roles, c, user), data }, ok && user === 'e2e-setup');
+const call = async (request, c, roles, user, method, path, data, ok, setup) => {
+  const res = await send(request, method, path, { headers: H(roles, c, user), data }, setup);
   if (ok) expect(res.status(), `${method} ${path}: ${await res.text()}`).toBeLessThan(300);
   return ok ? (await res.json()).data : res;
 };
+export const api = (request, c, roles, user, method, path, data, ok = true) =>
+  call(request, c, roles, user, method, path, data, ok, ok && user === 'e2e-setup');
+// Seed builders sometimes need the synthetic maker's identity to create their fixtures.
+export const seedApi = (request, c, roles, user, method, path, data) =>
+  call(request, c, roles, user, method, path, data, true, true);
 export async function company(request, code) {
   const id = (await api(request, 1, 'SYSADM', 'e2e-setup', 'post', '/iam/org/companies', { code, legalName: `${code} Infra Pvt Ltd`, shortName: code })).id;
   const get = await send(request, 'get', '/core/company-settings', { headers: H('SYSADM', id, 'e2e-setup') }, true);

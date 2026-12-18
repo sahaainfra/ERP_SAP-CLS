@@ -12,6 +12,9 @@ async function fixture(request, info) {
   expect(controls.ok()).toBeTruthy();
   const db = new DatabaseSync(process.env.DATABASE_PATH ?? 'data/e2e.sqlite');
   try {
+    // The API's job runner can be writing to this same fixture database.
+    // Reserve the write lock once so the dashboard never sees a partial seed.
+    db.exec('PRAGMA busy_timeout = 8000; BEGIN IMMEDIATE;');
     const { id } = db.prepare("SELECT id FROM pcs_control_points WHERE company_id=? AND code='CP-ENG-01'").get(company.id);
     const project = code => Number(db.prepare("INSERT INTO org_projects(company_id,code,name,type) VALUES (?,?,?,'ROAD')").run(company.id, code, code + ' works').lastInsertRowid);
     const first = project('NORTH');
@@ -23,6 +26,7 @@ async function fixture(request, info) {
     }
     db.prepare(`INSERT INTO pcs_check_results(company_id,control_id,control_code,entity,entity_id,result,mode,user_id,project_id,value_at_risk)
       VALUES (?,?,'CP-ENG-01','sample_doc','1','WARN','WARN','maker',?,125000)`).run(company.id,id,first);
+    db.exec('COMMIT');
     return { company, first };
   } finally { db.close(); }
 }

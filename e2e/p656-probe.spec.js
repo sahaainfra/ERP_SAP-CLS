@@ -44,7 +44,7 @@ test('P656–P660 probe of the five routes', async ({ browser, request }, info) 
   for (const [p, name, at, roles, testid, act] of ROUTES) {
     for (const role of roles) {
       const user = userOf(w, role);
-      const { page, context } = await open(browser, info, w.c, role, user, at(w));
+      const { page, context, settle } = await open(browser, info, w.c, role, user, at(w), { probe: true });
       const errors = watch(page);
       const root = page.getByTestId(testid);
       const state = await Promise.race([
@@ -52,7 +52,7 @@ test('P656–P660 probe of the five routes', async ({ browser, request }, info) 
         page.getByTestId('no-permission').waitFor({ timeout: 20_000 }).then(() => 'denied'),
         page.getByTestId('error-state').waitFor({ timeout: 20_000 }).then(() => 'error'),
       ]).catch(() => 'timeout');
-      await page.waitForLoadState('networkidle').catch(() => {});
+      await settle();
       const entry = { state };
       if (state === 'page' && act) await act(page).catch((e) => { entry.actError = String(e.message).slice(0, 200); });
       if (state === 'page') {

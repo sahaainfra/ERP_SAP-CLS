@@ -1,5 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
-import { api, company } from './cls-page-helpers.js';
+import { expect } from '@playwright/test';
+import { api, company, seedApi } from './cls-page-helpers.js';
 
 const dayIST = (n = 0) => new Date(Date.now() + 5.5 * 3_600_000 + n * 86_400_000).toISOString().slice(0, 10);
 const bant = (b, a, n, t) => ({ budget: { rating: b || null, note: null }, authority: { rating: a || null, note: null }, need: { rating: n || null, note: null }, timeline: { rating: t || null, note: null } });
@@ -18,26 +19,26 @@ export async function bdSeed(request, code) {
   const nhai = partner(`${code}C1`, 'National Highways Authority', 'ACTIVE'); const pwd = partner(`${code}C2`, 'State PWD Maharashtra', 'PROSPECT');
   db.close();
   const decide = async (roles, user, instanceId) => {
-    const tk = (await api(request, c, roles, user, 'get', '/workflow/tasks?mine=assigned')).rows.find((x) => x.instance.id === instanceId);
-    await api(request, c, roles, user, 'post', `/workflow/tasks/${tk.id}/act`, { action: 'approve', comment: 'checked it' });
+    const tk = (await seedApi(request, c, roles, user, 'get', '/workflow/tasks?mine=assigned')).rows.find((x) => x.instance.id === instanceId);
+    await seedApi(request, c, roles, user, 'post', `/workflow/tasks/${tk.id}/act`, { action: 'approve', comment: 'checked it' });
   };
-  const lead = (title, extra) => api(request, c, 'BD', u.bd1, 'post', '/bd/leads', { title, source: 'TENDER_PORTAL', sourceRef: null, clientPartnerId: nhai, clientName: null, contactName: 'R. Deshmukh', phone: null, email: null, sector: 'BRIDGES', location: 'Nashik', region: 'WEST', estValue: 50_000_000, qualification: bant('YES', 'YES', 'YES', 'PARTIAL'), ...extra });
+  const lead = (title, extra) => seedApi(request, c, 'BD', u.bd1, 'post', '/bd/leads', { title, source: 'TENDER_PORTAL', sourceRef: null, clientPartnerId: nhai, clientName: null, contactName: 'R. Deshmukh', phone: null, email: null, sector: 'BRIDGES', location: 'Nashik', region: 'WEST', estValue: 50_000_000, qualification: bant('YES', 'YES', 'YES', 'PARTIAL'), ...extra });
   // a lead qualified by the colleague and converted
   const won = await lead('Godavari bridge at Nashik', { submit: true });
-  await decide('BD', u.bd2, (await api(request, c, 'BD', u.bd1, 'get', `/bd/leads/${won.id}`)).workflowInstanceId);
-  const conv = await api(request, c, 'BD', u.bd1, 'post', `/bd/leads/${won.id}/convert`, {});
+  await decide('BD', u.bd2, (await seedApi(request, c, 'BD', u.bd1, 'get', `/bd/leads/${won.id}`)).workflowInstanceId);
+  const conv = await seedApi(request, c, 'BD', u.bd1, 'post', `/bd/leads/${won.id}/convert`, {});
   const opp = conv.opportunity.id;
-  await api(request, c, 'BD', u.bd1, 'post', `/bd/opportunities/${opp}/submit`, {});
-  await decide('BD', u.bd2, (await api(request, c, 'BD', u.bd1, 'get', `/bd/opportunities/${opp}`)).workflowInstanceId);
-  const o = await api(request, c, 'BD', u.bd1, 'get', `/bd/opportunities/${opp}`);
-  await api(request, c, 'BD', u.bd1, 'post', `/bd/opportunities/${opp}/track`, { stage: 'PRE_BID', expectedTenderDate: dayIST(20), expectedAwardDate: dayIST(90), version: o.rowVersion });
-  await api(request, c, 'BD', u.bd1, 'post', '/bd/interactions', { entity: 'OPPORTUNITY', entityId: opp, type: 'MEETING', date: dayIST(-1), participants: ['R. Deshmukh'], notes: 'Site visit with the chief engineer; the bridge is funded.', emailRef: null, nextAction: 'Send the company credentials', nextActionDate: dayIST(3) });
+  await seedApi(request, c, 'BD', u.bd1, 'post', `/bd/opportunities/${opp}/submit`, {});
+  await decide('BD', u.bd2, (await seedApi(request, c, 'BD', u.bd1, 'get', `/bd/opportunities/${opp}`)).workflowInstanceId);
+  const o = await seedApi(request, c, 'BD', u.bd1, 'get', `/bd/opportunities/${opp}`);
+  await seedApi(request, c, 'BD', u.bd1, 'post', `/bd/opportunities/${opp}/track`, { stage: 'PRE_BID', expectedTenderDate: dayIST(20), expectedAwardDate: dayIST(90), version: o.rowVersion });
+  await seedApi(request, c, 'BD', u.bd1, 'post', '/bd/interactions', { entity: 'OPPORTUNITY', entityId: opp, type: 'MEETING', date: dayIST(-1), participants: ['R. Deshmukh'], notes: 'Site visit with the chief engineer; the bridge is funded.', emailRef: null, nextAction: 'Send the company credentials', nextActionDate: dayIST(3) });
   // a lead waiting for review, a draft lead
   const pending = await lead('Ring road flyover at Pune', { submit: true, estValue: 80_000_000, region: 'WEST', sector: 'ROADS' });
   const draft = await lead('Water treatment plant at Satara', { submit: false, clientPartnerId: null, clientName: 'Satara Municipal Council', sector: 'WATER', estValue: 0, qualification: bant('PARTIAL', '', '', '') });
   // opportunities: one identified (a draft), one qualified and sent for the go-ahead
-  const ident = await api(request, c, 'BD', u.bd1, 'post', '/bd/opportunities', { clientPartnerId: pwd, name: 'District hospital at Nagpur', sector: 'BUILDING', location: 'Nagpur', region: 'CENTRAL', estValue: 20_000_000, stage: 'IDENTIFIED', expectedTenderDate: null, expectedAwardDate: dayIST(120), submit: false });
-  const sentOpp = await api(request, c, 'BD', u.bd1, 'post', '/bd/opportunities', { clientPartnerId: nhai, name: 'Highway widening Solapur', sector: 'ROADS', location: 'Solapur', region: 'WEST', estValue: 40_000_000, stage: 'QUALIFIED', expectedTenderDate: dayIST(30), expectedAwardDate: dayIST(150), submit: true });
+  const ident = await seedApi(request, c, 'BD', u.bd1, 'post', '/bd/opportunities', { clientPartnerId: pwd, name: 'District hospital at Nagpur', sector: 'BUILDING', location: 'Nagpur', region: 'CENTRAL', estValue: 20_000_000, stage: 'IDENTIFIED', expectedTenderDate: null, expectedAwardDate: dayIST(120), submit: false });
+  const sentOpp = await seedApi(request, c, 'BD', u.bd1, 'post', '/bd/opportunities', { clientPartnerId: nhai, name: 'Highway widening Solapur', sector: 'ROADS', location: 'Solapur', region: 'WEST', estValue: 40_000_000, stage: 'QUALIFIED', expectedTenderDate: dayIST(30), expectedAwardDate: dayIST(150), submit: true });
   return { c, u, nhai, pwd, leads: { won: won.id, pending: pending.id, draft: draft.id }, opps: { pre: opp, ident: ident.id, sent: sentOpp.id }, decide };
 }
 
@@ -109,7 +110,9 @@ export async function awdSeed(request, code) {
   await E('patch', `/bd/submissions/${sub.id}`, { items: s0.items.map((i) => ({ code: i.code, done: true, note: null })), version: s0.rowVersion });
   const s1 = await E('get', `/bd/tenders/${id}/submission`);
   await E('patch', `/bd/submissions/${sub.id}`, { estimate: 498_000_000, estimateRef: 'EST-MANUAL-1', bidAmount: 495_000_000, adjustmentReason: 'Steel prices eased since the estimate', version: s1.rowVersion });
-  await E('post', `/bd/tenders/${id}/credentials`, { credentialId: g.creds.old, purpose: 'Similar work' }).catch(() => null);
+  const expired = await api(request, c, 'EST', u.est, 'post', `/bd/tenders/${id}/credentials`, { credentialId: g.creds.old, purpose: 'Similar work' }, false);
+  expect(expired.status()).toBe(422);
+  expect((await expired.json()).error).toMatchObject({ code: 'BUSINESS_RULE', message: expect.stringContaining('expired on') });
   const sent = await E('post', `/bd/submissions/${sub.id}/submit`, {});
   await chain(sent.workflowInstanceId ?? (await E('get', `/bd/tenders/${id}/submission`)).workflowInstanceId, [['EST', u.est2], ['DIR', u.dir]]);
   await E('post', `/bd/submissions/${sub.id}/record`, { submittedAt: `${dayIST(-1)}T11:30`, portalRef: 'CPPP/ACK/55102' });

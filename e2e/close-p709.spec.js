@@ -1,8 +1,8 @@
 // Parts 26.03 and 26.04 (briefs P709–P712): the defects liability overview, a period, the complaints and the closeouts.
 import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
-import { H, noOverflow, open } from './hse-helpers.js';
-import { menu } from './shell-helpers.js';
+import { expectDeniedRoute, H, noOverflow, open } from './hse-helpers.js';
+import { menu, openSecondaryActions } from './shell-helpers.js';
 import { dlpWorld } from './dlp-fixture.js';
 
 // P709–P712 at desktop, tablet and phone on the fixture of e2e/dlp-fixture.js (Tower A with the Podium period running to 2028 and five
@@ -15,7 +15,7 @@ const worlds = {};
 const worldOf = (request, info, own) => { const k = `${info.project.name}${own}`; worlds[k] ??= dlpWorld(request, `d${own}${info.project.name[0]}${Date.now().toString(36).slice(-4)}`); return worlds[k]; };
 const as = (browser, info, w, role, path) => open(browser, info, w.c, role, w.u(role), path);
 const call = (request, w, role, method, path, data) => request[method](`/api/v1${path}`, { headers: H(role, w.c, w.u(role)), data });
-const denied = async (browser, info, w, role, path) => { const { page, context } = await as(browser, info, w, role, path); await expect(page.getByTestId('no-permission')).toBeVisible(); const nav = await menu(page); await expect(nav.locator(`a[href="${path}"]`)).toHaveCount(0); await context.close(); };
+const denied = (browser, info, w, role, path) => expectDeniedRoute(browser, info, w.c, role, w.u(role), path);
 const pdf = (name) => ({ name, mimeType: 'application/pdf', buffer: Buffer.from(`%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n% ${name}\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n`) });
 const row = (page, testid, attr, value) => page.locator(`[data-testid="${testid}"][${attr}="${value}"]`);
 const download = async (page, testid) => { const [d] = await Promise.all([page.waitForEvent('download'), page.getByTestId(testid).click()]); return readFileSync(await d.path(), 'utf8'); };
@@ -148,6 +148,7 @@ test('P711 complaints: status, overdue and project in the address, rows open the
   expect(Object.fromEntries(new URL(page.url()).searchParams)).toEqual({ status: 'OPEN', projectId: String(w.projectA) });
   // the export: its scope, the same filters, a count when done
   await expect(page.getByTestId('dc-export-scope')).toContainText('the 3 complaint(s) of these filters');
+  await openSecondaryActions(page);
   const csv = await download(page, 'dc-export');
   expect(csv).toMatch(/Water seepage/); expect(csv).toMatch(/Loose handrail/); expect(csv).not.toMatch(/Cracked lobby tile|Paint touch-up/);
   await expect(page.getByTestId('dc-exported')).toContainText('3 complaint(s) were exported');
@@ -162,7 +163,7 @@ test('P711 complaints: status, overdue and project in the address, rows open the
   await noOverflow(page);
   await expect((await menu(page)).locator('a[href="/close/dlp/complaints"]')).toHaveCount(1); await context.close();
   // the QA/QC engineer reads them without the export, and the server agrees
-  { const r = await as(browser, info, w, 'QCE', '/close/dlp/complaints'); await expect(r.page.getByTestId('dc-row')).toHaveCount(6); await expect(r.page.getByTestId('dc-export')).toHaveCount(0); await r.context.close(); }
+  { const r = await as(browser, info, w, 'QCE', '/close/dlp/complaints'); await expect(r.page.getByTestId('dc-row')).toHaveCount(6); await openSecondaryActions(r.page); await expect(r.page.getByTestId('dc-export')).toHaveCount(0); await r.context.close(); }
   expect((await call(request, w, 'QCE', 'get', '/close/dlp/complaints/export')).status()).toBe(403);
   for (const role of ['X-CLI', 'SYSADM']) await denied(browser, info, w, role, '/close/dlp/complaints');
 });
@@ -174,6 +175,7 @@ test('P712 closeouts: started only by who may, the project checked and an existi
   { const { page, context } = await as(browser, info, w, 'AUD', '/close/closures');
     await expect(page.getByTestId('cl-row')).toHaveCount(1); await expect(page.getByTestId('cl-start-form')).toHaveCount(0); await expect(page.getByTestId('cl-who-starts')).toBeVisible();
     await expect(page.getByTestId('cl-export-scope')).toContainText('every closeout you can see (1)');
+    await openSecondaryActions(page);
     const csv = await download(page, 'cl-export'); expect(csv).toMatch(/CLS\//); await expect(page.getByTestId('cl-exported')).toContainText('1 closeout(s) were exported');
     await context.close(); }
   { const { page, context } = await as(browser, info, w, 'ACCMGR', '/close/closures');

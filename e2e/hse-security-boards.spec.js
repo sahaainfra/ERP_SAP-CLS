@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './role-test.js';
 import { api, company, db, fill, noOverflow, open, world } from './hse-helpers.js';
 import { menu } from './shell-helpers.js';
 import { readFile } from 'node:fs/promises';

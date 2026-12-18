@@ -935,6 +935,8 @@ kbd { font: var(--erp-type-caption); border: 1px solid var(--erp-color-border-co
   .sh-header .msg-dock:has(.msg-minichat) .msg-dock-button { display: none; }
   .sh-header .msg-dock-button {
     background: transparent; border-color: transparent; color: var(--erp-color-text-on-shell);
+    /* Match the other header links even though the dock also uses the shared button class. */
+    font-weight: inherit;
     min-height: var(--erp-target-min); border-radius: var(--erp-radius-control); padding-inline: var(--erp-space-3);
   }
   .sh-header .msg-dock-button:hover:not(:disabled) { background: var(--erp-color-bg-shell-hover); }
@@ -1862,6 +1864,8 @@ label.btn { position: relative; overflow: hidden; }
   :is(.btn, .btn-link, .link, .sh-pop button, .sh-pop a, .ph-more-list button, [role=tab]) {
     transition: background-color var(--erp-motion-duration-fast), scale var(--erp-motion-duration-fast);
   }
+  /* Primary buttons switch text and surface together when enabled so every frame stays legible. */
+  .btn.btn-primary { transition-property: scale; }
   :is(.btn, .btn-link):active:not(:disabled,[aria-disabled=true]) { scale: .98; }
   :is(.sh-pop, .ph-more-list, .t-full, .pref-picker[open], .sh-drawer[open], .sh-flyout) {
     animation: shared-surface-in var(--erp-motion-duration-base) var(--erp-motion-easing-standard);

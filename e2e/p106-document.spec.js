@@ -62,21 +62,23 @@ test('P106 document controller can discard a draft and retry a failed edit', asy
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
 });
 
-test('P106 document menu, empty route, restricted user and company flag', async ({ page, request }, info) => {
+test('P106 document menu, empty route, restricted user and company flag', async ({ page: allowed, browser, request }, info) => {
   const co = await isolatedCompany(request, 'P106G', info);
   for (const role of ['EMP', 'AUD']) {
-    await page.goto('/');
-    await page.evaluate(actor => localStorage.setItem('erp.dev.identity', JSON.stringify(actor)), co.identity(role));
+    // Start each role on the intended route with its own storage and shell.
+    const page = role === 'EMP' ? await browser.newPage() : allowed;
+    await page.addInitScript(actor => localStorage.setItem('erp.dev.identity', JSON.stringify(actor)), co.identity(role));
     await page.goto(path);
     if (role === 'EMP') await expect(page.getByTestId('no-permission')).toBeVisible();
     else await expect(page.getByRole('button', { name: 'Open the register' })).toBeVisible();
     await expect((await menu(page)).locator('a[href="' + path + '"]')).toHaveCount(role === 'EMP' ? 0 : 1);
+    if (page !== allowed) await page.close();
   }
   const res = await request.patch('/api/v1/core/feature-flags/ff.eng.p0410', { headers: co.headers(), data: {
     scope: { level: 'company', companyId: co.id }, enabled: false, reason: 'Check document access',
   } });
   expect(res.ok()).toBeTruthy();
-  await page.goto(path);
-  await expect(page.getByTestId('flag-off')).toBeVisible();
-  await expect((await menu(page)).locator('a[href="' + path + '"]')).toHaveCount(0);
+  await allowed.goto(path);
+  await expect(allowed.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(allowed)).locator('a[href="' + path + '"]')).toHaveCount(0);
 });

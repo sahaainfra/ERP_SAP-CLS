@@ -1,0 +1,193 @@
+run,startedAt,overall,model,journey,kind,requests,errors,p50_ms,p95_ms,p99_ms,max_ms,slo_ms,result
+head-load,2026-12-17T11:29:45.273Z,FAIL,PUNCH_BURST,Punch in (own phone),BURST,100,0,6.73,26.5,45.6,49.98,800,PASS
+head-load,2026-12-17T11:29:45.273Z,FAIL,USERS,"Sample documents list (20,000 rows)",LIST,88,0,5.27,171.43,2647.93,2647.93,500,PASS
+head-load,2026-12-17T11:29:45.273Z,FAIL,USERS,Session check (every page),RECORD,62,0,2.93,127.49,2687.41,2687.41,300,PASS
+head-load,2026-12-17T11:29:45.273Z,FAIL,USERS,My approvals inbox,LIST,69,0,3.81,2001.98,2716.51,2716.51,500,FAIL
+head-load,2026-12-17T11:29:45.273Z,FAIL,USERS,An employee record,RECORD,60,0,4.29,2425.68,2853.61,2853.61,300,FAIL
+head-load,2026-12-17T11:29:45.273Z,FAIL,USERS,Punches of the site today,LIST,64,0,5.44,113.39,2706.89,2706.89,500,PASS
+head-load,2026-12-17T11:29:45.273Z,FAIL,USERS,Employees list,LIST,47,0,4.6,106.67,2637.87,2637.87,500,PASS
+head-load,2026-12-17T11:29:45.273Z,FAIL,REALTIME,Event to screen and notification,REALTIME,10,0,935,988,988,988,2000,PASS
+head-load,2026-12-17T11:29:45.273Z,FAIL,USERS,Daily progress reports list,LIST,83,0,3.38,64.01,1671.46,1671.46,500,PASS
+head-load,2026-12-17T11:29:45.273Z,FAIL,USERS,Navigation menu,RECORD,53,0,12.82,40.2,89.58,89.58,300,PASS
+head-load,2026-12-17T11:29:45.273Z,FAIL,DPR_BURST,Create a daily progress report,SAVE,10,0,10.17,15.21,15.21,15.21,800,PASS
+head-load,2026-12-17T11:29:45.273Z,FAIL,MONTH_END,Attendance register of the month,REPORT,466,0,5.98,17.97,105.61,2925.27,3000,PASS
+head-load,2026-12-17T11:29:45.273Z,FAIL,MONTH_END,Event log (last 100),REPORT,464,0,4.7,15.04,57.64,154.36,3000,PASS
+head-load,2026-12-17T11:29:45.273Z,FAIL,MONTH_END,Trial balance,REPORT,464,0,4.53,14.49,115.31,2928.18,3000,PASS
+head-load,2026-12-17T11:29:45.273Z,FAIL,MONTH_END,"Post a bill (calculation engine, trace, audit, event)",SAVE,617,0,12.23,36.43,146.39,2936.39,800,PASS
+head-load,2026-12-17T11:29:45.273Z,FAIL,MONTH_END,Daily attendance summary,REPORT,464,0,5.04,15.38,104.26,156.24,3000,PASS
+load-ac3/2/load,2026-12-17T11:32:28.505Z,PASS,PUNCH_BURST,Punch in (own phone),BURST,100,0,6,17.89,24.68,27.63,800,PASS
+load-ac3/2/load,2026-12-17T11:32:28.505Z,PASS,USERS,Navigation menu,RECORD,67,0,11.79,36.91,118.39,118.39,300,PASS
+load-ac3/2/load,2026-12-17T11:32:28.505Z,PASS,USERS,Employees list,LIST,64,0,3.54,18.24,117.64,117.64,500,PASS
+load-ac3/2/load,2026-12-17T11:32:28.505Z,PASS,USERS,Daily progress reports list,LIST,69,0,2.69,21.73,50.93,50.93,500,PASS
+load-ac3/2/load,2026-12-17T11:32:28.505Z,PASS,USERS,Punches of the site today,LIST,70,0,4.33,44.7,117.4,117.4,500,PASS
+load-ac3/2/load,2026-12-17T11:32:28.505Z,PASS,REALTIME,Event to screen and notification,REALTIME,10,0,873,997,997,997,2000,PASS
+load-ac3/2/load,2026-12-17T11:32:28.505Z,PASS,USERS,My approvals inbox,LIST,76,0,3.54,13.36,43.02,43.02,500,PASS
+load-ac3/2/load,2026-12-17T11:32:28.505Z,PASS,USERS,"Sample documents list (20,000 rows)",LIST,79,0,4.1,87.76,143.29,143.29,500,PASS
+load-ac3/2/load,2026-12-17T11:32:28.505Z,PASS,USERS,An employee record,RECORD,80,0,3.74,28.2,97.58,97.58,300,PASS
+load-ac3/2/load,2026-12-17T11:32:28.505Z,PASS,USERS,Session check (every page),RECORD,66,0,2.55,32.47,97.7,97.7,300,PASS
+load-ac3/2/load,2026-12-17T11:32:28.505Z,PASS,DPR_BURST,Create a daily progress report,SAVE,10,0,7.62,9.68,9.68,9.68,800,PASS
+load-ac3/2/load,2026-12-17T11:32:28.505Z,PASS,MONTH_END,Attendance register of the month,REPORT,728,0,6.21,14.28,43.36,142.27,3000,PASS
+load-ac3/2/load,2026-12-17T11:32:28.505Z,PASS,MONTH_END,Event log (last 100),REPORT,728,0,4.77,12.89,25.02,110.22,3000,PASS
+load-ac3/2/load,2026-12-17T11:32:28.505Z,PASS,MONTH_END,Trial balance,REPORT,726,0,4.59,12.51,45.8,141.55,3000,PASS
+load-ac3/2/load,2026-12-17T11:32:28.505Z,PASS,MONTH_END,"Post a bill (calculation engine, trace, audit, event)",SAVE,968,0,13.11,26.63,107.98,151.81,800,PASS
+load-ac3/2/load,2026-12-17T11:32:28.505Z,PASS,MONTH_END,Daily attendance summary,REPORT,725,0,5.37,13.25,23.37,140.46,3000,PASS
+load-ac3/3/load,2026-12-17T11:33:05.524Z,PASS,PUNCH_BURST,Punch in (own phone),BURST,100,0,7.81,119.61,144.39,226.52,800,PASS
+load-ac3/3/load,2026-12-17T11:33:05.524Z,PASS,USERS,My approvals inbox,LIST,69,0,3.33,17.23,131.58,131.58,500,PASS
+load-ac3/3/load,2026-12-17T11:33:05.524Z,PASS,USERS,Punches of the site today,LIST,71,0,5.24,117.81,140.4,140.4,500,PASS
+load-ac3/3/load,2026-12-17T11:33:05.524Z,PASS,USERS,"Sample documents list (20,000 rows)",LIST,82,0,6.07,128.37,176.81,176.81,500,PASS
+load-ac3/3/load,2026-12-17T11:33:05.524Z,PASS,USERS,Navigation menu,RECORD,72,0,11.65,106.1,203.57,203.57,300,PASS
+load-ac3/3/load,2026-12-17T11:33:05.524Z,PASS,USERS,Session check (every page),RECORD,72,0,3.49,33.12,101.19,101.19,300,PASS
+load-ac3/3/load,2026-12-17T11:33:05.524Z,PASS,REALTIME,Event to screen and notification,REALTIME,10,0,842,962,962,962,2000,PASS
+load-ac3/3/load,2026-12-17T11:33:05.524Z,PASS,USERS,Employees list,LIST,77,0,3.44,61.38,183.68,183.68,500,PASS
+load-ac3/3/load,2026-12-17T11:33:05.524Z,PASS,USERS,An employee record,RECORD,66,0,4.05,69.69,118.6,118.6,300,PASS
+load-ac3/3/load,2026-12-17T11:33:05.524Z,PASS,USERS,Daily progress reports list,LIST,71,0,3.19,35.34,188.16,188.16,500,PASS
+load-ac3/3/load,2026-12-17T11:33:05.524Z,PASS,DPR_BURST,Create a daily progress report,SAVE,10,0,8.51,10.09,10.09,10.09,800,PASS
+load-ac3/3/load,2026-12-17T11:33:05.524Z,PASS,MONTH_END,Attendance register of the month,REPORT,852,0,5.05,12.45,61.4,132.53,3000,PASS
+load-ac3/3/load,2026-12-17T11:33:05.524Z,PASS,MONTH_END,Event log (last 100),REPORT,849,0,3.77,12.3,41.32,131.64,3000,PASS
+load-ac3/3/load,2026-12-17T11:33:05.524Z,PASS,MONTH_END,Trial balance,REPORT,849,0,3.64,10.9,36.93,114.41,3000,PASS
+load-ac3/3/load,2026-12-17T11:33:05.524Z,PASS,MONTH_END,"Post a bill (calculation engine, trace, audit, event)",SAVE,1132,0,10.08,25.74,84.31,147.39,800,PASS
+load-ac3/3/load,2026-12-17T11:33:05.524Z,PASS,MONTH_END,Daily attendance summary,REPORT,849,0,4.3,12.66,40.95,133.1,3000,PASS
+load-second/1/load,2026-12-17T11:33:50.056Z,PASS,PUNCH_BURST,Punch in (own phone),BURST,100,0,6.3,23.24,30.26,44.48,800,PASS
+load-second/1/load,2026-12-17T11:33:50.056Z,PASS,USERS,My approvals inbox,LIST,63,0,3.12,8.46,44.61,44.61,500,PASS
+load-second/1/load,2026-12-17T11:33:50.056Z,PASS,USERS,Navigation menu,RECORD,74,0,10.59,40.79,89.13,89.13,300,PASS
+load-second/1/load,2026-12-17T11:33:50.056Z,PASS,USERS,Daily progress reports list,LIST,76,0,3.19,14.01,87.21,87.21,500,PASS
+load-second/1/load,2026-12-17T11:33:50.056Z,PASS,USERS,Punches of the site today,LIST,86,0,4.77,16.43,40.24,40.24,500,PASS
+load-second/1/load,2026-12-17T11:33:50.056Z,PASS,USERS,"Sample documents list (20,000 rows)",LIST,77,0,5.19,95.21,103.07,103.07,500,PASS
+load-second/1/load,2026-12-17T11:33:50.056Z,PASS,USERS,Employees list,LIST,61,0,3.98,21.34,46.41,46.41,500,PASS
+load-second/1/load,2026-12-17T11:33:50.056Z,PASS,REALTIME,Event to screen and notification,REALTIME,10,0,863,924,924,924,2000,PASS
+load-second/1/load,2026-12-17T11:33:50.056Z,PASS,USERS,An employee record,RECORD,60,0,3.86,28.14,85.21,85.21,300,PASS
+load-second/1/load,2026-12-17T11:33:50.056Z,PASS,USERS,Session check (every page),RECORD,77,0,2.4,6.85,90.54,90.54,300,PASS
+load-second/1/load,2026-12-17T11:33:50.056Z,PASS,DPR_BURST,Create a daily progress report,SAVE,10,0,8.77,12.74,12.74,12.74,800,PASS
+load-second/1/load,2026-12-17T11:33:50.056Z,PASS,MONTH_END,Attendance register of the month,REPORT,737,0,6.32,13.53,23.11,110.21,3000,PASS
+load-second/1/load,2026-12-17T11:33:50.056Z,PASS,MONTH_END,Event log (last 100),REPORT,736,0,4.85,12.04,44.35,106.34,3000,PASS
+load-second/1/load,2026-12-17T11:33:50.056Z,PASS,MONTH_END,Trial balance,REPORT,736,0,4.67,11.5,75.73,108.79,3000,PASS
+load-second/1/load,2026-12-17T11:33:50.056Z,PASS,MONTH_END,"Post a bill (calculation engine, trace, audit, event)",SAVE,980,0,13.19,25.82,108.83,125.29,800,PASS
+load-second/1/load,2026-12-17T11:33:50.056Z,PASS,MONTH_END,Daily attendance summary,REPORT,734,0,5.31,11.21,21.87,108.52,3000,PASS
+load-second/2/load,2026-12-17T11:34:27.369Z,PASS,PUNCH_BURST,Punch in (own phone),BURST,100,0,7.03,32.69,125.71,202.23,800,PASS
+load-second/2/load,2026-12-17T11:34:27.369Z,PASS,USERS,Navigation menu,RECORD,61,0,9.36,45.95,65.84,65.84,300,PASS
+load-second/2/load,2026-12-17T11:34:27.369Z,PASS,USERS,Session check (every page),RECORD,58,0,2.78,47.11,233.93,233.93,300,PASS
+load-second/2/load,2026-12-17T11:34:27.369Z,PASS,USERS,Punches of the site today,LIST,74,0,4.81,81.28,195.77,195.77,500,PASS
+load-second/2/load,2026-12-17T11:34:27.369Z,PASS,USERS,Daily progress reports list,LIST,74,0,3.6,46.34,106.97,106.97,500,PASS
+load-second/2/load,2026-12-17T11:34:27.369Z,PASS,USERS,My approvals inbox,LIST,76,0,3.28,38.49,103.7,103.7,500,PASS
+load-second/2/load,2026-12-17T11:34:27.369Z,PASS,REALTIME,Event to screen and notification,REALTIME,10,0,894,1031,1031,1031,2000,PASS
+load-second/2/load,2026-12-17T11:34:27.369Z,PASS,USERS,"Sample documents list (20,000 rows)",LIST,69,0,4.69,105.87,150.33,150.33,500,PASS
+load-second/2/load,2026-12-17T11:34:27.369Z,PASS,USERS,Employees list,LIST,81,0,3.62,15.41,54.83,54.83,500,PASS
+load-second/2/load,2026-12-17T11:34:27.369Z,PASS,USERS,An employee record,RECORD,71,0,4.03,85.91,105.32,105.32,300,PASS
+load-second/2/load,2026-12-17T11:34:27.369Z,PASS,DPR_BURST,Create a daily progress report,SAVE,10,0,8,12.87,12.87,12.87,800,PASS
+load-second/2/load,2026-12-17T11:34:27.369Z,PASS,MONTH_END,Attendance register of the month,REPORT,819,0,5.46,11.01,31.96,117.82,3000,PASS
+load-second/2/load,2026-12-17T11:34:27.369Z,PASS,MONTH_END,Event log (last 100),REPORT,817,0,4.2,9.24,20.69,181.83,3000,PASS
+load-second/2/load,2026-12-17T11:34:27.369Z,PASS,MONTH_END,Trial balance,REPORT,817,0,3.97,10.3,45.51,184.6,3000,PASS
+load-second/2/load,2026-12-17T11:34:27.369Z,PASS,MONTH_END,"Post a bill (calculation engine, trace, audit, event)",SAVE,1088,0,11.31,24.08,96.87,192.4,800,PASS
+load-second/2/load,2026-12-17T11:34:27.369Z,PASS,MONTH_END,Daily attendance summary,REPORT,816,0,4.68,11.27,34.3,119.42,3000,PASS
+load-second/3/load,2026-12-17T11:35:03.759Z,PASS,PUNCH_BURST,Punch in (own phone),BURST,100,0,6.89,26.76,57.96,66.43,800,PASS
+load-second/3/load,2026-12-17T11:35:03.759Z,PASS,USERS,Employees list,LIST,60,0,4.14,20.54,189.88,189.88,500,PASS
+load-second/3/load,2026-12-17T11:35:03.759Z,PASS,USERS,Session check (every page),RECORD,84,0,2.25,88.97,230.12,230.12,300,PASS
+load-second/3/load,2026-12-17T11:35:03.759Z,PASS,USERS,Navigation menu,RECORD,55,0,10.71,85.12,115.19,115.19,300,PASS
+load-second/3/load,2026-12-17T11:35:03.759Z,PASS,USERS,Daily progress reports list,LIST,91,0,3.12,29.46,220.05,220.05,500,PASS
+load-second/3/load,2026-12-17T11:35:03.759Z,PASS,USERS,My approvals inbox,LIST,72,0,3.48,52.14,188.32,188.32,500,PASS
+load-second/3/load,2026-12-17T11:35:03.759Z,PASS,USERS,"Sample documents list (20,000 rows)",LIST,71,0,4.57,43.46,90.16,90.16,500,PASS
+load-second/3/load,2026-12-17T11:35:03.759Z,PASS,USERS,An employee record,RECORD,75,0,4.09,42.49,87.75,87.75,300,PASS
+load-second/3/load,2026-12-17T11:35:03.759Z,PASS,REALTIME,Event to screen and notification,REALTIME,10,0,896,986,986,986,2000,PASS
+load-second/3/load,2026-12-17T11:35:03.759Z,PASS,USERS,Punches of the site today,LIST,75,0,4.76,50.19,144.22,144.22,500,PASS
+load-second/3/load,2026-12-17T11:35:03.759Z,PASS,DPR_BURST,Create a daily progress report,SAVE,10,0,7.81,12.04,12.04,12.04,800,PASS
+load-second/3/load,2026-12-17T11:35:03.759Z,PASS,MONTH_END,Attendance register of the month,REPORT,788,0,5.56,13.21,52.61,113.72,3000,PASS
+load-second/3/load,2026-12-17T11:35:03.759Z,PASS,MONTH_END,Event log (last 100),REPORT,788,0,4.36,10.65,47.38,224.64,3000,PASS
+load-second/3/load,2026-12-17T11:35:03.759Z,PASS,MONTH_END,Trial balance,REPORT,784,0,4.07,10.23,36.1,233.03,3000,PASS
+load-second/3/load,2026-12-17T11:35:03.759Z,PASS,MONTH_END,"Post a bill (calculation engine, trace, audit, event)",SAVE,1046,0,11.29,23.89,116.43,246.73,800,PASS
+load-second/3/load,2026-12-17T11:35:03.759Z,PASS,MONTH_END,Daily attendance summary,REPORT,784,0,4.57,11.14,25.28,121.46,3000,PASS
+backup-perf-original/load,2026-12-17T11:35:41.984Z,FAIL,PUNCH_BURST,Punch in (own phone),BURST,100,0,7.22,1690.64,2054.95,2148.94,800,FAIL
+backup-perf-original/load,2026-12-17T11:35:41.984Z,FAIL,USERS,"Sample documents list (20,000 rows)",LIST,75,0,10.79,158.54,2057.79,2057.79,500,PASS
+backup-perf-original/load,2026-12-17T11:35:41.984Z,FAIL,USERS,An employee record,RECORD,62,0,4.47,83.02,1950.74,1950.74,300,PASS
+backup-perf-original/load,2026-12-17T11:35:41.984Z,FAIL,USERS,Employees list,LIST,73,0,3.95,1543.86,2135.56,2135.56,500,FAIL
+backup-perf-original/load,2026-12-17T11:35:41.984Z,FAIL,USERS,Navigation menu,RECORD,62,0,10.61,90.45,1588.77,1588.77,300,PASS
+backup-perf-original/load,2026-12-17T11:35:41.984Z,FAIL,USERS,Daily progress reports list,LIST,67,0,3.13,1456.28,2041.26,2041.26,500,FAIL
+backup-perf-original/load,2026-12-17T11:35:41.984Z,FAIL,REALTIME,Event to screen and notification,REALTIME,10,0,894,988,988,988,2000,PASS
+backup-perf-original/load,2026-12-17T11:35:41.984Z,FAIL,USERS,Punches of the site today,LIST,54,0,4.37,1734.95,1966.49,1966.49,500,FAIL
+backup-perf-original/load,2026-12-17T11:35:41.984Z,FAIL,USERS,My approvals inbox,LIST,72,0,3.21,23.66,1784.1,1784.1,500,PASS
+backup-perf-original/load,2026-12-17T11:35:41.984Z,FAIL,USERS,Session check (every page),RECORD,64,0,2.48,61.82,1207.85,1207.85,300,PASS
+backup-perf-original/load,2026-12-17T11:35:41.984Z,FAIL,DPR_BURST,Create a daily progress report,SAVE,10,0,8.17,15.76,15.76,15.76,800,PASS
+backup-perf-original/load,2026-12-17T11:35:41.984Z,FAIL,MONTH_END,Attendance register of the month,REPORT,802,0,5.63,12.18,32.81,138.72,3000,PASS
+backup-perf-original/load,2026-12-17T11:35:41.984Z,FAIL,MONTH_END,Event log (last 100),REPORT,800,0,4.34,10.26,26.76,113.09,3000,PASS
+backup-perf-original/load,2026-12-17T11:35:41.984Z,FAIL,MONTH_END,Trial balance,REPORT,800,0,3.98,9.26,37.03,110.18,3000,PASS
+backup-perf-original/load,2026-12-17T11:35:41.984Z,FAIL,MONTH_END,"Post a bill (calculation engine, trace, audit, event)",SAVE,1065,0,11.85,21.67,112.74,171.03,800,PASS
+backup-perf-original/load,2026-12-17T11:35:41.984Z,FAIL,MONTH_END,Daily attendance summary,REPORT,798,0,4.74,11.1,95.58,112.41,3000,PASS
+backup-perf-update/load,2026-12-17T11:38:05.296Z,PASS,PUNCH_BURST,Punch in (own phone),BURST,100,0,7.01,30.39,56.9,82.18,800,PASS
+backup-perf-update/load,2026-12-17T11:38:05.296Z,PASS,USERS,Employees list,LIST,71,0,3.83,38,98.18,98.18,500,PASS
+backup-perf-update/load,2026-12-17T11:38:05.296Z,PASS,USERS,Daily progress reports list,LIST,64,0,3.35,25.88,28.66,28.66,500,PASS
+backup-perf-update/load,2026-12-17T11:38:05.296Z,PASS,USERS,My approvals inbox,LIST,76,0,3.56,34.17,90.23,90.23,500,PASS
+backup-perf-update/load,2026-12-17T11:38:05.296Z,PASS,USERS,Session check (every page),RECORD,75,0,2.54,28.52,104.7,104.7,300,PASS
+backup-perf-update/load,2026-12-17T11:38:05.296Z,PASS,USERS,Navigation menu,RECORD,75,0,10.2,42.06,55.85,55.85,300,PASS
+backup-perf-update/load,2026-12-17T11:38:05.296Z,PASS,USERS,An employee record,RECORD,71,0,4.23,25.14,113.62,113.62,300,PASS
+backup-perf-update/load,2026-12-17T11:38:05.296Z,PASS,USERS,"Sample documents list (20,000 rows)",LIST,73,0,6.19,27.66,88.96,88.96,500,PASS
+backup-perf-update/load,2026-12-17T11:38:05.296Z,PASS,USERS,Punches of the site today,LIST,77,0,4.59,31.72,90.79,90.79,500,PASS
+backup-perf-update/load,2026-12-17T11:38:05.296Z,PASS,REALTIME,Event to screen and notification,REALTIME,10,0,834,952,952,952,2000,PASS
+backup-perf-update/load,2026-12-17T11:38:05.296Z,PASS,DPR_BURST,Create a daily progress report,SAVE,10,0,8.62,12.44,12.44,12.44,800,PASS
+backup-perf-update/load,2026-12-17T11:38:05.296Z,PASS,MONTH_END,Attendance register of the month,REPORT,906,0,5.03,9.32,16.33,118.49,3000,PASS
+backup-perf-update/load,2026-12-17T11:38:05.296Z,PASS,MONTH_END,Event log (last 100),REPORT,905,0,3.78,8.79,22.34,160.93,3000,PASS
+backup-perf-update/load,2026-12-17T11:38:05.296Z,PASS,MONTH_END,Trial balance,REPORT,904,0,3.59,8.47,47.17,131.78,3000,PASS
+backup-perf-update/load,2026-12-17T11:38:05.296Z,PASS,MONTH_END,"Post a bill (calculation engine, trace, audit, event)",SAVE,1204,0,10.38,19.18,104.87,172.29,800,PASS
+backup-perf-update/load,2026-12-17T11:38:05.296Z,PASS,MONTH_END,Daily attendance summary,REPORT,903,0,4.24,8.67,19.24,98.87,3000,PASS
+backup-perf-final/load,2026-12-17T15:38:18.412Z,PASS,PUNCH_BURST,Punch in (own phone),BURST,100,0,7.32,143.43,278.48,326.2,800,PASS
+backup-perf-final/load,2026-12-17T15:38:18.412Z,PASS,USERS,Navigation menu,RECORD,76,0,11.48,97.69,236.25,236.25,300,PASS
+backup-perf-final/load,2026-12-17T15:38:18.412Z,PASS,USERS,Daily progress reports list,LIST,77,0,3.29,46.4,223.87,223.87,500,PASS
+backup-perf-final/load,2026-12-17T15:38:18.412Z,PASS,USERS,My approvals inbox,LIST,81,0,3.81,71.14,202.07,202.07,500,PASS
+backup-perf-final/load,2026-12-17T15:38:18.412Z,PASS,USERS,Punches of the site today,LIST,73,0,5.73,96.37,197,197,500,PASS
+backup-perf-final/load,2026-12-17T15:38:18.412Z,PASS,USERS,Employees list,LIST,58,0,4.29,243.14,305.52,305.52,500,PASS
+backup-perf-final/load,2026-12-17T15:38:18.412Z,PASS,USERS,An employee record,RECORD,69,0,5.45,204.24,213.99,213.99,300,PASS
+backup-perf-final/load,2026-12-17T15:38:18.412Z,PASS,USERS,"Sample documents list (20,000 rows)",LIST,74,0,6.2,92.83,301.16,301.16,500,PASS
+backup-perf-final/load,2026-12-17T15:38:18.412Z,PASS,USERS,Session check (every page),RECORD,67,0,2.64,146.21,264.8,264.8,300,PASS
+backup-perf-final/load,2026-12-17T15:38:18.412Z,PASS,REALTIME,Event to screen and notification,REALTIME,10,0,815,911,911,911,2000,PASS
+backup-perf-final/load,2026-12-17T15:38:18.412Z,PASS,DPR_BURST,Create a daily progress report,SAVE,10,0,9.56,20.22,20.22,20.22,800,PASS
+backup-perf-final/load,2026-12-17T15:38:18.412Z,PASS,MONTH_END,Attendance register of the month,REPORT,630,0,6.89,16.72,60.64,271.07,3000,PASS
+backup-perf-final/load,2026-12-17T15:38:18.412Z,PASS,MONTH_END,Event log (last 100),REPORT,628,0,5.49,14.78,61.28,193.44,3000,PASS
+backup-perf-final/load,2026-12-17T15:38:18.412Z,PASS,MONTH_END,Trial balance,REPORT,627,0,4.91,13.25,29.53,269.37,3000,PASS
+backup-perf-final/load,2026-12-17T15:38:18.412Z,PASS,MONTH_END,"Post a bill (calculation engine, trace, audit, event)",SAVE,836,0,13.47,31.16,120.41,247.8,800,PASS
+backup-perf-final/load,2026-12-17T15:38:18.412Z,PASS,MONTH_END,Daily attendance summary,REPORT,626,0,5.79,15.32,82.17,225.82,3000,PASS
+pr-final-load,2026-12-17T15:38:53.883Z,PASS,PUNCH_BURST,Punch in (own phone),BURST,100,0,5.55,31.27,42.82,76.06,800,PASS
+pr-final-load,2026-12-17T15:38:53.883Z,PASS,USERS,Navigation menu,RECORD,72,0,6.94,51.76,244.01,244.01,300,PASS
+pr-final-load,2026-12-17T15:38:53.883Z,PASS,USERS,My approvals inbox,LIST,78,0,3.17,60.26,112.88,112.88,500,PASS
+pr-final-load,2026-12-17T15:38:53.883Z,PASS,USERS,"Sample documents list (20,000 rows)",LIST,71,0,4.11,86.94,248.32,248.32,500,PASS
+pr-final-load,2026-12-17T15:38:53.883Z,PASS,USERS,Session check (every page),RECORD,84,0,1.88,26.46,132.5,132.5,300,PASS
+pr-final-load,2026-12-17T15:38:53.883Z,PASS,USERS,Punches of the site today,LIST,58,0,4.12,52.44,237.97,237.97,500,PASS
+pr-final-load,2026-12-17T15:38:53.883Z,PASS,USERS,An employee record,RECORD,78,0,3.03,42.17,107.75,107.75,300,PASS
+pr-final-load,2026-12-17T15:38:53.883Z,PASS,USERS,Daily progress reports list,LIST,78,0,2.5,48.24,96.61,96.61,500,PASS
+pr-final-load,2026-12-17T15:38:53.883Z,PASS,REALTIME,Event to screen and notification,REALTIME,10,0,853,962,962,962,2000,PASS
+pr-final-load,2026-12-17T15:38:53.883Z,PASS,USERS,Employees list,LIST,55,0,3.25,101.18,244.44,244.44,500,PASS
+pr-final-load,2026-12-17T15:38:53.883Z,PASS,DPR_BURST,Create a daily progress report,SAVE,10,0,6.83,10.3,10.3,10.3,800,PASS
+pr-final-load,2026-12-17T15:38:53.883Z,PASS,MONTH_END,Attendance register of the month,REPORT,672,0,6.07,16.3,108.29,226.53,3000,PASS
+pr-final-load,2026-12-17T15:38:53.883Z,PASS,MONTH_END,Event log (last 100),REPORT,668,0,4.75,12.72,66.49,129.67,3000,PASS
+pr-final-load,2026-12-17T15:38:53.883Z,PASS,MONTH_END,Trial balance,REPORT,668,0,4.53,13.16,112.33,264.08,3000,PASS
+pr-final-load,2026-12-17T15:38:53.883Z,PASS,MONTH_END,"Post a bill (calculation engine, trace, audit, event)",SAVE,890,0,12.54,29.23,136.79,281.83,800,PASS
+pr-final-load,2026-12-17T15:38:53.883Z,PASS,MONTH_END,Daily attendance summary,REPORT,668,0,4.97,14.7,65.52,225.85,3000,PASS
+backup-perf-b6/load,2026-12-17T16:25:31.708Z,PASS,PUNCH_BURST,Punch in (own phone),BURST,100,0,5.57,22.22,102.06,179.67,800,PASS
+backup-perf-b6/load,2026-12-17T16:25:31.708Z,PASS,USERS,Punches of the site today,LIST,82,0,4.4,61.08,102.66,102.66,500,PASS
+backup-perf-b6/load,2026-12-17T16:25:31.708Z,PASS,USERS,An employee record,RECORD,62,0,3.28,26.41,113.34,113.34,300,PASS
+backup-perf-b6/load,2026-12-17T16:25:31.708Z,PASS,USERS,Navigation menu,RECORD,68,0,10.48,22.3,44.98,44.98,300,PASS
+backup-perf-b6/load,2026-12-17T16:25:31.708Z,PASS,USERS,My approvals inbox,LIST,72,0,2.95,32.22,94.37,94.37,500,PASS
+backup-perf-b6/load,2026-12-17T16:25:31.708Z,PASS,USERS,"Sample documents list (20,000 rows)",LIST,76,0,3.48,68.86,109.44,109.44,500,PASS
+backup-perf-b6/load,2026-12-17T16:25:31.708Z,PASS,USERS,Daily progress reports list,LIST,79,0,2.99,32.99,97.04,97.04,500,PASS
+backup-perf-b6/load,2026-12-17T16:25:31.708Z,PASS,USERS,Employees list,LIST,71,0,3.21,11.97,63.43,63.43,500,PASS
+backup-perf-b6/load,2026-12-17T16:25:31.708Z,PASS,REALTIME,Event to screen and notification,REALTIME,10,0,916,963,963,963,2000,PASS
+backup-perf-b6/load,2026-12-17T16:25:31.708Z,PASS,USERS,Session check (every page),RECORD,64,0,2.02,34.28,45.71,45.71,300,PASS
+backup-perf-b6/load,2026-12-17T16:25:31.708Z,PASS,DPR_BURST,Create a daily progress report,SAVE,10,0,7.2,19.64,19.64,19.64,800,PASS
+backup-perf-b6/load,2026-12-17T16:25:31.708Z,PASS,MONTH_END,Attendance register of the month,REPORT,892,0,5.06,9.6,34.53,120.61,3000,PASS
+backup-perf-b6/load,2026-12-17T16:25:31.708Z,PASS,MONTH_END,Event log (last 100),REPORT,892,0,3.84,8.88,21.82,126.64,3000,PASS
+backup-perf-b6/load,2026-12-17T16:25:31.708Z,PASS,MONTH_END,Trial balance,REPORT,890,0,3.73,8.79,59.78,139.97,3000,PASS
+backup-perf-b6/load,2026-12-17T16:25:31.708Z,PASS,MONTH_END,"Post a bill (calculation engine, trace, audit, event)",SAVE,1186,0,10.2,20.08,80.43,174.18,800,PASS
+backup-perf-b6/load,2026-12-17T16:25:31.708Z,PASS,MONTH_END,Daily attendance summary,REPORT,889,0,4.09,9.57,56.19,126.9,3000,PASS
+pr-b6-load,2026-12-17T16:26:07.800Z,PASS,PUNCH_BURST,Punch in (own phone),BURST,100,0,5.85,110.85,220.52,291.96,800,PASS
+pr-b6-load,2026-12-17T16:26:07.800Z,PASS,USERS,My approvals inbox,LIST,62,0,2.45,91.91,269.8,269.8,500,PASS
+pr-b6-load,2026-12-17T16:26:07.800Z,PASS,USERS,Navigation menu,RECORD,66,0,10.33,63.92,325.88,325.88,300,PASS
+pr-b6-load,2026-12-17T16:26:07.800Z,PASS,USERS,"Sample documents list (20,000 rows)",LIST,81,0,4.99,48.52,209.16,209.16,500,PASS
+pr-b6-load,2026-12-17T16:26:07.800Z,PASS,USERS,Session check (every page),RECORD,64,0,2.67,62.97,153.35,153.35,300,PASS
+pr-b6-load,2026-12-17T16:26:07.800Z,PASS,USERS,Daily progress reports list,LIST,79,0,2.46,21.18,73.89,73.89,500,PASS
+pr-b6-load,2026-12-17T16:26:07.800Z,PASS,USERS,Punches of the site today,LIST,77,0,3.84,51.34,303.32,303.32,500,PASS
+pr-b6-load,2026-12-17T16:26:07.800Z,PASS,USERS,Employees list,LIST,75,0,3.31,63.7,239.46,239.46,500,PASS
+pr-b6-load,2026-12-17T16:26:07.800Z,PASS,REALTIME,Event to screen and notification,REALTIME,10,0,874,944,944,944,2000,PASS
+pr-b6-load,2026-12-17T16:26:07.800Z,PASS,USERS,An employee record,RECORD,68,0,3.68,45.84,155.07,155.07,300,PASS
+pr-b6-load,2026-12-17T16:26:07.800Z,PASS,DPR_BURST,Create a daily progress report,SAVE,10,0,8.21,52.02,52.02,52.02,800,PASS
+pr-b6-load,2026-12-17T16:26:07.800Z,PASS,MONTH_END,Attendance register of the month,REPORT,953,0,4.9,9.37,32.03,116.48,3000,PASS
+pr-b6-load,2026-12-17T16:26:07.800Z,PASS,MONTH_END,Event log (last 100),REPORT,952,0,3.67,8.46,14.79,98.86,3000,PASS
+pr-b6-load,2026-12-17T16:26:07.800Z,PASS,MONTH_END,Trial balance,REPORT,951,0,3.46,7.93,16.22,116.21,3000,PASS
+pr-b6-load,2026-12-17T16:26:07.800Z,PASS,MONTH_END,"Post a bill (calculation engine, trace, audit, event)",SAVE,1267,0,9.55,16.93,93.27,122.83,800,PASS
+pr-b6-load,2026-12-17T16:26:07.800Z,PASS,MONTH_END,Daily attendance summary,REPORT,950,0,3.92,8.54,32.69,114.18,3000,PASS

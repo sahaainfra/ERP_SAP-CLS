@@ -61,7 +61,7 @@ test('FR-04 P120 Project Activity Feed totals, IST dates, pages, address and sco
   // a search waits for typing to stop and lands in the address; nothing matching gives the empty state
   await report.getByLabel('Search').fill('culvert');
   await expect(page).toHaveURL(/q=culvert/);
-  expect(Number(await page.getByTestId('paf-total').textContent())).toBe((await feed('&q=culvert')).total);
+  await expect(page.getByTestId('paf-total')).toHaveText(String((await feed('&q=culvert')).total));
   await report.getByLabel('Search').fill('zzz-nothing');
   await expect(report.getByTestId('empty-state')).toBeVisible();
   await page.getByTestId('paf-clear').click();

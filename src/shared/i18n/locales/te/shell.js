@@ -1,5 +1,7 @@
 // తెలుగు పాఠం of the area "shell" (part 166.3; one file per area since PACK-59, as for Hindi and English, so no chunk of the Telugu text passes the bundle budget).
 export default {
+  "work.management": "పని నిర్వహణ",
+  "work.mode": "పని మోడ్",
   "bottom.home.short": "హోమ్",
   "bottom.work.short": "నా పని",
   "bottom.tasks.short": "పనులు",

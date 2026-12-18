@@ -68,10 +68,24 @@ test('FR-01 FR-03 P597 P598 guarantee and policy registers: Bank, Type and Expir
   const root = page.getByTestId('ctr-bank-guarantees'); await expect(rowsOf(root)).toHaveCount(3); await noOverflow(page); await shot(page, 'bank-guarantees', info);
   await expect(rowsOf(root).filter({ hasText: `RBG-${tag}` })).toContainText('Axis Bank'); await expect(rowsOf(root).first()).toContainText(`ABG-${tag}`);
   if (info.project.name !== 'mobile') await expect(rowsOf(root).first()).toContainText('Advance');
-  if (info.project.name === 'mobile') { // the filters sit in a sheet on a phone: the approved filter leaves the one approved guarantee, and closing the sheet gives focus back to its button
-    const opener = root.getByTestId('filter-sheet-open'); await opener.click(); const sheet = root.getByRole('dialog', { name: 'Filters of Bank guarantee register' }); await expect(sheet).toBeVisible();
-    await sheet.getByRole('group', { name: 'Quick filters' }).getByRole('button', { name: 'Approved', exact: true }).click(); await expect(rowsOf(root)).toHaveCount(1); await page.keyboard.press('Escape'); await expect(opener).toBeFocused();
-    await opener.click(); await sheet.getByRole('group', { name: 'Quick filters' }).getByRole('button', { name: 'Approved', exact: true }).click(); await expect(rowsOf(root)).toHaveCount(3); await root.getByTestId('filter-sheet-close').click();
+  if (info.project.name === 'mobile') {
+    // The quick chips are on the toolbar. Opening the advanced sheet must preserve the applied chip.
+    const approved = root.getByRole('group', { name: 'Quick filters' }).getByRole('button', { name: 'Approved', exact: true });
+    await approved.click();
+    await expect(approved).toHaveAttribute('aria-pressed', 'true');
+    await expect(rowsOf(root)).toHaveCount(1);
+    const opener = root.getByTestId('filter-sheet-open');
+    const sheet = root.getByRole('dialog', { name: 'Filters of Bank guarantee register' });
+    await opener.click();
+    await expect(sheet).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(opener).toBeFocused();
+    await expect(approved).toHaveAttribute('aria-pressed', 'true');
+    await approved.click();
+    await expect(rowsOf(root)).toHaveCount(3);
+    await opener.click();
+    await sheet.getByTestId('filter-sheet-close').click();
+    await expect(opener).toBeFocused();
   }
   await search(root, 'Bank guarantee register', 'Axis'); await expect(rowsOf(root)).toHaveCount(1);
   const csv = await exportCsv(page, root); expect(csv.name).toMatch(/^bank-guarantees-/); expect(csv.lines).toHaveLength(2); expect(csv.lines[1]).toContain(`RBG-${tag}`); expect(csv.lines[1]).toContain('Axis Bank');

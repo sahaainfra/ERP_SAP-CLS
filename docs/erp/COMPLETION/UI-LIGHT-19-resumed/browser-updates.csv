@@ -1,0 +1,456 @@
+attempt,scenario,project,spec,test,result,duration
+final25-before,before isolation and draft guard with induced delays and extra project,desktop,p038-sod-violations.spec.js,AC-03 P038 retains a record and filters on reload and Back and recovers after a detail error,fail,7.2s
+final25-before,before isolation and draft guard with induced delays and extra project,desktop,perf-p16604.spec.js,"FR-04 ""A new version is ready — Reload"": the half-filled form is saved as a draft first and offered back after the reload",fail,21.4s
+final25-before,before isolation and draft guard with induced delays and extra project,desktop,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in high-contrast,fail,2.7s
+final25-before,before isolation and draft guard with induced delays and extra project,tablet,p038-sod-violations.spec.js,AC-03 P038 retains a record and filters on reload and Back and recovers after a detail error,fail,6.8s
+final25-before,before isolation and draft guard with induced delays and extra project,tablet,perf-p16604.spec.js,"FR-04 ""A new version is ready — Reload"": the half-filled form is saved as a draft first and offered back after the reload",skip,
+final25-before,before isolation and draft guard with induced delays and extra project,tablet,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in high-contrast,fail,2.6s
+final25-budget,"budgeted delay, secondary company and slow violations",desktop,p038-sod-violations.spec.js,AC-03 P038 retains a record and filters on reload and Back and recovers after a detail error,pass,3.9s
+final25-budget,"budgeted delay, secondary company and slow violations",desktop,perf-p16604.spec.js,"FR-04 ""A new version is ready — Reload"": the half-filled form is saved as a draft first and offered back after the reload",pass,6.4s
+final25-budget,"budgeted delay, secondary company and slow violations",desktop,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in high-contrast,pass,2.5s
+final25-budget,"budgeted delay, secondary company and slow violations",tablet,p038-sod-violations.spec.js,AC-03 P038 retains a record and filters on reload and Back and recovers after a detail error,pass,3.5s
+final25-budget,"budgeted delay, secondary company and slow violations",tablet,perf-p16604.spec.js,"FR-04 ""A new version is ready — Reload"": the half-filled form is saved as a draft first and offered back after the reload",skip,
+final25-budget,"budgeted delay, secondary company and slow violations",tablet,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in high-contrast,pass,2.6s
+final25-all,74687d5b1 full three-suite run,desktop,p038-sod-violations.spec.js,AC-04 P038 records the IT administrator report in its role shell,pass,953ms
+final25-all,74687d5b1 full three-suite run,desktop,p038-sod-violations.spec.js,AC-03 P038 exports the filtered server page and logs its actual row count,pass,1.1s
+final25-all,74687d5b1 full three-suite run,desktop,p038-sod-violations.spec.js,AC-03 P038 retains a record and filters on reload and Back and recovers after a detail error,pass,3.2s
+final25-all,74687d5b1 full three-suite run,desktop,p038-sod-violations.spec.js,AC-04 P038 checks denied menu and direct links and the company flag,pass,1.9s
+final25-all,74687d5b1 full three-suite run,desktop,p038-sod-violations.spec.js,AC-04 P038 sends only the remedy available to the signed-in role,pass,2.0s
+final25-all,74687d5b1 full three-suite run,desktop,p038-sod-violations.spec.js,AC-03 P038 restores the dormant account search after opening the user,pass,1.1s
+final25-all,74687d5b1 full three-suite run,desktop,perf-p16604.spec.js,the network of a page › FR-01 T-03 the first screen fetches the shell and its own page only; another page's code comes when it is opened,pass,1.3s
+final25-all,74687d5b1 full three-suite run,desktop,perf-p16604.spec.js,the network of a page › FR-01 a page whose code cannot be fetched says so; a reload opens it,pass,2.0s
+final25-all,74687d5b1 full three-suite run,desktop,perf-p16604.spec.js,"the network of a page › FR-01 on a phone the field home fetches the code of the bottom bar's pages once it is idle, before they are tapped",skip,
+final25-all,74687d5b1 full three-suite run,desktop,perf-p16604.spec.js,"the network of a page › the first script of the application fails once (aborted, dropped): the page reloads by itself instead of staying blank",pass,1.8s
+final25-all,74687d5b1 full three-suite run,desktop,perf-p16604.spec.js,the network of a page › the first script never arrives: after two reloads the page says so instead of staying blank,pass,646ms
+final25-all,74687d5b1 full three-suite run,desktop,perf-p16604.spec.js,"the network of a page › FR-03 in low-bandwidth mode a chart is drawn as its table, and the chart only on request",pass,1.4s
+final25-all,74687d5b1 full three-suite run,desktop,perf-p16604.spec.js,"FR-04 ""A new version is ready — Reload"": the half-filled form is saved as a draft first and offered back after the reload",pass,4.0s
+final25-all,74687d5b1 full three-suite run,desktop,perf-p16604.spec.js,FR-04 a slow draft save keeps the form open and permits a safe retry,pass,9.7s
+final25-all,74687d5b1 full three-suite run,desktop,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in light,pass,2.9s
+final25-all,74687d5b1 full three-suite run,desktop,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in dark,pass,2.9s
+final25-all,74687d5b1 full three-suite run,desktop,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in high-contrast,pass,2.8s
+final25-all,74687d5b1 full three-suite run,tablet,p038-sod-violations.spec.js,AC-04 P038 records the IT administrator report in its role shell,pass,964ms
+final25-all,74687d5b1 full three-suite run,tablet,p038-sod-violations.spec.js,AC-03 P038 exports the filtered server page and logs its actual row count,pass,1.1s
+final25-all,74687d5b1 full three-suite run,tablet,p038-sod-violations.spec.js,AC-03 P038 retains a record and filters on reload and Back and recovers after a detail error,pass,2.6s
+final25-all,74687d5b1 full three-suite run,tablet,p038-sod-violations.spec.js,AC-04 P038 checks denied menu and direct links and the company flag,pass,1.2s
+final25-all,74687d5b1 full three-suite run,tablet,p038-sod-violations.spec.js,AC-04 P038 sends only the remedy available to the signed-in role,pass,1.5s
+final25-all,74687d5b1 full three-suite run,tablet,p038-sod-violations.spec.js,AC-03 P038 restores the dormant account search after opening the user,pass,1.3s
+final25-all,74687d5b1 full three-suite run,tablet,perf-p16604.spec.js,the network of a page › FR-01 T-03 the first screen fetches the shell and its own page only; another page's code comes when it is opened,pass,1.2s
+final25-all,74687d5b1 full three-suite run,tablet,perf-p16604.spec.js,the network of a page › FR-01 a page whose code cannot be fetched says so; a reload opens it,pass,1.9s
+final25-all,74687d5b1 full three-suite run,tablet,perf-p16604.spec.js,"the network of a page › FR-01 on a phone the field home fetches the code of the bottom bar's pages once it is idle, before they are tapped",skip,
+final25-all,74687d5b1 full three-suite run,tablet,perf-p16604.spec.js,"the network of a page › the first script of the application fails once (aborted, dropped): the page reloads by itself instead of staying blank",pass,1.9s
+final25-all,74687d5b1 full three-suite run,tablet,perf-p16604.spec.js,the network of a page › the first script never arrives: after two reloads the page says so instead of staying blank,pass,680ms
+final25-all,74687d5b1 full three-suite run,tablet,perf-p16604.spec.js,"the network of a page › FR-03 in low-bandwidth mode a chart is drawn as its table, and the chart only on request",pass,1.3s
+final25-all,74687d5b1 full three-suite run,tablet,perf-p16604.spec.js,"FR-04 ""A new version is ready — Reload"": the half-filled form is saved as a draft first and offered back after the reload",skip,
+final25-all,74687d5b1 full three-suite run,tablet,perf-p16604.spec.js,FR-04 a slow draft save keeps the form open and permits a safe retry,skip,
+final25-all,74687d5b1 full three-suite run,tablet,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in light,pass,2.8s
+final25-all,74687d5b1 full three-suite run,tablet,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in dark,pass,2.8s
+final25-all,74687d5b1 full three-suite run,tablet,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in high-contrast,pass,3.2s
+final25-all,74687d5b1 full three-suite run,mobile,p038-sod-violations.spec.js,AC-04 P038 records the IT administrator report in its role shell,pass,1.2s
+final25-all,74687d5b1 full three-suite run,mobile,p038-sod-violations.spec.js,AC-03 P038 exports the filtered server page and logs its actual row count,pass,1.4s
+final25-all,74687d5b1 full three-suite run,mobile,p038-sod-violations.spec.js,AC-03 P038 retains a record and filters on reload and Back and recovers after a detail error,pass,2.4s
+final25-all,74687d5b1 full three-suite run,mobile,p038-sod-violations.spec.js,AC-04 P038 checks denied menu and direct links and the company flag,pass,1.2s
+final25-all,74687d5b1 full three-suite run,mobile,p038-sod-violations.spec.js,AC-04 P038 sends only the remedy available to the signed-in role,pass,1.9s
+final25-all,74687d5b1 full three-suite run,mobile,p038-sod-violations.spec.js,AC-03 P038 restores the dormant account search after opening the user,pass,1.1s
+final25-all,74687d5b1 full three-suite run,mobile,perf-p16604.spec.js,the network of a page › FR-01 T-03 the first screen fetches the shell and its own page only; another page's code comes when it is opened,pass,1.2s
+final25-all,74687d5b1 full three-suite run,mobile,perf-p16604.spec.js,the network of a page › FR-01 a page whose code cannot be fetched says so; a reload opens it,pass,1.4s
+final25-all,74687d5b1 full three-suite run,mobile,perf-p16604.spec.js,"the network of a page › FR-01 on a phone the field home fetches the code of the bottom bar's pages once it is idle, before they are tapped",pass,6.3s
+final25-all,74687d5b1 full three-suite run,mobile,perf-p16604.spec.js,"the network of a page › the first script of the application fails once (aborted, dropped): the page reloads by itself instead of staying blank",pass,1.7s
+final25-all,74687d5b1 full three-suite run,mobile,perf-p16604.spec.js,the network of a page › the first script never arrives: after two reloads the page says so instead of staying blank,pass,515ms
+final25-all,74687d5b1 full three-suite run,mobile,perf-p16604.spec.js,"the network of a page › FR-03 in low-bandwidth mode a chart is drawn as its table, and the chart only on request",pass,1.4s
+final25-all,74687d5b1 full three-suite run,mobile,perf-p16604.spec.js,"FR-04 ""A new version is ready — Reload"": the half-filled form is saved as a draft first and offered back after the reload",skip,
+final25-all,74687d5b1 full three-suite run,mobile,perf-p16604.spec.js,FR-04 a slow draft save keeps the form open and permits a safe retry,skip,
+final25-all,74687d5b1 full three-suite run,mobile,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in light,pass,2.9s
+final25-all,74687d5b1 full three-suite run,mobile,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in dark,pass,2.9s
+final25-all,74687d5b1 full three-suite run,mobile,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in high-contrast,pass,3.1s
+last-shared,74687d5b1 form and update recovery probes,desktop,forms-drafts.spec.js,"PACK-09 a draft of pasted BOQ rows survives a reload, is offered back and restores the rows; leaving with unsaved rows asks first",pass,9.4s
+last-shared,74687d5b1 form and update recovery probes,desktop,forms-drafts.spec.js,PACK-09 with the flag off the page keeps no draft and asks nothing (no change for companies that have not turned it on),pass,4.4s
+last-shared,74687d5b1 form and update recovery probes,desktop,forms-drafts.spec.js,PACK-09 identifier fields on Register Worker tidy and check the value when the person leaves the field; the server checks the same,pass,3.0s
+last-shared,74687d5b1 form and update recovery probes,desktop,forms.spec.js,"Form Components gallery: every field type in five states, the line grid and the live registry",pass,3.2s
+last-shared,74687d5b1 form and update recovery probes,desktop,forms.spec.js,"Reference form AC-02 T-01: context auto-fill, dependent lookups, 50 rows pasted from Excel, server errors on fields, submit and numbering",pass,8.0s
+last-shared,74687d5b1 form and update recovery probes,desktop,forms.spec.js,"Drafts T-02: a half-filled form survives a crash, is offered back, and is listed and discarded in My Drafts",pass,7.7s
+last-shared,74687d5b1 form and update recovery probes,desktop,forms.spec.js,T-04 a request completed with the keyboard alone,pass,9.3s
+last-shared,74687d5b1 form and update recovery probes,desktop,pwa.spec.js,"T-01 FR-03 the manifest, icons and service worker meet the browser's installability criteria",pass,4.9s
+last-shared,74687d5b1 form and update recovery probes,desktop,pwa.spec.js,"T-01 FR-03 the app shell opens with no connection, from the first load on",pass,6.0s
+last-shared,74687d5b1 form and update recovery probes,desktop,pwa.spec.js,FR-03 a copy kept for offline use is never shown to another person on the same device,pass,5.6s
+last-shared,74687d5b1 form and update recovery probes,desktop,pwa.spec.js,"FR-03 a newer version waits for the person, who reloads into it from the notice",fail,19.3s
+last-shared,74687d5b1 form and update recovery probes,desktop,pwa.spec.js,"FR-03 the install notice appears when the browser offers installation, installs on a click, and stays away for a while when dismissed",pass,6.5s
+last-shared,74687d5b1 form and update recovery probes,desktop,pwa.spec.js,"FR-03 on an iPhone the install notice gives the steps of Safari, since it has no prompt",pass,1.7s
+last-shared,74687d5b1 form and update recovery probes,desktop,pwa.spec.js,"FR-06 low-bandwidth mode is a setting of this device in the account menu, on by itself for a data saver",pass,5.0s
+last-shared,74687d5b1 form and update recovery probes,desktop,qa-snags.spec.js,"Quality: snag walk with plan pins, rectification with an after-photograph, closure by another person, status and the unit report",pass,29.1s
+last-shared,74687d5b1 form and update recovery probes,desktop,qa-snags.spec.js,A snag walk offers the inspector their saved draft before creating a record,pass,9.9s
+last-shared,74687d5b1 form and update recovery probes,desktop,qa-snags.spec.js,Quality engineers reconcile snag status and download the scoped unit report,pass,8.7s
+last-shared,74687d5b1 form and update recovery probes,desktop,rmc-production.spec.js,"Production and dispatch: requisition, schedule board, batch, ticket, receipt at site, approval, consumption",pass,14.8s
+last-shared,74687d5b1 form and update recovery probes,tablet,forms-drafts.spec.js,"PACK-09 a draft of pasted BOQ rows survives a reload, is offered back and restores the rows; leaving with unsaved rows asks first",pass,4.8s
+last-shared,74687d5b1 form and update recovery probes,tablet,forms-drafts.spec.js,PACK-09 with the flag off the page keeps no draft and asks nothing (no change for companies that have not turned it on),pass,3.8s
+last-shared,74687d5b1 form and update recovery probes,tablet,forms-drafts.spec.js,PACK-09 identifier fields on Register Worker tidy and check the value when the person leaves the field; the server checks the same,pass,739ms
+last-shared,74687d5b1 form and update recovery probes,tablet,forms.spec.js,"Form Components gallery: every field type in five states, the line grid and the live registry",pass,2.1s
+last-shared,74687d5b1 form and update recovery probes,tablet,forms.spec.js,"Reference form AC-02 T-01: context auto-fill, dependent lookups, 50 rows pasted from Excel, server errors on fields, submit and numbering",pass,6.9s
+last-shared,74687d5b1 form and update recovery probes,tablet,forms.spec.js,"Drafts T-02: a half-filled form survives a crash, is offered back, and is listed and discarded in My Drafts",pass,6.3s
+last-shared,74687d5b1 form and update recovery probes,tablet,forms.spec.js,T-04 a request completed with the keyboard alone,fail,684ms
+last-shared,74687d5b1 form and update recovery probes,tablet,pwa.spec.js,"T-01 FR-03 the manifest, icons and service worker meet the browser's installability criteria",pass,3.3s
+last-shared,74687d5b1 form and update recovery probes,tablet,pwa.spec.js,"T-01 FR-03 the app shell opens with no connection, from the first load on",pass,4.3s
+last-shared,74687d5b1 form and update recovery probes,tablet,pwa.spec.js,FR-03 a copy kept for offline use is never shown to another person on the same device,pass,5.8s
+last-shared,74687d5b1 form and update recovery probes,tablet,pwa.spec.js,"FR-03 a newer version waits for the person, who reloads into it from the notice",pass,5.4s
+last-shared,74687d5b1 form and update recovery probes,tablet,pwa.spec.js,"FR-03 the install notice appears when the browser offers installation, installs on a click, and stays away for a while when dismissed",pass,4.9s
+last-shared,74687d5b1 form and update recovery probes,tablet,pwa.spec.js,"FR-03 on an iPhone the install notice gives the steps of Safari, since it has no prompt",pass,1.6s
+last-shared,74687d5b1 form and update recovery probes,tablet,pwa.spec.js,"FR-06 low-bandwidth mode is a setting of this device in the account menu, on by itself for a data saver",pass,5.6s
+last-shared,74687d5b1 form and update recovery probes,tablet,qa-snags.spec.js,"Quality: snag walk with plan pins, rectification with an after-photograph, closure by another person, status and the unit report",pass,17.6s
+last-shared,74687d5b1 form and update recovery probes,tablet,qa-snags.spec.js,A snag walk offers the inspector their saved draft before creating a record,pass,9.1s
+last-shared,74687d5b1 form and update recovery probes,tablet,qa-snags.spec.js,Quality engineers reconcile snag status and download the scoped unit report,pass,14.0s
+last-shared,74687d5b1 form and update recovery probes,tablet,rmc-production.spec.js,"Production and dispatch: requisition, schedule board, batch, ticket, receipt at site, approval, consumption",pass,29.4s
+last-shared,74687d5b1 form and update recovery probes,mobile,forms-drafts.spec.js,"PACK-09 a draft of pasted BOQ rows survives a reload, is offered back and restores the rows; leaving with unsaved rows asks first",fail,606ms
+last-shared,74687d5b1 form and update recovery probes,mobile,forms-drafts.spec.js,PACK-09 with the flag off the page keeps no draft and asks nothing (no change for companies that have not turned it on),fail,49ms
+last-shared,74687d5b1 form and update recovery probes,mobile,forms-drafts.spec.js,PACK-09 identifier fields on Register Worker tidy and check the value when the person leaves the field; the server checks the same,fail,50ms
+last-shared,74687d5b1 form and update recovery probes,mobile,forms.spec.js,"Form Components gallery: every field type in five states, the line grid and the live registry",pass,3.0s
+last-shared,74687d5b1 form and update recovery probes,mobile,forms.spec.js,"Reference form AC-02 T-01: context auto-fill, dependent lookups, 50 rows pasted from Excel, server errors on fields, submit and numbering",fail,875ms
+last-shared,74687d5b1 form and update recovery probes,mobile,forms.spec.js,"Drafts T-02: a half-filled form survives a crash, is offered back, and is listed and discarded in My Drafts",fail,590ms
+last-shared,74687d5b1 form and update recovery probes,mobile,forms.spec.js,T-04 a request completed with the keyboard alone,skip,
+last-shared,74687d5b1 form and update recovery probes,mobile,pwa.spec.js,"T-01 FR-03 the manifest, icons and service worker meet the browser's installability criteria",pass,4.2s
+last-shared,74687d5b1 form and update recovery probes,mobile,pwa.spec.js,"T-01 FR-03 the app shell opens with no connection, from the first load on",pass,3.9s
+last-shared,74687d5b1 form and update recovery probes,mobile,pwa.spec.js,FR-03 a copy kept for offline use is never shown to another person on the same device,pass,5.0s
+last-shared,74687d5b1 form and update recovery probes,mobile,pwa.spec.js,"FR-03 a newer version waits for the person, who reloads into it from the notice",pass,7.9s
+last-shared,74687d5b1 form and update recovery probes,mobile,pwa.spec.js,"FR-03 the install notice appears when the browser offers installation, installs on a click, and stays away for a while when dismissed",pass,4.2s
+last-shared,74687d5b1 form and update recovery probes,mobile,pwa.spec.js,"FR-03 on an iPhone the install notice gives the steps of Safari, since it has no prompt",pass,1.1s
+last-shared,74687d5b1 form and update recovery probes,mobile,pwa.spec.js,"FR-06 low-bandwidth mode is a setting of this device in the account menu, on by itself for a data saver",pass,2.6s
+last-shared,74687d5b1 form and update recovery probes,mobile,qa-snags.spec.js,"Quality: snag walk with plan pins, rectification with an after-photograph, closure by another person, status and the unit report",pass,18.0s
+last-shared,74687d5b1 form and update recovery probes,mobile,qa-snags.spec.js,A snag walk offers the inspector their saved draft before creating a record,pass,9.2s
+last-shared,74687d5b1 form and update recovery probes,mobile,qa-snags.spec.js,Quality engineers reconcile snag status and download the scoped unit report,pass,15.3s
+last-shared,74687d5b1 form and update recovery probes,mobile,rmc-production.spec.js,"Production and dispatch: requisition, schedule board, batch, ticket, receipt at site, approval, consumption",pass,26.0s
+check-controller,74687d5b1 desktop activation tracing,desktop,pwa.spec.js,"FR-03 a newer version waits for the person, who reloads into it from the notice",pass,5.9s
+check-controller,74687d5b1 desktop activation tracing,desktop,pwa.spec.js,"FR-03 a newer version waits for the person, who reloads into it from the notice",pass,5.3s
+check-controller,74687d5b1 desktop activation tracing,desktop,pwa.spec.js,"FR-03 a newer version waits for the person, who reloads into it from the notice",pass,4.8s
+check-controller,74687d5b1 desktop activation tracing,desktop,pwa.spec.js,"FR-03 a newer version waits for the person, who reloads into it from the notice",fail,18.4s
+check-controller,74687d5b1 desktop activation tracing,desktop,pwa.spec.js,"FR-03 a newer version waits for the person, who reloads into it from the notice",pass,4.3s
+check-controller,74687d5b1 desktop activation tracing,desktop,pwa.spec.js,"FR-03 a newer version waits for the person, who reloads into it from the notice",pass,5.0s
+check-wake,54d827632 desktop activation tracing,desktop,pwa.spec.js,"FR-03 a newer version waits for the person, who reloads into it from the notice",pass,4.4s
+check-wake,54d827632 desktop activation tracing,desktop,pwa.spec.js,"FR-03 a newer version waits for the person, who reloads into it from the notice",pass,4.9s
+check-wake,54d827632 desktop activation tracing,desktop,pwa.spec.js,"FR-03 a newer version waits for the person, who reloads into it from the notice",pass,4.9s
+check-wake,54d827632 desktop activation tracing,desktop,pwa.spec.js,"FR-03 a newer version waits for the person, who reloads into it from the notice",pass,5.0s
+check-wake,54d827632 desktop activation tracing,desktop,pwa.spec.js,"FR-03 a newer version waits for the person, who reloads into it from the notice",pass,3.9s
+check-wake,54d827632 desktop activation tracing,desktop,pwa.spec.js,"FR-03 a newer version waits for the person, who reloads into it from the notice",pass,5.7s
+wake-shared,54d827632 combined run,desktop,forms-drafts.spec.js,"PACK-09 a draft of pasted BOQ rows survives a reload, is offered back and restores the rows; leaving with unsaved rows asks first",pass,7.7s
+wake-shared,54d827632 combined run,desktop,forms-drafts.spec.js,PACK-09 with the flag off the page keeps no draft and asks nothing (no change for companies that have not turned it on),pass,4.1s
+wake-shared,54d827632 combined run,desktop,forms-drafts.spec.js,PACK-09 identifier fields on Register Worker tidy and check the value when the person leaves the field; the server checks the same,pass,2.6s
+wake-shared,54d827632 combined run,desktop,forms.spec.js,"Form Components gallery: every field type in five states, the line grid and the live registry",pass,2.5s
+wake-shared,54d827632 combined run,desktop,forms.spec.js,"Reference form AC-02 T-01: context auto-fill, dependent lookups, 50 rows pasted from Excel, server errors on fields, submit and numbering",pass,7.9s
+wake-shared,54d827632 combined run,desktop,forms.spec.js,"Drafts T-02: a half-filled form survives a crash, is offered back, and is listed and discarded in My Drafts",pass,5.3s
+wake-shared,54d827632 combined run,desktop,forms.spec.js,T-04 a request completed with the keyboard alone,pass,5.7s
+wake-shared,54d827632 combined run,desktop,p038-sod-violations.spec.js,AC-04 P038 records the IT administrator report in its role shell,pass,2.4s
+wake-shared,54d827632 combined run,desktop,p038-sod-violations.spec.js,AC-03 P038 exports the filtered server page and logs its actual row count,pass,1.8s
+wake-shared,54d827632 combined run,desktop,p038-sod-violations.spec.js,AC-03 P038 retains a record and filters on reload and Back and recovers after a detail error,pass,5.2s
+wake-shared,54d827632 combined run,desktop,p038-sod-violations.spec.js,AC-04 P038 checks denied menu and direct links and the company flag,pass,2.6s
+wake-shared,54d827632 combined run,desktop,p038-sod-violations.spec.js,AC-04 P038 sends only the remedy available to the signed-in role,pass,4.8s
+wake-shared,54d827632 combined run,desktop,p038-sod-violations.spec.js,AC-03 P038 restores the dormant account search after opening the user,pass,1.6s
+wake-shared,54d827632 combined run,desktop,perf-p16604.spec.js,the network of a page › FR-01 T-03 the first screen fetches the shell and its own page only; another page's code comes when it is opened,pass,2.2s
+wake-shared,54d827632 combined run,desktop,perf-p16604.spec.js,the network of a page › FR-01 a page whose code cannot be fetched says so; a reload opens it,pass,3.0s
+wake-shared,54d827632 combined run,desktop,perf-p16604.spec.js,"the network of a page › FR-01 on a phone the field home fetches the code of the bottom bar's pages once it is idle, before they are tapped",skip,
+wake-shared,54d827632 combined run,desktop,perf-p16604.spec.js,"the network of a page › the first script of the application fails once (aborted, dropped): the page reloads by itself instead of staying blank",pass,2.1s
+wake-shared,54d827632 combined run,desktop,perf-p16604.spec.js,the network of a page › the first script never arrives: after two reloads the page says so instead of staying blank,pass,1.1s
+wake-shared,54d827632 combined run,desktop,perf-p16604.spec.js,"the network of a page › FR-03 in low-bandwidth mode a chart is drawn as its table, and the chart only on request",pass,2.7s
+wake-shared,54d827632 combined run,desktop,perf-p16604.spec.js,"FR-04 ""A new version is ready — Reload"": the half-filled form is saved as a draft first and offered back after the reload",pass,7.8s
+wake-shared,54d827632 combined run,desktop,perf-p16604.spec.js,FR-04 a slow draft save keeps the form open and permits a safe retry,pass,14.8s
+wake-shared,54d827632 combined run,desktop,pwa.spec.js,"T-01 FR-03 the manifest, icons and service worker meet the browser's installability criteria",pass,2.0s
+wake-shared,54d827632 combined run,desktop,pwa.spec.js,"T-01 FR-03 the app shell opens with no connection, from the first load on",pass,4.0s
+wake-shared,54d827632 combined run,desktop,pwa.spec.js,FR-03 a copy kept for offline use is never shown to another person on the same device,pass,5.8s
+wake-shared,54d827632 combined run,desktop,pwa.spec.js,"FR-03 a newer version waits for the person, who reloads into it from the notice",pass,6.8s
+wake-shared,54d827632 combined run,desktop,pwa.spec.js,FR-03 a worker that stays installed after two activation requests permits a manual retry,pass,10.9s
+wake-shared,54d827632 combined run,desktop,pwa.spec.js,"FR-03 the install notice appears when the browser offers installation, installs on a click, and stays away for a while when dismissed",pass,6.2s
+wake-shared,54d827632 combined run,desktop,pwa.spec.js,"FR-03 on an iPhone the install notice gives the steps of Safari, since it has no prompt",pass,2.2s
+wake-shared,54d827632 combined run,desktop,pwa.spec.js,"FR-06 low-bandwidth mode is a setting of this device in the account menu, on by itself for a data saver",pass,4.0s
+wake-shared,54d827632 combined run,desktop,qa-snags.spec.js,"Quality: snag walk with plan pins, rectification with an after-photograph, closure by another person, status and the unit report",pass,24.2s
+wake-shared,54d827632 combined run,desktop,qa-snags.spec.js,A snag walk offers the inspector their saved draft before creating a record,pass,11.0s
+wake-shared,54d827632 combined run,desktop,qa-snags.spec.js,Quality engineers reconcile snag status and download the scoped unit report,pass,13.1s
+wake-shared,54d827632 combined run,desktop,rmc-production.spec.js,"Production and dispatch: requisition, schedule board, batch, ticket, receipt at site, approval, consumption",pass,16.6s
+wake-shared,54d827632 combined run,desktop,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in light,pass,3.0s
+wake-shared,54d827632 combined run,desktop,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in dark,pass,2.9s
+wake-shared,54d827632 combined run,desktop,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in high-contrast,pass,3.4s
+wake-shared,54d827632 combined run,tablet,forms-drafts.spec.js,"PACK-09 a draft of pasted BOQ rows survives a reload, is offered back and restores the rows; leaving with unsaved rows asks first",pass,8.9s
+wake-shared,54d827632 combined run,tablet,forms-drafts.spec.js,PACK-09 with the flag off the page keeps no draft and asks nothing (no change for companies that have not turned it on),pass,5.3s
+wake-shared,54d827632 combined run,tablet,forms-drafts.spec.js,PACK-09 identifier fields on Register Worker tidy and check the value when the person leaves the field; the server checks the same,pass,3.3s
+wake-shared,54d827632 combined run,tablet,forms.spec.js,"Form Components gallery: every field type in five states, the line grid and the live registry",pass,4.0s
+wake-shared,54d827632 combined run,tablet,forms.spec.js,"Reference form AC-02 T-01: context auto-fill, dependent lookups, 50 rows pasted from Excel, server errors on fields, submit and numbering",pass,7.0s
+wake-shared,54d827632 combined run,tablet,forms.spec.js,"Drafts T-02: a half-filled form survives a crash, is offered back, and is listed and discarded in My Drafts",pass,7.9s
+wake-shared,54d827632 combined run,tablet,forms.spec.js,T-04 a request completed with the keyboard alone,pass,5.2s
+wake-shared,54d827632 combined run,tablet,p038-sod-violations.spec.js,AC-04 P038 records the IT administrator report in its role shell,pass,2.1s
+wake-shared,54d827632 combined run,tablet,p038-sod-violations.spec.js,AC-03 P038 exports the filtered server page and logs its actual row count,pass,1.7s
+wake-shared,54d827632 combined run,tablet,p038-sod-violations.spec.js,AC-03 P038 retains a record and filters on reload and Back and recovers after a detail error,pass,5.0s
+wake-shared,54d827632 combined run,tablet,p038-sod-violations.spec.js,AC-04 P038 checks denied menu and direct links and the company flag,pass,2.5s
+wake-shared,54d827632 combined run,tablet,p038-sod-violations.spec.js,AC-04 P038 sends only the remedy available to the signed-in role,pass,3.9s
+wake-shared,54d827632 combined run,tablet,p038-sod-violations.spec.js,AC-03 P038 restores the dormant account search after opening the user,pass,1.7s
+wake-shared,54d827632 combined run,tablet,perf-p16604.spec.js,the network of a page › FR-01 T-03 the first screen fetches the shell and its own page only; another page's code comes when it is opened,pass,1.9s
+wake-shared,54d827632 combined run,tablet,perf-p16604.spec.js,the network of a page › FR-01 a page whose code cannot be fetched says so; a reload opens it,pass,2.4s
+wake-shared,54d827632 combined run,tablet,perf-p16604.spec.js,"the network of a page › FR-01 on a phone the field home fetches the code of the bottom bar's pages once it is idle, before they are tapped",skip,
+wake-shared,54d827632 combined run,tablet,perf-p16604.spec.js,"the network of a page › the first script of the application fails once (aborted, dropped): the page reloads by itself instead of staying blank",pass,2.5s
+wake-shared,54d827632 combined run,tablet,perf-p16604.spec.js,the network of a page › the first script never arrives: after two reloads the page says so instead of staying blank,pass,1.8s
+wake-shared,54d827632 combined run,tablet,perf-p16604.spec.js,"the network of a page › FR-03 in low-bandwidth mode a chart is drawn as its table, and the chart only on request",pass,2.7s
+wake-shared,54d827632 combined run,tablet,perf-p16604.spec.js,"FR-04 ""A new version is ready — Reload"": the half-filled form is saved as a draft first and offered back after the reload",skip,
+wake-shared,54d827632 combined run,tablet,perf-p16604.spec.js,FR-04 a slow draft save keeps the form open and permits a safe retry,skip,
+wake-shared,54d827632 combined run,tablet,pwa.spec.js,"T-01 FR-03 the manifest, icons and service worker meet the browser's installability criteria",pass,3.8s
+wake-shared,54d827632 combined run,tablet,pwa.spec.js,"T-01 FR-03 the app shell opens with no connection, from the first load on",pass,4.8s
+wake-shared,54d827632 combined run,tablet,pwa.spec.js,FR-03 a copy kept for offline use is never shown to another person on the same device,pass,5.9s
+wake-shared,54d827632 combined run,tablet,pwa.spec.js,"FR-03 a newer version waits for the person, who reloads into it from the notice",pass,7.0s
+wake-shared,54d827632 combined run,tablet,pwa.spec.js,FR-03 a worker that stays installed after two activation requests permits a manual retry,pass,11.6s
+wake-shared,54d827632 combined run,tablet,pwa.spec.js,"FR-03 the install notice appears when the browser offers installation, installs on a click, and stays away for a while when dismissed",pass,5.2s
+wake-shared,54d827632 combined run,tablet,pwa.spec.js,"FR-03 on an iPhone the install notice gives the steps of Safari, since it has no prompt",pass,1.6s
+wake-shared,54d827632 combined run,tablet,pwa.spec.js,"FR-06 low-bandwidth mode is a setting of this device in the account menu, on by itself for a data saver",pass,4.6s
+wake-shared,54d827632 combined run,tablet,qa-snags.spec.js,"Quality: snag walk with plan pins, rectification with an after-photograph, closure by another person, status and the unit report",pass,21.2s
+wake-shared,54d827632 combined run,tablet,qa-snags.spec.js,A snag walk offers the inspector their saved draft before creating a record,pass,9.2s
+wake-shared,54d827632 combined run,tablet,qa-snags.spec.js,Quality engineers reconcile snag status and download the scoped unit report,pass,12.2s
+wake-shared,54d827632 combined run,tablet,rmc-production.spec.js,"Production and dispatch: requisition, schedule board, batch, ticket, receipt at site, approval, consumption",pass,20.7s
+wake-shared,54d827632 combined run,tablet,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in light,pass,3.0s
+wake-shared,54d827632 combined run,tablet,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in dark,pass,3.0s
+wake-shared,54d827632 combined run,tablet,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in high-contrast,pass,3.5s
+wake-shared,54d827632 combined run,mobile,forms-drafts.spec.js,"PACK-09 a draft of pasted BOQ rows survives a reload, is offered back and restores the rows; leaving with unsaved rows asks first",fail,15.8s
+wake-shared,54d827632 combined run,mobile,forms-drafts.spec.js,PACK-09 with the flag off the page keeps no draft and asks nothing (no change for companies that have not turned it on),pass,3.9s
+wake-shared,54d827632 combined run,mobile,forms-drafts.spec.js,PACK-09 identifier fields on Register Worker tidy and check the value when the person leaves the field; the server checks the same,pass,1.6s
+wake-shared,54d827632 combined run,mobile,forms.spec.js,"Form Components gallery: every field type in five states, the line grid and the live registry",pass,1.8s
+wake-shared,54d827632 combined run,mobile,forms.spec.js,"Reference form AC-02 T-01: context auto-fill, dependent lookups, 50 rows pasted from Excel, server errors on fields, submit and numbering",pass,3.9s
+wake-shared,54d827632 combined run,mobile,forms.spec.js,"Drafts T-02: a half-filled form survives a crash, is offered back, and is listed and discarded in My Drafts",pass,4.3s
+wake-shared,54d827632 combined run,mobile,forms.spec.js,T-04 a request completed with the keyboard alone,skip,
+wake-shared,54d827632 combined run,mobile,p038-sod-violations.spec.js,AC-04 P038 records the IT administrator report in its role shell,pass,981ms
+wake-shared,54d827632 combined run,mobile,p038-sod-violations.spec.js,AC-03 P038 exports the filtered server page and logs its actual row count,pass,1.0s
+wake-shared,54d827632 combined run,mobile,p038-sod-violations.spec.js,AC-03 P038 retains a record and filters on reload and Back and recovers after a detail error,pass,2.1s
+wake-shared,54d827632 combined run,mobile,p038-sod-violations.spec.js,AC-04 P038 checks denied menu and direct links and the company flag,pass,1.6s
+wake-shared,54d827632 combined run,mobile,p038-sod-violations.spec.js,AC-04 P038 sends only the remedy available to the signed-in role,pass,1.7s
+wake-shared,54d827632 combined run,mobile,p038-sod-violations.spec.js,AC-03 P038 restores the dormant account search after opening the user,pass,1.3s
+wake-shared,54d827632 combined run,mobile,perf-p16604.spec.js,the network of a page › FR-01 T-03 the first screen fetches the shell and its own page only; another page's code comes when it is opened,pass,1.8s
+wake-shared,54d827632 combined run,mobile,perf-p16604.spec.js,the network of a page › FR-01 a page whose code cannot be fetched says so; a reload opens it,pass,1.9s
+wake-shared,54d827632 combined run,mobile,perf-p16604.spec.js,"the network of a page › FR-01 on a phone the field home fetches the code of the bottom bar's pages once it is idle, before they are tapped",pass,5.9s
+wake-shared,54d827632 combined run,mobile,perf-p16604.spec.js,"the network of a page › the first script of the application fails once (aborted, dropped): the page reloads by itself instead of staying blank",pass,1.7s
+wake-shared,54d827632 combined run,mobile,perf-p16604.spec.js,the network of a page › the first script never arrives: after two reloads the page says so instead of staying blank,pass,526ms
+wake-shared,54d827632 combined run,mobile,perf-p16604.spec.js,"the network of a page › FR-03 in low-bandwidth mode a chart is drawn as its table, and the chart only on request",pass,1.2s
+wake-shared,54d827632 combined run,mobile,perf-p16604.spec.js,"FR-04 ""A new version is ready — Reload"": the half-filled form is saved as a draft first and offered back after the reload",skip,
+wake-shared,54d827632 combined run,mobile,perf-p16604.spec.js,FR-04 a slow draft save keeps the form open and permits a safe retry,skip,
+wake-shared,54d827632 combined run,mobile,pwa.spec.js,"T-01 FR-03 the manifest, icons and service worker meet the browser's installability criteria",pass,1.4s
+wake-shared,54d827632 combined run,mobile,pwa.spec.js,"T-01 FR-03 the app shell opens with no connection, from the first load on",pass,2.2s
+wake-shared,54d827632 combined run,mobile,pwa.spec.js,FR-03 a copy kept for offline use is never shown to another person on the same device,pass,3.1s
+wake-shared,54d827632 combined run,mobile,pwa.spec.js,"FR-03 a newer version waits for the person, who reloads into it from the notice",pass,3.7s
+wake-shared,54d827632 combined run,mobile,pwa.spec.js,FR-03 a worker that stays installed after two activation requests permits a manual retry,pass,8.4s
+wake-shared,54d827632 combined run,mobile,pwa.spec.js,"FR-03 the install notice appears when the browser offers installation, installs on a click, and stays away for a while when dismissed",pass,1.8s
+wake-shared,54d827632 combined run,mobile,pwa.spec.js,"FR-03 on an iPhone the install notice gives the steps of Safari, since it has no prompt",pass,852ms
+wake-shared,54d827632 combined run,mobile,pwa.spec.js,"FR-06 low-bandwidth mode is a setting of this device in the account menu, on by itself for a data saver",pass,1.8s
+wake-shared,54d827632 combined run,mobile,qa-snags.spec.js,"Quality: snag walk with plan pins, rectification with an after-photograph, closure by another person, status and the unit report",pass,13.8s
+wake-shared,54d827632 combined run,mobile,qa-snags.spec.js,A snag walk offers the inspector their saved draft before creating a record,pass,6.9s
+wake-shared,54d827632 combined run,mobile,qa-snags.spec.js,Quality engineers reconcile snag status and download the scoped unit report,pass,8.8s
+wake-shared,54d827632 combined run,mobile,rmc-production.spec.js,"Production and dispatch: requisition, schedule board, batch, ticket, receipt at site, approval, consumption",pass,16.2s
+wake-shared,54d827632 combined run,mobile,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in light,pass,3.5s
+wake-shared,54d827632 combined run,mobile,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in dark,pass,3.0s
+wake-shared,54d827632 combined run,mobile,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in high-contrast,pass,3.1s
+pack09-before,54d827632 with delayed BOQ flag,mobile,forms-drafts.spec.js,"PACK-09 a draft of pasted BOQ rows survives a reload, is offered back and restores the rows; leaving with unsaved rows asks first",fail,16.8s
+pack09-after,c68c01259 with delayed BOQ flag,mobile,forms-drafts.spec.js,"PACK-09 a draft of pasted BOQ rows survives a reload, is offered back and restores the rows; leaving with unsaved rows asks first",pass,9.0s
+pack09-shared,c68c01259 combined run,desktop,forms-drafts.spec.js,"PACK-09 a draft of pasted BOQ rows survives a reload, is offered back and restores the rows; leaving with unsaved rows asks first",pass,7.1s
+pack09-shared,c68c01259 combined run,desktop,forms-drafts.spec.js,PACK-09 with the flag off the page keeps no draft and asks nothing (no change for companies that have not turned it on),pass,4.8s
+pack09-shared,c68c01259 combined run,desktop,forms-drafts.spec.js,PACK-09 identifier fields on Register Worker tidy and check the value when the person leaves the field; the server checks the same,pass,4.5s
+pack09-shared,c68c01259 combined run,desktop,forms.spec.js,"Form Components gallery: every field type in five states, the line grid and the live registry",pass,3.3s
+pack09-shared,c68c01259 combined run,desktop,forms.spec.js,"Reference form AC-02 T-01: context auto-fill, dependent lookups, 50 rows pasted from Excel, server errors on fields, submit and numbering",pass,8.8s
+pack09-shared,c68c01259 combined run,desktop,forms.spec.js,"Drafts T-02: a half-filled form survives a crash, is offered back, and is listed and discarded in My Drafts",pass,9.8s
+pack09-shared,c68c01259 combined run,desktop,forms.spec.js,T-04 a request completed with the keyboard alone,pass,8.9s
+pack09-shared,c68c01259 combined run,desktop,p038-sod-violations.spec.js,AC-04 P038 records the IT administrator report in its role shell,pass,1.1s
+pack09-shared,c68c01259 combined run,desktop,p038-sod-violations.spec.js,AC-03 P038 exports the filtered server page and logs its actual row count,pass,2.6s
+pack09-shared,c68c01259 combined run,desktop,p038-sod-violations.spec.js,AC-03 P038 retains a record and filters on reload and Back and recovers after a detail error,pass,5.3s
+pack09-shared,c68c01259 combined run,desktop,p038-sod-violations.spec.js,AC-04 P038 checks denied menu and direct links and the company flag,pass,2.2s
+pack09-shared,c68c01259 combined run,desktop,p038-sod-violations.spec.js,AC-04 P038 sends only the remedy available to the signed-in role,pass,4.0s
+pack09-shared,c68c01259 combined run,desktop,p038-sod-violations.spec.js,AC-03 P038 restores the dormant account search after opening the user,pass,2.1s
+pack09-shared,c68c01259 combined run,desktop,perf-p16604.spec.js,the network of a page › FR-01 T-03 the first screen fetches the shell and its own page only; another page's code comes when it is opened,pass,2.1s
+pack09-shared,c68c01259 combined run,desktop,perf-p16604.spec.js,the network of a page › FR-01 a page whose code cannot be fetched says so; a reload opens it,pass,2.5s
+pack09-shared,c68c01259 combined run,desktop,perf-p16604.spec.js,"the network of a page › FR-01 on a phone the field home fetches the code of the bottom bar's pages once it is idle, before they are tapped",skip,
+pack09-shared,c68c01259 combined run,desktop,perf-p16604.spec.js,"the network of a page › the first script of the application fails once (aborted, dropped): the page reloads by itself instead of staying blank",pass,1.6s
+pack09-shared,c68c01259 combined run,desktop,perf-p16604.spec.js,the network of a page › the first script never arrives: after two reloads the page says so instead of staying blank,pass,955ms
+pack09-shared,c68c01259 combined run,desktop,perf-p16604.spec.js,"the network of a page › FR-03 in low-bandwidth mode a chart is drawn as its table, and the chart only on request",pass,2.8s
+pack09-shared,c68c01259 combined run,desktop,perf-p16604.spec.js,"FR-04 ""A new version is ready — Reload"": the half-filled form is saved as a draft first and offered back after the reload",pass,5.2s
+pack09-shared,c68c01259 combined run,desktop,perf-p16604.spec.js,FR-04 a slow draft save keeps the form open and permits a safe retry,pass,10.0s
+pack09-shared,c68c01259 combined run,desktop,pwa.spec.js,"T-01 FR-03 the manifest, icons and service worker meet the browser's installability criteria",pass,2.7s
+pack09-shared,c68c01259 combined run,desktop,pwa.spec.js,"T-01 FR-03 the app shell opens with no connection, from the first load on",pass,9.0s
+pack09-shared,c68c01259 combined run,desktop,pwa.spec.js,FR-03 a copy kept for offline use is never shown to another person on the same device,pass,5.2s
+pack09-shared,c68c01259 combined run,desktop,pwa.spec.js,"FR-03 a newer version waits for the person, who reloads into it from the notice",pass,7.4s
+pack09-shared,c68c01259 combined run,desktop,pwa.spec.js,FR-03 a worker that stays installed after two activation requests permits a manual retry,pass,9.3s
+pack09-shared,c68c01259 combined run,desktop,pwa.spec.js,"FR-03 the install notice appears when the browser offers installation, installs on a click, and stays away for a while when dismissed",pass,6.6s
+pack09-shared,c68c01259 combined run,desktop,pwa.spec.js,"FR-03 on an iPhone the install notice gives the steps of Safari, since it has no prompt",pass,2.6s
+pack09-shared,c68c01259 combined run,desktop,pwa.spec.js,"FR-06 low-bandwidth mode is a setting of this device in the account menu, on by itself for a data saver",pass,5.0s
+pack09-shared,c68c01259 combined run,desktop,qa-snags.spec.js,"Quality: snag walk with plan pins, rectification with an after-photograph, closure by another person, status and the unit report",pass,34.7s
+pack09-shared,c68c01259 combined run,desktop,qa-snags.spec.js,A snag walk offers the inspector their saved draft before creating a record,pass,15.9s
+pack09-shared,c68c01259 combined run,desktop,qa-snags.spec.js,Quality engineers reconcile snag status and download the scoped unit report,pass,16.3s
+pack09-shared,c68c01259 combined run,desktop,rmc-production.spec.js,"Production and dispatch: requisition, schedule board, batch, ticket, receipt at site, approval, consumption",pass,35.3s
+pack09-shared,c68c01259 combined run,desktop,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in light,pass,4.7s
+pack09-shared,c68c01259 combined run,desktop,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in dark,pass,7.4s
+pack09-shared,c68c01259 combined run,desktop,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in high-contrast,pass,11.0s
+pack09-shared,c68c01259 combined run,tablet,forms-drafts.spec.js,"PACK-09 a draft of pasted BOQ rows survives a reload, is offered back and restores the rows; leaving with unsaved rows asks first",pass,10.3s
+pack09-shared,c68c01259 combined run,tablet,forms-drafts.spec.js,PACK-09 with the flag off the page keeps no draft and asks nothing (no change for companies that have not turned it on),pass,5.9s
+pack09-shared,c68c01259 combined run,tablet,forms-drafts.spec.js,PACK-09 identifier fields on Register Worker tidy and check the value when the person leaves the field; the server checks the same,pass,3.9s
+pack09-shared,c68c01259 combined run,tablet,forms.spec.js,"Form Components gallery: every field type in five states, the line grid and the live registry",pass,3.6s
+pack09-shared,c68c01259 combined run,tablet,forms.spec.js,"Reference form AC-02 T-01: context auto-fill, dependent lookups, 50 rows pasted from Excel, server errors on fields, submit and numbering",pass,12.7s
+pack09-shared,c68c01259 combined run,tablet,forms.spec.js,"Drafts T-02: a half-filled form survives a crash, is offered back, and is listed and discarded in My Drafts",pass,13.8s
+pack09-shared,c68c01259 combined run,tablet,forms.spec.js,T-04 a request completed with the keyboard alone,pass,8.1s
+pack09-shared,c68c01259 combined run,tablet,p038-sod-violations.spec.js,AC-04 P038 records the IT administrator report in its role shell,pass,1.3s
+pack09-shared,c68c01259 combined run,tablet,p038-sod-violations.spec.js,AC-03 P038 exports the filtered server page and logs its actual row count,pass,1.4s
+pack09-shared,c68c01259 combined run,tablet,p038-sod-violations.spec.js,AC-03 P038 retains a record and filters on reload and Back and recovers after a detail error,pass,4.1s
+pack09-shared,c68c01259 combined run,tablet,p038-sod-violations.spec.js,AC-04 P038 checks denied menu and direct links and the company flag,pass,1.9s
+pack09-shared,c68c01259 combined run,tablet,p038-sod-violations.spec.js,AC-04 P038 sends only the remedy available to the signed-in role,pass,1.9s
+pack09-shared,c68c01259 combined run,tablet,p038-sod-violations.spec.js,AC-03 P038 restores the dormant account search after opening the user,pass,4.2s
+pack09-shared,c68c01259 combined run,tablet,perf-p16604.spec.js,the network of a page › FR-01 T-03 the first screen fetches the shell and its own page only; another page's code comes when it is opened,pass,2.4s
+pack09-shared,c68c01259 combined run,tablet,perf-p16604.spec.js,the network of a page › FR-01 a page whose code cannot be fetched says so; a reload opens it,pass,4.0s
+pack09-shared,c68c01259 combined run,tablet,perf-p16604.spec.js,"the network of a page › FR-01 on a phone the field home fetches the code of the bottom bar's pages once it is idle, before they are tapped",skip,
+pack09-shared,c68c01259 combined run,tablet,perf-p16604.spec.js,"the network of a page › the first script of the application fails once (aborted, dropped): the page reloads by itself instead of staying blank",pass,3.3s
+pack09-shared,c68c01259 combined run,tablet,perf-p16604.spec.js,the network of a page › the first script never arrives: after two reloads the page says so instead of staying blank,pass,1.5s
+pack09-shared,c68c01259 combined run,tablet,perf-p16604.spec.js,"the network of a page › FR-03 in low-bandwidth mode a chart is drawn as its table, and the chart only on request",pass,2.5s
+pack09-shared,c68c01259 combined run,tablet,perf-p16604.spec.js,"FR-04 ""A new version is ready — Reload"": the half-filled form is saved as a draft first and offered back after the reload",skip,
+pack09-shared,c68c01259 combined run,tablet,perf-p16604.spec.js,FR-04 a slow draft save keeps the form open and permits a safe retry,skip,
+pack09-shared,c68c01259 combined run,tablet,pwa.spec.js,"T-01 FR-03 the manifest, icons and service worker meet the browser's installability criteria",pass,3.0s
+pack09-shared,c68c01259 combined run,tablet,pwa.spec.js,"T-01 FR-03 the app shell opens with no connection, from the first load on",pass,4.0s
+pack09-shared,c68c01259 combined run,tablet,pwa.spec.js,FR-03 a copy kept for offline use is never shown to another person on the same device,pass,6.0s
+pack09-shared,c68c01259 combined run,tablet,pwa.spec.js,"FR-03 a newer version waits for the person, who reloads into it from the notice",pass,6.1s
+pack09-shared,c68c01259 combined run,tablet,pwa.spec.js,FR-03 a worker that stays installed after two activation requests permits a manual retry,pass,10.2s
+pack09-shared,c68c01259 combined run,tablet,pwa.spec.js,"FR-03 the install notice appears when the browser offers installation, installs on a click, and stays away for a while when dismissed",pass,7.7s
+pack09-shared,c68c01259 combined run,tablet,pwa.spec.js,"FR-03 on an iPhone the install notice gives the steps of Safari, since it has no prompt",pass,3.8s
+pack09-shared,c68c01259 combined run,tablet,pwa.spec.js,"FR-06 low-bandwidth mode is a setting of this device in the account menu, on by itself for a data saver",pass,6.4s
+pack09-shared,c68c01259 combined run,tablet,qa-snags.spec.js,"Quality: snag walk with plan pins, rectification with an after-photograph, closure by another person, status and the unit report",pass,39.3s
+pack09-shared,c68c01259 combined run,tablet,qa-snags.spec.js,A snag walk offers the inspector their saved draft before creating a record,pass,15.8s
+pack09-shared,c68c01259 combined run,tablet,qa-snags.spec.js,Quality engineers reconcile snag status and download the scoped unit report,pass,20.5s
+pack09-shared,c68c01259 combined run,tablet,rmc-production.spec.js,"Production and dispatch: requisition, schedule board, batch, ticket, receipt at site, approval, consumption",pass,32.3s
+pack09-shared,c68c01259 combined run,tablet,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in light,pass,3.2s
+pack09-shared,c68c01259 combined run,tablet,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in dark,pass,5.4s
+pack09-shared,c68c01259 combined run,tablet,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in high-contrast,pass,4.8s
+pack09-shared,c68c01259 combined run,mobile,forms-drafts.spec.js,"PACK-09 a draft of pasted BOQ rows survives a reload, is offered back and restores the rows; leaving with unsaved rows asks first",pass,8.8s
+pack09-shared,c68c01259 combined run,mobile,forms-drafts.spec.js,PACK-09 with the flag off the page keeps no draft and asks nothing (no change for companies that have not turned it on),pass,4.9s
+pack09-shared,c68c01259 combined run,mobile,forms-drafts.spec.js,PACK-09 identifier fields on Register Worker tidy and check the value when the person leaves the field; the server checks the same,pass,3.4s
+pack09-shared,c68c01259 combined run,mobile,forms.spec.js,"Form Components gallery: every field type in five states, the line grid and the live registry",pass,4.0s
+pack09-shared,c68c01259 combined run,mobile,forms.spec.js,"Reference form AC-02 T-01: context auto-fill, dependent lookups, 50 rows pasted from Excel, server errors on fields, submit and numbering",pass,7.8s
+pack09-shared,c68c01259 combined run,mobile,forms.spec.js,"Drafts T-02: a half-filled form survives a crash, is offered back, and is listed and discarded in My Drafts",pass,8.6s
+pack09-shared,c68c01259 combined run,mobile,forms.spec.js,T-04 a request completed with the keyboard alone,skip,
+pack09-shared,c68c01259 combined run,mobile,p038-sod-violations.spec.js,AC-04 P038 records the IT administrator report in its role shell,pass,1.8s
+pack09-shared,c68c01259 combined run,mobile,p038-sod-violations.spec.js,AC-03 P038 exports the filtered server page and logs its actual row count,pass,2.4s
+pack09-shared,c68c01259 combined run,mobile,p038-sod-violations.spec.js,AC-03 P038 retains a record and filters on reload and Back and recovers after a detail error,pass,5.1s
+pack09-shared,c68c01259 combined run,mobile,p038-sod-violations.spec.js,AC-04 P038 checks denied menu and direct links and the company flag,pass,2.2s
+pack09-shared,c68c01259 combined run,mobile,p038-sod-violations.spec.js,AC-04 P038 sends only the remedy available to the signed-in role,pass,4.4s
+pack09-shared,c68c01259 combined run,mobile,p038-sod-violations.spec.js,AC-03 P038 restores the dormant account search after opening the user,pass,1.8s
+pack09-shared,c68c01259 combined run,mobile,perf-p16604.spec.js,the network of a page › FR-01 T-03 the first screen fetches the shell and its own page only; another page's code comes when it is opened,pass,2.4s
+pack09-shared,c68c01259 combined run,mobile,perf-p16604.spec.js,the network of a page › FR-01 a page whose code cannot be fetched says so; a reload opens it,pass,3.0s
+pack09-shared,c68c01259 combined run,mobile,perf-p16604.spec.js,"the network of a page › FR-01 on a phone the field home fetches the code of the bottom bar's pages once it is idle, before they are tapped",pass,6.3s
+pack09-shared,c68c01259 combined run,mobile,perf-p16604.spec.js,"the network of a page › the first script of the application fails once (aborted, dropped): the page reloads by itself instead of staying blank",pass,2.3s
+pack09-shared,c68c01259 combined run,mobile,perf-p16604.spec.js,the network of a page › the first script never arrives: after two reloads the page says so instead of staying blank,pass,959ms
+pack09-shared,c68c01259 combined run,mobile,perf-p16604.spec.js,"the network of a page › FR-03 in low-bandwidth mode a chart is drawn as its table, and the chart only on request",pass,3.3s
+pack09-shared,c68c01259 combined run,mobile,perf-p16604.spec.js,"FR-04 ""A new version is ready — Reload"": the half-filled form is saved as a draft first and offered back after the reload",skip,
+pack09-shared,c68c01259 combined run,mobile,perf-p16604.spec.js,FR-04 a slow draft save keeps the form open and permits a safe retry,skip,
+pack09-shared,c68c01259 combined run,mobile,pwa.spec.js,"T-01 FR-03 the manifest, icons and service worker meet the browser's installability criteria",pass,3.7s
+pack09-shared,c68c01259 combined run,mobile,pwa.spec.js,"T-01 FR-03 the app shell opens with no connection, from the first load on",pass,4.6s
+pack09-shared,c68c01259 combined run,mobile,pwa.spec.js,FR-03 a copy kept for offline use is never shown to another person on the same device,pass,8.9s
+pack09-shared,c68c01259 combined run,mobile,pwa.spec.js,"FR-03 a newer version waits for the person, who reloads into it from the notice",pass,12.0s
+pack09-shared,c68c01259 combined run,mobile,pwa.spec.js,FR-03 a worker that stays installed after two activation requests permits a manual retry,fail,24.2s
+pack09-shared,c68c01259 combined run,mobile,pwa.spec.js,"FR-03 the install notice appears when the browser offers installation, installs on a click, and stays away for a while when dismissed",pass,6.8s
+pack09-shared,c68c01259 combined run,mobile,pwa.spec.js,"FR-03 on an iPhone the install notice gives the steps of Safari, since it has no prompt",pass,1.9s
+pack09-shared,c68c01259 combined run,mobile,pwa.spec.js,"FR-06 low-bandwidth mode is a setting of this device in the account menu, on by itself for a data saver",pass,4.6s
+pack09-shared,c68c01259 combined run,mobile,qa-snags.spec.js,"Quality: snag walk with plan pins, rectification with an after-photograph, closure by another person, status and the unit report",pass,22.5s
+pack09-shared,c68c01259 combined run,mobile,qa-snags.spec.js,A snag walk offers the inspector their saved draft before creating a record,pass,10.6s
+pack09-shared,c68c01259 combined run,mobile,qa-snags.spec.js,Quality engineers reconcile snag status and download the scoped unit report,pass,16.4s
+pack09-shared,c68c01259 combined run,mobile,rmc-production.spec.js,"Production and dispatch: requisition, schedule board, batch, ticket, receipt at site, approval, consumption",pass,32.9s
+pack09-shared,c68c01259 combined run,mobile,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in light,pass,7.7s
+pack09-shared,c68c01259 combined run,mobile,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in dark,pass,5.3s
+pack09-shared,c68c01259 combined run,mobile,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in high-contrast,pass,5.0s
+retest-shared,346a360f2 combined retest,desktop,forms-drafts.spec.js,"PACK-09 a draft of pasted BOQ rows survives a reload, is offered back and restores the rows; leaving with unsaved rows asks first",pass,5.0s
+retest-shared,346a360f2 combined retest,desktop,forms-drafts.spec.js,PACK-09 with the flag off the page keeps no draft and asks nothing (no change for companies that have not turned it on),pass,3.3s
+retest-shared,346a360f2 combined retest,desktop,forms-drafts.spec.js,PACK-09 identifier fields on Register Worker tidy and check the value when the person leaves the field; the server checks the same,pass,1.5s
+retest-shared,346a360f2 combined retest,desktop,forms.spec.js,"Form Components gallery: every field type in five states, the line grid and the live registry",pass,1.3s
+retest-shared,346a360f2 combined retest,desktop,forms.spec.js,"Reference form AC-02 T-01: context auto-fill, dependent lookups, 50 rows pasted from Excel, server errors on fields, submit and numbering",pass,4.9s
+retest-shared,346a360f2 combined retest,desktop,forms.spec.js,"Drafts T-02: a half-filled form survives a crash, is offered back, and is listed and discarded in My Drafts",pass,3.7s
+retest-shared,346a360f2 combined retest,desktop,forms.spec.js,T-04 a request completed with the keyboard alone,pass,4.3s
+retest-shared,346a360f2 combined retest,desktop,p038-sod-violations.spec.js,AC-04 P038 records the IT administrator report in its role shell,pass,1.6s
+retest-shared,346a360f2 combined retest,desktop,p038-sod-violations.spec.js,AC-03 P038 exports the filtered server page and logs its actual row count,pass,826ms
+retest-shared,346a360f2 combined retest,desktop,p038-sod-violations.spec.js,AC-03 P038 retains a record and filters on reload and Back and recovers after a detail error,pass,2.0s
+retest-shared,346a360f2 combined retest,desktop,p038-sod-violations.spec.js,AC-04 P038 checks denied menu and direct links and the company flag,pass,777ms
+retest-shared,346a360f2 combined retest,desktop,p038-sod-violations.spec.js,AC-04 P038 sends only the remedy available to the signed-in role,pass,2.0s
+retest-shared,346a360f2 combined retest,desktop,p038-sod-violations.spec.js,AC-03 P038 restores the dormant account search after opening the user,pass,1.1s
+retest-shared,346a360f2 combined retest,desktop,perf-p16604.spec.js,the network of a page › FR-01 T-03 the first screen fetches the shell and its own page only; another page's code comes when it is opened,pass,1.2s
+retest-shared,346a360f2 combined retest,desktop,perf-p16604.spec.js,the network of a page › FR-01 a page whose code cannot be fetched says so; a reload opens it,pass,2.0s
+retest-shared,346a360f2 combined retest,desktop,perf-p16604.spec.js,"the network of a page › FR-01 on a phone the field home fetches the code of the bottom bar's pages once it is idle, before they are tapped",skip,
+retest-shared,346a360f2 combined retest,desktop,perf-p16604.spec.js,"the network of a page › the first script of the application fails once (aborted, dropped): the page reloads by itself instead of staying blank",pass,1.6s
+retest-shared,346a360f2 combined retest,desktop,perf-p16604.spec.js,the network of a page › the first script never arrives: after two reloads the page says so instead of staying blank,pass,394ms
+retest-shared,346a360f2 combined retest,desktop,perf-p16604.spec.js,"the network of a page › FR-03 in low-bandwidth mode a chart is drawn as its table, and the chart only on request",pass,1.7s
+retest-shared,346a360f2 combined retest,desktop,perf-p16604.spec.js,"FR-04 ""A new version is ready — Reload"": the half-filled form is saved as a draft first and offered back after the reload",pass,5.1s
+retest-shared,346a360f2 combined retest,desktop,perf-p16604.spec.js,FR-04 a slow draft save keeps the form open and permits a safe retry,pass,10.8s
+retest-shared,346a360f2 combined retest,desktop,pwa.spec.js,"T-01 FR-03 the manifest, icons and service worker meet the browser's installability criteria",pass,3.1s
+retest-shared,346a360f2 combined retest,desktop,pwa.spec.js,"T-01 FR-03 the app shell opens with no connection, from the first load on",pass,3.0s
+retest-shared,346a360f2 combined retest,desktop,pwa.spec.js,FR-03 a copy kept for offline use is never shown to another person on the same device,pass,2.9s
+retest-shared,346a360f2 combined retest,desktop,pwa.spec.js,"FR-03 a newer version waits for the person, who reloads into it from the notice",pass,3.6s
+retest-shared,346a360f2 combined retest,desktop,pwa.spec.js,FR-03 a worker that stays installed after two activation requests permits a manual retry,pass,7.6s
+retest-shared,346a360f2 combined retest,desktop,pwa.spec.js,"FR-03 the install notice appears when the browser offers installation, installs on a click, and stays away for a while when dismissed",pass,929ms
+retest-shared,346a360f2 combined retest,desktop,pwa.spec.js,"FR-03 on an iPhone the install notice gives the steps of Safari, since it has no prompt",pass,506ms
+retest-shared,346a360f2 combined retest,desktop,pwa.spec.js,"FR-06 low-bandwidth mode is a setting of this device in the account menu, on by itself for a data saver",pass,1.7s
+retest-shared,346a360f2 combined retest,desktop,qa-snags.spec.js,"Quality: snag walk with plan pins, rectification with an after-photograph, closure by another person, status and the unit report",pass,12.4s
+retest-shared,346a360f2 combined retest,desktop,qa-snags.spec.js,A snag walk offers the inspector their saved draft before creating a record,pass,6.0s
+retest-shared,346a360f2 combined retest,desktop,qa-snags.spec.js,Quality engineers reconcile snag status and download the scoped unit report,pass,6.1s
+retest-shared,346a360f2 combined retest,desktop,rmc-production.spec.js,"Production and dispatch: requisition, schedule board, batch, ticket, receipt at site, approval, consumption",pass,11.1s
+retest-shared,346a360f2 combined retest,desktop,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in light,pass,2.5s
+retest-shared,346a360f2 combined retest,desktop,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in dark,pass,2.4s
+retest-shared,346a360f2 combined retest,desktop,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in high-contrast,pass,2.5s
+retest-shared,346a360f2 combined retest,tablet,forms-drafts.spec.js,"PACK-09 a draft of pasted BOQ rows survives a reload, is offered back and restores the rows; leaving with unsaved rows asks first",pass,3.4s
+retest-shared,346a360f2 combined retest,tablet,forms-drafts.spec.js,PACK-09 with the flag off the page keeps no draft and asks nothing (no change for companies that have not turned it on),pass,3.1s
+retest-shared,346a360f2 combined retest,tablet,forms-drafts.spec.js,PACK-09 identifier fields on Register Worker tidy and check the value when the person leaves the field; the server checks the same,pass,678ms
+retest-shared,346a360f2 combined retest,tablet,forms.spec.js,"Form Components gallery: every field type in five states, the line grid and the live registry",pass,1.3s
+retest-shared,346a360f2 combined retest,tablet,forms.spec.js,"Reference form AC-02 T-01: context auto-fill, dependent lookups, 50 rows pasted from Excel, server errors on fields, submit and numbering",pass,2.8s
+retest-shared,346a360f2 combined retest,tablet,forms.spec.js,"Drafts T-02: a half-filled form survives a crash, is offered back, and is listed and discarded in My Drafts",pass,3.4s
+retest-shared,346a360f2 combined retest,tablet,forms.spec.js,T-04 a request completed with the keyboard alone,pass,2.3s
+retest-shared,346a360f2 combined retest,tablet,p038-sod-violations.spec.js,AC-04 P038 records the IT administrator report in its role shell,pass,816ms
+retest-shared,346a360f2 combined retest,tablet,p038-sod-violations.spec.js,AC-03 P038 exports the filtered server page and logs its actual row count,pass,542ms
+retest-shared,346a360f2 combined retest,tablet,p038-sod-violations.spec.js,AC-03 P038 retains a record and filters on reload and Back and recovers after a detail error,pass,2.0s
+retest-shared,346a360f2 combined retest,tablet,p038-sod-violations.spec.js,AC-04 P038 checks denied menu and direct links and the company flag,pass,801ms
+retest-shared,346a360f2 combined retest,tablet,p038-sod-violations.spec.js,AC-04 P038 sends only the remedy available to the signed-in role,pass,1.4s
+retest-shared,346a360f2 combined retest,tablet,p038-sod-violations.spec.js,AC-03 P038 restores the dormant account search after opening the user,pass,656ms
+retest-shared,346a360f2 combined retest,tablet,perf-p16604.spec.js,the network of a page › FR-01 T-03 the first screen fetches the shell and its own page only; another page's code comes when it is opened,pass,772ms
+retest-shared,346a360f2 combined retest,tablet,perf-p16604.spec.js,the network of a page › FR-01 a page whose code cannot be fetched says so; a reload opens it,pass,1.2s
+retest-shared,346a360f2 combined retest,tablet,perf-p16604.spec.js,"the network of a page › FR-01 on a phone the field home fetches the code of the bottom bar's pages once it is idle, before they are tapped",skip,
+retest-shared,346a360f2 combined retest,tablet,perf-p16604.spec.js,"the network of a page › the first script of the application fails once (aborted, dropped): the page reloads by itself instead of staying blank",pass,1.3s
+retest-shared,346a360f2 combined retest,tablet,perf-p16604.spec.js,the network of a page › the first script never arrives: after two reloads the page says so instead of staying blank,pass,392ms
+retest-shared,346a360f2 combined retest,tablet,perf-p16604.spec.js,"the network of a page › FR-03 in low-bandwidth mode a chart is drawn as its table, and the chart only on request",pass,940ms
+retest-shared,346a360f2 combined retest,tablet,perf-p16604.spec.js,"FR-04 ""A new version is ready — Reload"": the half-filled form is saved as a draft first and offered back after the reload",skip,
+retest-shared,346a360f2 combined retest,tablet,perf-p16604.spec.js,FR-04 a slow draft save keeps the form open and permits a safe retry,skip,
+retest-shared,346a360f2 combined retest,tablet,pwa.spec.js,"T-01 FR-03 the manifest, icons and service worker meet the browser's installability criteria",pass,728ms
+retest-shared,346a360f2 combined retest,tablet,pwa.spec.js,"T-01 FR-03 the app shell opens with no connection, from the first load on",pass,1.5s
+retest-shared,346a360f2 combined retest,tablet,pwa.spec.js,FR-03 a copy kept for offline use is never shown to another person on the same device,pass,2.1s
+retest-shared,346a360f2 combined retest,tablet,pwa.spec.js,"FR-03 a newer version waits for the person, who reloads into it from the notice",pass,3.0s
+retest-shared,346a360f2 combined retest,tablet,pwa.spec.js,FR-03 a worker that stays installed after two activation requests permits a manual retry,pass,7.5s
+retest-shared,346a360f2 combined retest,tablet,pwa.spec.js,"FR-03 the install notice appears when the browser offers installation, installs on a click, and stays away for a while when dismissed",pass,866ms
+retest-shared,346a360f2 combined retest,tablet,pwa.spec.js,"FR-03 on an iPhone the install notice gives the steps of Safari, since it has no prompt",pass,473ms
+retest-shared,346a360f2 combined retest,tablet,pwa.spec.js,"FR-06 low-bandwidth mode is a setting of this device in the account menu, on by itself for a data saver",pass,854ms
+retest-shared,346a360f2 combined retest,tablet,qa-snags.spec.js,"Quality: snag walk with plan pins, rectification with an after-photograph, closure by another person, status and the unit report",pass,7.8s
+retest-shared,346a360f2 combined retest,tablet,qa-snags.spec.js,A snag walk offers the inspector their saved draft before creating a record,pass,3.7s
+retest-shared,346a360f2 combined retest,tablet,qa-snags.spec.js,Quality engineers reconcile snag status and download the scoped unit report,pass,4.8s
+retest-shared,346a360f2 combined retest,tablet,rmc-production.spec.js,"Production and dispatch: requisition, schedule board, batch, ticket, receipt at site, approval, consumption",pass,9.9s
+retest-shared,346a360f2 combined retest,tablet,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in light,pass,2.7s
+retest-shared,346a360f2 combined retest,tablet,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in dark,pass,2.6s
+retest-shared,346a360f2 combined retest,tablet,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in high-contrast,pass,2.5s
+retest-shared,346a360f2 combined retest,mobile,forms-drafts.spec.js,"PACK-09 a draft of pasted BOQ rows survives a reload, is offered back and restores the rows; leaving with unsaved rows asks first",pass,3.3s
+retest-shared,346a360f2 combined retest,mobile,forms-drafts.spec.js,PACK-09 with the flag off the page keeps no draft and asks nothing (no change for companies that have not turned it on),pass,3.0s
+retest-shared,346a360f2 combined retest,mobile,forms-drafts.spec.js,PACK-09 identifier fields on Register Worker tidy and check the value when the person leaves the field; the server checks the same,pass,651ms
+retest-shared,346a360f2 combined retest,mobile,forms.spec.js,"Form Components gallery: every field type in five states, the line grid and the live registry",pass,1.3s
+retest-shared,346a360f2 combined retest,mobile,forms.spec.js,"Reference form AC-02 T-01: context auto-fill, dependent lookups, 50 rows pasted from Excel, server errors on fields, submit and numbering",pass,3.0s
+retest-shared,346a360f2 combined retest,mobile,forms.spec.js,"Drafts T-02: a half-filled form survives a crash, is offered back, and is listed and discarded in My Drafts",pass,3.1s
+retest-shared,346a360f2 combined retest,mobile,forms.spec.js,T-04 a request completed with the keyboard alone,skip,
+retest-shared,346a360f2 combined retest,mobile,p038-sod-violations.spec.js,AC-04 P038 records the IT administrator report in its role shell,pass,462ms
+retest-shared,346a360f2 combined retest,mobile,p038-sod-violations.spec.js,AC-03 P038 exports the filtered server page and logs its actual row count,pass,550ms
+retest-shared,346a360f2 combined retest,mobile,p038-sod-violations.spec.js,AC-03 P038 retains a record and filters on reload and Back and recovers after a detail error,pass,1.7s
+retest-shared,346a360f2 combined retest,mobile,p038-sod-violations.spec.js,AC-04 P038 checks denied menu and direct links and the company flag,pass,773ms
+retest-shared,346a360f2 combined retest,mobile,p038-sod-violations.spec.js,AC-04 P038 sends only the remedy available to the signed-in role,pass,1.1s
+retest-shared,346a360f2 combined retest,mobile,p038-sod-violations.spec.js,AC-03 P038 restores the dormant account search after opening the user,pass,608ms
+retest-shared,346a360f2 combined retest,mobile,perf-p16604.spec.js,the network of a page › FR-01 T-03 the first screen fetches the shell and its own page only; another page's code comes when it is opened,pass,857ms
+retest-shared,346a360f2 combined retest,mobile,perf-p16604.spec.js,the network of a page › FR-01 a page whose code cannot be fetched says so; a reload opens it,pass,1.2s
+retest-shared,346a360f2 combined retest,mobile,perf-p16604.spec.js,"the network of a page › FR-01 on a phone the field home fetches the code of the bottom bar's pages once it is idle, before they are tapped",pass,5.5s
+retest-shared,346a360f2 combined retest,mobile,perf-p16604.spec.js,"the network of a page › the first script of the application fails once (aborted, dropped): the page reloads by itself instead of staying blank",pass,1.4s
+retest-shared,346a360f2 combined retest,mobile,perf-p16604.spec.js,the network of a page › the first script never arrives: after two reloads the page says so instead of staying blank,pass,288ms
+retest-shared,346a360f2 combined retest,mobile,perf-p16604.spec.js,"the network of a page › FR-03 in low-bandwidth mode a chart is drawn as its table, and the chart only on request",pass,696ms
+retest-shared,346a360f2 combined retest,mobile,perf-p16604.spec.js,"FR-04 ""A new version is ready — Reload"": the half-filled form is saved as a draft first and offered back after the reload",skip,
+retest-shared,346a360f2 combined retest,mobile,perf-p16604.spec.js,FR-04 a slow draft save keeps the form open and permits a safe retry,skip,
+retest-shared,346a360f2 combined retest,mobile,pwa.spec.js,"T-01 FR-03 the manifest, icons and service worker meet the browser's installability criteria",pass,954ms
+retest-shared,346a360f2 combined retest,mobile,pwa.spec.js,"T-01 FR-03 the app shell opens with no connection, from the first load on",pass,1.3s
+retest-shared,346a360f2 combined retest,mobile,pwa.spec.js,FR-03 a copy kept for offline use is never shown to another person on the same device,pass,2.0s
+retest-shared,346a360f2 combined retest,mobile,pwa.spec.js,"FR-03 a newer version waits for the person, who reloads into it from the notice",pass,2.4s
+retest-shared,346a360f2 combined retest,mobile,pwa.spec.js,FR-03 a worker that stays installed after two activation requests permits a manual retry,pass,7.5s
+retest-shared,346a360f2 combined retest,mobile,pwa.spec.js,"FR-03 the install notice appears when the browser offers installation, installs on a click, and stays away for a while when dismissed",pass,887ms
+retest-shared,346a360f2 combined retest,mobile,pwa.spec.js,"FR-03 on an iPhone the install notice gives the steps of Safari, since it has no prompt",pass,469ms
+retest-shared,346a360f2 combined retest,mobile,pwa.spec.js,"FR-06 low-bandwidth mode is a setting of this device in the account menu, on by itself for a data saver",pass,867ms
+retest-shared,346a360f2 combined retest,mobile,qa-snags.spec.js,"Quality: snag walk with plan pins, rectification with an after-photograph, closure by another person, status and the unit report",pass,7.4s
+retest-shared,346a360f2 combined retest,mobile,qa-snags.spec.js,A snag walk offers the inspector their saved draft before creating a record,pass,4.1s
+retest-shared,346a360f2 combined retest,mobile,qa-snags.spec.js,Quality engineers reconcile snag status and download the scoped unit report,pass,5.3s
+retest-shared,346a360f2 combined retest,mobile,rmc-production.spec.js,"Production and dispatch: requisition, schedule board, batch, ticket, receipt at site, approval, consumption",pass,8.9s
+retest-shared,346a360f2 combined retest,mobile,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in light,pass,2.9s
+retest-shared,346a360f2 combined retest,mobile,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in dark,pass,2.8s
+retest-shared,346a360f2 combined retest,mobile,shell-visual.spec.js,FR-01 FR-04 shell navigation and header in high-contrast,pass,2.7s

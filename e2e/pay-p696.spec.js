@@ -1,7 +1,7 @@
 // Parts 24.05, 24.02 and 25.01 (briefs P696–P700): post payroll and create payment, full-and-final settlement, my payslips, tax declarations and the
 // portal users.
 import { test, expect } from '@playwright/test';
-import { H, iso, noOverflow, open } from './hse-helpers.js';
+import { expectDeniedRoute, H, iso, noOverflow, open } from './hse-helpers.js';
 import { menu } from './shell-helpers.js';
 import { settleWorld } from './settle-fixture.js';
 
@@ -18,7 +18,7 @@ const worldOf = (request, info) => { worlds[info.project.name] ??= settleWorld(r
 const as = (browser, info, w, role, path) => open(browser, info, w.c, role, w.u(role), path);
 const call = (request, w, role, method, path, data) => request[method](`/api/v1${path}`, { headers: H(role, w.c, w.u(role)), data });
 const refused = async (request, w, role, method, path, data) => expect((await call(request, w, role, method, path, data)).status()).toBe(403);
-const denied = async (browser, info, w, role, path) => { const { page, context } = await as(browser, info, w, role, path); await expect(page.getByTestId('no-permission')).toBeVisible(); const nav = await menu(page); await expect(nav.locator(`a[href="${path}"]`)).toHaveCount(0); await context.close(); };
+const denied = (browser, info, w, role, path) => expectDeniedRoute(browser, info, w.c, role, w.u(role), path);
 const param = (page, k) => new URL(page.url()).searchParams.get(k);
 
 test('P696 posting and payment: posted from the page; the transfer form checked and refused below the RTGS floor; a hold asked on the page; the bank answer checked line by line; read-only roles; missing records (M-01)', async ({ browser, request }, info) => {
@@ -27,6 +27,7 @@ test('P696 posting and payment: posted from the page; the transfer form checked 
   const { page, context } = await as(browser, info, w, 'PAY', '/payroll/posting');
   await expect(page.getByTestId(`pp-runrow-${w.oct}`)).toBeVisible(); await expect(page.getByTestId('pp-scope')).toContainText('3 approved run');
   await expect((await menu(page)).locator('a[href="/payroll/posting"]')).toHaveCount(1);
+  if (await page.locator('.sh-drawer[open]').isVisible()) await page.keyboard.press('Escape');
   // keyboard: the tabs move with the arrow keys and the tab is kept in the address
   await page.getByTestId('pp-tab-staff').focus(); await page.keyboard.press('ArrowRight');
   await expect(page.getByTestId('pp-tab-wage')).toHaveAttribute('aria-selected', 'true'); await expect(page.getByTestId('pp-tab-wage')).toBeFocused();
@@ -113,7 +114,9 @@ test('P697 full and final: adjustments checked, kept after a stale version and s
   await page.goto('/payroll/fnf?id=999999'); await expect(page.getByTestId('pay-missing')).toBeVisible();
   await noOverflow(page); await context.close();
   // the auditor: no prepare, no export, the adjustments read-only; the CFO reads the adjustments
-  const aud = await as(browser, info, w, 'AUD', '/payroll/fnf');
+  // The list is lazy-loaded after the auditor's menu resolves.
+  const aud = await open(browser, info, w.c, 'AUD', w.u('AUD'), '/payroll/fnf', { probe: true });
+  await aud.settle();
   await expect(aud.page.getByTestId(`ff-row-${w.fnf}`)).toBeVisible(); await expect(aud.page.getByTestId(`ff-start-${w.sepArjun}`)).toHaveCount(0); await expect(aud.page.getByTestId('ff-export')).toHaveCount(0);
   await expect(aud.page.getByTestId('ff-who-prepares')).toBeVisible();
   await aud.page.goto(`/payroll/fnf?id=${w.fnf}&tab=adjust`); await expect(aud.page.getByTestId('ff-adjust-readonly')).toBeVisible(); await expect(aud.page.getByTestId('ff-save')).toHaveCount(0);
@@ -193,6 +196,7 @@ test('P700 portal users: the search in the address; Manage opens the account and
   const { page, context } = await as(browser, info, w, 'SYSADM', `/admin/portal-users?q=${encodeURIComponent(active)}`);
   await expect(page.getByTestId('pu-page')).toContainText(active); await expect(page.getByTestId('pu-page')).not.toContainText(invited);
   await expect((await menu(page)).locator('a[href="/admin/portal-users"]')).toHaveCount(1);
+  if (await page.locator('.sh-drawer[open]').isVisible()) await page.keyboard.press('Escape');
   const manage = async (account) => {
     await page.locator(`[aria-label="Actions for ${account}"]`).filter({ visible: true }).first().click();
     await page.getByRole('menuitem', { name: 'Manage account' }).or(page.getByRole('button', { name: 'Manage account' })).filter({ visible: true }).first().click();
@@ -205,7 +209,13 @@ test('P700 portal users: the search in the address; Manage opens the account and
   await expect(page.getByTestId('pu-subject')).toHaveAttribute('aria-invalid', 'true'); await expect(page.getByTestId('pu-body')).toHaveAttribute('aria-invalid', 'true');
   await page.getByTestId('pu-subject').fill('Hi'); await page.getByTestId('pu-body').fill('The December purchase order is issued.'); await page.getByTestId('pu-notice-btn').click();
   await expect(page.getByTestId('pu-subject')).toHaveAttribute('aria-invalid', 'true'); await expect(page.getByTestId('pu-body')).toHaveValue('The December purchase order is issued.');
-  await page.getByTestId('pu-subject').fill('Purchase order issued'); await page.getByTestId('pu-notice-btn').click();
+  await page.getByTestId('pu-subject').fill('Purchase order issued');
+  const [notice] = await Promise.all([
+    page.waitForResponse(r => r.request().method() === 'POST' && /^\/api\/v1\/portal\/admin\/accounts\/\d+\/notices$/.test(new URL(r.url()).pathname)),
+    page.getByTestId('pu-notice-btn').click(),
+  ]);
+  expect(notice.status()).toBe(201);
+  await notice.finished();
   await expect(page.getByTestId('pu-notice-note')).toBeVisible(); await expect(page.getByTestId('pu-subject')).toHaveValue('');
   // the share: not a number; then a revision that does not exist, refused by the server with the value kept
   await page.getByTestId('pu-version').fill('x'); await page.getByTestId('pu-share-btn').click(); await expect(page.getByTestId('pu-version')).toHaveAttribute('aria-invalid', 'true');

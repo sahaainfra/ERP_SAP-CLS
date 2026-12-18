@@ -1,0 +1,9 @@
+shard,passed,failed,skipped,failures,job
+1,563,3,9,"desktop a0-visual.spec.js:32, desktop a0-visual.spec.js:32, desktop a0-visual.spec.js:32",https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50203734768/job/154831066582
+2,553,1,22,desktop portal-p2501.spec.js:21,https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50203734768/job/154831066514
+3,560,4,9,"tablet a0-visual.spec.js:32, tablet a0-visual.spec.js:32, tablet a0-visual.spec.js:32, tablet bd-award-pages.spec.js:466",https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50203734768/job/154831066580
+4,560,2,16,"tablet controls-dashboard.spec.js:42, tablet hse-visitor-gate.spec.js:98",https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50203734768/job/154831066529
+5,522,1,51,tablet portal-p2501.spec.js:21,https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50203734768/job/154831066581
+6,506,1,69,mobile bi-p722.spec.js:129,https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50203734768/job/154831066526
+7,419,0,155,,https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50203734768/job/154831067207
+8,317,1,255,mobile portal-p2501.spec.js:21,https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/50203734768/job/154831066550

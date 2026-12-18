@@ -1,5 +1,7 @@
 // हिन्दी पाठ of the area "shell" (part 03.09; one file per area since audit AUD-DEF-014, so no chunk of the Hindi text passes the bundle budget).
 export default {
+  "work.management": "कार्य प्रबंधन",
+  "work.mode": "कार्य मोड",
   "bottom.home.short": "होम",
   "bottom.work.short": "मेरा कार्य",
   "bottom.tasks.short": "काम",

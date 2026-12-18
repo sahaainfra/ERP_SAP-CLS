@@ -12,7 +12,10 @@ import { createArtifact, writeSums } from './package.mjs';
 import { deployBlueGreen, envPaths, readBlueGreen, rollbackBlueGreen, stopBlueGreen } from './bluegreen.mjs';
 import { createSwitchProxy } from './proxy.mjs';
 
-const H = { 'x-erp-user': 'rehearsal', 'x-erp-roles': 'ITADM', 'x-erp-company': '1' };
+// The local proxy and its clients share the deployer's event loop. A synchronous
+// artifact copy or backup can outlast an idle keep-alive socket. Start a fresh
+// connection for each request, as the proxy does upstream. Never retry a failure.
+const H = { connection: 'close', 'x-erp-user': 'rehearsal', 'x-erp-roles': 'ITADM', 'x-erp-company': '1' };
 function variant(srcDir, outRoot, buildId, version, patch) {
   const dir = join(outRoot, buildId);
   rmSync(dir, { recursive: true, force: true });
@@ -67,7 +70,12 @@ export async function rehearseZeroDowntime({ root, workDir, basePort = 3392, log
       writeFileSync(join(d, 'migrations', '20261231000012_zd_broken.down.sql'), 'DROP TABLE IF EXISTS zd_ok;\n');
     });
     const dirCrash = variant(dirA, outRoot, 'zd-D-crashes', `${pkg.version}-crash`, (d) => { writeFileSync(join(d, 'src', 'server', 'index.js'), "console.error('simulated crash on start');\nprocess.exit(1);\n"); });
-    const about = async () => (await (await fetch(`http://127.0.0.1:${port}/api/v1/core/about`, { headers: H })).json()).data;
+    const about = async () => {
+      const response = await fetch(`http://127.0.0.1:${port}/api/v1/core/about`, { headers: H });
+      const body = await response.json();
+      expect(response.ok && body.data?.buildId, `Build check failed: HTTP ${response.status} (${body.error?.code ?? 'missing build ID'})`);
+      return body.data;
+    };
 
     await record('deploy build A (first deploy, blue)', async () => { const r = await deployBlueGreen({ ...common, artifactDir: dirA }); expect(r.ok, r.reason); expect((await about()).buildId === 'zd-A', 'A is not served'); return `${r.durationMs} ms on ${r.slot}`; });
     await record('deploy build B to green and switch, under traffic (zero downtime)', () => under(async () => {

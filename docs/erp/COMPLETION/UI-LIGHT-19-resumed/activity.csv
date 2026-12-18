@@ -1,0 +1,3 @@
+batch,device,location,case,duration,result
+feed-desktop.log,desktop,eng-activity-samples.spec.js:9:1,"FR-04 P120 Project Activity Feed totals, IST dates, pages, address and scope",14.2s,pass
+feed-tablet.log,tablet,eng-activity-samples.spec.js:9:1,"FR-04 P120 Project Activity Feed totals, IST dates, pages, address and scope",13.9s,pass

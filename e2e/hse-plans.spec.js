@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { menu } from './shell-helpers.js';
-import { test, expect } from '@playwright/test';
+import { test, expect } from './role-test.js';
 import { api, company, jpeg, noOverflow, open, watch, world, worker } from './hse-helpers.js';
 import { evidence } from './output.js';
 

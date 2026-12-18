@@ -75,7 +75,11 @@ function record(row, actor, action, state, holder, note = '', proof = '', at = D
   row.state = state;
   row.version++;
 }
-function make(id, site, kind, title, owner, holder, state, age, extra = {}) {
+/**
+ * @template {object} Fields
+ * @param {Fields} extra Fields specific to this kind of work.
+ */
+function make(id, site, kind, title, owner, holder, state, age, extra) {
   const created = Date.now() - age * hour;
   const row = {
     id,
@@ -156,6 +160,7 @@ function seed() {
       }),
     );
   }
+  /** @type {ReturnType<typeof material> & { holder?: string, supplier?: number, invoice?: number, received?: number }} */
   const invoice = material('M2a', 'a', 4, 60);
   invoice.supplier = 0;
   invoice.invoice = invoice.quotes[0].total + 5600;
@@ -249,7 +254,9 @@ export function createDesk(db) {
       });
     }
   }
-  function read(actor, { site, id } = {}) {
+  /** @param {{site?: string, id?: string}} [query] */
+  function read(actor, query = {}) {
+    const { site, id } = query;
     const me = identify(actor);
     sweep();
     const allowed = rows.filter((row) => visible(me, row));

@@ -268,3 +268,22 @@ test('PACK-07 recent working contexts: newest first, at most five, a repeat move
   assert.ok(!r.some((x) => x.projectId === ids[5]), 'a closed project is not offered');
   assert.equal(r.length, 4);
 });
+
+test('the menu reflects a retired company translation and same-timestamp registry changes immediately', async () => {
+  const api = await startApi();
+  try {
+    const page = async () => (await nav(api, sys)).groups.flatMap(g => g.pages).find(p => p.code === 'admin-users');
+    const original = await page();
+    const label = api.db.prepare("INSERT INTO ui_navigation_labels (nav_code, lang, label, company_id) VALUES ('admin-users', 'te', 'కంపెనీ', 1)").run();
+    assert.equal((await page()).labelTe, 'కంపెనీ');
+    api.db.prepare("UPDATE ui_navigation_labels SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?").run(label.lastInsertRowid);
+    assert.equal((await page()).labelTe, original.labelTe);
+    const update = api.db.prepare("UPDATE ui_navigation_entries SET label = ?, version = version + 1, updated_at = '2026-12-16T10:00:00.000Z' WHERE code = 'admin-users'");
+    update.run('First name');
+    assert.equal((await page()).label, 'First name');
+    update.run('Revised name');
+    assert.equal((await page()).label, 'Revised name');
+  } finally {
+    await api.close();
+  }
+});

@@ -1,0 +1,49 @@
+run,model,journey,kind,requests,errors,p50 ms,p95 ms,p99 ms,max ms,rate per second,status
+profile,PUNCH_BURST,Punch in (own phone),BURST,100,0,7.78,26.76,45.34,100.21,10.09,PASS
+profile,USERS,"Sample documents list (20,000 rows)",LIST,73,0,6.42,73.58,231.4,231.4,2.55,PASS
+profile,USERS,Daily progress reports list,LIST,77,0,3.78,36.49,109.71,109.71,2.7,PASS
+profile,USERS,My approvals inbox,LIST,67,0,3.97,35.2,103.42,103.42,2.36,PASS
+profile,USERS,Navigation menu,RECORD,68,0,11.16,65.31,121.72,121.72,2.42,PASS
+profile,USERS,Punches of the site today,LIST,72,0,5.81,23.92,87.41,87.41,2.57,PASS
+profile,USERS,An employee record,RECORD,73,0,3.93,45.79,91.25,91.25,2.58,PASS
+profile,REALTIME,Event to screen and notification,REALTIME,10,0,847,986,986,986,0.37,PASS
+profile,USERS,Session check (every page),RECORD,86,0,2.65,60.57,98.19,98.19,3.05,PASS
+profile,USERS,Employees list,LIST,63,0,3.76,17.08,87.62,87.62,2.35,PASS
+profile,DPR_BURST,Create a daily progress report,SAVE,10,0,8.26,16.67,16.67,16.67,1.11,PASS
+profile,MONTH_END,Attendance register of the month,REPORT,676,0,6.26,17.59,68.61,143.66,67.64,PASS
+profile,MONTH_END,Event log (last 100),REPORT,674,0,5.08,14.25,91.62,147.84,67.56,PASS
+profile,MONTH_END,Trial balance,REPORT,674,0,4.73,13.1,60.46,147.82,67.59,PASS
+profile,MONTH_END,"Post a bill (calculation engine, trace, audit, event)",SAVE,897,0,12.75,35.34,132.31,177.45,90.06,PASS
+profile,MONTH_END,Daily attendance summary,REPORT,672,0,5.18,13.77,72.9,129.45,67.76,PASS
+quiet1,PUNCH_BURST,Punch in (own phone),BURST,100,0,6.83,81.75,275.23,290,10.09,PASS
+quiet1,USERS,Session check (every page),RECORD,77,0,2.74,58.91,82.9,82.9,2.67,PASS
+quiet1,USERS,"Sample documents list (20,000 rows)",LIST,67,0,5.04,242.45,430.62,430.62,2.33,PASS
+quiet1,USERS,Navigation menu,RECORD,67,0,11.02,30.13,261.88,261.88,2.33,PASS
+quiet1,USERS,My approvals inbox,LIST,70,0,3.61,177.97,286.53,286.53,2.51,PASS
+quiet1,USERS,Punches of the site today,LIST,59,0,4.96,33.41,258.28,258.28,2.09,PASS
+quiet1,REALTIME,Event to screen and notification,REALTIME,10,0,870,949,949,949,0.37,PASS
+quiet1,USERS,Daily progress reports list,LIST,76,0,3.49,107.33,168.6,168.6,2.76,PASS
+quiet1,USERS,Employees list,LIST,78,0,3.82,19.61,100.81,100.81,2.85,PASS
+quiet1,USERS,An employee record,RECORD,80,0,4.07,32.62,77.44,77.44,2.95,PASS
+quiet1,DPR_BURST,Create a daily progress report,SAVE,10,0,7.94,16.73,16.73,16.73,1.11,PASS
+quiet1,MONTH_END,Attendance register of the month,REPORT,830,0,5.41,11.67,21.31,132.19,83.03,PASS
+quiet1,MONTH_END,Event log (last 100),REPORT,829,0,4.23,10.28,89.05,131.08,83.03,PASS
+quiet1,MONTH_END,Trial balance,REPORT,828,0,3.9,9.98,23.61,129.61,83.07,PASS
+quiet1,MONTH_END,"Post a bill (calculation engine, trace, audit, event)",SAVE,1104,0,11.39,22.29,42.81,140.08,110.69,PASS
+quiet1,MONTH_END,Daily attendance summary,REPORT,828,0,4.57,10.38,19.68,118.49,83.22,PASS
+quiet2,PUNCH_BURST,Punch in (own phone),BURST,100,0,6.22,18.84,37.84,41.18,10.09,PASS
+quiet2,USERS,Session check (every page),RECORD,76,0,2.1,11.39,36.44,36.44,2.71,PASS
+quiet2,USERS,Daily progress reports list,LIST,74,0,2.62,46.27,96.14,96.14,2.63,PASS
+quiet2,USERS,An employee record,RECORD,74,0,3.56,17.45,35.08,35.08,2.61,PASS
+quiet2,USERS,Employees list,LIST,74,0,3.05,33,105.65,105.65,2.59,PASS
+quiet2,USERS,Punches of the site today,LIST,77,0,3.93,24.53,91.22,91.22,2.71,PASS
+quiet2,USERS,My approvals inbox,LIST,68,0,2.94,10,52.65,52.65,2.4,PASS
+quiet2,REALTIME,Event to screen and notification,REALTIME,10,0,877,943,943,943,0.37,PASS
+quiet2,USERS,"Sample documents list (20,000 rows)",LIST,71,0,5.6,77.83,97.22,97.22,2.52,PASS
+quiet2,USERS,Navigation menu,RECORD,67,0,10.9,27.66,56.79,56.79,2.39,PASS
+quiet2,DPR_BURST,Create a daily progress report,SAVE,10,0,6.32,11.55,11.55,11.55,1.11,PASS
+quiet2,MONTH_END,Attendance register of the month,REPORT,808,0,5.68,11.44,20.69,108.28,80.93,PASS
+quiet2,MONTH_END,Event log (last 100),REPORT,808,0,4.39,10.35,28.3,116.76,80.99,PASS
+quiet2,MONTH_END,Trial balance,REPORT,808,0,4.2,10.06,74.64,132.04,81,PASS
+quiet2,MONTH_END,"Post a bill (calculation engine, trace, audit, event)",SAVE,1075,0,11.49,22.17,106.87,153.24,107.87,PASS
+quiet2,MONTH_END,Daily attendance summary,REPORT,805,0,4.74,10.59,74.93,120.93,80.82,PASS

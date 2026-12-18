@@ -208,11 +208,13 @@ export default function ListReport({ listCode, endpoint, exportEndpoint, csvExpo
   const MAX_EXPORT_SELECTED = 1000;
   const MAX_BULK = 200; // the bulk endpoints take at most 200 records (e.g. ui.sample-requests/bulk)
   const exportAs = async (format, ids = null) => {
+    // Capture the visible search before its debounce expires, including for a token refresh.
+    const exportState = { ...state, q: pendingSearch.current ?? state.q, page: 1 };
     const exportUrl = (format === 'csv' && csvExportEndpoint) || exportEndpoint || `${endpoint}/export`;
     setExporting(format);
     setNotice('');
     try {
-      const send = () => fetch(`/api/v1${exportUrl}?${toQuery({ ...withContext(state), page: 1 }, { format, ids: ids?.join(',') })}`, { headers: { ...authHeaders(), 'x-correlation-id': globalThis.crypto.randomUUID() } });
+      const send = () => fetch(`/api/v1${exportUrl}?${toQuery(withContext(exportState), { format, ids: ids?.join(',') })}`, { headers: { ...authHeaders(), 'x-correlation-id': globalThis.crypto.randomUUID() } });
       let res = await send();
       // this call does not go through the API client: an access token that has just expired is renewed here the same way, and the export asked again once
       if (res.status === 401 && authMode() === 'iam' && await refreshSession()) res = await send();

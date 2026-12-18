@@ -80,6 +80,7 @@ function ConnectorCard({ c, data }) {
     <p className="small">{c.lastCall ? t('lastCall', { s: c.lastCall.status, at: dateTime(c.lastCall.at) }) : t('noCall')}{c.failures24h ? ` · ${t('fails', { n: number(c.failures24h, { decimals: 0 }) })}` : ''}</p>
     {c.lastCall?.error && <p className="small con-problem">{c.lastCall.error}</p>}
     {c.lastRun && <p className="muted small">{t('lastRun', { s: t(`r.${c.lastRun.status}`), at: c.lastRun.at ? dateTime(c.lastRun.at) : '—' })}</p>}
+    {c.lastRun?.providerError && c.lastRun.providerError !== c.lastCall?.error && <p className="small con-problem">{c.lastRun.providerError}</p>}
     {data.canRun && !off && <div className="con-actions" aria-busy={act.busy}>
       <FormErrors error={act.error} labels={labels} testid="con-errors" />
       <div className="actions-row"><button type="button" className="btn" disabled={act.busy} onClick={() => run('test', 'health', {}, {})} data-testid="con-test"><Truncate text={label('test', t('test'), t('testing'))} /></button></div>

@@ -9,7 +9,7 @@ for (const tablet of [false, true]) {
     test.setTimeout(120_000);
     test.skip(tablet && info.project.name === 'mobile');
     const device = tablet ? 'tablet' : info.project.name;
-    const c = await company(request, 'R584' + device[0].toUpperCase());
+    const c = await company(request, 'R584' + info.project.name[0].toUpperCase() + (tablet ? 'W' : 'N'));
     const s = world(c, device, [['pl', 'PLANTMGR'], ['qa', 'QCE']]);
     const d = db();
     const org = { company_id: c, org_project_id: s.A, org_site_id: s.site };

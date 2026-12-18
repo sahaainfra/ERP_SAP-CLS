@@ -32,7 +32,14 @@ const open = async (browser, info, c, roles, user, path) => {
   const page = await context.newPage();
   page.on('dialog', (d) => d.accept()); // P386-P390: submit, approve, close and issue are asked first
   await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company: String(c) });
-  await page.goto(path);
+  if (roles === 'WSUP' && path === '/site/work-authorisations') {
+    const [list] = await Promise.all([
+      page.waitForResponse(r => r.request().method() === 'GET' && new URL(r.url()).pathname === '/api/v1/site/work-authorisations'),
+      page.goto(path),
+    ]);
+    expect(list.status()).toBe(200);
+    await list.finished();
+  } else await page.goto(path);
   return { page, context };
 };
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
@@ -112,6 +119,12 @@ test('AC-01 a daily plan raises a WA, approved on the phone; stores and DPR book
 
   // ---- the work supervisor reads and raises nothing ----
   const w = await open(browser, info, c, 'WSUP', s.u('wsup'), '/site/work-authorisations'); const we = watch(w.page);
-  if (info.project.name === 'desktop') await expect(w.page.getByTestId('list-site.work_authorisations')).toContainText('A10 Excavation'); else await expect(w.page.getByTestId('list-card')).toHaveCount(1); await expect(w.page.getByTestId('wa-new')).toHaveCount(0); await shot(w.page, '07-list-wsup', info); await noOverflow(w.page);
+  const list = w.page.getByTestId('list-site.work_authorisations');
+  const entries = w.page.viewportSize().width < 600 ? list.getByTestId('list-card') : list.getByTestId(/^row-/);
+  await expect(entries).toHaveCount(1);
+  await expect(entries).toContainText('A10 Excavation');
+  await expect(w.page.getByTestId('wa-new')).toHaveCount(0);
+  await shot(w.page, '07-list-wsup', info);
+  await noOverflow(w.page);
   expect(we, we.join('\n')).toEqual([]);
 });

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { DatabaseSync } from 'node:sqlite';
 import { readFile } from 'node:fs/promises';
-import { menu } from './shell-helpers.js';
+import { closeMenu, menu } from './shell-helpers.js';
 import { evidence } from './output.js';
 
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
@@ -79,7 +79,7 @@ test('Quality: receiving inspection, a failed and a passed test, calibration, co
   const nav = await menu(p);
   await expect(nav.locator(qaMenuEntries)).toHaveCount(3);
   await expect(nav.locator('a[href="/qa/receiving"], a[href="/qa/test-requests"]')).toHaveCount(2);
-  if (info.project.name === 'mobile') await p.getByTestId('bottom-more').click();
+  await closeMenu(p);
   const viewer = await open(browser, info, c, 'SK', s.u('sk'), '/qa/receiving');
   await expect(viewer.page.getByTestId('rcv-row')).toHaveCount(1);
   await expect(viewer.page.getByRole('link', { name: 'Request test' })).toHaveCount(0);
@@ -155,7 +155,7 @@ test('Quality: receiving inspection, a failed and a passed test, calibration, co
   await expect(p.getByTestId('qa-test-object')).toHaveAttribute('data-outcome', 'REJECTED');
   await p.goBack();
   await expect(search).toHaveValue('S-1');
-  await list.getByTestId('export-menu').locator('summary').click();
+  await list.getByTestId('export-menu').getByTestId('list-more').click();
   const [filtered] = await Promise.all([p.waitForEvent('download'), list.getByRole('button', { name: 'CSV' }).click()]);
   const filteredCsv = await readFile(await filtered.path(), 'utf8');
   await expect(list.getByTestId('list-notice')).toContainText('Exported 1 rows');

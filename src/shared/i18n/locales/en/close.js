@@ -1,5 +1,10 @@
 // English text of the area `close` (module M26, project closeout: parts 26.01 commissioning, 26.02 handover, 26.03 defects liability and 26.04 closeout).
 export default {
+  "step.owner": "Owner",
+  "step.recordedBy": "Recorded by {name}",
+  "step.issuedBy": "Issued by {name}",
+  "step.requestedBy": "Requested by {name}",
+  "step.noOwner": "No owner listed",
   "save": "Save",
   "cancel": "Cancel",
   "pass": "Pass",

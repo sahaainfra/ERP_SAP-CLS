@@ -15,6 +15,7 @@ const NavigationRegistryPage = lazyPage(() => import('./NavigationRegistryPage.j
 const ConsolePage = lazyPage(() => import('./ConsolePage.jsx'));
 const FieldHomePage = lazyPage(() => import('./FieldHomePage.jsx'));
 const ScannerPage = lazyPage(() => import('./ScannerPage.jsx'));
+const WorkDeskPage = lazyPage(() => import('./WorkDesk.jsx'));
 const MyWorkPage = lazyPage(() => import('./DashboardPages.jsx'), 'MyWorkPage');
 const RequestsOverviewPage = lazyPage(() => import('./DashboardPages.jsx'), 'RequestsOverviewPage');
 const DashboardDesignerPage = lazyPage(() => import('./DashboardDesignerPage.jsx'));
@@ -35,7 +36,8 @@ registerModule({
     { path: '/admin/search', label: 'Search Administration', icon: 'erp.action.settings', permission: 'ui.search.analytics', flag: 'ff.ui.p0308', Page: SearchAdminPage },
     { path: '/admin/translations', label: 'Translations', icon: 'erp.action.edit', permission: 'ui.translation.manage', flag: 'ff.ui.p0309', Page: TranslationsPage },
     { path: '/admin/migration', label: 'Screen Migration Tracker', icon: 'erp.insights.metrics', permission: 'ui.migration.view', flag: 'ff.ui.p0310', Page: MigrationTrackerPage },
-    { path: '/agentic', label: 'Agentic Work Management', icon: 'erp.group.home', flag: 'ff.ui.p0307', menu: false, Page: lazyPage(() => import('./WorkDesk.jsx')) },
+    // The preview supplies its own signed-in navigation entry. Without it, a direct link must be refused.
+    { path: '/agentic', label: 'shell.work.management', icon: 'erp.group.home', permission: 'self', flag: 'ff.ui.p0307', menu: false, Page: WorkDeskPage },
     { path: '/work', label: 'My Work', icon: 'erp.group.home', flag: 'ff.ui.p0307', Page: MyWorkPage },
     { path: '/admin/sample-requests/overview', label: 'Requests Overview', icon: 'erp.insights.metrics', permission: 'core.sample.use', flag: 'ff.ui.p0307', Page: RequestsOverviewPage },
     { path: '/admin/dashboards', label: 'Dashboard Designer', icon: 'erp.action.settings', permission: 'ui.dashboard.manage', flag: 'ff.ui.p0307', Page: DashboardDesignerPage },

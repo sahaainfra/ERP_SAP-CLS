@@ -19,7 +19,14 @@ function failure(message) {
 for (const x of judged) {
   const line = `${x.status}  ${x.model.padEnd(12)} ${x.journey.padEnd(54)} p95 ${String(x.p95).padStart(8)} ms / ${x.sloMs} ms  errors ${x.errors}${x.targetRps ? `  rate ${x.throughputRps}/s of ${x.targetRps}/s` : ''}`;
   console.log(line.replace(/[\r\n]/g, ' '));
-  if (x.status === 'FAIL') failure(line);
+  if (x.status === 'FAIL') {
+    // An artifact download may be unavailable. Keep the sample size and tail
+    // visible in the check without copying any response or request contents.
+    const metrics = ['requests', 'p50', 'p99', 'max']
+      .filter(key => Number.isFinite(x[key]))
+      .map(key => `${key} ${x[key]}${key === 'requests' ? '' : ' ms'}`);
+    failure([line, ...metrics].join('  '));
+  }
 }
 // The Node smoke profile exercises all four month-end reports as well as posting.
 const required = ['Attendance register of the month', 'Event log (last 100)', 'Trial balance', 'Daily attendance summary'];

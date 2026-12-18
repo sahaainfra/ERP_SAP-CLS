@@ -11,6 +11,15 @@ export async function menu(page) {
   return nav;
 }
 
+// The modal navigation drawer makes the bottom bar inert while it is open.
+export async function closeMenu(page) {
+  const drawer = page.locator('.sh-drawer[open]');
+  if (await drawer.isVisible()) {
+    await page.keyboard.press('Escape');
+    await drawer.waitFor({ state: 'hidden' });
+  }
+}
+
 /** The account menu (language, theme, sign out), opened. */
 export async function userMenu(page) {
   if (await page.locator('.sh-drawer[open]').isVisible()) await page.keyboard.press('Escape');

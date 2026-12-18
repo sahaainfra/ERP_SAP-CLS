@@ -18,9 +18,9 @@ export function useLongFormDraft({ formCode, entityKey = '', values, enabled = t
   const json = values == null ? null : JSON.stringify(values);
   const [baseline, setBaseline] = useState(null);
   const resumed = useRef(false);
-  useEffect(() => { if (enabled && json !== null && baseline === null) setBaseline(json); }, [enabled, json, baseline]);
-  // a new record (another site or day) starts afresh
+  // Reset before capturing initial values, including on mount with a cached flag.
   useEffect(() => { setBaseline(null); resumed.current = false; }, [formCode, entityKey]);
+  useEffect(() => { if (enabled && json !== null && baseline === null) setBaseline(json); }, [enabled, json, baseline]);
   const dirty = Boolean(enabled && json !== null && baseline !== null && (resumed.current || json !== baseline));
   const draft = useDraft({ formCode, entityKey, values, dirty, enabled, title, projectId, siteId });
   useUnsavedGuard(dirty);

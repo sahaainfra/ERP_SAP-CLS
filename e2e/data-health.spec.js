@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
+import { once } from 'node:events';
+import { Worker } from 'node:worker_threads';
 import { evidence } from './output.js';
 import { menu, setTheme } from './shell-helpers.js';
 
@@ -37,17 +39,30 @@ test('before any run the page lists every check as "not run yet" and offers to r
   await expect(page.getByTestId('count-never')).toHaveText(String(await table.locator('tbody tr').count()));
 });
 
-test('ITADM runs the checks: the summary updates, nothing fails, tables with nothing to check say so', async ({ page }) => {
-  const errors = await open(page, 'ITADM');
-  await page.getByRole('button', { name: 'Run checks now' }).first().click();
-  await expect(runNotice(page)).toContainText('Checks finished');
-  await expect(page.getByTestId('count-fail')).toHaveText('0');
-  await expect(page.getByTestId('last-run')).toContainText('Last run');
-  await expect(page.getByTestId('last-run')).toContainText('e2e-health');
-  // a document with lines (the sample material request of 03.02) may already exist in the shared database: either state is right
-  await expect(page.getByTestId('check-header_line_totals')).toContainText(/Nothing to check yet|Passed/);
-  await expect(page.getByTestId('check-invalid_status_values')).toContainText('Passed');
-  expect(errors).toEqual([]);
+// Integrity checks span every company. Give this test a real migrated installation
+// isolated from deliberately incomplete fixtures created by earlier specs in a shard.
+// Server setup has its own budget, just like the shared Playwright web servers.
+test.describe('Clean installation', () => {
+  let server;
+  let base;
+  test.beforeAll(async () => {
+    test.setTimeout(60_000);
+    server = new Worker(new URL('./integrity-server.js', import.meta.url), { execArgv: [] });
+    [base] = await once(server, 'message');
+  });
+  test.afterAll(async () => { await server?.terminate(); });
+
+  test('ITADM runs the checks: the summary updates, nothing fails, tables with nothing to check say so', async ({ page }) => {
+    const errors = await open(page, 'ITADM', `${base}/admin/data-health`);
+    await page.getByRole('button', { name: 'Run checks now' }).first().click();
+    await expect(runNotice(page)).toContainText('Checks finished');
+    await expect(page.getByTestId('count-fail')).toHaveText('0');
+    await expect(page.getByTestId('last-run')).toContainText('Last run');
+    await expect(page.getByTestId('last-run')).toContainText('e2e-health');
+    await expect(page.getByTestId('check-header_line_totals')).toContainText(/Nothing to check yet|Passed/);
+    await expect(page.getByTestId('check-invalid_status_values')).toContainText('Passed');
+    expect(errors).toEqual([]);
+  });
 });
 
 test('drill-down: a check\'s history shows its earlier results', async ({ page }) => {

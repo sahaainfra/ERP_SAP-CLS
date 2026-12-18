@@ -1,0 +1,523 @@
+route,project,theme,width,status,reference sha256,capture sha256
+/close/commissioning,desktop,light,360,"not selected by spec, no desktop reference",,
+/close/commissioning,desktop,light,768,"not selected by spec, no desktop reference",,
+/close/commissioning,desktop,light,1280,"not selected by spec, no desktop reference",,
+/close/commissioning,desktop,dark,360,"not selected by spec, no desktop reference",,
+/close/commissioning,desktop,dark,768,"not selected by spec, no desktop reference",,
+/close/commissioning,desktop,dark,1280,"not selected by spec, no desktop reference",,
+/close/commissioning,desktop,high-contrast,360,"not selected by spec, no desktop reference",,
+/close/commissioning,desktop,high-contrast,768,"not selected by spec, no desktop reference",,
+/close/commissioning,desktop,high-contrast,1280,"not selected by spec, no desktop reference",,
+/close/commissioning,tablet,light,360,"not selected by spec, no desktop reference",,
+/close/commissioning,tablet,light,768,"not selected by spec, no desktop reference",,
+/close/commissioning,tablet,light,1280,"not selected by spec, no desktop reference",,
+/close/commissioning,tablet,dark,360,"not selected by spec, no desktop reference",,
+/close/commissioning,tablet,dark,768,"not selected by spec, no desktop reference",,
+/close/commissioning,tablet,dark,1280,"not selected by spec, no desktop reference",,
+/close/commissioning,tablet,high-contrast,360,"not selected by spec, no desktop reference",,
+/close/commissioning,tablet,high-contrast,768,"not selected by spec, no desktop reference",,
+/close/commissioning,tablet,high-contrast,1280,"not selected by spec, no desktop reference",,
+/close/commissioning/system,desktop,light,360,"not selected by spec, no desktop reference",,
+/close/commissioning/system,desktop,light,768,"not selected by spec, no desktop reference",,
+/close/commissioning/system,desktop,light,1280,"not selected by spec, no desktop reference",,
+/close/commissioning/system,desktop,dark,360,"not selected by spec, no desktop reference",,
+/close/commissioning/system,desktop,dark,768,"not selected by spec, no desktop reference",,
+/close/commissioning/system,desktop,dark,1280,"not selected by spec, no desktop reference",,
+/close/commissioning/system,desktop,high-contrast,360,"not selected by spec, no desktop reference",,
+/close/commissioning/system,desktop,high-contrast,768,"not selected by spec, no desktop reference",,
+/close/commissioning/system,desktop,high-contrast,1280,"not selected by spec, no desktop reference",,
+/close/commissioning/system,tablet,light,360,"not selected by spec, no desktop reference",,
+/close/commissioning/system,tablet,light,768,"not selected by spec, no desktop reference",,
+/close/commissioning/system,tablet,light,1280,"not selected by spec, no desktop reference",,
+/close/commissioning/system,tablet,dark,360,"not selected by spec, no desktop reference",,
+/close/commissioning/system,tablet,dark,768,"not selected by spec, no desktop reference",,
+/close/commissioning/system,tablet,dark,1280,"not selected by spec, no desktop reference",,
+/close/commissioning/system,tablet,high-contrast,360,"not selected by spec, no desktop reference",,
+/close/commissioning/system,tablet,high-contrast,768,"not selected by spec, no desktop reference",,
+/close/commissioning/system,tablet,high-contrast,1280,"not selected by spec, no desktop reference",,
+/close/test-packs,desktop,light,360,"not selected by spec, no desktop reference",,
+/close/test-packs,desktop,light,768,"not selected by spec, no desktop reference",,
+/close/test-packs,desktop,light,1280,"not selected by spec, no desktop reference",,
+/close/test-packs,desktop,dark,360,"not selected by spec, no desktop reference",,
+/close/test-packs,desktop,dark,768,"not selected by spec, no desktop reference",,
+/close/test-packs,desktop,dark,1280,"not selected by spec, no desktop reference",,
+/close/test-packs,desktop,high-contrast,360,"not selected by spec, no desktop reference",,
+/close/test-packs,desktop,high-contrast,768,"not selected by spec, no desktop reference",,
+/close/test-packs,desktop,high-contrast,1280,"not selected by spec, no desktop reference",,
+/close/test-packs,tablet,light,360,"not selected by spec, no desktop reference",,
+/close/test-packs,tablet,light,768,"not selected by spec, no desktop reference",,
+/close/test-packs,tablet,light,1280,"not selected by spec, no desktop reference",,
+/close/test-packs,tablet,dark,360,"not selected by spec, no desktop reference",,
+/close/test-packs,tablet,dark,768,"not selected by spec, no desktop reference",,
+/close/test-packs,tablet,dark,1280,"not selected by spec, no desktop reference",,
+/close/test-packs,tablet,high-contrast,360,"not selected by spec, no desktop reference",,
+/close/test-packs,tablet,high-contrast,768,"not selected by spec, no desktop reference",,
+/close/test-packs,tablet,high-contrast,1280,"not selected by spec, no desktop reference",,
+/close/certificates,desktop,light,360,"not selected by spec, no desktop reference",,
+/close/certificates,desktop,light,768,"not selected by spec, no desktop reference",,
+/close/certificates,desktop,light,1280,"not selected by spec, no desktop reference",,
+/close/certificates,desktop,dark,360,"not selected by spec, no desktop reference",,
+/close/certificates,desktop,dark,768,"not selected by spec, no desktop reference",,
+/close/certificates,desktop,dark,1280,"not selected by spec, no desktop reference",,
+/close/certificates,desktop,high-contrast,360,"not selected by spec, no desktop reference",,
+/close/certificates,desktop,high-contrast,768,"not selected by spec, no desktop reference",,
+/close/certificates,desktop,high-contrast,1280,"not selected by spec, no desktop reference",,
+/close/certificates,tablet,light,360,"not selected by spec, no desktop reference",,
+/close/certificates,tablet,light,768,"not selected by spec, no desktop reference",,
+/close/certificates,tablet,light,1280,"not selected by spec, no desktop reference",,
+/close/certificates,tablet,dark,360,"not selected by spec, no desktop reference",,
+/close/certificates,tablet,dark,768,"not selected by spec, no desktop reference",,
+/close/certificates,tablet,dark,1280,"not selected by spec, no desktop reference",,
+/close/certificates,tablet,high-contrast,360,"not selected by spec, no desktop reference",,
+/close/certificates,tablet,high-contrast,768,"not selected by spec, no desktop reference",,
+/close/certificates,tablet,high-contrast,1280,"not selected by spec, no desktop reference",,
+/close/handovers,desktop,light,360,"not selected by spec, no desktop reference",,
+/close/handovers,desktop,light,768,"not selected by spec, no desktop reference",,
+/close/handovers,desktop,light,1280,"not selected by spec, no desktop reference",,
+/close/handovers,desktop,dark,360,"not selected by spec, no desktop reference",,
+/close/handovers,desktop,dark,768,"not selected by spec, no desktop reference",,
+/close/handovers,desktop,dark,1280,"not selected by spec, no desktop reference",,
+/close/handovers,desktop,high-contrast,360,"not selected by spec, no desktop reference",,
+/close/handovers,desktop,high-contrast,768,"not selected by spec, no desktop reference",,
+/close/handovers,desktop,high-contrast,1280,"not selected by spec, no desktop reference",,
+/close/handovers,tablet,light,360,"not selected by spec, no desktop reference",,
+/close/handovers,tablet,light,768,"not selected by spec, no desktop reference",,
+/close/handovers,tablet,light,1280,"not selected by spec, no desktop reference",,
+/close/handovers,tablet,dark,360,"not selected by spec, no desktop reference",,
+/close/handovers,tablet,dark,768,"not selected by spec, no desktop reference",,
+/close/handovers,tablet,dark,1280,"not selected by spec, no desktop reference",,
+/close/handovers,tablet,high-contrast,360,"not selected by spec, no desktop reference",,
+/close/handovers,tablet,high-contrast,768,"not selected by spec, no desktop reference",,
+/close/handovers,tablet,high-contrast,1280,"not selected by spec, no desktop reference",,
+/close/handover,desktop,light,360,"not selected by spec, no desktop reference",,
+/close/handover,desktop,light,768,"not selected by spec, no desktop reference",,
+/close/handover,desktop,light,1280,"not selected by spec, no desktop reference",,
+/close/handover,desktop,dark,360,"not selected by spec, no desktop reference",,
+/close/handover,desktop,dark,768,"not selected by spec, no desktop reference",,
+/close/handover,desktop,dark,1280,"not selected by spec, no desktop reference",,
+/close/handover,desktop,high-contrast,360,"not selected by spec, no desktop reference",,
+/close/handover,desktop,high-contrast,768,"not selected by spec, no desktop reference",,
+/close/handover,desktop,high-contrast,1280,"not selected by spec, no desktop reference",,
+/close/handover,tablet,light,360,"not selected by spec, no desktop reference",,
+/close/handover,tablet,light,768,"not selected by spec, no desktop reference",,
+/close/handover,tablet,light,1280,"not selected by spec, no desktop reference",,
+/close/handover,tablet,dark,360,"not selected by spec, no desktop reference",,
+/close/handover,tablet,dark,768,"not selected by spec, no desktop reference",,
+/close/handover,tablet,dark,1280,"not selected by spec, no desktop reference",,
+/close/handover,tablet,high-contrast,360,"not selected by spec, no desktop reference",,
+/close/handover,tablet,high-contrast,768,"not selected by spec, no desktop reference",,
+/close/handover,tablet,high-contrast,1280,"not selected by spec, no desktop reference",,
+/close/client-assets,desktop,light,360,"not selected by spec, no desktop reference",,
+/close/client-assets,desktop,light,768,"not selected by spec, no desktop reference",,
+/close/client-assets,desktop,light,1280,"not selected by spec, no desktop reference",,
+/close/client-assets,desktop,dark,360,"not selected by spec, no desktop reference",,
+/close/client-assets,desktop,dark,768,"not selected by spec, no desktop reference",,
+/close/client-assets,desktop,dark,1280,"not selected by spec, no desktop reference",,
+/close/client-assets,desktop,high-contrast,360,"not selected by spec, no desktop reference",,
+/close/client-assets,desktop,high-contrast,768,"not selected by spec, no desktop reference",,
+/close/client-assets,desktop,high-contrast,1280,"not selected by spec, no desktop reference",,
+/close/client-assets,tablet,light,360,"not selected by spec, no desktop reference",,
+/close/client-assets,tablet,light,768,"not selected by spec, no desktop reference",,
+/close/client-assets,tablet,light,1280,"not selected by spec, no desktop reference",,
+/close/client-assets,tablet,dark,360,"not selected by spec, no desktop reference",,
+/close/client-assets,tablet,dark,768,"not selected by spec, no desktop reference",,
+/close/client-assets,tablet,dark,1280,"not selected by spec, no desktop reference",,
+/close/client-assets,tablet,high-contrast,360,"not selected by spec, no desktop reference",,
+/close/client-assets,tablet,high-contrast,768,"not selected by spec, no desktop reference",,
+/close/client-assets,tablet,high-contrast,1280,"not selected by spec, no desktop reference",,
+/close/dlp,desktop,light,360,"not selected by spec, no desktop reference",,
+/close/dlp,desktop,light,768,"not selected by spec, no desktop reference",,
+/close/dlp,desktop,light,1280,"not selected by spec, no desktop reference",,
+/close/dlp,desktop,dark,360,"not selected by spec, no desktop reference",,
+/close/dlp,desktop,dark,768,"not selected by spec, no desktop reference",,
+/close/dlp,desktop,dark,1280,"not selected by spec, no desktop reference",,
+/close/dlp,desktop,high-contrast,360,"not selected by spec, no desktop reference",,
+/close/dlp,desktop,high-contrast,768,"not selected by spec, no desktop reference",,
+/close/dlp,desktop,high-contrast,1280,"not selected by spec, no desktop reference",,
+/close/dlp,tablet,light,360,"not selected by spec, no desktop reference",,
+/close/dlp,tablet,light,768,"not selected by spec, no desktop reference",,
+/close/dlp,tablet,light,1280,"not selected by spec, no desktop reference",,
+/close/dlp,tablet,dark,360,"not selected by spec, no desktop reference",,
+/close/dlp,tablet,dark,768,"not selected by spec, no desktop reference",,
+/close/dlp,tablet,dark,1280,"not selected by spec, no desktop reference",,
+/close/dlp,tablet,high-contrast,360,"not selected by spec, no desktop reference",,
+/close/dlp,tablet,high-contrast,768,"not selected by spec, no desktop reference",,
+/close/dlp,tablet,high-contrast,1280,"not selected by spec, no desktop reference",,
+/close/dlp/period,desktop,light,360,"not selected by spec, no desktop reference",,
+/close/dlp/period,desktop,light,768,"not selected by spec, no desktop reference",,
+/close/dlp/period,desktop,light,1280,"not selected by spec, no desktop reference",,
+/close/dlp/period,desktop,dark,360,"not selected by spec, no desktop reference",,
+/close/dlp/period,desktop,dark,768,"not selected by spec, no desktop reference",,
+/close/dlp/period,desktop,dark,1280,"not selected by spec, no desktop reference",,
+/close/dlp/period,desktop,high-contrast,360,"not selected by spec, no desktop reference",,
+/close/dlp/period,desktop,high-contrast,768,"not selected by spec, no desktop reference",,
+/close/dlp/period,desktop,high-contrast,1280,"not selected by spec, no desktop reference",,
+/close/dlp/period,tablet,light,360,"not selected by spec, no desktop reference",,
+/close/dlp/period,tablet,light,768,"not selected by spec, no desktop reference",,
+/close/dlp/period,tablet,light,1280,"not selected by spec, no desktop reference",,
+/close/dlp/period,tablet,dark,360,"not selected by spec, no desktop reference",,
+/close/dlp/period,tablet,dark,768,"not selected by spec, no desktop reference",,
+/close/dlp/period,tablet,dark,1280,"not selected by spec, no desktop reference",,
+/close/dlp/period,tablet,high-contrast,360,"not selected by spec, no desktop reference",,
+/close/dlp/period,tablet,high-contrast,768,"not selected by spec, no desktop reference",,
+/close/dlp/period,tablet,high-contrast,1280,"not selected by spec, no desktop reference",,
+/close/dlp/complaints,desktop,light,360,"not selected by spec, no desktop reference",,
+/close/dlp/complaints,desktop,light,768,"not selected by spec, no desktop reference",,
+/close/dlp/complaints,desktop,light,1280,"not selected by spec, no desktop reference",,
+/close/dlp/complaints,desktop,dark,360,"not selected by spec, no desktop reference",,
+/close/dlp/complaints,desktop,dark,768,"not selected by spec, no desktop reference",,
+/close/dlp/complaints,desktop,dark,1280,"not selected by spec, no desktop reference",,
+/close/dlp/complaints,desktop,high-contrast,360,"not selected by spec, no desktop reference",,
+/close/dlp/complaints,desktop,high-contrast,768,"not selected by spec, no desktop reference",,
+/close/dlp/complaints,desktop,high-contrast,1280,"not selected by spec, no desktop reference",,
+/close/dlp/complaints,tablet,light,360,"not selected by spec, no desktop reference",,
+/close/dlp/complaints,tablet,light,768,"not selected by spec, no desktop reference",,
+/close/dlp/complaints,tablet,light,1280,"not selected by spec, no desktop reference",,
+/close/dlp/complaints,tablet,dark,360,"not selected by spec, no desktop reference",,
+/close/dlp/complaints,tablet,dark,768,"not selected by spec, no desktop reference",,
+/close/dlp/complaints,tablet,dark,1280,"not selected by spec, no desktop reference",,
+/close/dlp/complaints,tablet,high-contrast,360,"not selected by spec, no desktop reference",,
+/close/dlp/complaints,tablet,high-contrast,768,"not selected by spec, no desktop reference",,
+/close/dlp/complaints,tablet,high-contrast,1280,"not selected by spec, no desktop reference",,
+/close/closures,desktop,light,360,"not selected by spec, no desktop reference",,
+/close/closures,desktop,light,768,"not selected by spec, no desktop reference",,
+/close/closures,desktop,light,1280,"not selected by spec, no desktop reference",,
+/close/closures,desktop,dark,360,"not selected by spec, no desktop reference",,
+/close/closures,desktop,dark,768,"not selected by spec, no desktop reference",,
+/close/closures,desktop,dark,1280,"not selected by spec, no desktop reference",,
+/close/closures,desktop,high-contrast,360,"not selected by spec, no desktop reference",,
+/close/closures,desktop,high-contrast,768,"not selected by spec, no desktop reference",,
+/close/closures,desktop,high-contrast,1280,"not selected by spec, no desktop reference",,
+/close/closures,tablet,light,360,"not selected by spec, no desktop reference",,
+/close/closures,tablet,light,768,"not selected by spec, no desktop reference",,
+/close/closures,tablet,light,1280,"not selected by spec, no desktop reference",,
+/close/closures,tablet,dark,360,"not selected by spec, no desktop reference",,
+/close/closures,tablet,dark,768,"not selected by spec, no desktop reference",,
+/close/closures,tablet,dark,1280,"not selected by spec, no desktop reference",,
+/close/closures,tablet,high-contrast,360,"not selected by spec, no desktop reference",,
+/close/closures,tablet,high-contrast,768,"not selected by spec, no desktop reference",,
+/close/closures,tablet,high-contrast,1280,"not selected by spec, no desktop reference",,
+/close/closure,desktop,light,360,"not selected by spec, no desktop reference",,
+/close/closure,desktop,light,768,"not selected by spec, no desktop reference",,
+/close/closure,desktop,light,1280,"not selected by spec, no desktop reference",,
+/close/closure,desktop,dark,360,"not selected by spec, no desktop reference",,
+/close/closure,desktop,dark,768,"not selected by spec, no desktop reference",,
+/close/closure,desktop,dark,1280,"not selected by spec, no desktop reference",,
+/close/closure,desktop,high-contrast,360,"not selected by spec, no desktop reference",,
+/close/closure,desktop,high-contrast,768,"not selected by spec, no desktop reference",,
+/close/closure,desktop,high-contrast,1280,"not selected by spec, no desktop reference",,
+/close/closure,tablet,light,360,"not selected by spec, no desktop reference",,
+/close/closure,tablet,light,768,"not selected by spec, no desktop reference",,
+/close/closure,tablet,light,1280,"not selected by spec, no desktop reference",,
+/close/closure,tablet,dark,360,"not selected by spec, no desktop reference",,
+/close/closure,tablet,dark,768,"not selected by spec, no desktop reference",,
+/close/closure,tablet,dark,1280,"not selected by spec, no desktop reference",,
+/close/closure,tablet,high-contrast,360,"not selected by spec, no desktop reference",,
+/close/closure,tablet,high-contrast,768,"not selected by spec, no desktop reference",,
+/close/closure,tablet,high-contrast,1280,"not selected by spec, no desktop reference",,
+/close/lessons,desktop,light,360,"not selected by spec, no desktop reference",,
+/close/lessons,desktop,light,768,"not selected by spec, no desktop reference",,
+/close/lessons,desktop,light,1280,"not selected by spec, no desktop reference",,
+/close/lessons,desktop,dark,360,"not selected by spec, no desktop reference",,
+/close/lessons,desktop,dark,768,"not selected by spec, no desktop reference",,
+/close/lessons,desktop,dark,1280,"not selected by spec, no desktop reference",,
+/close/lessons,desktop,high-contrast,360,"not selected by spec, no desktop reference",,
+/close/lessons,desktop,high-contrast,768,"not selected by spec, no desktop reference",,
+/close/lessons,desktop,high-contrast,1280,"not selected by spec, no desktop reference",,
+/close/lessons,tablet,light,360,"not selected by spec, no desktop reference",,
+/close/lessons,tablet,light,768,"not selected by spec, no desktop reference",,
+/close/lessons,tablet,light,1280,"not selected by spec, no desktop reference",,
+/close/lessons,tablet,dark,360,"not selected by spec, no desktop reference",,
+/close/lessons,tablet,dark,768,"not selected by spec, no desktop reference",,
+/close/lessons,tablet,dark,1280,"not selected by spec, no desktop reference",,
+/close/lessons,tablet,high-contrast,360,"not selected by spec, no desktop reference",,
+/close/lessons,tablet,high-contrast,768,"not selected by spec, no desktop reference",,
+/close/lessons,tablet,high-contrast,1280,"not selected by spec, no desktop reference",,
+/close/benchmarks,desktop,light,360,"not selected by spec, no desktop reference",,
+/close/benchmarks,desktop,light,768,"not selected by spec, no desktop reference",,
+/close/benchmarks,desktop,light,1280,"not selected by spec, no desktop reference",,
+/close/benchmarks,desktop,dark,360,"not selected by spec, no desktop reference",,
+/close/benchmarks,desktop,dark,768,"not selected by spec, no desktop reference",,
+/close/benchmarks,desktop,dark,1280,"not selected by spec, no desktop reference",,
+/close/benchmarks,desktop,high-contrast,360,"not selected by spec, no desktop reference",,
+/close/benchmarks,desktop,high-contrast,768,"not selected by spec, no desktop reference",,
+/close/benchmarks,desktop,high-contrast,1280,"not selected by spec, no desktop reference",,
+/close/benchmarks,tablet,light,360,"not selected by spec, no desktop reference",,
+/close/benchmarks,tablet,light,768,"not selected by spec, no desktop reference",,
+/close/benchmarks,tablet,light,1280,"not selected by spec, no desktop reference",,
+/close/benchmarks,tablet,dark,360,"not selected by spec, no desktop reference",,
+/close/benchmarks,tablet,dark,768,"not selected by spec, no desktop reference",,
+/close/benchmarks,tablet,dark,1280,"not selected by spec, no desktop reference",,
+/close/benchmarks,tablet,high-contrast,360,"not selected by spec, no desktop reference",,
+/close/benchmarks,tablet,high-contrast,768,"not selected by spec, no desktop reference",,
+/close/benchmarks,tablet,high-contrast,1280,"not selected by spec, no desktop reference",,
+/payroll/components,desktop,light,360,outside 1% tolerance,cd6c94da77ee1e3d6056194fa890663b898ab311da34950d9894f6dd1a1a1948,039d7019168ea7ba4f8600cf29d515693e6332ecb62fc02e624807ad8c980430
+/payroll/components,desktop,light,768,outside 1% tolerance,db065943c176a97d86ad749989e3eded2d08fe95366cbae214ffd096152914c0,8b8055be59ae1d02a98da790ff890f7e90d7383f566bf742bc70edc790337349
+/payroll/components,desktop,light,1280,outside 1% tolerance,0ade75a536caccffec16ad268d80a00d9f80ee481f0e4136847db36ab04e6c66,be639371fdbf5f0a76f7343158bf4d3848064edc4c7dca66d5fb87c6097a6898
+/payroll/components,desktop,dark,360,outside 1% tolerance,c59e8914485882784c2d487110e9ed0015fba90d13ca122f24051f8f69148fea,246de043ed3385ae9703b993ecd9da201b5b534d4ab0b3cd75dc6a524f3b059f
+/payroll/components,desktop,dark,768,outside 1% tolerance,cec45921383cb82d73288d0c3b3ca76fffde469f70596899d61fc421c3d7bc84,08bf7a2842dc8f43631dfc321bdcc67da528361fbe13ec0c07424f5375a45969
+/payroll/components,desktop,dark,1280,outside 1% tolerance,adad16fd1a183cbcc4f2adbceda70e11abc698f09dedf397afcf861b177a2bf5,a0dcb79a8ebf589ef464ed96763459a8299eb27be2efa9097ac5aeecbf429882
+/payroll/components,desktop,high-contrast,360,outside 1% tolerance,ad11fe44cfe479e623c666461f7a12a6459c1bc8384bfbce1a1119e4d03092c5,5e0dcbc9c151c0eeb772cc8689b37a7d8c2271d3e672ae994f0d5cc80aa7b7ca
+/payroll/components,desktop,high-contrast,768,outside 1% tolerance,e9d5b86ffa7e403fbd08d848d50548d988c4df5cb95d4a00e4778f9cc3adb70e,ff976c373d38ca3eca6beff6f3cb911b85fc572fc83eb81b65b6b4ed682894fd
+/payroll/components,desktop,high-contrast,1280,outside 1% tolerance,db11780e2981b363a1c7fac57eba368a7917cc19feabdc6c6c9d13ebbe45aecf,5ea8314c7aadc9e049b680fe39b76b063157442ccc4a4db5473a5dff56d54d46
+/payroll/components,tablet,light,360,missing tablet reference,,f37614bc8edd33adf8277549e23560244b9473d849cf8ef9405b8fdbd0f81ff4
+/payroll/components,tablet,light,768,missing tablet reference,,28ad65826457d775d1fac4bb9c6d105d738acae1ae89b8829f78df1a0f11975f
+/payroll/components,tablet,light,1280,missing tablet reference,,be639371fdbf5f0a76f7343158bf4d3848064edc4c7dca66d5fb87c6097a6898
+/payroll/components,tablet,dark,360,missing tablet reference,,246de043ed3385ae9703b993ecd9da201b5b534d4ab0b3cd75dc6a524f3b059f
+/payroll/components,tablet,dark,768,missing tablet reference,,7088da80b609c549754d1128183ac47d6abc8531cd4094f215e2f55fad4c8fa6
+/payroll/components,tablet,dark,1280,missing tablet reference,,a0dcb79a8ebf589ef464ed96763459a8299eb27be2efa9097ac5aeecbf429882
+/payroll/components,tablet,high-contrast,360,missing tablet reference,,5e0dcbc9c151c0eeb772cc8689b37a7d8c2271d3e672ae994f0d5cc80aa7b7ca
+/payroll/components,tablet,high-contrast,768,missing tablet reference,,2ba5955bc2319e82c525619197060e53be1dabe98e2234f42aade7efa499b988
+/payroll/components,tablet,high-contrast,1280,missing tablet reference,,5ea8314c7aadc9e049b680fe39b76b063157442ccc4a4db5473a5dff56d54d46
+/payroll/assignments,desktop,light,360,outside 1% tolerance,3b623810b1a4a5d03de5046b1c0d3595faf85f0d6586d2cb7d857850881e5b3a,fc59bbb90851dbe029aadad3a73d7f8c0fdf710f983228ff2ec1ca872869300f
+/payroll/assignments,desktop,light,768,outside 1% tolerance,e4b21a4b62ed31a82e87bc3dea65e3b99bea61018dde061ca6fa6a5b1e227e53,19b26c33150ad0fb6e90d4dbd141e131e9d78e7982a5ae44a4b831e4cbf9b807
+/payroll/assignments,desktop,light,1280,outside 1% tolerance,bb4a9b1cb4db063169f8c459a843cb7d7a52b8b04441a0bf8da077d41f6c264b,b70c2603aa663ae19f270db98126e066a6499bff6423ff6e9c9fb7246354f740
+/payroll/assignments,desktop,dark,360,outside 1% tolerance,c237ab981108d659427c91cd45d6d89dcfb034c5b61f82987d60acdbb5df1515,da1480588225352696520b24828a3faaadc2481b1878d86ab734f19b4201242c
+/payroll/assignments,desktop,dark,768,outside 1% tolerance,5f98870decabc448b2d4886741a603503a381ce73ad33431c198565bd32548e5,2bb69a02b10088df95f7895ebc4d73bc82a95ac3c6c2e7c5674fd39898dd7208
+/payroll/assignments,desktop,dark,1280,outside 1% tolerance,f4b8e01fda6982115dc88f3c4b9cb435072419d871a92af451ac11c2533ada7e,10675f66e7bd214555ef8519b8e523e660e0f4871b8fcbc9d517d9c43ad4e9d2
+/payroll/assignments,desktop,high-contrast,360,outside 1% tolerance,a0a047177cd1ccc114310fc14ccd32bd8809920a365695bbdd50fc9f0587d175,2ce5e9386505861104074a209589962149fe49dfaa61d10cd6db23a75fba5727
+/payroll/assignments,desktop,high-contrast,768,outside 1% tolerance,f6193c5c43dc52b990edf0c2fd49a83cd67b1172aaf4b8053a832ec2d9c6d520,ffd25bfe488db121f1d7222694a2e5b3666c61cccecd8ab4501ce4e16c336a63
+/payroll/assignments,desktop,high-contrast,1280,outside 1% tolerance,4474a0d16a1574deabe4481f2a412b86ec3f04b1a9984a4835d5f19391374a4f,7c189c87a9d37e4c9dbddb2cb64cf93009d6c77c5e134bb1d508ebe6a5b8c1f8
+/payroll/assignments,tablet,light,360,missing tablet reference,,466d5f02dbdbb9db96cb1a077493636b5a01a458096811daf2452ee5810eefb9
+/payroll/assignments,tablet,light,768,missing tablet reference,,74545053da455e52dd67a21330431901d7732a0c7b56c14fad93bcb67f34ccf4
+/payroll/assignments,tablet,light,1280,missing tablet reference,,b70c2603aa663ae19f270db98126e066a6499bff6423ff6e9c9fb7246354f740
+/payroll/assignments,tablet,dark,360,missing tablet reference,,da1480588225352696520b24828a3faaadc2481b1878d86ab734f19b4201242c
+/payroll/assignments,tablet,dark,768,missing tablet reference,,c1078fe0f81e944da80548e6c9aebeb535b0ed3d62f29673184a051ec7c9a86e
+/payroll/assignments,tablet,dark,1280,missing tablet reference,,10675f66e7bd214555ef8519b8e523e660e0f4871b8fcbc9d517d9c43ad4e9d2
+/payroll/assignments,tablet,high-contrast,360,missing tablet reference,,2ce5e9386505861104074a209589962149fe49dfaa61d10cd6db23a75fba5727
+/payroll/assignments,tablet,high-contrast,768,missing tablet reference,,d14651a95c04f0b0914faf20087bfd6b2ff1e02c0bdd8382ca5ac152288904f9
+/payroll/assignments,tablet,high-contrast,1280,missing tablet reference,,7c189c87a9d37e4c9dbddb2cb64cf93009d6c77c5e134bb1d508ebe6a5b8c1f8
+/payroll/statutory,desktop,light,360,outside 1% tolerance,943df50036c01f68ee2c769a455a739489fc33d8d6fc842fb2173b2531127160,219778049f2aad847cb5faec21d822082e19ba41810c8dee0df132c822c82628
+/payroll/statutory,desktop,light,768,outside 1% tolerance,0682f6dfa68879db6b6a36aaf87868bb68f2a519a4ede37f6e54bcbc5785b3cc,0dc070f82690985cf06f296d55504233244da72ffa3c68816e85f1c378e2d9ac
+/payroll/statutory,desktop,light,1280,outside 1% tolerance,4ce4877e6ec7c599c2f1fa03803f058bde068b912126ad963352de44ad45a561,ddbedb47ac019fc3a769b70765b38807fb6f75469c48865e813615a9576c372f
+/payroll/statutory,desktop,dark,360,outside 1% tolerance,da602632c35448ee01ff9066f9843de0eb18a1cf8796b42942c12a933337bbc8,75da203241a2ac3b204d892163ebcfcfcf369bf899c8b1b9cd5f0e73cac789d7
+/payroll/statutory,desktop,dark,768,outside 1% tolerance,23895eea146819bcf97891b047f950a16f3e2fc2de5ec2bd6bf3d43e5c0a6cee,c1eea2c7920cce84fca6b263807a70975db7859535c3a73161203abaa811903e
+/payroll/statutory,desktop,dark,1280,outside 1% tolerance,949d8a53cfe913d3530ef5eade5178dc334361b8ca7c19857447baf770fca33d,e0f107f921606bf9214338a8bcb48eba92299831291b6036d62baf20076ca836
+/payroll/statutory,desktop,high-contrast,360,outside 1% tolerance,6346905195a34aa6fd892b5310cbd2a931044b4f2610f3f72c02cfdd5eee245f,f0956b21a1aa4068c6c0877ad268617e327a7bd4bcc49c01f7ea84bba0bc5126
+/payroll/statutory,desktop,high-contrast,768,outside 1% tolerance,00735a369c1c4237016c7348558d1c592d5420c8976bfa6971bd4178c4b50c20,4d48e875af0c12934c628d991e19eaa78020052ecb9c9314e686066d962b9cff
+/payroll/statutory,desktop,high-contrast,1280,outside 1% tolerance,076321b88531653e76e56f15c7cc79575305b3aa2d0e0f05241630bdd4069a54,00e0823fc83c078a2cda4481525ff3b91aebace9f130be98fbd8214e7d73ad0c
+/payroll/statutory,tablet,light,360,missing tablet reference,,49dbaea037b32e442a5e4092bac8af7553d7172d257f29f2117385eafadd98ba
+/payroll/statutory,tablet,light,768,missing tablet reference,,f40067cb696ab38fce5ddb01634ffe543d47c2d5512ef158bf16be6e0abb2540
+/payroll/statutory,tablet,light,1280,missing tablet reference,,ddbedb47ac019fc3a769b70765b38807fb6f75469c48865e813615a9576c372f
+/payroll/statutory,tablet,dark,360,missing tablet reference,,75da203241a2ac3b204d892163ebcfcfcf369bf899c8b1b9cd5f0e73cac789d7
+/payroll/statutory,tablet,dark,768,missing tablet reference,,07ed18b11acd4fb0c7281659393c4eea887459e17a73fa3657b3b9693eac4a17
+/payroll/statutory,tablet,dark,1280,missing tablet reference,,e0f107f921606bf9214338a8bcb48eba92299831291b6036d62baf20076ca836
+/payroll/statutory,tablet,high-contrast,360,missing tablet reference,,f0956b21a1aa4068c6c0877ad268617e327a7bd4bcc49c01f7ea84bba0bc5126
+/payroll/statutory,tablet,high-contrast,768,missing tablet reference,,239e115c3623944ceeecd991a401a66639697ad92d55c74aaed7766e8ecf1775
+/payroll/statutory,tablet,high-contrast,1280,missing tablet reference,,00e0823fc83c078a2cda4481525ff3b91aebace9f130be98fbd8214e7d73ad0c
+/payroll/calendar,desktop,light,360,outside 1% tolerance,8f6c1af45562b2c88eada3acf0cf3489d7dc518b1c811027e692873d0fa96185,c5661dc7aba4c1fc9f9780746717ed93b4a15264c4544512d41a94e527d0ea7d
+/payroll/calendar,desktop,light,768,outside 1% tolerance,90c27fb9bda85683df5127bf86b7a071f0c9882b112e83a1002a89a4db51ea12,d11c3dae4f64f07da5427fdb2286c44c167bba6baf841d195110edc2600cb396
+/payroll/calendar,desktop,light,1280,outside 1% tolerance,2c07efdc8da1acae3b49628706d3c078a97103d86092f900c125b7a4b5d385fe,5c77f98529f7cdf3e6e34a8189d13ad108756e799539ef9e628856c40a2a331f
+/payroll/calendar,desktop,dark,360,outside 1% tolerance,8aaf511988ab6ea1a707ebca04bc5e98f0a282e99f0449ea3ec4d269690bd43b,c2cd20c484f3c61d462beed233a6175c3c4c8468d66d7fef57c30456a3ab9edc
+/payroll/calendar,desktop,dark,768,outside 1% tolerance,d8908bca62868315fb8b7bfe5c2b780c68f7e041bfc97d810763ec1a35d1b405,fc65032e960eb73be7cac7d725062f3e414041ee9274217cbb1c3d0c30f6304a
+/payroll/calendar,desktop,dark,1280,outside 1% tolerance,4a1dd01f1484d81d84609d1a79ad25103cbe3deea191da51684738fb2f3d6a74,147c1b87127178050b81adb72948585dec9631862d42b697f081d5f0954a6637
+/payroll/calendar,desktop,high-contrast,360,outside 1% tolerance,6503149c5fb1bdc5bbc8f53796262885d404ab1538daaa1bc28842c8f625ffd4,4269b31f013f30c5ece1f78388ad694082ea05e2c6e1cbf4738e37c5452af418
+/payroll/calendar,desktop,high-contrast,768,outside 1% tolerance,eb4820fd62df8b4cbd6d20358aee312763bcf981c6c070dbc5449b2426909a4b,53ac72f5834f685ad186e889867455555ddcd74c36e68b27c6284084ce9ff6b1
+/payroll/calendar,desktop,high-contrast,1280,outside 1% tolerance,98e360418c1d051008e2d5b22114c29733936d59cbbbe958c184b3b261c6f915,61f3845e611bdf8a08468d797fb249c90adcc7b9ffee3406dc677e8de7a36692
+/payroll/calendar,tablet,light,360,missing tablet reference,,37f5aaac22ecf53c0b32f957839c1447aaa6f8b85482e65ded83f5ade928c41e
+/payroll/calendar,tablet,light,768,missing tablet reference,,3ddb5f9ef36d7b2c687213371d22f369ece65b53a86d9def96d3a0e1f30ac728
+/payroll/calendar,tablet,light,1280,missing tablet reference,,5c77f98529f7cdf3e6e34a8189d13ad108756e799539ef9e628856c40a2a331f
+/payroll/calendar,tablet,dark,360,missing tablet reference,,c2cd20c484f3c61d462beed233a6175c3c4c8468d66d7fef57c30456a3ab9edc
+/payroll/calendar,tablet,dark,768,missing tablet reference,,f94274a1a44c86928462c55db1947a23b41376e3ac697fc0025c4d3c96d27951
+/payroll/calendar,tablet,dark,1280,missing tablet reference,,147c1b87127178050b81adb72948585dec9631862d42b697f081d5f0954a6637
+/payroll/calendar,tablet,high-contrast,360,missing tablet reference,,4269b31f013f30c5ece1f78388ad694082ea05e2c6e1cbf4738e37c5452af418
+/payroll/calendar,tablet,high-contrast,768,missing tablet reference,,a1a541ffa898596e250212c68700a94730ffa56ca8e964eee8cd1965aedb8691
+/payroll/calendar,tablet,high-contrast,1280,missing tablet reference,,61f3845e611bdf8a08468d797fb249c90adcc7b9ffee3406dc677e8de7a36692
+/payroll/runs,desktop,light,360,outside 1% tolerance,b318eb0eeb335ee777c38a37f61e8960496a71f33955777a5cb103e33e64f921,da99edad383627cf5e04a41d86a6a09a8a9de8b0d37c88fd51a7f9b07288249d
+/payroll/runs,desktop,light,768,outside 1% tolerance,c6c87451067e4c4d8d31dd9971eebd23508868606129843d92e9b6b60d0a5897,6997306ee11ba5c65b91a538b182eb87f8eb5c84bd1741ba318ee10d4d07a435
+/payroll/runs,desktop,light,1280,outside 1% tolerance,f2ae348d50b92785f7b04a979f55f9bacb73022d038071fc3dca02b0395c6189,c51fba3c437dfc300302e944618a6234829b49b087a08e7c58836bd299e25dd1
+/payroll/runs,desktop,dark,360,outside 1% tolerance,b51359ad84674e0a905bdf8c0f06f70858eff47644a33ba58aa4b9e6f63fbd6d,d751502a430565291fd6d80aebf60683afb1fe282457a2ed0f9b5783b7830828
+/payroll/runs,desktop,dark,768,outside 1% tolerance,a656cf075125f408ca18233963600d5b68b61b35314fbc20e5773ddf72132d22,7add53b167a772e108180409d77385073b3333f48a860de479b90396ab5cbc9a
+/payroll/runs,desktop,dark,1280,outside 1% tolerance,285a846965d192abd528522fd57270d03bb1deced5bf69cbfa2d7f247019f1bb,ee5badbea78635e5648efd420e8b98bef406a29550e7f0ef9982590d64157eb6
+/payroll/runs,desktop,high-contrast,360,outside 1% tolerance,5764496541d6c3c5ed289c3a6d2c5575a8680dda570cd4244b77c00996f986bd,6f65fc826fdefa2ed39019c98d813f41ad47c274a5721f848e905bdeab47ab76
+/payroll/runs,desktop,high-contrast,768,outside 1% tolerance,83283c4eecec55766c8e67471ff91fd0ed69c187de78cadec99b9d928b0254c3,b48248e948903fbae9f805098bf5cdf0cdf3ac68cce7291825bac9b196d6f7cb
+/payroll/runs,desktop,high-contrast,1280,outside 1% tolerance,7dca1b92a1c2d45e59997836a70b8582f82bc3c4b233f04fcc5f9625f00d0f30,6034d40893230f622bf1b9082b125227d0a71c78490f52aba5d5d75102d22383
+/payroll/runs,tablet,light,360,missing tablet reference,,17e0eaf175297d21048343153965445fb2455b211b1af0626664544e1f38e017
+/payroll/runs,tablet,light,768,missing tablet reference,,58640a7d6a025b6bee32a7d7724430de9807ba1e1184d3b7891f1c2870dbbcac
+/payroll/runs,tablet,light,1280,missing tablet reference,,c51fba3c437dfc300302e944618a6234829b49b087a08e7c58836bd299e25dd1
+/payroll/runs,tablet,dark,360,missing tablet reference,,d751502a430565291fd6d80aebf60683afb1fe282457a2ed0f9b5783b7830828
+/payroll/runs,tablet,dark,768,missing tablet reference,,625b631716858f9f202f26f41d77669c4041f99e8be55a3c844e7696f5a5a13d
+/payroll/runs,tablet,dark,1280,missing tablet reference,,ee5badbea78635e5648efd420e8b98bef406a29550e7f0ef9982590d64157eb6
+/payroll/runs,tablet,high-contrast,360,missing tablet reference,,6f65fc826fdefa2ed39019c98d813f41ad47c274a5721f848e905bdeab47ab76
+/payroll/runs,tablet,high-contrast,768,missing tablet reference,,f1cddbedb84171f71032c76067f23a1a0b91612c79b2eddfd460d013d6abff11
+/payroll/runs,tablet,high-contrast,1280,missing tablet reference,,6034d40893230f622bf1b9082b125227d0a71c78490f52aba5d5d75102d22383
+/payroll/register,desktop,light,360,outside 1% tolerance,061908de556913d936c320976c9f4a797b9e2786f0605f282f49eeba3dd7d317,6c7f336dc200ef43522322887119ddc9056c973069a58326cb0f2693ed0c3983
+/payroll/register,desktop,light,768,outside 1% tolerance,468102ceae85ce36252af8397335bf915d49f78ea82af96208dbf86ffd2d81a6,e325b613f721996201b4f205f0dd1b2c0c3eb62dffec563ee64d38474e2f08b6
+/payroll/register,desktop,light,1280,outside 1% tolerance,b1179103fa88c29aff01c2f99502dedad6180d7e0697c5b63efd5f2a201602e3,581675bbdf8e990381390a47115fe47d517ddc3aa482a4df71032bae26e07123
+/payroll/register,desktop,dark,360,outside 1% tolerance,5a893d1e11d309e6b5ff8e38b89a10c75e9841f540e0b4e91122a822c3f5ee34,8326d551a8cb5fa4937998bed71441f249163e0edc0ce6007c3f5704e8358657
+/payroll/register,desktop,dark,768,outside 1% tolerance,de730210cddad2acdee8e94271359722a8b8427b4b4184ce96f2d2d95f48e4a4,4dcf2483168a185549259581ddd986913bec163664922a312d252f6836ce7346
+/payroll/register,desktop,dark,1280,outside 1% tolerance,cf4e4b9cda41e1e4f61d8815af882292b8287b0212f0382647421e59d8bb8215,7ce43f055eb2d26ce6d86df8092e353086b51a7b76a45cfd55a31a3f9245c500
+/payroll/register,desktop,high-contrast,360,outside 1% tolerance,019dc2bfa6df1afcf13967c5389c58e5debffcacd482964d6e24519dd54e98c4,1548082954a627624ea01243938ac3df6274c7af13367d7e8066c76a8de1cd67
+/payroll/register,desktop,high-contrast,768,outside 1% tolerance,c26ead5f1e1cff3411f967f63a0593bd196842bdbc0c236157ccd1e5bbcf1ef1,046253772bb89ede5ea81cca52223ffbbc8d3d2e26e7d1dd6936d291005fb719
+/payroll/register,desktop,high-contrast,1280,outside 1% tolerance,6ec6fc19ee2d8bafc24dc6dec6287e831fb65514b09df5aace744beacda08845,bf9c889b1e95381413d22732f1cb95a7719f6bd8dc5a6a7015f4a5521fe29369
+/payroll/register,tablet,light,360,missing tablet reference,,3aaf045a686e0304cae147e40d2c404d9fd1404cdd1e05773a186f00352c9781
+/payroll/register,tablet,light,768,missing tablet reference,,c2e57be356450e7b357705238cfef1d50237d355cc1e9246d9c2e4e6de908be6
+/payroll/register,tablet,light,1280,missing tablet reference,,581675bbdf8e990381390a47115fe47d517ddc3aa482a4df71032bae26e07123
+/payroll/register,tablet,dark,360,missing tablet reference,,8326d551a8cb5fa4937998bed71441f249163e0edc0ce6007c3f5704e8358657
+/payroll/register,tablet,dark,768,missing tablet reference,,53bfc4d25787d469430f1c443eeb1fa09c8ff6a15b1206d1eb8eb34b89ff0804
+/payroll/register,tablet,dark,1280,missing tablet reference,,7ce43f055eb2d26ce6d86df8092e353086b51a7b76a45cfd55a31a3f9245c500
+/payroll/register,tablet,high-contrast,360,missing tablet reference,,1548082954a627624ea01243938ac3df6274c7af13367d7e8066c76a8de1cd67
+/payroll/register,tablet,high-contrast,768,missing tablet reference,,18465f1277b987520179d8cdcc7bee3531c8baa66b5c9cd0f1b71d5a0d3cabae
+/payroll/register,tablet,high-contrast,1280,missing tablet reference,,bf9c889b1e95381413d22732f1cb95a7719f6bd8dc5a6a7015f4a5521fe29369
+/payroll/wage-runs,desktop,light,360,outside 1% tolerance,0e443c8b367022f177aad3ea47f213c9f5b2d46b840762aa62328f39ef2392da,dcbdf7669b1613019365cc716820026b0b6227d4e2a5c2b51d320dd3ee422f1e
+/payroll/wage-runs,desktop,light,768,outside 1% tolerance,ca2a2400eaddb2356c2c16ab9f9ce191dd39353666a7c5f74dc0e3b48fdee71f,be2622423433ae6d8ce8fab036d7646b24c885da19a62ef2534731c928b770ec
+/payroll/wage-runs,desktop,light,1280,outside 1% tolerance,e7f07d717e32fb439e2413b36c8047fc87895c58c7ff4b3eb028e55a72c4c239,41b25885452503bed8bf2a1586c4ef7e8cab3b4b09b3a5153aa0cbcc461f009e
+/payroll/wage-runs,desktop,dark,360,outside 1% tolerance,931b7be393198a98485b7b0b2badc36fd11d019509a36cc50905c50f89eb181c,3c586233a60de7aec6ed52f51af9d3ef6f2472ff0592f2bedd4641f238280349
+/payroll/wage-runs,desktop,dark,768,outside 1% tolerance,76f830e710b653f9cb7bb881393a3b45928010fbeb6836d04b472f91d71fcfce,5eb428897957697b41e9bc63103e2ee02eae3a9f1486b4c4eece8375f3ce4341
+/payroll/wage-runs,desktop,dark,1280,outside 1% tolerance,689f07127b37dfd4d247b7e217bc127ac5fde32cb5f9873f3424595257318ac5,6e47899b009050ef5809885ea2a38226af0e0f8d7be18bba828af2b88eaba661
+/payroll/wage-runs,desktop,high-contrast,360,outside 1% tolerance,166e448a7e6676472b2c89607001dfc3a863f4450f685b24a57139775963757b,eac3ea9b3f1168215afcb9cd429db64998adc03ddbcdbfb1764bf7ac49f0ba05
+/payroll/wage-runs,desktop,high-contrast,768,outside 1% tolerance,4aa01844175199daa182e69131fcc31808543aa15f90c76c23ac5fd3e699029b,83ab8845313961544bc44252d12c55f766b145670f333b8f81501d56629b6e5b
+/payroll/wage-runs,desktop,high-contrast,1280,outside 1% tolerance,dd5662d11900d349094754f047561784c35df61cbfc8adee727d90ed3d9b9258,6670f0991f99abf21610faa49d3fec455fc1c6096d4242a88153935dc465364e
+/payroll/wage-runs,tablet,light,360,missing tablet reference,,c0a9b720754780acf81cebe58836fd1b0288e41643d51a0f22a05d58f57fc08b
+/payroll/wage-runs,tablet,light,768,missing tablet reference,,5f37ba4be3b8541b578f9e19f526cac6c142c7fc521f10d3d9073d713deed5df
+/payroll/wage-runs,tablet,light,1280,missing tablet reference,,41b25885452503bed8bf2a1586c4ef7e8cab3b4b09b3a5153aa0cbcc461f009e
+/payroll/wage-runs,tablet,dark,360,missing tablet reference,,3c586233a60de7aec6ed52f51af9d3ef6f2472ff0592f2bedd4641f238280349
+/payroll/wage-runs,tablet,dark,768,missing tablet reference,,76c0437cf1241245a9dbb9899f6e572b039626fd3fa595e4d9e02849aa9b18a2
+/payroll/wage-runs,tablet,dark,1280,missing tablet reference,,6e47899b009050ef5809885ea2a38226af0e0f8d7be18bba828af2b88eaba661
+/payroll/wage-runs,tablet,high-contrast,360,missing tablet reference,,eac3ea9b3f1168215afcb9cd429db64998adc03ddbcdbfb1764bf7ac49f0ba05
+/payroll/wage-runs,tablet,high-contrast,768,missing tablet reference,,c7483482edb1b413d9b785853b064f49402f868b816023dcc2e9a03a885db459
+/payroll/wage-runs,tablet,high-contrast,1280,missing tablet reference,,6670f0991f99abf21610faa49d3fec455fc1c6096d4242a88153935dc465364e
+/payroll/wage-register,desktop,light,360,outside 1% tolerance,b156d8faeb88c407ddd7c63b204665e4319142540d38d5389635f47a24d53b0d,a732bb09b8566b858c8f4dbf6dd1ccfaf95319eeaedf21d6216f2d47ea6d9cef
+/payroll/wage-register,desktop,light,768,outside 1% tolerance,15baa312d2aa750df9a9f976cf06d65379ac101ce42963b4f696a018d1662ade,176ec76722f1111314cef9b8b7a2bd5905e776c096fc13b334c50254dd9af5c2
+/payroll/wage-register,desktop,light,1280,outside 1% tolerance,bdaea462bd07af28ad166f04a4b48539b90f056f88a41ccc8454247fcbef1d16,d4ac9834e9d8ce38b73842430337bed75b21c315b081d2083284f42671a3b33b
+/payroll/wage-register,desktop,dark,360,outside 1% tolerance,9f9de52a7cd39ba73948f819225bdc20dec593ddfd4c2d15d10517943ab073ec,d1f75d27739e04fe7366d2a6e58c83657514c938d750d8fe90274ccc2c67d65c
+/payroll/wage-register,desktop,dark,768,outside 1% tolerance,b59d6400b163e363d50524ec9775db8dfc0bf506397f4af375c66131eade4fb8,ea3380703f28f24f39e8e0c36a76b1c9c22778e50cfe82e74f9ca37359944e16
+/payroll/wage-register,desktop,dark,1280,outside 1% tolerance,15980c8f728343aca8a9e70b69e7fc2d2f433833275b13b2e5ad3ee78fd7eb50,e76c557f110f23ff87198576a85764162637e7d99628d33f5f8c817450c3a5e2
+/payroll/wage-register,desktop,high-contrast,360,outside 1% tolerance,8ecda9781bcc15895a4f61d6eb9d813e150df09ead969317b48126b75e154eca,29447a28ab16196d62f0b430b5cd1e0657c3b9ef8608ef1e521c7544d5e677d2
+/payroll/wage-register,desktop,high-contrast,768,outside 1% tolerance,3f039fa4e1c65fc262ad9581094eb2c087e9f0834fd99da3089855d7f43ba0e9,ccdceb034816eed68ee82e29ff85934be408253ae8b0f4bd2725a6bb475685ce
+/payroll/wage-register,desktop,high-contrast,1280,outside 1% tolerance,5942f68eab2034c6110c3dbd2fad96b8762b0bf954d0f297ef131524908d0c54,5dc05ab36f37b4ac2cb4ca5cfa901dbe3610d7dce8b0743244e55939b5c9250c
+/payroll/wage-register,tablet,light,360,missing tablet reference,,ed6b7293c51100fd413e2989656e97f5b08b91a76fd3ad04a0983c194d761c10
+/payroll/wage-register,tablet,light,768,missing tablet reference,,e6880e6f38ddc3c92761cf85f87d62c2a6c2b8bff6d325271baf2d8010fe5dd6
+/payroll/wage-register,tablet,light,1280,missing tablet reference,,d4ac9834e9d8ce38b73842430337bed75b21c315b081d2083284f42671a3b33b
+/payroll/wage-register,tablet,dark,360,missing tablet reference,,d1f75d27739e04fe7366d2a6e58c83657514c938d750d8fe90274ccc2c67d65c
+/payroll/wage-register,tablet,dark,768,missing tablet reference,,7bf65a1555b57bc3c3847e76437a137071fe42be466fbe4fdab4b635d920ffd1
+/payroll/wage-register,tablet,dark,1280,missing tablet reference,,e76c557f110f23ff87198576a85764162637e7d99628d33f5f8c817450c3a5e2
+/payroll/wage-register,tablet,high-contrast,360,missing tablet reference,,29447a28ab16196d62f0b430b5cd1e0657c3b9ef8608ef1e521c7544d5e677d2
+/payroll/wage-register,tablet,high-contrast,768,missing tablet reference,,350d34bd17dfff358c951f2be83191402d4d0492796aa88444b402d19c795d4c
+/payroll/wage-register,tablet,high-contrast,1280,missing tablet reference,,5dc05ab36f37b4ac2cb4ca5cfa901dbe3610d7dce8b0743244e55939b5c9250c
+/payroll/contractor-wages,desktop,light,360,outside 1% tolerance,60b9b2102c64a07b439391ef93948c2533e6bdf8c2aaa7e600e2eeaaae5b142f,d50900b1a1a258de225e1b14a935b9d6a1907d3372e2d42accef87ed1fbbd862
+/payroll/contractor-wages,desktop,light,768,outside 1% tolerance,fcb08d0a668ccfce1daed33db6105eaad6ac669792551ce610b6647c6241c393,a6ad0c64bbb3679bcb3c5bf6265b011fc605b7f97a2332f5494e622daff44727
+/payroll/contractor-wages,desktop,light,1280,outside 1% tolerance,9e35bb93b26cff8ccb2b3d3982af9e8b9a2bba67ccb83997a1878766fad6c23c,a6ef957a27513157e9135a7fdeab3f9e1deabf096bf6b9e9bedaf4019c30df51
+/payroll/contractor-wages,desktop,dark,360,outside 1% tolerance,6125862689803fa69404996cba4c32c47120c5f7fa86167047f57ff0c43a1542,2ec4a9d0ac949f38c3aed9f1db653b48682ab54ad20d86929f43f13425e8eace
+/payroll/contractor-wages,desktop,dark,768,outside 1% tolerance,549ebb3af18ae5369deb1ed9134b20aa93b31e6313a908be935596898c8ee3cc,9e8486254a7d1649061f2a4f679bb6cf4c5153133b6c474ff37a5b6b5f23dc11
+/payroll/contractor-wages,desktop,dark,1280,outside 1% tolerance,359147b245243d4de0368a933eeaa18bbaaaad3c60347254b1a737621a313ccd,b4ffb61e66ebe0103043ba4643dd354c9cab6f438b7718998c48b2436111545b
+/payroll/contractor-wages,desktop,high-contrast,360,outside 1% tolerance,68b3a54e2853647b37bb225517cef388f578ffd9fef2a6e9314ac7347943115e,21259a0208e94fe0b590e0fed298e9a89534f79cb662b8946cfde466885e51e3
+/payroll/contractor-wages,desktop,high-contrast,768,outside 1% tolerance,7484defeb9c231e0f2118dede90ca67c7d124fe975357c2352eabd4a0499287a,19a600552b383f2f15e628608417d41646e8a5be88b7eae34c541aa681877d79
+/payroll/contractor-wages,desktop,high-contrast,1280,outside 1% tolerance,357c3603435070ff1586920de9490037d1cfa5797caede1dae5333ff3884afe9,449daf376025956b04f3280a2ae31d0efe959275914b90b7ce06d0ca0e94e3b9
+/payroll/contractor-wages,tablet,light,360,missing tablet reference,,fec1560b9d5ed06bd01fef9b17d293527cf6f94e78f87dd55c18be935ed16d58
+/payroll/contractor-wages,tablet,light,768,missing tablet reference,,eb63f78d1b4228b8c980f069800d026d2d36c330468b5f9607d6522edcd65436
+/payroll/contractor-wages,tablet,light,1280,missing tablet reference,,a6ef957a27513157e9135a7fdeab3f9e1deabf096bf6b9e9bedaf4019c30df51
+/payroll/contractor-wages,tablet,dark,360,missing tablet reference,,2ec4a9d0ac949f38c3aed9f1db653b48682ab54ad20d86929f43f13425e8eace
+/payroll/contractor-wages,tablet,dark,768,missing tablet reference,,966a82d2b83408aba63142ec78719d0d5af00dcf8afc373394ec9d8db6d2cebe
+/payroll/contractor-wages,tablet,dark,1280,missing tablet reference,,b4ffb61e66ebe0103043ba4643dd354c9cab6f438b7718998c48b2436111545b
+/payroll/contractor-wages,tablet,high-contrast,360,missing tablet reference,,21259a0208e94fe0b590e0fed298e9a89534f79cb662b8946cfde466885e51e3
+/payroll/contractor-wages,tablet,high-contrast,768,missing tablet reference,,9b3f3c3be0a7b6075a7e51c15c38d07e4841ac4aa2d6354a642a6de13fc8e0a5
+/payroll/contractor-wages,tablet,high-contrast,1280,missing tablet reference,,449daf376025956b04f3280a2ae31d0efe959275914b90b7ce06d0ca0e94e3b9
+/payroll/compliance,desktop,light,360,outside 1% tolerance,f34ecd204ee24583cb71229a7b170daa8533921d345d6b015fed2f41bd46ece3,375ba4ff874342f74931d2422d59c55a1fd0f84b26ea03b7fbebd333252ecaf5
+/payroll/compliance,desktop,light,768,outside 1% tolerance,cd67520c25e7b41d60a450cf3e494f240c0845b2ba965229441ddd8f67c71792,9571372701dcc754165f6794b4e117d63d7fc7d75663461096d27a61981af1bd
+/payroll/compliance,desktop,light,1280,outside 1% tolerance,e2d676d8696bade2c7e662daed80888b0c297c798c6d32ef2a8e112fc2887a2b,97dd89de996059b990501c64cf619a06bb0aebfb9fec090d04a0b452d02094ca
+/payroll/compliance,desktop,dark,360,outside 1% tolerance,b56192cc5092eaf4991db71f41f34278e9750e345cbe2ef4a6dddb0ad93b83bc,b00d8fe44ab91e071d1411d47b6ef1a3355e19ec2f71d9a51b44eb35012cde3e
+/payroll/compliance,desktop,dark,768,outside 1% tolerance,72010cbdbaad010339bf6b4cf6e906e9857fc66193a8ec94511deb049ab6b4d2,da30ea2ed7946bc2f9f198ffe1484d9113eeaf8bbb2516df10e8b98bd2a49b1d
+/payroll/compliance,desktop,dark,1280,outside 1% tolerance,71536f53dd3c243cf92abbb3df7f21ac2da0d8d689fed3f66f34c4afbe1c8d4b,1153289c90378f29fa75d0461e6be28def738f3f51912d79f19c0a43c6c27924
+/payroll/compliance,desktop,high-contrast,360,outside 1% tolerance,d1fed1317ba248fa7b612f3ac19d4f00e17d908cfa5d65092deb4b1d35ebabda,e427af7bfd0245e14b73605ab3b7976fae6e820a63daa27f908347fb49f88ed9
+/payroll/compliance,desktop,high-contrast,768,outside 1% tolerance,20a6631aed7101bcf6898ef1090ab3da6d15e517446a01a1c7656b96082b1931,f20bbb69f2aff1ed0113b1f02d955d61fb1132b191acb0b96bd10c6e7622d6cd
+/payroll/compliance,desktop,high-contrast,1280,outside 1% tolerance,397c5010e701005b4faae2740f2cfb270f56ec046392a91520d9065751a8956e,1e72648dd03dcda89b37df38e362379ac97f9caa35205d05858f5a56039329f9
+/payroll/compliance,tablet,light,360,missing tablet reference,,43c030ac341a87ffd53ee47a0569e6f19b37fcce21e49785411af9c15caafdc8
+/payroll/compliance,tablet,light,768,missing tablet reference,,bda4408baecbd61d5ed0b213f5de45d2753a4e33544e0ca7b5bc2b4f85aa1aea
+/payroll/compliance,tablet,light,1280,missing tablet reference,,97dd89de996059b990501c64cf619a06bb0aebfb9fec090d04a0b452d02094ca
+/payroll/compliance,tablet,dark,360,missing tablet reference,,b00d8fe44ab91e071d1411d47b6ef1a3355e19ec2f71d9a51b44eb35012cde3e
+/payroll/compliance,tablet,dark,768,missing tablet reference,,d215396a2331c6bc1a7ee29f8d974add0a61ec1002ead4de8179c1f05c12a6cb
+/payroll/compliance,tablet,dark,1280,missing tablet reference,,1153289c90378f29fa75d0461e6be28def738f3f51912d79f19c0a43c6c27924
+/payroll/compliance,tablet,high-contrast,360,missing tablet reference,,e427af7bfd0245e14b73605ab3b7976fae6e820a63daa27f908347fb49f88ed9
+/payroll/compliance,tablet,high-contrast,768,missing tablet reference,,5c1f7c2d7852502bf1b26a07606922940159b79ff861ca089467927cc8e20f26
+/payroll/compliance,tablet,high-contrast,1280,missing tablet reference,,1e72648dd03dcda89b37df38e362379ac97f9caa35205d05858f5a56039329f9
+/payroll/registers,desktop,light,360,outside 1% tolerance,cbe59127bdd08434567028b98d1e7c11c8e4c39d2163ea8e913cda8153a6a022,99e11b41b8f9e5b8317c83f92eb18006cf87edc9b75ffd579990ecbc12d4ac9c
+/payroll/registers,desktop,light,768,outside 1% tolerance,db1eaf271ea7ad5ea8336dd520725a178cc68942f907eb97e972b2c1c5032cd1,f02f97343ce7c0adfdc0f857991fd215126dbc852ed8f64717ae573ac7af65e0
+/payroll/registers,desktop,light,1280,outside 1% tolerance,eaf981b57dfed7e48dadd8a3e083cc287d9b936b0de777c8c7960d891baeb309,f970601cc7b8bad4cca235d14749658e4c664cc17b1ebe78c50ba114bdea70f4
+/payroll/registers,desktop,dark,360,outside 1% tolerance,06edccc6ea3466a0fbb7114538d304d3bd54015f4f90bfd2cf3b85e3fd7c9c6a,18404d0cdb12c23c8d73fb9cb1983250f3cdbd4ace5ed7bedeecda59844ceabe
+/payroll/registers,desktop,dark,768,outside 1% tolerance,8363dc3d13f7f6ce5bb1b9e50c9c6a5ac634c67178a484f6346b496ff755f2dd,981e328ea1d80eedf43f5b6dba4100b3c66a13e62c01a404912de4984d1e7cb7
+/payroll/registers,desktop,dark,1280,outside 1% tolerance,db5164039a71abfa0dda99db5d02575678091d0734b6882df75a21e4acacb550,8c48c91808b224f5a4a4d2649756d7dfb52b06b94d8b393ef1dced9dfabdf62f
+/payroll/registers,desktop,high-contrast,360,outside 1% tolerance,685d692ebbac54b015b4bed1da52b26dfe357be0d586fa33bf6f237d2fcb70a4,9f88cd200c50c06580e2b427415a5c87215c51beb1017f4fca01be0b59bd0fd0
+/payroll/registers,desktop,high-contrast,768,outside 1% tolerance,1c7916a80c43f539ba7f92367367cf47e02e9e662ed8d99a60b40c2c460eb4db,060bb91828260abaff5adce63c77e377239fdb0fb5e735ba7bccb1aaba341678
+/payroll/registers,desktop,high-contrast,1280,outside 1% tolerance,8d218b0e1235c982cba7728745fd382a1921b7155bf033f4926cae60cf81f887,fb21e10d452eb189d7cdd568cb6fd257d7832a5915392f730af27de305846b4f
+/payroll/registers,tablet,light,360,missing tablet reference,,3fd56182bc010fcc235d4026bc779f172333124fe60627def205c0dff4b6c1a9
+/payroll/registers,tablet,light,768,missing tablet reference,,636a4e19ae1b4ad2e33a05332411bc03b7faa18f348fb6572dc36292e5309b93
+/payroll/registers,tablet,light,1280,missing tablet reference,,f970601cc7b8bad4cca235d14749658e4c664cc17b1ebe78c50ba114bdea70f4
+/payroll/registers,tablet,dark,360,missing tablet reference,,18404d0cdb12c23c8d73fb9cb1983250f3cdbd4ace5ed7bedeecda59844ceabe
+/payroll/registers,tablet,dark,768,missing tablet reference,,505d10d6132e7f2ff16d0bfaf45f648df50c45d7acf95cd8eda4da572d7e290a
+/payroll/registers,tablet,dark,1280,missing tablet reference,,8c48c91808b224f5a4a4d2649756d7dfb52b06b94d8b393ef1dced9dfabdf62f
+/payroll/registers,tablet,high-contrast,360,missing tablet reference,,9f88cd200c50c06580e2b427415a5c87215c51beb1017f4fca01be0b59bd0fd0
+/payroll/registers,tablet,high-contrast,768,missing tablet reference,,5838d219a0e172937cf4b3a271b7181b09514018df2ab08d6cd9156aa7ab60d9
+/payroll/registers,tablet,high-contrast,1280,missing tablet reference,,fb21e10d452eb189d7cdd568cb6fd257d7832a5915392f730af27de305846b4f
+/payroll/posting,desktop,light,360,outside 1% tolerance,e0b2ebea3ece01068c3b13487232ed299ff562924e0c8e6dfea4189072a707f8,90e9b223212c3bc1e7ef13709bd84b50be573390a6a925f7c11ad6e0854fe28f
+/payroll/posting,desktop,light,768,outside 1% tolerance,58c5b1145325a57ed80f605ff2419ef6206fb24ee26ae696debb0109cc618bd6,e34c4280e35d149d9f240a61f9e7aa9d49c599f59aea30157023bc7122c3194b
+/payroll/posting,desktop,light,1280,outside 1% tolerance,df2700bf63a1e84f3d5ab0522d406940e4ed99d90a6298a8d82886da533d1dd8,c36014cbe63dabed596f96482c8dc9ad9c6998c148e104659106faf0f2f46a83
+/payroll/posting,desktop,dark,360,outside 1% tolerance,83b245e871ab3136363b434b938e083a0fe907b26d3d1ab6925d4c8c07d13572,d43427db346216755d24313adaaf804866ef899dd9aa7c1f6484ea298f8a7d75
+/payroll/posting,desktop,dark,768,outside 1% tolerance,3ec141f11870c7febbb3465e50b85cefe763e43190b967ef6e923080a9497780,5ca89f955766e580b8b2f307b1c71dcd720df1794cc973d4cd0bcc125186a881
+/payroll/posting,desktop,dark,1280,outside 1% tolerance,56d79cc5b2ecd261c002474348ab8d7d85fabe7487427148d453c7ddff8faf30,f4c1b090811137024a8fec2377120174fee2a3bf9bc6eaea023b43e8a6a780a4
+/payroll/posting,desktop,high-contrast,360,outside 1% tolerance,8e0911a622bad15c43bee01f0d3f674730bf493bb6e8fb720db93844ca09bf23,3bea30df25da6766a7e1732cc8087dd04fa190693a524690af75cc68a51636b0
+/payroll/posting,desktop,high-contrast,768,outside 1% tolerance,46edbc4635d0f4f1ea7e69306d96507c8ea2b57dcfbac960c9fdee0a40a2b8a8,58391b73ac3551df429ecd29cad63cc00a5f73da137b1b7f0c74170322a2042f
+/payroll/posting,desktop,high-contrast,1280,outside 1% tolerance,12c88b06e4f887470556b1d343b779a523e128fdc9ab2484ec8b81b0f932bb36,803b9a7b9405c781572f0047b2601c7d2bfa02b79a3ce0386b2f5f5403d088d7
+/payroll/posting,tablet,light,360,missing tablet reference,,4348bb16a7ccb1b969188791c4057dc42e0f61158caf29880efc76203ef832d9
+/payroll/posting,tablet,light,768,missing tablet reference,,0e2eb3ecb875b803af50ef211f416ed5bffb7e10596fc7eb7a9bc8da7c3da384
+/payroll/posting,tablet,light,1280,missing tablet reference,,c36014cbe63dabed596f96482c8dc9ad9c6998c148e104659106faf0f2f46a83
+/payroll/posting,tablet,dark,360,missing tablet reference,,d43427db346216755d24313adaaf804866ef899dd9aa7c1f6484ea298f8a7d75
+/payroll/posting,tablet,dark,768,missing tablet reference,,007aed8baa4c639411f05488e303c97b6590615e28ef6eeb63ef47bd7a82b752
+/payroll/posting,tablet,dark,1280,missing tablet reference,,f4c1b090811137024a8fec2377120174fee2a3bf9bc6eaea023b43e8a6a780a4
+/payroll/posting,tablet,high-contrast,360,missing tablet reference,,3bea30df25da6766a7e1732cc8087dd04fa190693a524690af75cc68a51636b0
+/payroll/posting,tablet,high-contrast,768,missing tablet reference,,29dbe078757d3a6b0de905ced5bc994b06da262951ae19e3f9b395a0dab4e50f
+/payroll/posting,tablet,high-contrast,1280,missing tablet reference,,803b9a7b9405c781572f0047b2601c7d2bfa02b79a3ce0386b2f5f5403d088d7
+/payroll/fnf,desktop,light,360,outside 1% tolerance,a5ce367555925887c35a0a1e9704b4853d2e000b1fcb15989c003e89fa299244,fa12c08f662f9adb964974bc91c6dd7fcaf63fe611fdc8b535cf4dd638b91990
+/payroll/fnf,desktop,light,768,outside 1% tolerance,b39a3efc0049b1c2c174ff6bb31aab3efd5bcbba5e36d7217499ff2d0430fe6d,39c39702dc63cd0ae28db5390c4b88b8860a45f357d81f825b7d2e2ac3bf3617
+/payroll/fnf,desktop,light,1280,outside 1% tolerance,cfce8c4c284f65b18673c3432f0df5b6000b6ee85bc820c555c4b22db30a1f0c,16f94c79a395df3afc109f02d31db51417b4cea03193d70e299e2ddcd254ab0d
+/payroll/fnf,desktop,dark,360,outside 1% tolerance,6b812e3159ba1724d1486d0b218a766852ac9896059abad3c3bf64a2f91fbc41,c1858abd5aca99957c07f5fb779b43e53dcece8aaa696746f4b216f7bdeb49e3
+/payroll/fnf,desktop,dark,768,outside 1% tolerance,0fc4a497119c7a925445d01bf6f82c942afd365718ecf057a49a0a5276591032,fdb2f264804d20bf53fec51db101c3df6c243401727c8e444f236255d2bc08b2
+/payroll/fnf,desktop,dark,1280,outside 1% tolerance,564c13ff8cfa113f4793f6b51641deb1b378cc340a93c91f562fe27e21ef1843,0bcd708660344328cfb8457f20e1185bcbeeef70dfc1a26eeed066b43d44efec
+/payroll/fnf,desktop,high-contrast,360,outside 1% tolerance,c64657cc4201dc0703208e136a239e4b431da1e6aec6a026d773c27ca307d015,04dfee838734ff3b3ea45a3593ecce260d65595cc5b92f8a7dc0721b58f99b59
+/payroll/fnf,desktop,high-contrast,768,outside 1% tolerance,309de39b755882bfd83f10242607c405333669bbb34949248d477a30e026357e,1255491bba9e26b92f0c72faa3a75567d5180ecce46a57826999e8b1880793cb
+/payroll/fnf,desktop,high-contrast,1280,outside 1% tolerance,2ad37b15e71116949bc4fc5c3178afd554965dfa864977238ee86ed9e98dbc6b,388f8af77457a670e80d800ce07cd414bef0baf9002feb07f1d2502294e81b9e
+/payroll/fnf,tablet,light,360,missing tablet reference,,dd0f3a5926a022185dd67eee89dd2ed9cd498c924e1c14a251bde97fbc2c6aca
+/payroll/fnf,tablet,light,768,missing tablet reference,,13111673b4bb35c1f8bf6ff20919acaf6d9924b83800fe8f0eedb70dceb631b6
+/payroll/fnf,tablet,light,1280,missing tablet reference,,16f94c79a395df3afc109f02d31db51417b4cea03193d70e299e2ddcd254ab0d
+/payroll/fnf,tablet,dark,360,missing tablet reference,,c1858abd5aca99957c07f5fb779b43e53dcece8aaa696746f4b216f7bdeb49e3
+/payroll/fnf,tablet,dark,768,missing tablet reference,,3ecd5032dae0e69abfedd110d3746b04f1af2512ddaadb71b26e7ac991a1eb7f
+/payroll/fnf,tablet,dark,1280,missing tablet reference,,0bcd708660344328cfb8457f20e1185bcbeeef70dfc1a26eeed066b43d44efec
+/payroll/fnf,tablet,high-contrast,360,missing tablet reference,,04dfee838734ff3b3ea45a3593ecce260d65595cc5b92f8a7dc0721b58f99b59
+/payroll/fnf,tablet,high-contrast,768,missing tablet reference,,a1926e797b9d5b511a2d2a61bf26a7328d2f00fa5f970aca8920e02834208793
+/payroll/fnf,tablet,high-contrast,1280,missing tablet reference,,388f8af77457a670e80d800ce07cd414bef0baf9002feb07f1d2502294e81b9e
+/payroll/my-payslips,desktop,light,360,outside 1% tolerance,1ecd673e757195c05002f4d0f0eeffe8e417f5223882a3ccddd00c2daefd2192,0cad75a424b2cf84989ec616494a1fa45abff1d0ada4a3f26156d4dda9235cf4
+/payroll/my-payslips,desktop,light,768,outside 1% tolerance,67f6edff5a9aed8f8caba54ee959f15b95cb2805eaab62f337d7c355fab29eef,44a1d48e7d04bc7586c1faa8393b0bfdc92a23ea6d8fb5d3be5d8d812f3a7eb3
+/payroll/my-payslips,desktop,light,1280,outside 1% tolerance,72db34b9e0a68fb33ac8eedb7c5f44043e9c226074447bd52e5cb3c931a00829,12029275ecac6ea5eab6d42365d90eec037096a2281920e33c49ddf28255e0f2
+/payroll/my-payslips,desktop,dark,360,outside 1% tolerance,42d89febb77d383b498e6aa556693b66763e4772799b9cd3919f9075dd5a4c88,4467c40b0084439d08409a1a5887d9d09e29411e87ad080d845edd589d4bbf20
+/payroll/my-payslips,desktop,dark,768,outside 1% tolerance,a7678fd6ced9d7746a8cce7e6fd1f4f8f7d3e0e0d79112c820385e4a2c4eb66b,45a8b0614fb666a531b4f3db4e0a3a9b3464e3a345ef910a69644644714e60d8
+/payroll/my-payslips,desktop,dark,1280,outside 1% tolerance,bd2deb08d316d61fa5dbd5871927783d9c2910b29b105614f33c6e9efd1cfef3,36b2a854f2a6f442371b44fecb3d5451461e380e7f671e01d543cca8394880a6
+/payroll/my-payslips,desktop,high-contrast,360,outside 1% tolerance,7004210c1842e4d035b3a5ef9d728e72d9a95710a4407a24081eb9979ed984fb,1a3ec565bb0149c1578d8995cfcac7ff959376d52ebd622e39726caa16592fea
+/payroll/my-payslips,desktop,high-contrast,768,outside 1% tolerance,9c5785c86e84f9ebfd7059c7610de3f34887a2b9573af1bbcf8710f18dfcf02d,37fb3159be24ec9e76282cfd5d7e93aa8761757708885123eedc9e3a99e1b10e
+/payroll/my-payslips,desktop,high-contrast,1280,outside 1% tolerance,5c0f726ee4f1e4019e3b6a8a6f32ac4d6653e5596276698335363a9ecfdc9c71,2483f1b6ed196bf195a602eda03aede0138c2b498277c185fb576f31a87e27f7
+/payroll/my-payslips,tablet,light,360,missing tablet reference,,9b256f46532274a640f10e457835867751615415fc48326fa598a4fa34cdc54a
+/payroll/my-payslips,tablet,light,768,missing tablet reference,,ff0e3fd2cd887418f40d6da1c5efcb7dac8c5ad5a621641818e3f41b77fd1db5
+/payroll/my-payslips,tablet,light,1280,missing tablet reference,,12029275ecac6ea5eab6d42365d90eec037096a2281920e33c49ddf28255e0f2
+/payroll/my-payslips,tablet,dark,360,missing tablet reference,,4467c40b0084439d08409a1a5887d9d09e29411e87ad080d845edd589d4bbf20
+/payroll/my-payslips,tablet,dark,768,missing tablet reference,,7532e5d3af68b9c3396ec1a5662a8c2104458c3a7a1e1e06125f3d55a2aef42f
+/payroll/my-payslips,tablet,dark,1280,missing tablet reference,,4a3069cfb63fc5a60209f0a677ed976811d03d0c9eb7a97a9e201f45bead9091
+/payroll/my-payslips,tablet,high-contrast,360,missing tablet reference,,1a3ec565bb0149c1578d8995cfcac7ff959376d52ebd622e39726caa16592fea
+/payroll/my-payslips,tablet,high-contrast,768,missing tablet reference,,0663853db42342db1c77122ef1162170493c75d4bd49f70b5360e71a64dcbe42
+/payroll/my-payslips,tablet,high-contrast,1280,missing tablet reference,,2483f1b6ed196bf195a602eda03aede0138c2b498277c185fb576f31a87e27f7
+/payroll/declarations,desktop,light,360,outside 1% tolerance,9d024a34a49b06b74f76a487a20467b47a215fe71f1d0277752885f2921d652c,e4f7cad4fac9cf587b2e22f0fe0a511c37df76f9bcb172b114e665a62d06c4c9
+/payroll/declarations,desktop,light,768,outside 1% tolerance,efc983c7c1f12ec84ec5d86d42c04c8f36991e0381085b9ea381045a221ae47b,1a02b995946032eef88e54a630fd85f8051f37465af4c25435dc7aee134ba82e
+/payroll/declarations,desktop,light,1280,outside 1% tolerance,18cdb53c02bf8f20c9bd131b491210c6f825430467186ca1394f573f20f5ef3c,5f859918b46ccf43d988966aab202f01e860d825bc670df0c8b6e1abddb5ed35
+/payroll/declarations,desktop,dark,360,outside 1% tolerance,69d168b0a09b448cb50b24c2776bd855080222a9d30a3fa6bdf9db5e847a1eb6,a90cbbc9ad0cc80a93461735c870bb1a6ab3b9f44339a54566602790c34ebcad
+/payroll/declarations,desktop,dark,768,outside 1% tolerance,3ff916770d8a695eb2970ced201713acc7c58b81efbb1ef129ec2f5b084acb0f,110c8d4d3ad619eed60f850cdd345a4ca72f658a7f85e1448b7bc78b4b2c66dc
+/payroll/declarations,desktop,dark,1280,outside 1% tolerance,ac8d1ff1c48548a08fcc88e1edbbebcccbde9dda13719f369e3313f2b67e0662,3034311d0b5764c74afbc59fa938323102518685a6071f602f7d607c63b306e0
+/payroll/declarations,desktop,high-contrast,360,outside 1% tolerance,3ff5fe4e5475d950e29272451eec5f90d8c50f66a3acc1d7f00c280814553c4b,627b656b79e3744c9cbbc0587182d6be9c1eff0426471967b5a04e4ecf812348
+/payroll/declarations,desktop,high-contrast,768,outside 1% tolerance,86fe16f5b9fa1645213e0a1802eb057e5cd1b2995d38eba9c2efe3f7949fcc36,7dcbb149a50b2eab3dff62afb3bcc65b2db03191d1573b2a99633172d29be3f8
+/payroll/declarations,desktop,high-contrast,1280,outside 1% tolerance,58ad9e7a21c3b09576b0de106385678d403aa0189486c9761a261681a8ef5f7d,e9bce1984adeffe544c5f5c352b6dfd9b80bec8acf6303daf074319bd794b507
+/payroll/declarations,tablet,light,360,missing tablet reference,,aad81c664fa9b5ac2e4add5b99d8769469af27dbcc16fefefe78e90528080f24
+/payroll/declarations,tablet,light,768,missing tablet reference,,809fdf4f0ae98cc0b51b5974a0bd3afd5745b9361e509134dc02ce9dc579cc0b
+/payroll/declarations,tablet,light,1280,missing tablet reference,,5f859918b46ccf43d988966aab202f01e860d825bc670df0c8b6e1abddb5ed35
+/payroll/declarations,tablet,dark,360,missing tablet reference,,a90cbbc9ad0cc80a93461735c870bb1a6ab3b9f44339a54566602790c34ebcad
+/payroll/declarations,tablet,dark,768,missing tablet reference,,495cee1156e65b49ae5fb45eeef65628c45e26c41e30ce103ce3681e859595b9
+/payroll/declarations,tablet,dark,1280,missing tablet reference,,320702c3526063dba6db0fa7bca2d67303f00073c506cec5765e2849478d0d4d
+/payroll/declarations,tablet,high-contrast,360,missing tablet reference,,627b656b79e3744c9cbbc0587182d6be9c1eff0426471967b5a04e4ecf812348
+/payroll/declarations,tablet,high-contrast,768,missing tablet reference,,d1d2968ae3e22662a381713794b7e503deb278c94ff9b71010d98192f6e04697
+/payroll/declarations,tablet,high-contrast,1280,missing tablet reference,,e9bce1984adeffe544c5f5c352b6dfd9b80bec8acf6303daf074319bd794b507

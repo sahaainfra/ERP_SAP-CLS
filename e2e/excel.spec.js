@@ -12,7 +12,7 @@ function watch(page) {
   page.on('pageerror', (e) => errors.push(String(e)));
   return errors;
 }
-const noOverflow = async (page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+const noOverflow = (page) => expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 const as = async (browser, info, company, roles, user, path) => {
   const { baseURL, viewport, hasTouch } = info.project.use;
   const context = await browser.newContext({ baseURL, viewport, hasTouch });
@@ -333,7 +333,7 @@ test('FR-03 FR-04 P114 Import Job pagination, date boundary and cancellation', a
 test('FR-01 BR-01 P115 Import Template Designer draft, validation, retry and maker-checker', async ({ browser, request }, info) => {
   test.skip(info.project.name === 'mobile', 'This scenario covers three explicit viewports.');
   test.setTimeout(180_000);
-  const c = await company(request, 'P115');
+  const c = await company(request, 'P115' + info.project.name[0].toUpperCase());
   const maker = 'p115-maker';
   const page = await as(browser, info, c, 'SYSADM', maker, '/');
   await (await menu(page)).locator('a[href="/admin/import-templates"]').first().click();

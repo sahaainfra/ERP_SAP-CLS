@@ -1,42 +1,44 @@
 .workdesk {
   --blue: var(--erp-color-text-link);
-  --line: 1px solid var(--erp-color-border-subtle, #dce4ee);
-  --white: var(--erp-color-bg-surface);
-  font-size: 14px;
+  --line: 1px solid var(--erp-color-border-subtle);
+  --surface: var(--erp-color-bg-surface);
+  --desk-gap: calc(var(--erp-space-3) + var(--erp-space-1));
+  --desk-compact: calc(var(--erp-space-2) + var(--erp-space-1));
+  font-size: var(--erp-font-size-body);
   color: var(--erp-color-text-primary);
   background: var(--erp-color-bg-page);
   line-height: 1.45;
   display: grid;
-  gap: 10px;
+  gap: var(--desk-gap);
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
   overflow-wrap: anywhere;
 }
 .workdesk :is(header, section, aside, .summaries button) {
   border: var(--line);
-  background: var(--white);
-  border-radius: 10px;
+  background: var(--surface);
+  border-radius: var(--erp-radius-control);
   min-width: 0;
 }
 .workdesk :is(header, nav, .tools) {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--erp-space-3);
   flex-wrap: wrap;
 }
 .workdesk :is(header, .tools, aside) {
-  padding: 12px;
+  padding: var(--erp-space-4);
 }
 .workdesk header,
 .workdesk aside .tools {
   justify-content: space-between;
 }
 .workdesk header strong {
-  font-size: 18px;
+  font-size: var(--erp-font-size-title);
 }
 .workdesk small {
   display: block;
-  font-size: 13px;
+  font-size: var(--erp-font-size-body-sm);
   color: var(--erp-color-text-muted);
 }
 .workdesk :is(button, input, select) {
@@ -44,17 +46,17 @@
   font: inherit;
   min-width: 0;
   max-width: 100%;
-  padding: 7px 10px;
-  border-radius: 6px;
-  background: var(--white);
+  padding: calc(var(--erp-space-3) - 1px) var(--desk-gap);
+  border-radius: var(--erp-radius-md);
+  background: var(--surface);
   border: var(--line);
-  min-height: 36px;
+  min-height: var(--erp-list-chip);
 }
 .workdesk button {
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--desk-compact);
 }
 .workdesk button:is(:hover, [aria-pressed='true']) {
   background: var(--erp-color-bg-selected);
@@ -63,21 +65,21 @@
 }
 .workdesk .primary,
 .workdesk .primary:hover {
-  background: #185abd;
-  color: white;
+  background: var(--erp-color-brand-primary-hover);
+  color: var(--erp-color-text-on-primary);
 }
 .workdesk a {
   color: var(--blue);
-  padding: 6px;
+  padding: var(--desk-compact);
   text-decoration: none;
 }
 .workdesk .summaries {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  gap: var(--desk-gap);
 }
 .workdesk .summaries button {
-  padding: 14px;
+  padding: calc(var(--erp-space-4) + var(--erp-space-1));
   flex-wrap: wrap;
   text-align: left;
   font-weight: 600;
@@ -87,21 +89,21 @@
   font-weight: 400;
 }
 .workdesk .summaries b {
-  font-size: 24px;
-  margin-right: 5px;
+  font-size: calc(var(--erp-font-size-body-lg) * 1.5);
+  margin-right: calc(var(--desk-gap) / 2);
 }
 .workdesk em,
 .workdesk .late {
   font-style: normal;
-  color: #c23838;
+  color: var(--erp-color-status-error-fg);
 }
 .workdesk .complete {
-  color: #087851;
+  color: var(--erp-color-status-success-fg);
 }
 .workdesk .workspace {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
+  gap: var(--desk-gap);
 }
 .workdesk.opened .workspace {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
@@ -118,31 +120,31 @@
   border-radius: 0;
   width: 100%;
   text-align: left;
-  padding: 12px 16px;
+  padding: var(--erp-space-4) var(--erp-space-5);
   grid-template-columns: 1fr auto;
 }
 .workdesk .records small {
   grid-column: 1/-1;
 }
 .workdesk .records button[aria-pressed='true'] {
-  box-shadow: inset 3px 0 var(--blue);
+  box-shadow: inset var(--erp-sidenav-indicator) 0 var(--blue);
 }
 .workdesk .fields,
 .workdesk .quotes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--erp-space-3);
 }
 .workdesk .quotes {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .workdesk .quotes div {
   background: var(--erp-color-bg-surface-sunken);
-  padding: 8px;
-  border-radius: 6px;
+  padding: var(--erp-space-3);
+  border-radius: var(--erp-radius-md);
 }
 .workdesk .quotes small {
-  margin-top: 6px;
+  margin-top: var(--desk-compact);
 }
 .workdesk :is(label, input, select) {
   display: block;
@@ -153,7 +155,7 @@
 .workdesk article,
 .workdesk details,
 .workdesk p {
-  padding: 10px 4px;
+  padding: var(--desk-gap) var(--erp-space-2);
   margin: 0;
   border-top: var(--line);
 }
@@ -167,7 +169,7 @@
 .workdesk .phoneMenu {
   display: none;
 }
-@media (max-width: 1100px) {
+@media (max-width: 68.75em) {
   .workdesk .summaries {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -181,7 +183,7 @@
     max-height: none;
   }
 }
-@media (max-width: 640px) {
+@media (max-width: 40em) {
   .workdesk .phoneMenu {
     display: inline-flex;
   }
@@ -190,21 +192,21 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .workdesk :is(header, .tools, aside, .summaries button) {
-    padding: 8px;
+    padding: var(--erp-space-3);
   }
   .workdesk .records {
     max-height: 60vh;
   }
   .workdesk .quotes {
-    gap: 3px;
+    gap: calc(var(--desk-compact) / 2);
   }
   .workdesk .quotes div {
-    padding: 4px;
+    padding: var(--erp-space-2);
   }
   .workdesk .quotes small {
-    font-size: 12px;
+    font-size: var(--erp-font-size-caption);
   }
   .workdesk button {
-    min-height: 42px;
+    min-height: calc(var(--erp-space-9) + var(--erp-space-1));
   }
 }

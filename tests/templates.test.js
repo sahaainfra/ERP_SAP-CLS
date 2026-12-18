@@ -299,7 +299,10 @@ test('FR-06 AC-01 a generated document is delivered by e-mail with a signed link
     const opened = await t.api.raw('GET', link, { user: null, company: null });
     assert.equal(opened.status, 200);
     assert.equal(opened.buffer.subarray(0, 5).toString(), '%PDF-');
-    assert.equal((await t.api.raw('GET', link.replace(/sig=./, 'sig=Z'), { user: null, company: null })).status, 403);
+    // A valid signature can already start with Z. Always change a signed character.
+    const tampered = link.replace(/sig=(.)/, (_, first) => first === 'Z' ? 'sig=Y' : 'sig=Z');
+    assert.notEqual(tampered, link);
+    assert.equal((await t.api.raw('GET', tampered, { user: null, company: null })).status, 403);
     assert.equal((await t.api.raw('GET', link.replace(/exp=\d+/, 'exp=1'), { user: null, company: null })).status, 403, 'the signature covers the expiry');
     const log = (await call(t, 'GET', `/generated/${g.id}`, procmgr)).json.data;
     assert.equal(log.deliveries.filter((x) => x.channel === 'EMAIL').length, 2);

@@ -1,0 +1,102 @@
+source,status,max_local_timer_gap_ms,model,journey,requests,errors,p50_ms,p95_ms,p99_ms,max_ms,limit_ms,data_sha256
+GitHub 154880995736,FAIL,,USERS,My approvals inbox,58,0,2.4,1168.97,2440.11,2440.11,500,78b75dbb24fcf505e876d7f56b20d490eb62f4e9086578129d11a319a6aadf6b
+GitHub 154880995736,FAIL,,USERS,Employees list,56,0,2.73,1949.24,2423.59,2423.59,500,4f41109e15d825a2036cb32da63e43f7885f9e1913cba7adaa42f8c72c0ef628
+GitHub 154880995736,FAIL,,REALTIME,Event to screen and notification,10,0,858,2660,2660,2660,2000,af021be8b0bd0f8ed1bfd83f0b7d78814b45990122397cc53f8dea7b0cb67400
+GitHub 154880995736,FAIL,,USERS,Session check (every page),64,0,1.71,325.17,1942.96,1942.96,300,14970be16a47b6fc1649fbe679032d591274a149edac4a54c5a62217b726463f
+GitHub 154880995736,FAIL,,USERS,"Sample documents list (20,000 rows)",73,0,3.11,1707.46,1980.42,1980.42,500,138863aa28a91123a84d6933dd2a33200b803808ba420798181cdc9c1b39fc85
+observe,PASS,160,PUNCH_BURST,Punch in (own phone),100,0,7.49,26.14,31.95,34.08,800,67a07dcc7507d4bfad170f2813d0bb251838faf81d545174242c3e831a54085b
+observe,PASS,160,USERS,Session check (every page),78,0,3.04,54.26,124.65,124.65,300,67a07dcc7507d4bfad170f2813d0bb251838faf81d545174242c3e831a54085b
+observe,PASS,160,USERS,Punches of the site today,59,0,5.52,17.65,49.95,49.95,500,67a07dcc7507d4bfad170f2813d0bb251838faf81d545174242c3e831a54085b
+observe,PASS,160,USERS,Navigation menu,58,0,13.73,70.18,76.43,76.43,300,67a07dcc7507d4bfad170f2813d0bb251838faf81d545174242c3e831a54085b
+observe,PASS,160,USERS,Employees list,81,0,4.73,33.74,76.55,76.55,500,67a07dcc7507d4bfad170f2813d0bb251838faf81d545174242c3e831a54085b
+observe,PASS,160,USERS,Daily progress reports list,78,0,3.86,33.2,101.87,101.87,500,67a07dcc7507d4bfad170f2813d0bb251838faf81d545174242c3e831a54085b
+observe,PASS,160,USERS,My approvals inbox,69,0,3.95,23.24,75.84,75.84,500,67a07dcc7507d4bfad170f2813d0bb251838faf81d545174242c3e831a54085b
+observe,PASS,160,REALTIME,Event to screen and notification,10,0,858,988,988,988,2000,67a07dcc7507d4bfad170f2813d0bb251838faf81d545174242c3e831a54085b
+observe,PASS,160,USERS,An employee record,71,0,4.26,39.69,71.18,71.18,300,67a07dcc7507d4bfad170f2813d0bb251838faf81d545174242c3e831a54085b
+observe,PASS,160,USERS,"Sample documents list (20,000 rows)",78,0,5.71,94.45,152.22,152.22,500,67a07dcc7507d4bfad170f2813d0bb251838faf81d545174242c3e831a54085b
+observe,PASS,160,DPR_BURST,Create a daily progress report,10,0,8.94,12.66,12.66,12.66,800,67a07dcc7507d4bfad170f2813d0bb251838faf81d545174242c3e831a54085b
+observe,PASS,160,MONTH_END,Attendance register of the month,600,0,7.52,17.98,79.05,177.14,3000,67a07dcc7507d4bfad170f2813d0bb251838faf81d545174242c3e831a54085b
+observe,PASS,160,MONTH_END,Event log (last 100),599,0,6.06,15.98,58.01,113.99,3000,67a07dcc7507d4bfad170f2813d0bb251838faf81d545174242c3e831a54085b
+observe,PASS,160,MONTH_END,Trial balance,598,0,5.55,13.23,28.94,112.27,3000,67a07dcc7507d4bfad170f2813d0bb251838faf81d545174242c3e831a54085b
+observe,PASS,160,MONTH_END,"Post a bill (calculation engine, trace, audit, event)",798,0,15.79,45.1,115.4,188.17,800,67a07dcc7507d4bfad170f2813d0bb251838faf81d545174242c3e831a54085b
+observe,PASS,160,MONTH_END,Daily attendance summary,598,0,6.33,17.29,72.89,104.57,3000,67a07dcc7507d4bfad170f2813d0bb251838faf81d545174242c3e831a54085b
+backlog-before,PASS,678,PUNCH_BURST,Punch in (own phone),100,0,7.36,34.85,48.34,71.11,800,da8bee90ede25dfa95d9d1a5e98f7f1a33ab46d9d039f1252290f64148a77811
+backlog-before,PASS,678,USERS,An employee record,75,0,5.36,30.06,50.2,50.2,300,da8bee90ede25dfa95d9d1a5e98f7f1a33ab46d9d039f1252290f64148a77811
+backlog-before,PASS,678,USERS,Session check (every page),61,0,2.65,74.46,106.43,106.43,300,da8bee90ede25dfa95d9d1a5e98f7f1a33ab46d9d039f1252290f64148a77811
+backlog-before,PASS,678,USERS,Navigation menu,69,0,13.18,169.8,633.2,633.2,300,da8bee90ede25dfa95d9d1a5e98f7f1a33ab46d9d039f1252290f64148a77811
+backlog-before,PASS,678,USERS,"Sample documents list (20,000 rows)",70,0,8.27,141.16,591.39,591.39,500,da8bee90ede25dfa95d9d1a5e98f7f1a33ab46d9d039f1252290f64148a77811
+backlog-before,PASS,678,USERS,Employees list,70,0,3.77,46.89,115.65,115.65,500,da8bee90ede25dfa95d9d1a5e98f7f1a33ab46d9d039f1252290f64148a77811
+backlog-before,PASS,678,REALTIME,Event to screen and notification,10,0,850,1315,1315,1315,2000,da8bee90ede25dfa95d9d1a5e98f7f1a33ab46d9d039f1252290f64148a77811
+backlog-before,PASS,678,USERS,Daily progress reports list,75,0,3.77,48.42,259.3,259.3,500,da8bee90ede25dfa95d9d1a5e98f7f1a33ab46d9d039f1252290f64148a77811
+backlog-before,PASS,678,USERS,Punches of the site today,82,0,5.01,90.03,593.97,593.97,500,da8bee90ede25dfa95d9d1a5e98f7f1a33ab46d9d039f1252290f64148a77811
+backlog-before,PASS,678,USERS,My approvals inbox,68,0,3.83,103.72,604.31,604.31,500,da8bee90ede25dfa95d9d1a5e98f7f1a33ab46d9d039f1252290f64148a77811
+backlog-before,PASS,678,DPR_BURST,Create a daily progress report,10,0,7.41,120.81,120.81,120.81,800,da8bee90ede25dfa95d9d1a5e98f7f1a33ab46d9d039f1252290f64148a77811
+backlog-before,PASS,678,MONTH_END,Attendance register of the month,662,0,6.9,14.11,95.39,146.7,3000,da8bee90ede25dfa95d9d1a5e98f7f1a33ab46d9d039f1252290f64148a77811
+backlog-before,PASS,678,MONTH_END,Event log (last 100),661,0,5.4,13.45,35.64,121.96,3000,da8bee90ede25dfa95d9d1a5e98f7f1a33ab46d9d039f1252290f64148a77811
+backlog-before,PASS,678,MONTH_END,Trial balance,661,0,5.02,13.86,60.24,123.45,3000,da8bee90ede25dfa95d9d1a5e98f7f1a33ab46d9d039f1252290f64148a77811
+backlog-before,PASS,678,MONTH_END,"Post a bill (calculation engine, trace, audit, event)",881,0,13.97,33.04,107.99,142.41,800,da8bee90ede25dfa95d9d1a5e98f7f1a33ab46d9d039f1252290f64148a77811
+backlog-before,PASS,678,MONTH_END,Daily attendance summary,660,0,5.67,15.53,58.16,146.66,3000,da8bee90ede25dfa95d9d1a5e98f7f1a33ab46d9d039f1252290f64148a77811
+large-before,PASS,705,PUNCH_BURST,Punch in (own phone),100,0,6.64,16.04,26.32,27.17,800,2c8628e50ad3ec7ce87bba5fe7c2b341f174199d064383adfefb8a2aa51a9e5d
+large-before,PASS,705,USERS,Punches of the site today,70,0,5.01,97.81,593.89,593.89,500,2c8628e50ad3ec7ce87bba5fe7c2b341f174199d064383adfefb8a2aa51a9e5d
+large-before,PASS,705,USERS,My approvals inbox,84,0,4.5,379.47,689.44,689.44,500,2c8628e50ad3ec7ce87bba5fe7c2b341f174199d064383adfefb8a2aa51a9e5d
+large-before,FAIL,705,USERS,Navigation menu,68,0,12.3,320.62,723,723,300,2c8628e50ad3ec7ce87bba5fe7c2b341f174199d064383adfefb8a2aa51a9e5d
+large-before,PASS,705,USERS,An employee record,83,0,4.42,224.32,642.55,642.55,300,2c8628e50ad3ec7ce87bba5fe7c2b341f174199d064383adfefb8a2aa51a9e5d
+large-before,PASS,705,USERS,Employees list,68,0,3.92,382.22,650.71,650.71,500,2c8628e50ad3ec7ce87bba5fe7c2b341f174199d064383adfefb8a2aa51a9e5d
+large-before,FAIL,705,REALTIME,Event to screen and notification,8,0,878,7285,7285,7285,2000,2c8628e50ad3ec7ce87bba5fe7c2b341f174199d064383adfefb8a2aa51a9e5d
+large-before,PASS,705,USERS,"Sample documents list (20,000 rows)",61,0,5.41,364.69,591.07,591.07,500,2c8628e50ad3ec7ce87bba5fe7c2b341f174199d064383adfefb8a2aa51a9e5d
+large-before,PASS,705,USERS,Session check (every page),64,0,3.33,253.94,358.01,358.01,300,2c8628e50ad3ec7ce87bba5fe7c2b341f174199d064383adfefb8a2aa51a9e5d
+large-before,FAIL,705,USERS,Daily progress reports list,71,0,4.31,581.74,713,713,500,2c8628e50ad3ec7ce87bba5fe7c2b341f174199d064383adfefb8a2aa51a9e5d
+large-before,PASS,705,DPR_BURST,Create a daily progress report,10,0,9.96,182.75,182.75,182.75,800,2c8628e50ad3ec7ce87bba5fe7c2b341f174199d064383adfefb8a2aa51a9e5d
+large-before,PASS,705,MONTH_END,Attendance register of the month,833,0,5.56,11.53,21.81,97.11,3000,2c8628e50ad3ec7ce87bba5fe7c2b341f174199d064383adfefb8a2aa51a9e5d
+large-before,PASS,705,MONTH_END,Event log (last 100),832,0,4.41,9.75,26.3,111.16,3000,2c8628e50ad3ec7ce87bba5fe7c2b341f174199d064383adfefb8a2aa51a9e5d
+large-before,PASS,705,MONTH_END,Trial balance,832,0,4.08,9.81,18.82,108.55,3000,2c8628e50ad3ec7ce87bba5fe7c2b341f174199d064383adfefb8a2aa51a9e5d
+large-before,PASS,705,MONTH_END,"Post a bill (calculation engine, trace, audit, event)",1107,0,11.17,21.89,85.97,122.5,800,2c8628e50ad3ec7ce87bba5fe7c2b341f174199d064383adfefb8a2aa51a9e5d
+large-before,PASS,705,MONTH_END,Daily attendance summary,830,0,4.72,9.96,30.4,95.65,3000,2c8628e50ad3ec7ce87bba5fe7c2b341f174199d064383adfefb8a2aa51a9e5d
+large-prototype,PASS,106,PUNCH_BURST,Punch in (own phone),100,0,6.37,14.82,34,55.63,800,1f400a9476dfb0723bbbad279b1d57d01c9ae11696b6c4dd3e57cc66a9547e8d
+large-prototype,PASS,106,USERS,Daily progress reports list,89,0,4.44,87.75,159.09,159.09,500,1f400a9476dfb0723bbbad279b1d57d01c9ae11696b6c4dd3e57cc66a9547e8d
+large-prototype,PASS,106,USERS,Session check (every page),70,0,2.93,132.74,175.98,175.98,300,1f400a9476dfb0723bbbad279b1d57d01c9ae11696b6c4dd3e57cc66a9547e8d
+large-prototype,PASS,106,USERS,"Sample documents list (20,000 rows)",73,0,11.71,280.47,397.82,397.82,500,1f400a9476dfb0723bbbad279b1d57d01c9ae11696b6c4dd3e57cc66a9547e8d
+large-prototype,PASS,106,USERS,Punches of the site today,68,0,5.61,104.66,194.7,194.7,500,1f400a9476dfb0723bbbad279b1d57d01c9ae11696b6c4dd3e57cc66a9547e8d
+large-prototype,FAIL,106,REALTIME,Event to screen and notification,8,0,834,7938,7938,7938,2000,1f400a9476dfb0723bbbad279b1d57d01c9ae11696b6c4dd3e57cc66a9547e8d
+large-prototype,PASS,106,USERS,My approvals inbox,55,0,3.85,132.93,176.84,176.84,500,1f400a9476dfb0723bbbad279b1d57d01c9ae11696b6c4dd3e57cc66a9547e8d
+large-prototype,PASS,106,USERS,Employees list,80,0,4.27,133.8,220.86,220.86,500,1f400a9476dfb0723bbbad279b1d57d01c9ae11696b6c4dd3e57cc66a9547e8d
+large-prototype,PASS,106,USERS,An employee record,66,0,4.09,128.05,192.22,192.22,300,1f400a9476dfb0723bbbad279b1d57d01c9ae11696b6c4dd3e57cc66a9547e8d
+large-prototype,PASS,106,USERS,Navigation menu,67,0,12.07,109.79,162.79,162.79,300,1f400a9476dfb0723bbbad279b1d57d01c9ae11696b6c4dd3e57cc66a9547e8d
+large-prototype,PASS,106,DPR_BURST,Create a daily progress report,10,0,9.67,147.38,147.38,147.38,800,1f400a9476dfb0723bbbad279b1d57d01c9ae11696b6c4dd3e57cc66a9547e8d
+large-prototype,PASS,106,MONTH_END,Attendance register of the month,830,0,5.56,11.69,55.45,122.26,3000,1f400a9476dfb0723bbbad279b1d57d01c9ae11696b6c4dd3e57cc66a9547e8d
+large-prototype,PASS,106,MONTH_END,Event log (last 100),828,0,4.54,9.96,49.87,115.14,3000,1f400a9476dfb0723bbbad279b1d57d01c9ae11696b6c4dd3e57cc66a9547e8d
+large-prototype,PASS,106,MONTH_END,Trial balance,828,0,3.9,9.64,18.59,94.12,3000,1f400a9476dfb0723bbbad279b1d57d01c9ae11696b6c4dd3e57cc66a9547e8d
+large-prototype,PASS,106,MONTH_END,"Post a bill (calculation engine, trace, audit, event)",1103,0,11.25,22.12,83.58,134.85,800,1f400a9476dfb0723bbbad279b1d57d01c9ae11696b6c4dd3e57cc66a9547e8d
+large-prototype,PASS,106,MONTH_END,Daily attendance summary,828,0,4.72,10.7,55.79,106.09,3000,1f400a9476dfb0723bbbad279b1d57d01c9ae11696b6c4dd3e57cc66a9547e8d
+sync4-original,PASS,371,PUNCH_BURST,Punch in (own phone),100,0,7.27,26.81,76.54,87.76,800,818f623961b5522b75dd661a4f441d350d452fccdcc01cf94ce63eb419fe612e
+sync4-original,PASS,371,USERS,My approvals inbox,68,0,4.09,30.94,290.99,290.99,500,818f623961b5522b75dd661a4f441d350d452fccdcc01cf94ce63eb419fe612e
+sync4-original,PASS,371,USERS,Employees list,88,0,4.13,34.04,317.54,317.54,500,818f623961b5522b75dd661a4f441d350d452fccdcc01cf94ce63eb419fe612e
+sync4-original,PASS,371,USERS,"Sample documents list (20,000 rows)",71,0,7.07,90.96,399.25,399.25,500,818f623961b5522b75dd661a4f441d350d452fccdcc01cf94ce63eb419fe612e
+sync4-original,PASS,371,USERS,An employee record,63,0,4.02,25.84,290.48,290.48,300,818f623961b5522b75dd661a4f441d350d452fccdcc01cf94ce63eb419fe612e
+sync4-original,PASS,371,USERS,Session check (every page),70,0,2.83,169.85,377.04,377.04,300,818f623961b5522b75dd661a4f441d350d452fccdcc01cf94ce63eb419fe612e
+sync4-original,PASS,371,USERS,Daily progress reports list,76,0,3.84,46.87,287.57,287.57,500,818f623961b5522b75dd661a4f441d350d452fccdcc01cf94ce63eb419fe612e
+sync4-original,PASS,371,REALTIME,Event to screen and notification,10,0,824,994,994,994,2000,818f623961b5522b75dd661a4f441d350d452fccdcc01cf94ce63eb419fe612e
+sync4-original,PASS,371,USERS,Navigation menu,57,0,12.93,104.13,351.06,351.06,300,818f623961b5522b75dd661a4f441d350d452fccdcc01cf94ce63eb419fe612e
+sync4-original,PASS,371,USERS,Punches of the site today,71,0,5.16,28.45,104.6,104.6,500,818f623961b5522b75dd661a4f441d350d452fccdcc01cf94ce63eb419fe612e
+sync4-original,PASS,371,DPR_BURST,Create a daily progress report,10,0,13.11,37.7,37.7,37.7,800,818f623961b5522b75dd661a4f441d350d452fccdcc01cf94ce63eb419fe612e
+sync4-original,PASS,371,MONTH_END,Attendance register of the month,612,0,5.53,18.99,112.45,380.16,3000,818f623961b5522b75dd661a4f441d350d452fccdcc01cf94ce63eb419fe612e
+sync4-original,PASS,371,MONTH_END,Event log (last 100),611,0,4.32,16.62,55.72,383.43,3000,818f623961b5522b75dd661a4f441d350d452fccdcc01cf94ce63eb419fe612e
+sync4-original,PASS,371,MONTH_END,Trial balance,610,0,4.13,15.04,25.74,374.51,3000,818f623961b5522b75dd661a4f441d350d452fccdcc01cf94ce63eb419fe612e
+sync4-original,PASS,371,MONTH_END,"Post a bill (calculation engine, trace, audit, event)",813,0,11.46,46.44,117.36,415.68,800,818f623961b5522b75dd661a4f441d350d452fccdcc01cf94ce63eb419fe612e
+sync4-original,PASS,371,MONTH_END,Daily attendance summary,609,0,4.57,17.68,52.1,294.25,3000,818f623961b5522b75dd661a4f441d350d452fccdcc01cf94ce63eb419fe612e
+sync4-candidate,PASS,389,PUNCH_BURST,Punch in (own phone),100,0,6.7,22.26,65.59,101.57,800,0b1b0cb9d5886d770f5da0fccae6fee43abe7bd8d432e91ed77327d066203a21
+sync4-candidate,PASS,389,USERS,Navigation menu,76,0,10.76,78.9,345.61,345.61,300,0b1b0cb9d5886d770f5da0fccae6fee43abe7bd8d432e91ed77327d066203a21
+sync4-candidate,PASS,389,USERS,My approvals inbox,67,0,3.7,113.07,310.04,310.04,500,0b1b0cb9d5886d770f5da0fccae6fee43abe7bd8d432e91ed77327d066203a21
+sync4-candidate,PASS,389,USERS,Punches of the site today,76,0,4.61,115.38,331.2,331.2,500,0b1b0cb9d5886d770f5da0fccae6fee43abe7bd8d432e91ed77327d066203a21
+sync4-candidate,PASS,389,USERS,An employee record,67,0,4.16,286.77,351.19,351.19,300,0b1b0cb9d5886d770f5da0fccae6fee43abe7bd8d432e91ed77327d066203a21
+sync4-candidate,PASS,389,USERS,Session check (every page),69,0,2.91,118.74,335.24,335.24,300,0b1b0cb9d5886d770f5da0fccae6fee43abe7bd8d432e91ed77327d066203a21
+sync4-candidate,PASS,389,USERS,"Sample documents list (20,000 rows)",74,0,5.12,188.51,367.12,367.12,500,0b1b0cb9d5886d770f5da0fccae6fee43abe7bd8d432e91ed77327d066203a21
+sync4-candidate,PASS,389,USERS,Daily progress reports list,69,0,3.25,120.69,330.02,330.02,500,0b1b0cb9d5886d770f5da0fccae6fee43abe7bd8d432e91ed77327d066203a21
+sync4-candidate,PASS,389,REALTIME,Event to screen and notification,11,0,824,926,926,926,2000,0b1b0cb9d5886d770f5da0fccae6fee43abe7bd8d432e91ed77327d066203a21
+sync4-candidate,PASS,389,USERS,Employees list,74,0,3.74,58.74,184.36,184.36,500,0b1b0cb9d5886d770f5da0fccae6fee43abe7bd8d432e91ed77327d066203a21
+sync4-candidate,PASS,389,DPR_BURST,Create a daily progress report,10,0,8.67,17.34,17.34,17.34,800,0b1b0cb9d5886d770f5da0fccae6fee43abe7bd8d432e91ed77327d066203a21
+sync4-candidate,PASS,389,MONTH_END,Attendance register of the month,573,0,5.6,18.74,83.12,401.22,3000,0b1b0cb9d5886d770f5da0fccae6fee43abe7bd8d432e91ed77327d066203a21
+sync4-candidate,PASS,389,MONTH_END,Event log (last 100),572,0,4.32,16.92,77.25,280.31,3000,0b1b0cb9d5886d770f5da0fccae6fee43abe7bd8d432e91ed77327d066203a21
+sync4-candidate,PASS,389,MONTH_END,Trial balance,570,0,4.15,19.66,60.68,344.36,3000,0b1b0cb9d5886d770f5da0fccae6fee43abe7bd8d432e91ed77327d066203a21
+sync4-candidate,PASS,389,MONTH_END,"Post a bill (calculation engine, trace, audit, event)",760,0,11.81,48.08,191.43,419.24,800,0b1b0cb9d5886d770f5da0fccae6fee43abe7bd8d432e91ed77327d066203a21
+sync4-candidate,PASS,389,MONTH_END,Daily attendance summary,569,0,4.72,24.46,106.7,393.09,3000,0b1b0cb9d5886d770f5da0fccae6fee43abe7bd8d432e91ed77327d066203a21

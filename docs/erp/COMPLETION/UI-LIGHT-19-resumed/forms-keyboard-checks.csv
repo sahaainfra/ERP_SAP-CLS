@@ -1,0 +1,160 @@
+run,ordinal,project,spec,result,duration,test
+forms-before-74,1,tablet,forms.spec.js,failed,3.0s,T-04 a request completed with the keyboard alone
+forms-assert-old-74,1,tablet,forms.spec.js,failed,7.2s,T-04 a request completed with the keyboard alone
+unit-early-74,1,tablet,forms.spec.js,failed,11.6s,T-04 a request completed with the keyboard alone
+forms-all-74,1,desktop,forms.spec.js,passed,3.4s,"Form Components gallery: every field type in five states, the line grid and the live registry"
+forms-all-74,2,desktop,forms.spec.js,passed,5.5s,"Reference form AC-02 T-01: context auto-fill, dependent lookups, 50 rows pasted from Excel, server errors on fields, submit and numbering"
+forms-all-74,3,desktop,forms.spec.js,passed,8.0s,"Drafts T-02: a half-filled form survives a crash, is offered back, and is listed and discarded in My Drafts"
+forms-all-74,4,desktop,forms.spec.js,passed,6.2s,T-04 a request completed with the keyboard alone
+forms-all-74,5,tablet,forms.spec.js,passed,3.4s,"Form Components gallery: every field type in five states, the line grid and the live registry"
+forms-all-74,6,tablet,forms.spec.js,passed,7.1s,"Reference form AC-02 T-01: context auto-fill, dependent lookups, 50 rows pasted from Excel, server errors on fields, submit and numbering"
+forms-all-74,7,tablet,forms.spec.js,passed,6.3s,"Drafts T-02: a half-filled form survives a crash, is offered back, and is listed and discarded in My Drafts"
+forms-all-74,8,tablet,forms.spec.js,passed,6.8s,T-04 a request completed with the keyboard alone
+forms-all-74,9,mobile,forms.spec.js,passed,3.5s,"Form Components gallery: every field type in five states, the line grid and the live registry"
+forms-all-74,10,mobile,forms.spec.js,passed,6.5s,"Reference form AC-02 T-01: context auto-fill, dependent lookups, 50 rows pasted from Excel, server errors on fields, submit and numbering"
+forms-all-74,11,mobile,forms.spec.js,passed,5.4s,"Drafts T-02: a half-filled form survives a crash, is offered back, and is listed and discarded in My Drafts"
+forms-all-74,12,mobile,forms.spec.js,skipped,,T-04 a request completed with the keyboard alone
+forms-regression-74,1,desktop,collision-original.spec.js,passed,5.1s,T-04 a request completed with the keyboard alone
+forms-regression-74,2,desktop,forms.spec.js,passed,4.9s,T-04 a request completed with the keyboard alone
+forms-regression-74,3,desktop,shell.spec.js,passed,8.2s,"T-03 FR-03 the working context filters the list, fills the form, is remembered per person, and asks before it costs unsaved work"
+forms-regression-74,4,desktop,shell.spec.js,passed,3.9s,"PACK-07 the context switcher by keyboard alone: type and Enter, arrows over the recent contexts, Escape gives focus back; recent contexts follow the person"
+forms-regression-74,5,desktop,collision-original.spec.js,passed,4.0s,T-04 a request completed with the keyboard alone
+forms-regression-74,6,desktop,forms.spec.js,passed,4.5s,T-04 a request completed with the keyboard alone
+forms-regression-74,7,desktop,shell.spec.js,failed,34ms,"T-03 FR-03 the working context filters the list, fills the form, is remembered per person, and asks before it costs unsaved work"
+forms-regression-74,8,desktop,shell.spec.js,failed,52ms,"PACK-07 the context switcher by keyboard alone: type and Enter, arrows over the recent contexts, Escape gives focus back; recent contexts follow the person"
+forms-regression-74,9,tablet,collision-original.spec.js,passed,3.5s,T-04 a request completed with the keyboard alone
+forms-regression-74,10,tablet,forms.spec.js,passed,3.3s,T-04 a request completed with the keyboard alone
+forms-regression-74,11,tablet,shell.spec.js,passed,4.7s,"T-03 FR-03 the working context filters the list, fills the form, is remembered per person, and asks before it costs unsaved work"
+forms-regression-74,12,tablet,shell.spec.js,passed,2.9s,"PACK-07 the context switcher by keyboard alone: type and Enter, arrows over the recent contexts, Escape gives focus back; recent contexts follow the person"
+forms-regression-74,13,tablet,collision-original.spec.js,passed,3.8s,T-04 a request completed with the keyboard alone
+forms-regression-74,14,tablet,forms.spec.js,passed,4.8s,T-04 a request completed with the keyboard alone
+forms-regression-74,15,tablet,shell.spec.js,failed,33ms,"T-03 FR-03 the working context filters the list, fills the form, is remembered per person, and asks before it costs unsaved work"
+forms-regression-74,16,tablet,shell.spec.js,failed,35ms,"PACK-07 the context switcher by keyboard alone: type and Enter, arrows over the recent contexts, Escape gives focus back; recent contexts follow the person"
+forms-recheck-b74,1,desktop,collision-original.spec.js,passed,5.0s,T-04 a request completed with the keyboard alone
+forms-recheck-b74,2,desktop,forms.spec.js,passed,3.9s,T-04 a request completed with the keyboard alone
+forms-recheck-b74,3,desktop,shell.spec.js,passed,4.6s,"T-03 FR-03 the working context filters the list, fills the form, is remembered per person, and asks before it costs unsaved work"
+forms-recheck-b74,4,desktop,shell.spec.js,passed,2.4s,"PACK-07 the context switcher by keyboard alone: type and Enter, arrows over the recent contexts, Escape gives focus back; recent contexts follow the person"
+forms-recheck-b74,5,desktop,collision-original.spec.js,failed,8.1s,T-04 a request completed with the keyboard alone
+forms-recheck-b74,6,desktop,forms.spec.js,passed,5.6s,T-04 a request completed with the keyboard alone
+forms-recheck-b74,7,desktop,shell.spec.js,passed,5.1s,"T-03 FR-03 the working context filters the list, fills the form, is remembered per person, and asks before it costs unsaved work"
+forms-recheck-b74,8,desktop,shell.spec.js,passed,2.7s,"PACK-07 the context switcher by keyboard alone: type and Enter, arrows over the recent contexts, Escape gives focus back; recent contexts follow the person"
+forms-recheck-b74,9,tablet,collision-original.spec.js,passed,2.8s,T-04 a request completed with the keyboard alone
+forms-recheck-b74,10,tablet,forms.spec.js,passed,3.0s,T-04 a request completed with the keyboard alone
+forms-recheck-b74,11,tablet,shell.spec.js,passed,4.6s,"T-03 FR-03 the working context filters the list, fills the form, is remembered per person, and asks before it costs unsaved work"
+forms-recheck-b74,12,tablet,shell.spec.js,passed,2.2s,"PACK-07 the context switcher by keyboard alone: type and Enter, arrows over the recent contexts, Escape gives focus back; recent contexts follow the person"
+forms-recheck-b74,13,tablet,collision-original.spec.js,passed,3.9s,T-04 a request completed with the keyboard alone
+forms-recheck-b74,14,tablet,forms.spec.js,passed,3.4s,T-04 a request completed with the keyboard alone
+forms-recheck-b74,15,tablet,shell.spec.js,passed,3.7s,"T-03 FR-03 the working context filters the list, fills the form, is remembered per person, and asks before it costs unsaved work"
+forms-recheck-b74,16,tablet,shell.spec.js,passed,2.8s,"PACK-07 the context switcher by keyboard alone: type and Enter, arrows over the recent contexts, Escape gives focus back; recent contexts follow the person"
+forms-combo75,1,desktop,forms.spec.js,passed,2.1s,"Form Components gallery: every field type in five states, the line grid and the live registry"
+forms-combo75,2,desktop,forms.spec.js,passed,4.2s,"Reference form AC-02 T-01: context auto-fill, dependent lookups, 50 rows pasted from Excel, server errors on fields, submit and numbering"
+forms-combo75,3,desktop,forms.spec.js,passed,4.5s,"Drafts T-02: a half-filled form survives a crash, is offered back, and is listed and discarded in My Drafts"
+forms-combo75,4,desktop,forms.spec.js,passed,3.4s,T-04 a request completed with the keyboard alone
+forms-combo75,5,desktop,hse-permit-board.spec.js,passed,4.5s,A site supervisor filters the board and recovers both reads
+forms-combo75,6,desktop,hse-permit-board.spec.js,passed,2.2s,HSEE sees each board state in order with its record link and warning
+forms-combo75,7,desktop,hse-security.spec.js,passed,9.3s,"Security: visitor gate with host approval, patrol scan, roster board, security incident"
+forms-combo75,8,tablet,forms.spec.js,passed,1.8s,"Form Components gallery: every field type in five states, the line grid and the live registry"
+forms-combo75,9,tablet,forms.spec.js,passed,4.0s,"Reference form AC-02 T-01: context auto-fill, dependent lookups, 50 rows pasted from Excel, server errors on fields, submit and numbering"
+forms-combo75,10,tablet,forms.spec.js,passed,4.1s,"Drafts T-02: a half-filled form survives a crash, is offered back, and is listed and discarded in My Drafts"
+forms-combo75,11,tablet,forms.spec.js,passed,3.7s,T-04 a request completed with the keyboard alone
+forms-combo75,12,tablet,hse-permit-board.spec.js,passed,5.5s,A site supervisor filters the board and recovers both reads
+forms-combo75,13,tablet,hse-permit-board.spec.js,passed,1.1s,HSEE sees each board state in order with its record link and warning
+forms-combo75,14,tablet,hse-security.spec.js,passed,10.2s,"Security: visitor gate with host approval, patrol scan, roster board, security incident"
+forms-combo75,15,mobile,forms.spec.js,passed,2.1s,"Form Components gallery: every field type in five states, the line grid and the live registry"
+forms-combo75,16,mobile,forms.spec.js,passed,3.6s,"Reference form AC-02 T-01: context auto-fill, dependent lookups, 50 rows pasted from Excel, server errors on fields, submit and numbering"
+forms-combo75,17,mobile,forms.spec.js,passed,4.7s,"Drafts T-02: a half-filled form survives a crash, is offered back, and is listed and discarded in My Drafts"
+forms-combo75,18,mobile,forms.spec.js,skipped,,T-04 a request completed with the keyboard alone
+forms-combo75,19,mobile,hse-permit-board.spec.js,passed,6.7s,A site supervisor filters the board and recovers both reads
+forms-combo75,20,mobile,hse-permit-board.spec.js,passed,953ms,HSEE sees each board state in order with its record link and warning
+forms-combo75,21,mobile,hse-security.spec.js,passed,8.3s,"Security: visitor gate with host approval, patrol scan, roster board, security incident"
+forms-repeat76,1,desktop,collision-original.spec.js,passed,3.9s,T-04 a request completed with the keyboard alone
+forms-repeat76,2,desktop,forms.spec.js,passed,2.8s,T-04 a request completed with the keyboard alone
+forms-repeat76,3,desktop,shell.spec.js,passed,4.2s,"T-03 FR-03 the working context filters the list, fills the form, is remembered per person, and asks before it costs unsaved work"
+forms-repeat76,4,desktop,shell.spec.js,passed,2.3s,"PACK-07 the context switcher by keyboard alone: type and Enter, arrows over the recent contexts, Escape gives focus back; recent contexts follow the person"
+forms-repeat76,5,desktop,collision-original.spec.js,passed,2.9s,T-04 a request completed with the keyboard alone
+forms-repeat76,6,desktop,forms.spec.js,passed,3.3s,T-04 a request completed with the keyboard alone
+forms-repeat76,7,desktop,shell.spec.js,passed,4.7s,"T-03 FR-03 the working context filters the list, fills the form, is remembered per person, and asks before it costs unsaved work"
+forms-repeat76,8,desktop,shell.spec.js,passed,2.8s,"PACK-07 the context switcher by keyboard alone: type and Enter, arrows over the recent contexts, Escape gives focus back; recent contexts follow the person"
+forms-repeat76,9,tablet,collision-original.spec.js,passed,3.6s,T-04 a request completed with the keyboard alone
+forms-repeat76,10,tablet,forms.spec.js,passed,2.4s,T-04 a request completed with the keyboard alone
+forms-repeat76,11,tablet,shell.spec.js,passed,3.5s,"T-03 FR-03 the working context filters the list, fills the form, is remembered per person, and asks before it costs unsaved work"
+forms-repeat76,12,tablet,shell.spec.js,passed,2.3s,"PACK-07 the context switcher by keyboard alone: type and Enter, arrows over the recent contexts, Escape gives focus back; recent contexts follow the person"
+forms-repeat76,13,tablet,collision-original.spec.js,passed,3.1s,T-04 a request completed with the keyboard alone
+forms-repeat76,14,tablet,forms.spec.js,passed,2.8s,T-04 a request completed with the keyboard alone
+forms-repeat76,15,tablet,shell.spec.js,passed,6.3s,"T-03 FR-03 the working context filters the list, fills the form, is remembered per person, and asks before it costs unsaved work"
+forms-repeat76,16,tablet,shell.spec.js,passed,1.8s,"PACK-07 the context switcher by keyboard alone: type and Enter, arrows over the recent contexts, Escape gives focus back; recent contexts follow the person"
+forms-full76,1,desktop,close-p709.spec.js,passed,10.0s,"P709 defects liability overview: filters in the address, tiles and total add up to the rows shown, scope and day, readers and refusals (M-01)"
+forms-full76,2,desktop,close-p709.spec.js,passed,12.4s,"P710 a period: complaints and claims checked in a summary, assigned, rectified, verified with a recovery, a stale claim reloaded, completion requested; readers told (M-01)"
+forms-full76,3,desktop,close-p709.spec.js,passed,9.1s,"P711 complaints: status, overdue and project in the address, rows open their period, export with the same filters only for dlp.export (M-01)"
+forms-full76,4,desktop,close-p709.spec.js,passed,10.0s,"P712 closeouts: started only by who may, the project checked and an existing closeout said at it, export only for cls.export with its scope (M-01)"
+forms-full76,5,desktop,forms.spec.js,passed,1.9s,"Form Components gallery: every field type in five states, the line grid and the live registry"
+forms-full76,6,desktop,forms.spec.js,passed,3.9s,"Reference form AC-02 T-01: context auto-fill, dependent lookups, 50 rows pasted from Excel, server errors on fields, submit and numbering"
+forms-full76,7,desktop,forms.spec.js,passed,4.7s,"Drafts T-02: a half-filled form survives a crash, is offered back, and is listed and discarded in My Drafts"
+forms-full76,8,desktop,forms.spec.js,passed,3.4s,T-04 a request completed with the keyboard alone
+forms-full76,9,desktop,hse-permit-board.spec.js,passed,4.7s,A site supervisor filters the board and recovers both reads
+forms-full76,10,desktop,hse-permit-board.spec.js,passed,928ms,HSEE sees each board state in order with its record link and warning
+forms-full76,11,desktop,hse-security.spec.js,passed,10.3s,"Security: visitor gate with host approval, patrol scan, roster board, security incident"
+forms-full76,12,desktop,hse-visitor-gate.spec.js,passed,1.9s,P571 walk-in form at the guard gate
+forms-full76,13,desktop,hse-visitor-gate.spec.js,passed,3.1s,P571 retains gate inputs and retries committed operations once
+forms-full76,14,desktop,hse-visitor-gate.spec.js,passed,2.0s,P571 enforces the gate permission and company flag
+forms-full76,15,desktop,shell.spec.js,passed,2.5s,T-01 FR-01 FR-02 three roles see exactly the entries they may open; the technical console is apart from the business groups
+forms-full76,16,desktop,shell.spec.js,passed,1.2s,"T-02 FR-08 a page the role may not open shows the no-permission state, and the API behind it answers 403"
+forms-full76,17,desktop,shell.spec.js,passed,5.3s,"T-03 FR-03 the working context filters the list, fills the form, is remembered per person, and asks before it costs unsaved work"
+forms-full76,18,desktop,shell.spec.js,passed,3.4s,"FR-06 the launchpad: what is waiting, tiles for the role, favourites in the person's order, recent records, and the bell for the approver"
+forms-full76,19,desktop,shell.spec.js,passed,5.5s,"FR-04 FR-07 header and keyboard: search or go to, quick create, g-shortcuts, the shortcut list, language and the collapsible menu"
+forms-full76,20,desktop,shell.spec.js,skipped,,"FR-07 the phone menu: opening it moves focus into it, Escape closes it and gives focus back, a link opens its page and closes the menu"
+forms-full76,21,desktop,shell.spec.js,passed,7.7s,"AC-05 FR-01 FR-08 FR-09 the registry is changed by request and approval: a page may need a project; history, export and import follow"
+forms-full76,22,desktop,shell.spec.js,passed,5.3s,"PACK-07 the context switcher by keyboard alone: type and Enter, arrows over the recent contexts, Escape gives focus back; recent contexts follow the person"
+forms-full76,23,desktop,shell.spec.js,passed,3.9s,"Shell breakpoints, rail keyboard navigation and saved collapse choice"
+forms-full76,24,tablet,close-p709.spec.js,passed,10.5s,"P709 defects liability overview: filters in the address, tiles and total add up to the rows shown, scope and day, readers and refusals (M-01)"
+forms-full76,25,tablet,close-p709.spec.js,passed,20.9s,"P710 a period: complaints and claims checked in a summary, assigned, rectified, verified with a recovery, a stale claim reloaded, completion requested; readers told (M-01)"
+forms-full76,26,tablet,close-p709.spec.js,passed,10.3s,"P711 complaints: status, overdue and project in the address, rows open their period, export with the same filters only for dlp.export (M-01)"
+forms-full76,27,tablet,close-p709.spec.js,passed,9.9s,"P712 closeouts: started only by who may, the project checked and an existing closeout said at it, export only for cls.export with its scope (M-01)"
+forms-full76,28,tablet,forms.spec.js,passed,1.1s,"Form Components gallery: every field type in five states, the line grid and the live registry"
+forms-full76,29,tablet,forms.spec.js,passed,3.7s,"Reference form AC-02 T-01: context auto-fill, dependent lookups, 50 rows pasted from Excel, server errors on fields, submit and numbering"
+forms-full76,30,tablet,forms.spec.js,passed,4.1s,"Drafts T-02: a half-filled form survives a crash, is offered back, and is listed and discarded in My Drafts"
+forms-full76,31,tablet,forms.spec.js,passed,2.3s,T-04 a request completed with the keyboard alone
+forms-full76,32,tablet,hse-permit-board.spec.js,passed,3.6s,A site supervisor filters the board and recovers both reads
+forms-full76,33,tablet,hse-permit-board.spec.js,passed,986ms,HSEE sees each board state in order with its record link and warning
+forms-full76,34,tablet,hse-security.spec.js,passed,8.6s,"Security: visitor gate with host approval, patrol scan, roster board, security incident"
+forms-full76,35,tablet,hse-visitor-gate.spec.js,passed,1.3s,P571 walk-in form at the guard gate
+forms-full76,36,tablet,hse-visitor-gate.spec.js,passed,2.3s,P571 retains gate inputs and retries committed operations once
+forms-full76,37,tablet,hse-visitor-gate.spec.js,passed,1.8s,P571 enforces the gate permission and company flag
+forms-full76,38,tablet,shell.spec.js,passed,2.9s,T-01 FR-01 FR-02 three roles see exactly the entries they may open; the technical console is apart from the business groups
+forms-full76,39,tablet,shell.spec.js,passed,1.1s,"T-02 FR-08 a page the role may not open shows the no-permission state, and the API behind it answers 403"
+forms-full76,40,tablet,shell.spec.js,passed,3.6s,"T-03 FR-03 the working context filters the list, fills the form, is remembered per person, and asks before it costs unsaved work"
+forms-full76,41,tablet,shell.spec.js,passed,2.8s,"FR-06 the launchpad: what is waiting, tiles for the role, favourites in the person's order, recent records, and the bell for the approver"
+forms-full76,42,tablet,shell.spec.js,passed,3.1s,"FR-04 FR-07 header and keyboard: search or go to, quick create, g-shortcuts, the shortcut list, language and the collapsible menu"
+forms-full76,43,tablet,shell.spec.js,skipped,,"FR-07 the phone menu: opening it moves focus into it, Escape closes it and gives focus back, a link opens its page and closes the menu"
+forms-full76,44,tablet,shell.spec.js,passed,5.9s,"AC-05 FR-01 FR-08 FR-09 the registry is changed by request and approval: a page may need a project; history, export and import follow"
+forms-full76,45,tablet,shell.spec.js,passed,1.6s,"PACK-07 the context switcher by keyboard alone: type and Enter, arrows over the recent contexts, Escape gives focus back; recent contexts follow the person"
+forms-full76,46,tablet,shell.spec.js,passed,2.5s,"Shell breakpoints, rail keyboard navigation and saved collapse choice"
+forms-full76,47,mobile,close-p709.spec.js,passed,10.6s,"P709 defects liability overview: filters in the address, tiles and total add up to the rows shown, scope and day, readers and refusals (M-01)"
+forms-full76,48,mobile,close-p709.spec.js,passed,12.4s,"P710 a period: complaints and claims checked in a summary, assigned, rectified, verified with a recovery, a stale claim reloaded, completion requested; readers told (M-01)"
+forms-full76,49,mobile,close-p709.spec.js,passed,7.7s,"P711 complaints: status, overdue and project in the address, rows open their period, export with the same filters only for dlp.export (M-01)"
+forms-full76,50,mobile,close-p709.spec.js,passed,7.9s,"P712 closeouts: started only by who may, the project checked and an existing closeout said at it, export only for cls.export with its scope (M-01)"
+forms-full76,51,mobile,forms.spec.js,passed,1.9s,"Form Components gallery: every field type in five states, the line grid and the live registry"
+forms-full76,52,mobile,forms.spec.js,passed,3.4s,"Reference form AC-02 T-01: context auto-fill, dependent lookups, 50 rows pasted from Excel, server errors on fields, submit and numbering"
+forms-full76,53,mobile,forms.spec.js,passed,3.4s,"Drafts T-02: a half-filled form survives a crash, is offered back, and is listed and discarded in My Drafts"
+forms-full76,54,mobile,forms.spec.js,skipped,,T-04 a request completed with the keyboard alone
+forms-full76,55,mobile,hse-permit-board.spec.js,passed,3.4s,A site supervisor filters the board and recovers both reads
+forms-full76,56,mobile,hse-permit-board.spec.js,passed,1.3s,HSEE sees each board state in order with its record link and warning
+forms-full76,57,mobile,hse-security.spec.js,passed,6.9s,"Security: visitor gate with host approval, patrol scan, roster board, security incident"
+forms-full76,58,mobile,hse-visitor-gate.spec.js,passed,1.2s,P571 walk-in form at the guard gate
+forms-full76,59,mobile,hse-visitor-gate.spec.js,passed,2.0s,P571 retains gate inputs and retries committed operations once
+forms-full76,60,mobile,hse-visitor-gate.spec.js,passed,1.6s,P571 enforces the gate permission and company flag
+forms-full76,61,mobile,shell.spec.js,passed,2.2s,T-01 FR-01 FR-02 three roles see exactly the entries they may open; the technical console is apart from the business groups
+forms-full76,62,mobile,shell.spec.js,passed,1.1s,"T-02 FR-08 a page the role may not open shows the no-permission state, and the API behind it answers 403"
+forms-full76,63,mobile,shell.spec.js,passed,3.2s,"T-03 FR-03 the working context filters the list, fills the form, is remembered per person, and asks before it costs unsaved work"
+forms-full76,64,mobile,shell.spec.js,passed,3.6s,"FR-06 the launchpad: what is waiting, tiles for the role, favourites in the person's order, recent records, and the bell for the approver"
+forms-full76,65,mobile,shell.spec.js,passed,3.1s,"FR-04 FR-07 header and keyboard: search or go to, quick create, g-shortcuts, the shortcut list, language and the collapsible menu"
+forms-full76,66,mobile,shell.spec.js,passed,1.0s,"FR-07 the phone menu: opening it moves focus into it, Escape closes it and gives focus back, a link opens its page and closes the menu"
+forms-full76,67,mobile,shell.spec.js,skipped,,"AC-05 FR-01 FR-08 FR-09 the registry is changed by request and approval: a page may need a project; history, export and import follow"
+forms-full76,68,mobile,shell.spec.js,passed,1.8s,"PACK-07 the context switcher by keyboard alone: type and Enter, arrows over the recent contexts, Escape gives focus back; recent contexts follow the person"
+forms-full76,69,mobile,shell.spec.js,passed,1.4s,"Shell breakpoints, rail keyboard navigation and saved collapse choice"
+lookup76-old,1,desktop,visual76.spec.js,passed,2.5s,Form comparison with the same setup
+lookup76-old,2,tablet,visual76.spec.js,passed,4.0s,Form comparison with the same setup
+lookup76-old,3,mobile,visual76.spec.js,passed,1.9s,Form comparison with the same setup
+lookup76-new,1,desktop,visual76.spec.js,passed,2.6s,Form comparison with the same setup
+lookup76-new,2,tablet,visual76.spec.js,passed,1.9s,Form comparison with the same setup
+lookup76-new,3,mobile,visual76.spec.js,passed,2.1s,Form comparison with the same setup

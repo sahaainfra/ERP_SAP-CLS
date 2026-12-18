@@ -1,0 +1,7 @@
+attempt,source,condition,expected_exit,observed_exit,instrumented_requests,outcome,log_sha256
+qa-old,517c03d84,one connection reset,1,1,1,read ECONNRESET,63a5650da1ba3e4424bfe9b64f27d4f44761d4c9663e62bc808d1170fcf0a111
+qa-v-once,d507c7585,one connection reset,0,0,2,1 passed,f67d4ac131a22552a5b1412a85ca8beef59088c47e6e2af7e79e5c073096871b
+qa-v-twice,d507c7585,two connection resets,1,1,2,Failed after 2 attempt(s),371d97f7d863b3e7dbff0c05644cd1d75830ce654bdf6f0ccd8382f7630ba087
+qa-v-status,d507c7585,HTTP 503,1,1,1,Received: 503,f07e635f6048cd863c62c895eadd634777d5ffe4805781da83a4126bf1e2bbea
+qa-v-wrong,d507c7585,unrelated inspection,1,1,1,Another record,1cdc436f77e9901b92c90c76811dd01e4fa5f158fbf59fc3629672fca0cdecc9
+qa-v-normal,d507c7585,ordinary three-device run,0,0,,6 passed,2538f75eda379a5b9624cae778bf8827094e4ab6a0e789d4f98f1a208a170902

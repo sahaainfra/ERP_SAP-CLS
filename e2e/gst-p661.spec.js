@@ -106,7 +106,20 @@ test('P662 e-way bills: the store opens them under their own route, the vehicle 
   await page.getByTestId('gst-ewb-partb').click();
   await expect(page.getByTestId('gst-ewb-reload')).toBeVisible();
   await expect(page.getByTestId('gst-ewb-newveh')).toHaveValue('MH12AB1234');
-  await page.getByTestId('gst-ewb-reload').click();
+  // Hold the refresh so even a fast server exercises the stale-version window.
+  const refresh = `**/api/v1/fin/ewaybills/${w.ewb.id}`;
+  const gate = Promise.withResolvers();
+  await page.route(refresh, async route => { await gate.promise; await route.continue(); }, { times: 1 });
+  try {
+    const requested = page.waitForRequest(refresh);
+    await page.getByTestId('gst-ewb-reload').click();
+    await requested;
+    await expect(page.getByTestId('gst-ewb-partb')).toBeDisabled();
+    await expect(page.getByTestId('gst-ewb-newveh')).toHaveValue('MH12AB1234');
+  } finally {
+    gate.resolve();
+  }
+  await expect(page.getByTestId('gst-ewb')).toContainText('TS09EB5678');
   await page.getByTestId('gst-ewb-partb').click();
   await expect(page.getByTestId('gst-note')).toBeVisible();
   await expect(page.getByTestId('gst-ewb')).toContainText('MH12AB1234');

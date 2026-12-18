@@ -11,7 +11,9 @@ function watch(page) {
   page.on('pageerror', (e) => errors.push(String(e)));
   return errors;
 }
-const noOverflow = async (page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+// Allow the responsive shell to commit its new layout after a viewport change.
+const noOverflow = (page) => expect.poll(() => page.evaluate(() =>
+  document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 const api = async (request, c, roles, user, method, path, data, ok = true) => {
   const res = await request[method](`/api/v1${path}`, { headers: H(roles, c, user), data });

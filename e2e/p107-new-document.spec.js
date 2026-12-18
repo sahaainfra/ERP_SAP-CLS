@@ -64,14 +64,15 @@ test('P107 recovers the type list and preserves the registration draft', async (
   await expect(page.getByTestId('attach-revision')).toBeVisible();
 });
 
-test('P107 respects menu, flag and revision checkout', async ({ page, request }, info) => {
+test('P107 respects menu, flag and revision checkout', async ({ page: allowed, browser, request }, info) => {
   const co = await isolatedCompany(request, 'G107', info);
   const res = await request.post('/api/v1/doc/documents', { headers: co.headers('SE', 'author'), data: { title: 'Deck inspection drawing', docType: 'DRAWING' } });
   expect(res.ok(), await res.text()).toBeTruthy();
   const { id } = (await res.json()).data;
   for (const role of ['EMP', 'DOC']) {
-    await page.goto('/');
-    await page.evaluate(actor => localStorage.setItem('erp.dev.identity', JSON.stringify(actor)), co.identity(role, 'other'));
+    // Start each role on the intended route with its own storage and shell.
+    const page = role === 'EMP' ? await browser.newPage() : allowed;
+    await page.addInitScript(actor => localStorage.setItem('erp.dev.identity', JSON.stringify(actor)), co.identity(role, 'other'));
     await page.goto(path + '?document=' + id);
     if (role === 'EMP') await expect(page.getByTestId('no-permission')).toBeVisible();
     else {
@@ -80,10 +81,11 @@ test('P107 respects menu, flag and revision checkout', async ({ page, request },
       await expect(page.getByRole('button', { name: 'Send for approval' })).toHaveCount(0);
     }
     await expect((await menu(page)).locator('a[href="' + path + '"]')).toHaveCount(role === 'EMP' ? 0 : 1);
+    if (page !== allowed) await page.close();
   }
   const flag = await request.patch('/api/v1/core/feature-flags/ff.eng.p0410', { headers: co.headers(), data: { scope: { level: 'company', companyId: co.id }, enabled: false, reason: 'Verify upload route' } });
   expect(flag.ok()).toBeTruthy();
-  await page.goto(path);
-  await expect(page.getByTestId('flag-off')).toBeVisible();
-  await expect((await menu(page)).locator('a[href="' + path + '"]')).toHaveCount(0);
+  await allowed.goto(path);
+  await expect(allowed.getByTestId('flag-off')).toBeVisible();
+  await expect((await menu(allowed)).locator('a[href="' + path + '"]')).toHaveCount(0);
 });

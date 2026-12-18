@@ -1,0 +1,10 @@
+route,role,width,idx,heading,overflow,denied,longest,boot,skeleton,ready,errors
+/close/handover,PM,360,0,3853,0,False,74,1058,2869,4356,[]
+/close/handover,PM,360,1,4127,0,False,267,1070,3025,4579,[]
+/close/handover,PM,360,2,3851,0,False,149,1062,2888,4391,[]
+/close/closure,PM,360,0,4127,0,False,0,1065,3164,4853,[]
+/close/closure,PM,360,1,4157,0,False,53,1048,3172,4855,[]
+/close/closure,PM,360,2,4292,0,False,86,1083,3272,5017,[]
+/payroll/compliance,PAY,360,0,3596,0,False,101,1057,2689,4322,[]
+/payroll/compliance,PAY,360,1,3351,0,False,58,1065,2621,3546,[]
+/payroll/compliance,PAY,360,2,3509,0,False,53,1052,2624,4188,[]

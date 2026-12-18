@@ -1,7 +1,9 @@
+import { registeredPages } from '../e2e/pages.js';
+import { routeLabel } from '../src/shared/i18n/routeLabel.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { governedPagePermissions } from '../src/shared/governedAccess.js';
-import { guard } from '../src/client/platform/shell/nav.js';
+import { entryFor, guard } from '../src/client/platform/shell/nav.js';
 import { canWith, menuFor } from '../src/client/platform/access/index.js';
 
 const access = {
@@ -38,4 +40,17 @@ test('Governed Reports admits source readers and certifiers through the menu and
   }
   assert.deepEqual(menuFor({ companyWide: [], anywhere: ['proj.project.view'] }, [route]), []);
   assert.equal(guard({ groups: [] }, route.path, { knownRoute: true, route, permissions: [] }).reason, 'permission');
+});
+
+test('Work Management requires the signed-in preview navigation entry even on a direct link', () => {
+  const page = registeredPages(['ui']).find(p => p.route === '/agentic');
+  assert.equal(page.label, 'Agentic Work Management');
+  assert.equal(page.permission, 'self');
+  assert.throws(() => routeLabel('shell.missing.key'), /Missing route label/);
+  const route = { path: page.route, permission: page.permission };
+  const options = { knownRoute: true, route, permissions: ['tsk.team.view'] };
+  assert.equal(guard({ groups: [] }, route.path, options).reason, 'permission');
+  const entry = { code: 'agentic', route: route.path };
+  const nav = { groups: [{ code: 'g-mywork', label: 'My Work', placement: 'sidebar', pages: [entry] }] };
+  assert.deepEqual(guard(nav, route.path, options), { ok: true, entry: entryFor(nav, route.path) });
 });

@@ -16,7 +16,7 @@ export default function PwaBanners() {
     <div className="pwa-banners">
       {s.updateReady && (
         <Banner tone="info" title={t('pwa.updateTitle')} testId="pwa-update" action={s.applying ? null : { label: t('pwa.reload'), onClick: () => pwa.applyUpdate() }}>
-          {s.applying ? t('pwa.applying') : s.saveDraftsFirst ? t('pwa.updateBodySaved') : t('pwa.updateBody')}
+          {s.applying ? t('pwa.applying') : s.saveUnconfirmed ? t('pwa.saveUnconfirmed') : s.activationFailed ? t('pwa.activationFailed') : s.saveDraftsFirst ? t('pwa.updateBodySaved') : t('pwa.updateBody')}
         </Banner>
       )}
       {showInstall && (

@@ -1,6 +1,6 @@
 // Parts 24.03 and 24.04 (briefs P691–P695): the wage run, the wage register, contractor wage verification, the statutory calendar and the registers.
 import { test, expect } from '@playwright/test';
-import { H, iso, noOverflow, open } from './hse-helpers.js';
+import { expectDeniedRoute, H, iso, noOverflow, open } from './hse-helpers.js';
 import { menu } from './shell-helpers.js';
 import { wageWorld } from './wage-fixture.js';
 
@@ -15,7 +15,7 @@ const worlds = {};
 const worldOf = (request, info) => { worlds[info.project.name] ??= wageWorld(request, `wg${info.project.name[0]}${Date.now().toString(36).slice(-4)}`); return worlds[info.project.name]; };
 const as = (browser, info, w, role, path) => open(browser, info, w.c, role, w.u(role), path);
 const refused = async (request, w, role, method, path, data) => { const res = await request[method](`/api/v1${path}`, { headers: H(role, w.c, w.u(role)), data }); expect(res.status()).toBe(403); };
-const denied = async (browser, info, w, role, path) => { const { page, context } = await as(browser, info, w, role, path); await expect(page.getByTestId('no-permission')).toBeVisible(); const nav = await menu(page); await expect(nav.locator(`a[href="${path}"]`)).toHaveCount(0); await context.close(); };
+const denied = (browser, info, w, role, path) => expectDeniedRoute(browser, info, w.c, role, w.u(role), path);
 // a task of the workflow decided by a role, with this test's own request context
 const decide = async (request, w, role, docId) => { const res = await request.get('/api/v1/workflow/tasks?mine=assigned', { headers: H(role, w.c, w.u(role)) }); const task = (await res.json()).data.rows.find((x) => x.instance?.docId === String(docId)); expect(task, `${role} task of ${docId}`).toBeTruthy(); expect((await request.post(`/api/v1/workflow/tasks/${task.id}/act`, { headers: H(role, w.c, w.u(role)), data: { action: 'approve' } })).status()).toBe(200); };
 const fyNow = () => { const d = iso(0); const y = Number(d.slice(5, 7)) >= 4 ? Number(d.slice(0, 4)) : Number(d.slice(0, 4)) - 1; return `${y}-${String((y + 1) % 100).padStart(2, '0')}`; };
@@ -26,6 +26,7 @@ test('P691 wage run: a new run checked, refused where it overlaps, computed; a w
   const { page, context } = await as(browser, info, w, 'PAY', '/payroll/wage-runs');
   await expect(page.getByTestId('wr-list')).toContainText(w.T);
   await expect((await menu(page)).locator('a[href="/payroll/wage-runs"]')).toHaveCount(1);
+  if (await page.locator('.sh-drawer[open]').isVisible()) await page.keyboard.press('Escape');
   // the steps of the list page are a list, not tabs that do nothing
   await expect(page.getByTestId('wr-page').getByRole('tab')).toHaveCount(0);
   // nothing chosen: the summary takes the focus and names the site and the contractor
@@ -66,6 +67,8 @@ test('P691 wage run: a new run checked, refused where it overlaps, computed; a w
   // deleting the draft is asked on the page; Not now leaves it
   await page.getByTestId('wr-delete').click(); await expect(page.getByTestId('wr-delete-ask')).toBeVisible();
   await page.getByTestId('wr-delete-ask-cancel').click(); await expect(page.getByTestId('wr-delete-ask')).toHaveCount(0); await expect(page.getByTestId('wr-run')).toHaveAttribute('data-status', 'DRAFT');
+  // AskPanel restores the recreated Delete button on the next animation frame.
+  await expect(page.getByTestId('wr-delete')).toBeFocused();
   // keyboard: the steps are tabs that the arrow keys move between
   await page.getByTestId('wr-step-muster').focus(); await page.keyboard.press('ArrowRight');
   await expect(page.getByTestId('wr-step-review')).toHaveAttribute('aria-selected', 'true'); await expect(page.getByTestId('wr-step-review')).toBeFocused();
@@ -163,6 +166,7 @@ test('P694 statutory calendar: the year and the column kept and checked; the ECR
   const { page, context } = await as(browser, info, w, 'PAY', '/payroll/compliance');
   const item = page.getByTestId(`st-item-ECR-${w.last}`); await expect(item).toBeVisible();
   await expect((await menu(page)).locator('a[href="/payroll/compliance"]')).toHaveCount(1);
+  if (await page.locator('.sh-drawer[open]').isVisible()) await page.keyboard.press('Escape');
   // a year that is not one: said at its field, the board kept
   await page.getByTestId('st-fy').fill('20'); await expect(page.getByTestId('st-fy')).toHaveAttribute('aria-invalid', 'true'); await expect(item).toBeVisible();
   await page.getByTestId('st-fy').fill(fy); await expect(page.getByTestId('st-fy')).not.toHaveAttribute('aria-invalid', 'true');
@@ -220,6 +224,7 @@ test('P695 registers: the year and the tab kept and checked; a site register che
   const w = await worldOf(request, info); const fy = fyNow();
   const { page, context } = await as(browser, info, w, 'PAY', '/payroll/registers');
   await expect((await menu(page)).locator('a[href="/payroll/registers"]')).toHaveCount(1);
+  if (await page.locator('.sh-drawer[open]').isVisible()) await page.keyboard.press('Escape');
   // a year that is not one, then one after this year: said at the field
   await page.getByTestId('rg-fy').fill('2026'); await expect(page.getByTestId('rg-fy')).toHaveAttribute('aria-invalid', 'true');
   await page.getByTestId('rg-fy').fill('2099-00'); await expect(page.getByTestId('rg-fy')).toHaveAttribute('aria-invalid', 'true');

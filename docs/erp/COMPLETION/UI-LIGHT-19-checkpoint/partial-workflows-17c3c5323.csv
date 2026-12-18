@@ -1,0 +1,32 @@
+Project,Spec,Line,Case,Outcome
+desktop,e2e/close-commissioning.spec.js,12,"commissioning: a system, its check sheet and the MC certificate request",Passed
+desktop,e2e/close-commissioning.spec.js,62,"closeout pages: a handover with its checklist, the defects liability overview, a closeout and a lesson",Passed
+desktop,e2e/close-commissioning.spec.js,122,a project manager records and assigns a complaint against an issued handover,Passed
+desktop,e2e/close-p701.spec.js,22,"P701 invite a portal user: checked fields in a summary, a current invitation refused at the form, the link shown once, drafts kept and not made untouched, roles without the grant refused (M-01)",Passed
+desktop,e2e/close-p701.spec.js,66,"P702 commissioning register: the new system form checked and its duplicate code refused at the field, offered only to who may make one, project filter in the address, menu and direct link (M-01)",Passed
+desktop,e2e/close-p701.spec.js,99,"P703 commissioning system: a failure needs its note at the row, each test pack recorded with its own witness and date, a future date refused, read-only roles, a missing system and the way back (M-01)",Passed
+desktop,e2e/close-p701.spec.js,134,"P704 test pack report: scope and date context, totals that add up to the rows, a project kept to itself, an inclusive day, a range that ends before it starts, an empty result (M-01)",Passed
+desktop,e2e/close-p705.spec.js,25,"P705 certificates: filters in the address, the signature offered only to the project manager, checked in a summary, a future day refused, a valid one issues it (M-01)",Passed
+desktop,e2e/close-p705.spec.js,65,"P706 handovers: new handover only for who may start one, checked in a summary, a second whole-project handover refused at the scope, drafts, filters in the address (M-01)",Passed
+desktop,e2e/close-p705.spec.js,117,"P707 a handover: each item recorded with its evidence, a reason for not applicable, a change by someone else caught, assets checked, read-only roles, the signature, missing and none (M-01)",Passed
+desktop,e2e/close-p705.spec.js,188,"P708 client asset register: server filters, counts, pages and the export in the address; Back from a record keeps the view; export only with ho.export; a filter sheet on a phone (M-01)",Passed
+desktop,e2e/close-p709.spec.js,24,"P709 defects liability overview: filters in the address, tiles and total add up to the rows shown, scope and day, readers and refusals (M-01)",Passed
+desktop,e2e/close-p709.spec.js,56,"P710 a period: complaints and claims checked in a summary, assigned, rectified, verified with a recovery, a stale claim reloaded, completion requested; readers told (M-01)",Passed
+desktop,e2e/close-p709.spec.js,137,"P711 complaints: status, overdue and project in the address, rows open their period, export with the same filters only for dlp.export (M-01)",Passed
+desktop,e2e/close-p709.spec.js,171,"P712 closeouts: started only by who may, the project checked and an existing closeout said at it, export only for cls.export with its scope (M-01)",Failed
+desktop,e2e/close-p713.spec.js,21,"P713 a closeout: none and missing, items recorded with evidence, the final account checked and saved, a stale save reloaded; readers and refusals (M-01)",Passed
+desktop,e2e/close-p713.spec.js,74,"P714 lessons: written by who may, checked, kept as a draft, submitted by the author; the link marks its lesson; readers and refusals (M-01)",Passed
+desktop,e2e/close-p713.spec.js,115,"P715 benchmarks: scope, units, values per project and a total that reconcile with the server; the metric in the address; refusals (M-01)",Passed
+desktop,e2e/pay-p2401.spec.js,40,"AC-01 components, a structure previewed and an employee pay assignment approved, on desktop and phone",Passed
+desktop,e2e/pay-p2402.spec.js,46,"AC-01 the payroll of a month computed from locked attendance, a salary held, approved and locked; the register; a declaration, on desktop and phone",Passed
+desktop,e2e/pay-p2403.spec.js,60,"AC-01 labour wages from the punches approved SACC → PM → HRMGR, paid and acknowledged on the phone; the register; a contractor's wage sheet held for variances, on desktop and phone",Passed
+desktop,e2e/pay-p2404.spec.js,46,"AC-01 the statutory payment of a month: the ECR prepared from the locked payroll, sent, approved by the accounts manager and the CFO, the challan recorded; the registers and the Form 16 batch",Passed
+desktop,e2e/pay-p2405.spec.js,58,"AC-01 the payroll posted, paid by bank file and its payslips distributed; the full-and-final of a cleared leaver approved",Passed
+desktop,e2e/pay-p2405.spec.js,99,PACK-11 releasing a salary transfer asks for its number to be typed; Escape gives focus back; axe passes on the dialog,Passed
+desktop,e2e/pay-p685.spec.js,19,"P685 components and structures: the tab kept; a component checked, refused as a duplicate and on a stale version, saved; a structure previewed; read-only roles (M-01)",Passed
+desktop,e2e/pay-p685.spec.js,90,"P686 pay assignments: checked before sending, a revision dated after the current one, saved, a delete asked, sent; the duplicate refused; status kept; masked and read-only roles; a missing record (M-01)",Passed
+desktop,e2e/pay-p685.spec.js,165,"P687 statutory parameters: the parameter kept; a proposal checked, the server answer at the values, saved and sent; the CFO decides; read-only roles (M-01)",Passed
+desktop,e2e/pay-p685.spec.js,209,"P688 payroll calendar: the year kept and checked; the pay date asked on the page, checked and refused on a stale version; locked months; read-only roles (M-01)",Passed
+desktop,e2e/pay-p685.spec.js,254,P689 payroll run: the month kept and checked; the steps are not empty tabs; a hold asked on the page; the run tabs by keyboard; a locked run; read-only roles; a missing run (M-01),Passed
+desktop,e2e/pay-p685.spec.js,303,P690 payroll register: the run and the tab kept; the variance against the locked month; the totals; salaries hidden from the auditor; a missing run (M-01),Passed
+desktop,e2e/pay-p691.spec.js,23,"P691 wage run: a new run checked, refused where it overlaps, computed; a worker's wages checked and refused on a stale version; delete asked on the page; the payment checked and recorded; read-only roles (M-01)",Interrupted

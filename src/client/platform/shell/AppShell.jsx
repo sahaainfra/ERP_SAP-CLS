@@ -218,6 +218,10 @@ export default function AppShell({ path, go, route, session, onboarding, display
         {extras}
         {!phone && !onboarding && inbox && <a className="sh-icon sh-messages" href={inbox.route} onClick={goTo(inbox.route)} aria-label={t('bottom.messages')} title={t('bottom.messages')}><Icon name="erp.group.collab" size={20} /></a>}
         {phoneSettings ? shortcuts : <>
+          {/* Keep Search in place until the phone's notification control is known. */}
+          {phone && !onboarding && !approvalsEntry && bell.isPending && (
+            <span aria-hidden="true" className="sh-icon" style={{ visibility: 'hidden' }} />
+          )}
           {!onboarding && (bell.data?.source === 'notifications' ? <NotificationBell count={bell.data.unread} user={session?.user} go={goTo} /> : approvalsEntry && <Bell count={bell.data?.unread ?? 0} to={approvalsEntry.route} go={goTo} />)}
           {!phone && (!onboarding && session ? <HelpWidget path={path} inHeader fallback={shortcuts} /> : shortcuts)}
           <UserMenu desktop={desktop} role={session?.roles?.[0]} name={displayName} theme={theme} setTheme={setTheme} language={language} setLanguage={setLanguage} profileRoute={profile?.route} go={goTo} onSignOut={onSignOut} deviceMenu={device ? <DeviceMenu /> : null} />

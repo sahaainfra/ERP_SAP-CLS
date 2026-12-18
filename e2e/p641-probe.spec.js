@@ -30,7 +30,7 @@ test('P641–P645 probe of the five routes', async ({ browser, request }, info) 
   for (const [p, name, at, roles, testid] of ROUTES) {
     for (const role of roles) {
       const user = w.s.u(role === 'FINEX' ? 'fin' : role === 'ACCMGR' ? 'acc' : role.toLowerCase());
-      const { page, context } = await open(browser, info, w.c, role, user, at(w));
+      const { page, context, settle } = await open(browser, info, w.c, role, user, at(w), { probe: true });
       const errors = watch(page);
       const root = page.getByTestId(testid);
       const state = await Promise.race([
@@ -38,7 +38,7 @@ test('P641–P645 probe of the five routes', async ({ browser, request }, info) 
         page.getByTestId('no-permission').waitFor({ timeout: 20_000 }).then(() => 'denied'),
         page.getByTestId('error-state').waitFor({ timeout: 20_000 }).then(() => 'error'),
       ]).catch(() => 'timeout');
-      await page.waitForLoadState('networkidle').catch(() => {});
+      await settle();
       const entry = { state };
       if (state === 'page') {
         entry.controls = await root.locator('button:visible, a:visible').evaluateAll((ns) => ns.map((n) => `${n.tagName === 'A' ? 'link' : 'button'}:${(n.getAttribute('aria-label') || n.textContent || '').trim().slice(0, 50)}${n.dataset.testid ? `#${n.dataset.testid}` : ''}`));

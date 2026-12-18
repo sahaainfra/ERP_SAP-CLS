@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { CloseTable, Progress, recordedBy, statusColumn } from './CloseTable.jsx';
+import Truncate from '../../platform/design/Truncate.jsx';
+import { useMemo, useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Card } from '../../platform/design/Card.jsx';
 import { KpiRow, KpiTile } from '../../platform/design/Kpi.jsx';
@@ -70,9 +72,9 @@ export function Commissioning() {
         <caption className="sr-only">{t('cm.systems')}</caption>
         <thead><tr><th scope="col">{t('f.system')}</th><th scope="col">{t('f.project')}</th><th scope="col">{t('f.discipline')}</th><th scope="col">{t('f.stage')}</th><th scope="col">{t('f.classA')}</th><th scope="col">{t('f.classB')}</th><th scope="col">{t('f.classC')}</th><th scope="col">{t('f.punchesOpen')}</th><th scope="col">{t('f.packs')}</th></tr></thead>
         <tbody>{d.systems.map((s) => <tr key={s.id} data-testid="cm-row" data-code={s.code}>
-          <td><Link to={systemPath(s.id)}>{s.code}</Link> <span className="muted small">{s.name}</span></td>
-          <td>{s.project}</td><td>{t(`disc.${s.discipline}`)}</td><td><Badge t={t} status={s.stage} /></td>
-          <td>{pct(s.progress.sheets.A)}</td><td>{pct(s.progress.sheets.B)}</td><td>{pct(s.progress.sheets.C)}</td><td>{s.progress.punchesOpen}</td><td>{`${s.progress.packs.passed} / ${s.progress.packs.total}`}</td>
+          <td data-label={t('f.system')}><Link to={systemPath(s.id)}>{s.code}</Link> <Truncate className="muted small" text={s.name} lines={2} /></td>
+          <td data-label={t('f.project')}>{s.project}</td><td data-label={t('f.discipline')}>{t(`disc.${s.discipline}`)}</td><td data-label={t('f.stage')}><Badge t={t} status={s.stage} /></td>
+          <td data-label={t('f.classA')}>{pct(s.progress.sheets.A)}</td><td data-label={t('f.classB')}>{pct(s.progress.sheets.B)}</td><td data-label={t('f.classC')}>{pct(s.progress.sheets.C)}</td><td data-label={t('f.punchesOpen')}>{s.progress.punchesOpen}</td><td data-label={t('f.packs')}>{`${s.progress.packs.passed} / ${s.progress.packs.total}`}</td>
         </tr>)}</tbody>
       </table></div>}
     </Card>
@@ -102,7 +104,7 @@ function NewSystem({ t, projects, projectId, onClose, onDone }) {
       <Field name="code" label={t('f.code')} error={shown} hint={t('u.code')}><input id="ns-code" name="code" maxLength={40} autoComplete="off" value={v.code} onChange={(e) => set('code', e.target.value)} data-testid="ns-code" /></Field>
       <Field name="name" label={t('f.name')} error={shown} hint={t('u.name')}><input id="ns-name" name="name" maxLength={200} value={v.name} onChange={(e) => set('name', e.target.value)} data-testid="ns-name" /></Field>
       <Field name="discipline" label={t('f.discipline')} error={shown}><select id="ns-disc" name="discipline" value={v.discipline} onChange={(e) => set('discipline', e.target.value)} data-testid="ns-disc">{DISCIPLINES.map((x) => <option key={x} value={x}>{t(`disc.${x}`)}</option>)}</select></Field>
-      <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="ns-save">{busy ? t('saving') : t('save')}</button><button type="button" className="btn" onClick={onClose} data-testid="ns-cancel">{t('cancel')}</button></div>
+      <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy || undefined} data-testid="ns-save">{busy ? t('saving') : t('save')}</button><button type="button" className="btn" onClick={onClose} data-testid="ns-cancel">{t('cancel')}</button></div>
     </form>
   </Card>;
 }
@@ -127,9 +129,12 @@ export function CommissioningSystem() {
 function Readiness({ t, s }) {
   const { error, busy, go } = useAct();
   return <Card title={t('sys.readiness')} subtitle={t('sys.readinessBody')} testid="sys-readiness">
+    <Progress label={t('sys.readiness')} done={s.readiness.filter(r => r.ready).length} total={s.readiness.length} />
     <FormErrors error={error} testid="sys-ready-errors" />
     <ul className="plain-list">{s.readiness.map((r) => { const cert = s.certificates.filter((c) => c.kind === r.kind && c.status !== 'REJECTED' && c.status !== 'CANCELLED').at(-1); return <li key={r.kind} data-testid={`sys-ready-${r.kind}`} data-ready={r.ready ? 'yes' : 'no'}>
       <strong>{t(`kind.${r.kind}`)}</strong> {cert ? <Badge t={t} status={cert.status} /> : <StatusBadge status={r.ready ? 'APPROVED' : 'REJECTED'} label={r.ready ? t('sys.ready') : t('sys.notReady')} size="sm" />}
+      <Truncate className="small muted" text={cert?.issuedBy ? t('step.issuedBy', { name: cert.issuedBy })
+        : cert?.requestedBy ? t('step.requestedBy', { name: cert.requestedBy }) : t('step.noOwner')} />
       {!cert && !r.ready && <ul className="small">{r.blockers.map((b) => <li key={b}>{b}</li>)}</ul>}
       {!cert && r.ready && s.can.request && <button type="button" className="btn btn-small btn-primary" disabled={busy} aria-busy={busy || undefined} onClick={() => go(() => post(`/commissioning/systems/${s.id}/certificates`, { kind: r.kind }))} data-testid={`sys-request-${r.kind}`}>{t('sys.request')}</button>}
     </li>; })}</ul>
@@ -153,28 +158,36 @@ function Tags({ t, s }) {
   };
   const recError = rec.error;
   const addError = atField(add.error, 409, 'tagNo');
+  const sheets = useMemo(() => s.tags.flatMap(g => g.sheets.map(c => ({ ...c, tagNo: g.tagNo }))), [s.tags]);
+  const columns = useMemo(() => [
+    { key: 'tagNo', label: t('f.tag') },
+    { key: 'sheetClass', label: t('f.class') },
+    { key: 'title', label: t('f.sheet') },
+    statusColumn(t, 'st.', ['OPEN', 'PASSED', 'FAILED']),
+    { key: 'doneBy', label: t('step.owner'), value: c => recordedBy(t, c) },
+    { key: 'note', label: t('f.note') },
+  ], [t]);
   const noteLabels = Object.fromEntries(s.tags.flatMap((g) => g.sheets.map((c) => [`note-${c.id}`, `${g.tagNo} ${c.sheetClass}: ${t('f.note')}`])));
   return <Card title={t('sys.tags')} testid="sys-tags">
+    <Progress label={t('sys.tags')} done={sheets.filter(c => c.status === 'PASSED').length} total={sheets.length} />
     {s.can.record && <p className="muted small" id="sys-note-hint">{t('sys.noteHint')}</p>}
     <FormErrors error={recError} labels={noteLabels} testid="sys-sheet-errors" />
-    {!s.tags.length ? <EmptyState compact title={t('sys.noTags')} message={t('sys.noTagsBody')} /> : <div className="table-scroll"><table className="data-table" data-testid="sys-sheet-table">
-      <caption className="sr-only">{t('sys.tags')}</caption>
-      <thead><tr><th scope="col">{t('f.tag')}</th><th scope="col">{t('f.class')}</th><th scope="col">{t('f.sheet')}</th><th scope="col">{t('f.status')}</th><th scope="col">{t('f.note')}</th>{s.can.record && <th scope="col">{t('f.record')}</th>}</tr></thead>
-      <tbody>{s.tags.flatMap((g) => g.sheets.map((c) => { const msg = recError?.fields?.[`note-${c.id}`]; return <tr key={c.id} data-testid="sys-sheet" data-class={c.sheetClass} data-status={c.status}>
-        <td>{g.tagNo}</td><td>{c.sheetClass}</td><td>{c.title}</td><td><Badge t={t} status={c.status} /></td><td>{c.note ?? ''}</td>
-        {s.can.record && <td>{c.status !== 'PASSED' && <div className="actions-row">
-          <input name={`note-${c.id}`} aria-label={`${g.tagNo} ${c.sheetClass}: ${t('f.note')}`} aria-describedby={msg ? `err-note-${c.id}` : 'sys-note-hint'} aria-invalid={msg ? true : undefined} maxLength={1000} value={notes[c.id] ?? ''} onChange={(e) => setNotes({ ...notes, [c.id]: e.target.value })} data-testid={`sheet-note-${c.id}`} />
+    {!s.tags.length ? <EmptyState compact title={t('sys.noTags')} message={t('sys.noTagsBody')} /> : <CloseTable complete title={t('sys.tags')} testid="sys-sheet-table" rows={sheets} columns={columns} actions={s.can.record && t('f.record')}>
+      {c => { const msg = recError?.fields?.[`note-${c.id}`]; return <tr key={c.id} data-testid="sys-sheet" data-class={c.sheetClass} data-status={c.status}>
+        <td data-label={t('f.tag')}>{c.tagNo}</td><td data-label={t('f.class')}>{c.sheetClass}</td><td data-label={t('f.sheet')}>{c.title}</td><td data-label={t('f.status')}><Badge t={t} status={c.status} /></td><td data-label={t('step.owner')}><Truncate text={recordedBy(t, c)} lines={2} /></td><td data-label={t('f.note')}><Truncate text={c.note ?? ''} lines={2} /></td>
+        {s.can.record && <td data-label={t('f.record')}>{c.status !== 'PASSED' && <div className="actions-row">
+          <input name={`note-${c.id}`} aria-label={`${c.tagNo} ${c.sheetClass}: ${t('f.note')}`} aria-describedby={msg ? `err-note-${c.id}` : 'sys-note-hint'} aria-invalid={msg ? true : undefined} maxLength={1000} value={notes[c.id] ?? ''} onChange={(e) => setNotes({ ...notes, [c.id]: e.target.value })} data-testid={`sheet-note-${c.id}`} />
           <button type="button" className="btn btn-small btn-primary" disabled={rec.busy} onClick={() => record(c, 'PASSED')} data-testid={`sheet-pass-${c.id}`}>{t('pass')}</button>
           <button type="button" className="btn btn-small" disabled={rec.busy} onClick={() => record(c, 'FAILED')} data-testid={`sheet-fail-${c.id}`}>{t('fail')}</button>
           {msg && <span className="field-error" id={`err-note-${c.id}`}>{msg}</span>}
         </div>}</td>}
-      </tr>; }))}</tbody>
-    </table></div>}
+      </tr>; }}
+    </CloseTable>}
     {s.can.manage && <form className="form-grid" onSubmit={addTag} noValidate aria-label={t('sys.addTag')} data-testid="sys-tag-form">
       <FormErrors error={addError} labels={{ tagNo: t('f.tag'), description: t('f.description') }} testid="tag-errors" />{add.note && <p role="status" data-testid="tag-note">{add.note}</p>}
       <Field name="tagNo" label={t('f.tag')} error={addError} hint={t('u.tag')}><input id="tag-no" name="tagNo" maxLength={60} autoComplete="off" value={v.tagNo} onChange={(e) => setV({ ...v, tagNo: e.target.value })} data-testid="tag-no" /></Field>
       <Field name="description" label={t('f.description')} error={addError} hint={t('sys.tagHint')}><input id="tag-desc" name="description" maxLength={300} value={v.description} onChange={(e) => setV({ ...v, description: e.target.value })} data-testid="tag-desc" /></Field>
-      <div className="actions-row"><button type="submit" className="btn" disabled={add.busy} aria-busy={add.busy || undefined} data-testid="tag-add">{t('sys.addTag')}</button></div>
+      <div className="actions-row ff-actionbar"><button type="submit" className="btn" disabled={add.busy} aria-busy={add.busy || undefined} data-testid="tag-add">{t('sys.addTag')}</button></div>
     </form>}
   </Card>;
 }
@@ -212,20 +225,27 @@ function Packs({ t, s }) {
       <FormErrors error={add.error} labels={{ procedureRef: t('f.procedure'), packType: t('f.packType') }} testid="pack-add-errors" />{add.note && <p role="status" data-testid="pack-note">{add.note}</p>}
       <Field name="packType" label={t('f.packType')} error={add.error}><select id="pack-type" name="packType" value={v.packType} onChange={(e) => setV({ ...v, packType: e.target.value })} data-testid="pack-type">{PACK_TYPES.map((x) => <option key={x} value={x}>{t(`pack.${x}`)}</option>)}</select></Field>
       <Field name="procedureRef" label={t('f.procedure')} error={add.error} hint={t('u.procedure')}><input id="pack-proc" name="procedureRef" maxLength={120} value={v.procedureRef} onChange={(e) => setV({ ...v, procedureRef: e.target.value })} data-testid="pack-proc" /></Field>
-      <div className="actions-row"><button type="submit" className="btn" disabled={add.busy} aria-busy={add.busy || undefined} data-testid="pack-add">{t('sys.addPack')}</button></div>
+      <div className="actions-row ff-actionbar"><button type="submit" className="btn" disabled={add.busy} aria-busy={add.busy || undefined} data-testid="pack-add">{t('sys.addPack')}</button></div>
     </form>}
   </Card>;
 }
 
 function PackTable({ t, rows, actions, links = false, caption }) {
-  return <div className="table-scroll"><table className="data-table" data-testid="pack-table">
-    <caption className="sr-only">{caption ?? t('sys.packs')}</caption>
-    <thead><tr><th scope="col">{t('f.docNo')}</th><th scope="col">{t('f.system')}</th><th scope="col">{t('f.packType')}</th><th scope="col">{t('f.procedure')}</th><th scope="col">{t('f.status')}</th><th scope="col">{t('f.witness')}</th><th scope="col">{t('f.testedOn')}</th>{actions && <th scope="col">{t('f.record')}</th>}</tr></thead>
-    <tbody>{rows.map((p) => <tr key={p.id} data-testid="pack-row" data-status={p.status}>
-      <td>{p.docNo}</td><td>{links ? <Link to={systemPath(p.systemId)}>{p.system}</Link> : p.system}</td><td>{t(`pack.${p.packType}`)}</td><td>{p.procedureRef}</td><td><Badge t={t} status={p.status} /></td><td>{[p.witnessedBy, p.witnessParty].filter(Boolean).join(' · ')}</td><td>{p.testedOn ?? ''}</td>
-      {actions && <td>{actions(p)}</td>}
-    </tr>)}</tbody>
-  </table></div>;
+  const columns = useMemo(() => [
+    { key: 'docNo', label: t('f.docNo') },
+    { key: 'system', label: t('f.system') },
+    { key: 'packType', label: t('f.packType'), value: p => t(`pack.${p.packType}`) },
+    { key: 'procedureRef', label: t('f.procedure') },
+    statusColumn(t, 'st.', ['PLANNED', 'PASSED', 'FAILED', 'CANCELLED']),
+    { key: 'witnessedBy', label: t('f.witness'), value: p => [p.witnessedBy, p.witnessParty].filter(Boolean).join(' · ') },
+    { key: 'testedOn', label: t('f.testedOn'), type: 'date' },
+  ], [t]);
+  return <CloseTable testid="pack-table" title={caption ?? t('sys.packs')} rows={rows} columns={columns} complete={!links} actions={actions && t('f.record')}>
+    {p => <tr key={p.id} data-testid="pack-row" data-status={p.status}>
+      <td data-label={t('f.docNo')}>{p.docNo}</td><td data-label={t('f.system')}>{links ? <Link to={systemPath(p.systemId)}>{p.system}</Link> : p.system}</td><td data-label={t('f.packType')}>{t(`pack.${p.packType}`)}</td><td data-label={t('f.procedure')}>{p.procedureRef}</td><td data-label={t('f.status')}><Badge t={t} status={p.status} /></td><td data-label={t('f.witness')}>{[p.witnessedBy, p.witnessParty].filter(Boolean).join(' · ')}</td><td data-label={t('f.testedOn')}>{p.testedOn ?? ''}</td>
+      {actions && <td data-label={t('f.record')}>{actions(p)}</td>}
+    </tr>}
+  </CloseTable>;
 }
 
 function Punches({ t, s }) {
@@ -245,7 +265,7 @@ function Punches({ t, s }) {
     {s.can.manage && <form className="form-grid" onSubmit={link} noValidate aria-label={t('sys.linkPunch')} data-testid="sys-punch-form">
       <FormErrors error={shown} labels={{ snagId: t('sys.linkPunch') }} testid="punch-errors" />{note && <p role="status" data-testid="punch-note">{note}</p>}
       <Field name="snagId" label={t('sys.linkPunch')} error={shown} hint={free.length ? null : t('sys.noFreeSnags')}><select id="punch-snag" name="snagId" value={snagId} onChange={(e) => setSnagId(e.target.value)} data-testid="punch-snag"><option value="">{t('f.choose')}</option>{free.map((x) => <option key={x.id} value={x.id}>{x.docNo} · {x.punchClass} · {x.description}</option>)}</select></Field>
-      <div className="actions-row"><button type="submit" className="btn" disabled={busy} aria-busy={busy || undefined} data-testid="punch-link">{t('sys.link')}</button></div>
+      <div className="actions-row ff-actionbar"><button type="submit" className="btn" disabled={busy} aria-busy={busy || undefined} data-testid="punch-link">{t('sys.link')}</button></div>
     </form>}
   </Card>;
 }
@@ -326,8 +346,8 @@ export function Certificates() {
           <caption className="sr-only">{t('ce.title')}</caption>
           <thead><tr><th scope="col">{t('f.docNo')}</th><th scope="col">{t('f.certificate')}</th><th scope="col">{t('f.system')}</th><th scope="col">{t('f.status')}</th><th scope="col">{t('f.client')}</th>{canSign && <th scope="col">{t('f.actions')}</th>}</tr></thead>
           <tbody>{rows.map((c) => <tr key={c.id} data-testid="ce-row" data-kind={c.kind} data-status={c.status}>
-            <td>{c.docNo}</td><td>{t(`kind.${c.kind}`)}</td><td>{c.system ? <Link to={systemPath(c.systemId)}>{c.system.code}</Link> : ''}</td><td><Badge t={t} status={c.status} /></td><td>{c.clientSignatory ? `${c.clientSignatory} · ${c.clientSignedOn}` : ''}</td>
-            {canSign && <td>{c.status === 'APPROVED' && <button type="button" className="btn btn-small" aria-expanded={signing === c.id} aria-controls={signing === c.id ? 'ce-sign-form' : undefined} onClick={() => { setIssued(null); setSigning(signing === c.id ? null : c.id); }} data-testid={`ce-sign-${c.id}`}>{t('ce.sign')}</button>}</td>}
+            <td data-label={t('f.docNo')}>{c.docNo}</td><td data-label={t('f.certificate')}>{t(`kind.${c.kind}`)}</td><td data-label={t('f.system')}>{c.system ? <Link to={systemPath(c.systemId)}>{c.system.code}</Link> : ''}</td><td data-label={t('f.status')}><Badge t={t} status={c.status} /></td><td data-label={t('f.client')}>{c.clientSignatory ? `${c.clientSignatory} · ${c.clientSignedOn}` : ''}</td>
+            {canSign && <td data-label={t('f.actions')}>{c.status === 'APPROVED' && <button type="button" className="btn btn-small" aria-expanded={signing === c.id} aria-controls={signing === c.id ? 'ce-sign-form' : undefined} onClick={() => { setIssued(null); setSigning(signing === c.id ? null : c.id); }} data-testid={`ce-sign-${c.id}`}>{t('ce.sign')}</button>}</td>}
           </tr>)}</tbody>
         </table></div></Card>}
       {canSign && open && <CertSign key={open.id} t={t} c={open} onClose={() => setSigning(null)} onDone={(x) => { setSigning(null); setIssued(x); }} />}
@@ -343,7 +363,7 @@ function CertSign({ t, c, onClose, onDone }) {
       <FormErrors error={s.error} labels={labels} testid="ce-sign-errors" action={s.error?.status === 409 ? <button type="button" className="btn" onClick={() => { s.reload(); onClose(); }} data-testid="ce-reload">{t('ce.reload')}</button> : null} />
       <p className="muted small">{t('ce.signLead')}</p>
       <SignFields t={t} s={s} prefix="ce" />
-      <div className="actions-row"><button type="submit" className="btn btn-primary" disabled={s.busy} aria-busy={s.busy || undefined} data-testid="ce-sign-save">{s.busy ? t('sign.working') : t('ce.issue')}</button><button type="button" className="btn" onClick={onClose} data-testid="ce-sign-cancel">{t('cancel')}</button></div>
+      <div className="actions-row ff-actionbar"><button type="submit" className="btn btn-primary" disabled={s.busy} aria-busy={s.busy || undefined} data-testid="ce-sign-save">{s.busy ? t('sign.working') : t('ce.issue')}</button><button type="button" className="btn" onClick={onClose} data-testid="ce-sign-cancel">{t('cancel')}</button></div>
     </form>
   </Card>;
 }

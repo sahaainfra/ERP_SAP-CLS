@@ -1,5 +1,11 @@
 // తెలుగు పాఠం of the area "close" (part 166.3; one file per area since PACK-59, as for Hindi and English, so no chunk of the Telugu text passes the bundle budget).
 export default {
+  "cl.auto": "రికార్డుల నుంచి",
+  "step.owner": "బాధ్యులు",
+  "step.recordedBy": "నమోదు చేసినవారు {name}",
+  "step.issuedBy": "జారీ చేసినవారు {name}",
+  "step.requestedBy": "అభ్యర్థించినవారు {name}",
+  "step.noOwner": "బాధ్యుల పేరు అందుబాటులో లేదు",
     "save": "సేవ్ చేయండి",
     "cancel": "రద్దు చేయండి",
     "pass": "పాస్",

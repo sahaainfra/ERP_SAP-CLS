@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './role-test.js';
 import { company, db, jpeg, noOverflow, watch, world } from './hse-helpers.js';
 
 // PACK-32 in the browser (ff.hse.pack32): a supervisor reports a near miss on a 360 px phone in Telugu, in under 60 seconds: the form takes the location of the

@@ -1,0 +1,204 @@
+route,language,width,heading,longest,overflow,clipped_amounts,small_controls,phone_small_input,clipped_controls,bars_tested,bars_above_nav,error
+/close/commissioning,en,360,Commissioning,"Test packs passed 2 / 4 All are needed for start-up · Working context: ZV190, All projects",0,0,0,0,0,0,,False
+/close/commissioning,en,820,Commissioning,Test packs passed 2 / 4 All are needed for start-up · Add to favourites,0,0,0,,0,0,,False
+/close/commissioning,en,1280,Commissioning,Test packs passed 2 / 4 All are needed for start-up · Add to favourites,0,0,0,,0,0,,False
+/close/commissioning/system,en,360,HV-01 Chilled water,"Working context: ZV190, All projects · Add test pack",0,0,0,0,0,3,True,False
+/close/commissioning/system,en,820,HV-01 Chilled water,Commissioning register · Add test pack,0,0,0,,0,0,,False
+/close/commissioning/system,en,1280,HV-01 Chilled water,Commissioning register · Add test pack,0,0,0,,0,0,,False
+/close/test-packs,en,360,Test Packs,"Working context: ZV190, All projects · Add to favourites",0,0,0,0,0,0,,False
+/close/test-packs,en,820,Test Packs,Commissioning register · Add to favourites,0,0,0,,0,0,,False
+/close/test-packs,en,1280,Test Packs,Commissioning register · Add to favourites,0,0,0,,0,0,,False
+/close/certificates,en,360,Commissioning Certificates,"Working context: ZV191, All projects · Record client signature",0,0,0,0,0,0,,False
+/close/certificates,en,820,Commissioning Certificates,Record client signature · Commissioning register,0,0,0,,0,0,,False
+/close/certificates,en,1280,Commissioning Certificates,Record client signature · Commissioning register,0,0,0,,0,0,,False
+/close/handovers,en,360,Handovers,"Working context: ZV191, All projects · Add to favourites",0,0,0,0,0,0,,False
+/close/handovers,en,820,Handovers,Client asset register · Add to favourites,0,0,0,,0,0,,False
+/close/handovers,en,1280,Handovers,Client asset register · Add to favourites,0,0,0,,0,0,,False
+/close/handover,en,360,HO/000001 Tower A handover,"Record Statutory approvals and certificates (occupancy, fire, lift, electrical) · Record Commissioning certificates (ready for start-up)",0,0,0,0,0,1,True,False
+/close/handover,en,820,HO/000001 Tower A handover,"Record Statutory approvals and certificates (occupancy, fire, lift, electrical) · Record Commissioning certificates (ready for start-up)",0,0,0,,0,0,,False
+/close/handover,en,1280,HO/000001 Tower A handover,"Record Statutory approvals and certificates (occupancy, fire, lift, electrical) · Record Commissioning certificates (ready for start-up)",0,0,0,,0,0,,False
+/close/client-assets,en,360,Client Asset Register,"Working context: ZV191, All projects · Add to favourites",0,0,0,0,0,0,,False
+/close/client-assets,en,820,Client Asset Register,Add to favourites · Export (CSV),0,0,0,,0,0,,False
+/close/client-assets,en,1280,Client Asset Register,Add to favourites · Export (CSV),0,0,0,,0,0,,False
+/close/dlp,en,360,Defects Liability,"Working context: ZV192, All projects · Overdue 1 Past their response time",0,0,0,0,0,0,,False
+/close/dlp,en,820,Defects Liability,Overdue 1 Past their response time · Open complaints 5 Not yet closed,0,0,0,,0,0,,False
+/close/dlp,en,1280,Defects Liability,Overdue 1 Past their response time · Open complaints 5 Not yet closed,0,0,0,,0,0,,False
+/close/dlp/period,en,360,DLP/000001 Podium,"Working context: ZV192, All projects · Assign DLC/000001",0,0,0,0,0,2,True,False
+/close/dlp/period,en,820,DLP/000001 Podium,Defects liability · Assign DLC/000001,0,0,0,,0,0,,False
+/close/dlp/period,en,1280,DLP/000001 Podium,Defects liability · Assign DLC/000001,0,0,0,,0,0,,False
+/close/dlp/complaints,en,360,DLP Complaints,"Working context: ZV192, All projects · Add to favourites",0,0,0,0,0,0,,False
+/close/dlp/complaints,en,820,DLP Complaints,Add to favourites · Defects liability,0,0,0,,0,0,,False
+/close/dlp/complaints,en,1280,DLP Complaints,Add to favourites · Defects liability,0,0,0,,0,0,,False
+/close/closures,en,360,Project Closeout,"Working context: ZV193, All projects · Add to favourites",0,0,0,0,0,1,True,False
+/close/closures,en,820,Project Closeout,Add to favourites · Start closeout,0,0,0,,0,0,,False
+/close/closures,en,1280,Project Closeout,Add to favourites · Start closeout,0,0,0,,0,0,,False
+/close/closure,en,360,CLS/000004 ZV193A,Propose Handover against the scheduled completion: 15 days · Record Retention and securities released or settled,0,0,0,0,0,1,True,False
+/close/closure,en,820,CLS/000004 ZV193A,Propose Handover against the scheduled completion: 15 days · Record Retention and securities released or settled,0,0,0,,0,0,,False
+/close/closure,en,1280,CLS/000004 ZV193A,Propose Handover against the scheduled completion: 15 days · Record Retention and securities released or settled,0,0,0,,0,0,,False
+/close/lessons,en,360,Lessons Learned,"Working context: ZV193, All projects · Submit LL/ZV193/7 for review",0,0,0,0,0,0,,False
+/close/lessons,en,820,Lessons Learned,Submit LL/ZV193/7 for review · Submit LL/ZV193/6 for review,0,0,0,,0,0,,False
+/close/lessons,en,1280,Lessons Learned,Submit LL/ZV193/7 for review · Submit LL/ZV193/6 for review,0,0,0,,0,0,,False
+/close/benchmarks,en,360,Benchmarks,"Working context: ZV193, All projects · Final operating margin",0,0,0,0,0,0,,False
+/close/benchmarks,en,820,Benchmarks,Final operating margin · Add to favourites,0,0,0,,0,0,,False
+/close/benchmarks,en,1280,Benchmarks,Final operating margin · Add to favourites,0,0,0,,0,0,,False
+/payroll/components,en,360,Pay Components & Salary Structures,LWF_EE · Labour welfare fund (employee) Statutory LWF_EE · Not remuneration · not tax · PF_ADMIN · PF administration charges Statutory PF_ADMIN · Not remuneration · not taxa,0,0,0,0,0,0,,False
+/payroll/components,en,820,Pay Components & Salary Structures,LWF_EE · Labour welfare fund (employee) Statutory LWF_EE · Not remuneration · not tax · PF_ADMIN · PF administration charges Statutory PF_ADMIN · Not remuneration · not taxa,0,0,0,,0,0,,False
+/payroll/components,en,1280,Pay Components & Salary Structures,LWF_EE · Labour welfare fund (employee) Statutory LWF_EE · Not remuneration · not tax · PF_ADMIN · PF administration charges Statutory PF_ADMIN · Not remuneration · not taxa,0,0,0,,0,0,,False
+/payroll/assignments,en,360,Employee Pay Assignments & Revisions,"PAS/000001 ₹ 6,00,000.00 ZV19401 Ravi Kumar · New · from 2026-04-01 Approved · PAS/000002 ₹ 4,80,000.00 ZV19402 Sita Devi · New · from 2026-04-01 Approved",0,0,0,0,0,0,,False
+/payroll/assignments,en,820,Employee Pay Assignments & Revisions,"PAS/000001 ₹ 6,00,000.00 ZV19401 Ravi Kumar · New · from 2026-04-01 Approved · PAS/000002 ₹ 4,80,000.00 ZV19402 Sita Devi · New · from 2026-04-01 Approved",0,0,0,,0,0,,False
+/payroll/assignments,en,1280,Employee Pay Assignments & Revisions,"PAS/000001 ₹ 6,00,000.00 ZV19401 Ravi Kumar · New · from 2026-04-01 Approved · PAS/000002 ₹ 4,80,000.00 ZV19402 Sita Devi · New · from 2026-04-01 Approved",0,0,0,,0,0,,False
+/payroll/statutory,en,360,Statutory Parameters,"BONUS · ALL from 2025-11-21 System row · Code on Wages, 2019, Chapter IV (bonus); the · ESI · ALL from 2019-07-01 System row · ESI (Central) Rules: contributions 0.75 % / 3.",0,0,0,0,0,0,,False
+/payroll/statutory,en,820,Statutory Parameters,"BONUS · ALL from 2025-11-21 System row · Code on Wages, 2019, Chapter IV (bonus); the · ESI · ALL from 2019-07-01 System row · ESI (Central) Rules: contributions 0.75 % / 3.",0,0,0,,0,0,,False
+/payroll/statutory,en,1280,Statutory Parameters,"BONUS · ALL from 2025-11-21 System row · Code on Wages, 2019, Chapter IV (bonus); the · ESI · ALL from 2019-07-01 System row · ESI (Central) Rules: contributions 0.75 % / 3.",0,0,0,,0,0,,False
+/payroll/calendar,en,360,Payroll Calendar,"Working context: ZV194, All projects · Employee Pay Assignments & Revisions",0,0,0,0,0,1,True,False
+/payroll/calendar,en,820,Payroll Calendar,Employee Pay Assignments & Revisions · Change the pay date,0,0,0,,0,0,,False
+/payroll/calendar,en,1280,Payroll Calendar,Employee Pay Assignments & Revisions · Change the pay date,0,0,0,,0,0,,False
+/payroll/runs,en,360,Payroll Run,"PRUN/000001 · 2026-10 ₹ 78,956.00 Locked 2 employee(s) · PRUN/000002 · 2026-11 ₹ 76,510.04 Draft 2 employee(s)",0,0,0,0,0,0,,False
+/payroll/runs,en,820,Payroll Run,"PRUN/000001 · 2026-10 ₹ 78,956.00 Locked 2 employee(s) · PRUN/000002 · 2026-11 ₹ 76,510.04 Draft 2 employee(s)",0,0,0,,0,0,,False
+/payroll/runs,en,1280,Payroll Run,"PRUN/000001 · 2026-10 ₹ 78,956.00 Locked 2 employee(s) · PRUN/000002 · 2026-11 ₹ 76,510.04 Draft 2 employee(s)",0,0,0,,0,0,,False
+/payroll/register,en,360,Payroll Register & Variance,"Working context: ZV194, All projects · Variance vs last month",0,0,0,0,0,0,,False
+/payroll/register,en,820,Payroll Register & Variance,Variance vs last month · Print the register,0,0,0,,0,0,,False
+/payroll/register,en,1280,Payroll Register & Variance,Variance vs last month · Print the register,0,0,0,,0,0,,False
+/payroll/wage-runs,en,360,Wage Run,"WAGE/000001 · ZV195 Site ₹ 3,612.00 Approved 2026-11-23 – 2026-11-29 · 2 worker(s) ·  · WAGE/000002 · ZV195 Site ₹ 3,612.00 Draft 2026-11-30 – 2026-12-06 · 2 worker(s)",0,0,0,0,0,1,True,False
+/payroll/wage-runs,en,820,Wage Run,"WAGE/000001 · ZV195 Site ₹ 3,612.00 Approved 2026-11-23 – 2026-11-29 · 2 worker(s) ·  · WAGE/000002 · ZV195 Site ₹ 3,612.00 Draft 2026-11-30 – 2026-12-06 · 2 worker(s)",0,0,0,,0,0,,False
+/payroll/wage-runs,en,1280,Wage Run,"WAGE/000001 · ZV195 Site ₹ 3,612.00 Approved 2026-11-23 – 2026-11-29 · 2 worker(s) ·  · WAGE/000002 · ZV195 Site ₹ 3,612.00 Draft 2026-11-30 – 2026-12-06 · 2 worker(s)",0,0,0,,0,0,,False
+/payroll/wage-register,en,360,Wage Register & Muster Roll,"Working context: ZV195, All projects · Export register (CSV)",0,0,0,0,0,0,,False
+/payroll/wage-register,en,820,Wage Register & Muster Roll,Export register (CSV) · Add to favourites,0,0,0,,0,0,,False
+/payroll/wage-register,en,1280,Wage Register & Muster Roll,Export register (CSV) · Add to favourites,0,0,0,,0,0,,False
+/payroll/contractor-wages,en,360,Contractor Wage Verification,"Working context: ZV195, All projects · ZV195 Departmental Gang · 2026-11",0,0,0,0,0,0,,False
+/payroll/contractor-wages,en,820,Contractor Wage Verification,ZV195 Departmental Gang · 2026-11 · ZV195 Shree Labour · 2026-11,0,0,0,,0,0,,False
+/payroll/contractor-wages,en,1280,Contractor Wage Verification,ZV195 Departmental Gang · 2026-11 · ZV195 Shree Labour · 2026-11,0,0,0,,0,0,,False
+/payroll/compliance,en,360,Statutory Calendar & Filings,"Working context: ZV195, All projects · Labour registers & Form 16",0,0,0,0,0,0,,False
+/payroll/compliance,en,820,Statutory Calendar & Filings,Labour registers & Form 16 · Prepare the payment,0,0,0,,0,0,,False
+/payroll/compliance,en,1280,Statutory Calendar & Filings,Labour registers & Form 16 · Prepare the payment,0,0,0,,0,0,,False
+/payroll/registers,en,360,"Labour Registers, Form 16 & Bonus / Gratuity","Working context: ZV195, All projects · Statutory Calendar & Filings",0,0,0,0,0,1,True,False
+/payroll/registers,en,820,"Labour Registers, Form 16 & Bonus / Gratuity",Statutory Calendar & Filings · Generate the register,0,0,0,,0,0,,False
+/payroll/registers,en,1280,"Labour Registers, Form 16 & Bonus / Gratuity",Statutory Calendar & Filings · Generate the register,0,0,0,,0,0,,False
+/payroll/posting,en,360,Post Payroll & Create Payment,PRUN/ZV196/2026-10 · 2026-10 Not posted 2 employees · 0 paid · 0 in a transfer · 0 he · PRUN/ZV196/2026-09 · 2026-09 Posted · JNL/000001 2 employees · 0 paid · 2 in a transf,0,0,0,0,0,0,,False
+/payroll/posting,en,820,Post Payroll & Create Payment,PRUN/ZV196/2026-10 · 2026-10 Not posted 2 employees · 0 paid · 0 in a transfer · 0 he · PRUN/ZV196/2026-09 · 2026-09 Posted · JNL/000001 2 employees · 0 paid · 2 in a transf,0,0,0,,0,0,,False
+/payroll/posting,en,1280,Post Payroll & Create Payment,PRUN/ZV196/2026-10 · 2026-10 Not posted 2 employees · 0 paid · 0 in a transfer · 0 he · PRUN/ZV196/2026-09 · 2026-09 Posted · JNL/000001 2 employees · 0 paid · 2 in a transf,0,0,0,,0,0,,False
+/payroll/fnf,en,360,Full & Final Settlement,FNF/000001 · ZV1962 Sita Devi Draft Last working day 2026-10-31 · Pay by 2026-11-03 · · Prepare the settlement of ZV1963 Arjun Rao,0,0,0,0,0,0,,False
+/payroll/fnf,en,820,Full & Final Settlement,FNF/000001 · ZV1962 Sita Devi Draft Last working day 2026-10-31 · Pay by 2026-11-03 · · Prepare the settlement of ZV1963 Arjun Rao,0,0,0,,0,0,,False
+/payroll/fnf,en,1280,Full & Final Settlement,FNF/000001 · ZV1962 Sita Devi Draft Last working day 2026-10-31 · Pay by 2026-11-03 · · Prepare the settlement of ZV1963 Arjun Rao,0,0,0,,0,0,,False
+/payroll/my-payslips,en,360,My Payslips,Download September 2026 · Download March 2026,0,0,0,0,0,0,,False
+/payroll/my-payslips,en,820,My Payslips,Download September 2026 · Download March 2026,0,0,0,,0,0,,False
+/payroll/my-payslips,en,1280,My Payslips,Download September 2026 · Download March 2026,0,0,0,,0,0,,False
+/payroll/declarations,en,360,Tax Declarations,"Working context: ZV196, All projects · Add to favourites",0,0,0,0,0,0,,False
+/payroll/declarations,en,820,Tax Declarations,Add to favourites · Verify,0,0,0,,0,0,,False
+/payroll/declarations,en,1280,Tax Declarations,Add to favourites · Verify,0,0,0,,0,0,,False
+/close/commissioning,hi,360,कमीशनिंग,"पास हुए परीक्षण पैक 2 / 4 स्टार्ट-अप के लिए सभी आवश्यक · Working context: ZV190, All projects",0,0,0,0,0,0,,False
+/close/commissioning,hi,820,कमीशनिंग,पास हुए परीक्षण पैक 2 / 4 स्टार्ट-अप के लिए सभी आवश्यक · पसंदीदा में जोड़ें,0,0,0,,0,0,,False
+/close/commissioning/system,hi,360,HV-01 Chilled water,"Working context: ZV190, All projects · परीक्षण पैक जोड़ें",0,0,0,0,0,3,True,False
+/close/commissioning/system,hi,820,HV-01 Chilled water,परीक्षण पैक जोड़ें · जिम्मेदार व्यक्ति,0,0,0,,0,0,,False
+/close/test-packs,hi,360,परीक्षण पैक,"Working context: ZV190, All projects · पसंदीदा में जोड़ें",0,0,0,0,0,0,,False
+/close/test-packs,hi,820,परीक्षण पैक,पसंदीदा में जोड़ें · कमीशनिंग रजिस्टर,0,0,0,,0,0,,False
+/close/certificates,hi,360,कमीशनिंग प्रमाणपत्र,"Working context: ZV191, All projects · ग्राहक हस्ताक्षर दर्ज करें",0,0,0,0,0,0,,False
+/close/certificates,hi,820,कमीशनिंग प्रमाणपत्र,ग्राहक हस्ताक्षर दर्ज करें · पसंदीदा में जोड़ें,0,0,0,,0,0,,False
+/close/handovers,hi,360,हस्तांतरण,"Working context: ZV191, All projects · पसंदीदा में जोड़ें",0,0,0,0,0,0,,False
+/close/handovers,hi,820,हस्तांतरण,क्लाइंट परिसंपत्ति रजिस्टर · पसंदीदा में जोड़ें,0,0,0,,0,0,,False
+/close/handover,hi,360,HO/000001 Tower A handover,"Statutory approvals and certificates (occupancy, fire, lift, electrical) दर्ज करें · Commissioning certificates (ready for start-up) दर्ज करें",0,0,0,0,0,1,True,False
+/close/handover,hi,820,HO/000001 Tower A handover,"Statutory approvals and certificates (occupancy, fire, lift, electrical) दर्ज करें · Commissioning certificates (ready for start-up) दर्ज करें",0,0,0,,0,0,,False
+/close/client-assets,hi,360,ग्राहक परिसंपत्ति रजिस्टर,"Working context: ZV191, All projects · पसंदीदा में जोड़ें",0,0,0,0,0,0,,False
+/close/client-assets,hi,820,ग्राहक परिसंपत्ति रजिस्टर,पसंदीदा में जोड़ें · निर्यात (CSV),0,0,0,,0,0,,False
+/close/dlp,hi,360,दोष दायित्व,"Working context: ZV192, All projects · अतिदेय 1 प्रतिक्रिया समय से अधिक",0,0,0,0,0,0,,False
+/close/dlp,hi,820,दोष दायित्व,अतिदेय 1 प्रतिक्रिया समय से अधिक · खुली शिकायतें 5 अभी बंद नहीं,0,0,0,,0,0,,False
+/close/dlp/period,hi,360,DLP/000001 Podium,"Working context: ZV192, All projects · WC/000001 अस्वीकार करें",0,0,0,0,0,2,True,False
+/close/dlp/period,hi,820,DLP/000001 Podium,WC/000001 अस्वीकार करें · WC/000001 स्वीकार करें,0,0,0,,0,0,,False
+/close/dlp/complaints,hi,360,दोष दायित्व शिकायतें,"Working context: ZV192, All projects · पसंदीदा में जोड़ें",0,0,0,0,0,0,,False
+/close/dlp/complaints,hi,820,दोष दायित्व शिकायतें,पसंदीदा में जोड़ें · निर्यात (CSV),0,0,0,,0,0,,False
+/close/closures,hi,360,परियोजना समापन,"Working context: ZV193, All projects · पसंदीदा में जोड़ें",0,0,0,0,0,1,True,False
+/close/closures,hi,820,परियोजना समापन,पसंदीदा में जोड़ें · समापन शुरू करें,0,0,0,,0,0,,False
+/close/closure,hi,360,CLS/000004 ZV193A,प्रस्ताव Handover against the scheduled completion: 15 days · Retention and securities released or settled दर्ज करें,0,0,0,0,0,1,True,False
+/close/closure,hi,820,CLS/000004 ZV193A,प्रस्ताव Handover against the scheduled completion: 15 days · Retention and securities released or settled दर्ज करें,0,0,0,,0,0,,False
+/close/lessons,hi,360,सीखे गए सबक,"Working context: ZV193, All projects · LL/ZV193/7 समीक्षा के लिए जमा करें",0,0,0,0,0,0,,False
+/close/lessons,hi,820,सीखे गए सबक,LL/ZV193/7 समीक्षा के लिए जमा करें · LL/ZV193/6 समीक्षा के लिए जमा करें,0,0,0,,0,0,,False
+/close/benchmarks,hi,360,बेंचमार्क,"Working context: ZV193, All projects · Final operating margin",0,0,0,0,0,0,,False
+/close/benchmarks,hi,820,बेंचमार्क,Final operating margin · पसंदीदा में जोड़ें,0,0,0,,0,0,,False
+/payroll/components,hi,360,वेतन घटक व वेतन संरचना,LWF_EE · Labour welfare fund (employee) सांविधिक LWF_EE · पारिश्रमिक नहीं · कर मुक्त · PF_ADMIN · PF administration charges सांविधिक PF_ADMIN · पारिश्रमिक नहीं · कर मुक्त,0,0,0,0,0,0,,False
+/payroll/components,hi,820,वेतन घटक व वेतन संरचना,LWF_EE · Labour welfare fund (employee) सांविधिक LWF_EE · पारिश्रमिक नहीं · कर मुक्त · PF_ADMIN · PF administration charges सांविधिक PF_ADMIN · पारिश्रमिक नहीं · कर मुक्त,0,0,0,,0,0,,False
+/payroll/assignments,hi,360,कर्मचारी वेतन निर्धारण व संशोधन,"PAS/000001 ₹ 6,00,000.00 ZV19401 Ravi Kumar · नया · 2026-04-01 से स्वीकृत · PAS/000002 ₹ 4,80,000.00 ZV19402 Sita Devi · नया · 2026-04-01 से स्वीकृत",0,0,0,0,0,0,,False
+/payroll/assignments,hi,820,कर्मचारी वेतन निर्धारण व संशोधन,"PAS/000001 ₹ 6,00,000.00 ZV19401 Ravi Kumar · नया · 2026-04-01 से स्वीकृत · PAS/000002 ₹ 4,80,000.00 ZV19402 Sita Devi · नया · 2026-04-01 से स्वीकृत",0,0,0,,0,0,,False
+/payroll/statutory,hi,360,सांविधिक मानदंड,"BONUS · ALL 2025-11-21 से सिस्टम पंक्ति · Code on Wages, 2019, Chapter IV (bonus); th · ESI · ALL 2019-07-01 से सिस्टम पंक्ति · ESI (Central) Rules: contributions 0.75 % / 3",0,0,0,0,0,0,,False
+/payroll/statutory,hi,820,सांविधिक मानदंड,"BONUS · ALL 2025-11-21 से सिस्टम पंक्ति · Code on Wages, 2019, Chapter IV (bonus); th · ESI · ALL 2019-07-01 से सिस्टम पंक्ति · ESI (Central) Rules: contributions 0.75 % / 3",0,0,0,,0,0,,False
+/payroll/calendar,hi,360,वेतन कैलेंडर,"Working context: ZV194, All projects · कर्मचारी वेतन निर्धारण व संशोधन",0,0,0,0,0,1,True,False
+/payroll/calendar,hi,820,वेतन कैलेंडर,कर्मचारी वेतन निर्धारण व संशोधन · पसंदीदा में जोड़ें,0,0,0,,0,0,,False
+/payroll/runs,hi,360,वेतन रन,"PRUN/000002 · 2026-11 ₹ 76,510.04 मसौदा 2 कर्मचारी · PRUN/000001 · 2026-10 ₹ 78,956.00 लॉक 2 कर्मचारी",0,0,0,0,0,0,,False
+/payroll/runs,hi,820,वेतन रन,"PRUN/000002 · 2026-11 ₹ 76,510.04 मसौदा 2 कर्मचारी · PRUN/000001 · 2026-10 ₹ 78,956.00 लॉक 2 कर्मचारी",0,0,0,,0,0,,False
+/payroll/register,hi,360,वेतन रजिस्टर व अंतर,"Working context: ZV194, All projects · तालिका के रूप में दिखाएँ",0,0,0,0,0,0,,False
+/payroll/register,hi,820,वेतन रजिस्टर व अंतर,तालिका के रूप में दिखाएँ · रजिस्टर प्रिंट करें,0,0,0,,0,0,,False
+/payroll/wage-runs,hi,360,मज़दूरी रन,"WAGE/000001 · ZV195 Site ₹ 3,612.00 अनुमोदित 2026-11-23 – 2026-11-29 · 2 मज़दूर · 2 म · WAGE/000002 · ZV195 Site ₹ 3,612.00 मसौदा 2026-11-30 – 2026-12-06 · 2 मज़दूर",0,0,0,0,0,1,True,False
+/payroll/wage-runs,hi,820,मज़दूरी रन,"WAGE/000001 · ZV195 Site ₹ 3,612.00 अनुमोदित 2026-11-23 – 2026-11-29 · 2 मज़दूर · 2 म · WAGE/000002 · ZV195 Site ₹ 3,612.00 मसौदा 2026-11-30 – 2026-12-06 · 2 मज़दूर",0,0,0,,0,0,,False
+/payroll/wage-register,hi,360,मज़दूरी रजिस्टर व हाज़िरी,"Working context: ZV195, All projects · रजिस्टर निर्यात (CSV)",0,0,0,0,0,0,,False
+/payroll/wage-register,hi,820,मज़दूरी रजिस्टर व हाज़िरी,रजिस्टर निर्यात (CSV) · पसंदीदा में जोड़ें,0,0,0,,0,0,,False
+/payroll/contractor-wages,hi,360,ठेकेदार मज़दूरी सत्यापन,"Working context: ZV195, All projects · ZV195 Departmental Gang · 2026-11",0,0,0,0,0,0,,False
+/payroll/contractor-wages,hi,820,ठेकेदार मज़दूरी सत्यापन,ZV195 Departmental Gang · 2026-11 · ZV195 Shree Labour · 2026-11,0,0,0,,0,0,,False
+/payroll/compliance,hi,360,सांविधिक कैलेंडर व दाखिल,"Working context: ZV195, All projects · श्रम रजिस्टर व फ़ॉर्म 16",0,0,0,0,0,0,,False
+/payroll/compliance,hi,820,सांविधिक कैलेंडर व दाखिल,श्रम रजिस्टर व फ़ॉर्म 16 · पसंदीदा में जोड़ें,0,0,0,,0,0,,False
+/payroll/registers,hi,360,"श्रम रजिस्टर, फ़ॉर्म 16 व बोनस / ग्रेच्युटी","Working context: ZV195, All projects · सांविधिक कैलेंडर व दाखिल",0,0,0,0,0,1,True,False
+/payroll/registers,hi,820,"श्रम रजिस्टर, फ़ॉर्म 16 व बोनस / ग्रेच्युटी",सांविधिक कैलेंडर व दाखिल · पसंदीदा में जोड़ें,0,0,0,,0,0,,False
+/payroll/posting,hi,360,वेतन पोस्टिंग व भुगतान,PRUN/ZV196/2026-10 · 2026-10 पोस्ट नहीं 2 कर्मचारी · 0 चुकाए · 0 ट्रांसफ़र में · 0 रो · PRUN/ZV196/2026-09 · 2026-09 पोस्ट हुआ · JNL/000001 2 कर्मचारी · 0 चुकाए · 2 ट्रांसफ़,0,0,0,0,0,0,,False
+/payroll/posting,hi,820,वेतन पोस्टिंग व भुगतान,PRUN/ZV196/2026-10 · 2026-10 पोस्ट नहीं 2 कर्मचारी · 0 चुकाए · 0 ट्रांसफ़र में · 0 रो · PRUN/ZV196/2026-09 · 2026-09 पोस्ट हुआ · JNL/000001 2 कर्मचारी · 0 चुकाए · 2 ट्रांसफ़,0,0,0,,0,0,,False
+/payroll/fnf,hi,360,पूर्ण एवं अंतिम निपटान,FNF/000001 · ZV1962 Sita Devi Draft अंतिम कार्य दिवस 2026-10-31 · भुगतान तिथि 2026-11 · ZV1963 Arjun Rao का निपटान तैयार करें,0,0,0,0,0,0,,False
+/payroll/fnf,hi,820,पूर्ण एवं अंतिम निपटान,FNF/000001 · ZV1962 Sita Devi Draft अंतिम कार्य दिवस 2026-10-31 · भुगतान तिथि 2026-11 · ZV1963 Arjun Rao का निपटान तैयार करें,0,0,0,,0,0,,False
+/payroll/my-payslips,hi,360,मेरी वेतन पर्चियाँ,September 2026 डाउनलोड करें · March 2026 डाउनलोड करें,0,0,0,0,0,0,,False
+/payroll/my-payslips,hi,820,मेरी वेतन पर्चियाँ,September 2026 डाउनलोड करें · March 2026 डाउनलोड करें,0,0,0,,0,0,,False
+/payroll/declarations,hi,360,कर घोषणाएँ,"Working context: ZV196, All projects · पसंदीदा में जोड़ें",0,0,0,0,0,0,,False
+/payroll/declarations,hi,820,कर घोषणाएँ,पसंदीदा में जोड़ें · सत्यापित करें,0,0,0,,0,0,,False
+/close/commissioning,te,360,కమిషనింగ్,"పాస్ అయిన టెస్ట్ ప్యాక్‌లు 2 / 4 స్టార్ట్-అప్‌కు అన్నీ అవసరం · Working context: ZV190, All projects",0,0,0,0,0,0,,False
+/close/commissioning,te,820,కమిషనింగ్,పాస్ అయిన టెస్ట్ ప్యాక్‌లు 2 / 4 స్టార్ట్-అప్‌కు అన్నీ అవసరం · ఇష్టమైనవాటికి జోడించండి,0,0,0,,0,0,,False
+/close/commissioning/system,te,360,HV-01 Chilled water,"Working context: ZV190, All projects · టెస్ట్ ప్యాక్ జోడించండి",0,0,0,0,0,3,True,False
+/close/commissioning/system,te,820,HV-01 Chilled water,టెస్ట్ ప్యాక్ జోడించండి · Commissioning register,0,0,0,,0,0,,False
+/close/test-packs,te,360,టెస్ట్ ప్యాక్‌లు,"Working context: ZV190, All projects · ఇష్టమైనవాటికి జోడించండి",0,0,0,0,0,0,,False
+/close/test-packs,te,820,టెస్ట్ ప్యాక్‌లు,ఇష్టమైనవాటికి జోడించండి · Commissioning register,0,0,0,,0,0,,False
+/close/certificates,te,360,కమిషనింగ్ సర్టిఫికెట్లు,"Working context: ZV191, All projects · క్లయింట్ సంతకం నమోదు చేయండి",0,0,0,0,0,0,,False
+/close/certificates,te,820,కమిషనింగ్ సర్టిఫికెట్లు,క్లయింట్ సంతకం నమోదు చేయండి · ఇష్టమైనవాటికి జోడించండి,0,0,0,,0,0,,False
+/close/handovers,te,360,హ్యాండోవర్‌లు,"Working context: ZV191, All projects · ఇష్టమైనవాటికి జోడించండి",0,0,0,0,0,0,,False
+/close/handovers,te,820,హ్యాండోవర్‌లు,ఇష్టమైనవాటికి జోడించండి · Client asset register,0,0,0,,0,0,,False
+/close/handover,te,360,HO/000001 Tower A handover,"Record Statutory approvals and certificates (occupancy, fire, lift, electrical) · Record Commissioning certificates (ready for start-up)",0,0,0,0,0,1,True,False
+/close/handover,te,820,HO/000001 Tower A handover,"Record Statutory approvals and certificates (occupancy, fire, lift, electrical) · Record Commissioning certificates (ready for start-up)",0,0,0,,0,0,,False
+/close/client-assets,te,360,క్లయింట్ ఆస్తుల రిజిస్టర్,"Working context: ZV191, All projects · ఇష్టమైనవాటికి జోడించండి",0,0,0,0,0,0,,False
+/close/client-assets,te,820,క్లయింట్ ఆస్తుల రిజిస్టర్,ఇష్టమైనవాటికి జోడించండి · ఎగుమతి (CSV),0,0,0,,0,0,,False
+/close/dlp,te,360,లోప బాధ్యత,"తెరిచి ఉన్న ఫిర్యాదులు 5 ఇంకా మూసివేయలేదు · Working context: ZV192, All projects",0,0,0,0,0,0,,False
+/close/dlp,te,820,లోప బాధ్యత,తెరిచి ఉన్న ఫిర్యాదులు 5 ఇంకా మూసివేయలేదు · గడువు మీరినవి 1 స్పందన సమయం దాటినవి,0,0,0,,0,0,,False
+/close/dlp/period,te,360,DLP/000001 Podium,"Working context: ZV192, All projects · ఫిర్యాదు నమోదు చేయండి",0,0,0,0,0,2,True,False
+/close/dlp/period,te,820,DLP/000001 Podium,ఫిర్యాదు నమోదు చేయండి · Defects liability,0,0,0,,0,0,,False
+/close/dlp/complaints,te,360,లోప బాధ్యత ఫిర్యాదులు,"Working context: ZV192, All projects · ఇష్టమైనవాటికి జోడించండి",0,0,0,0,0,0,,False
+/close/dlp/complaints,te,820,లోప బాధ్యత ఫిర్యాదులు,ఇష్టమైనవాటికి జోడించండి · Defects liability,0,0,0,,0,0,,False
+/close/closures,te,360,ప్రాజెక్ట్ ముగింపు,"Working context: ZV193, All projects · ఇష్టమైనవాటికి జోడించండి",0,0,0,0,0,1,True,False
+/close/closures,te,820,ప్రాజెక్ట్ ముగింపు,ఇష్టమైనవాటికి జోడించండి · ముగింపు ప్రారంభించండి,0,0,0,,0,0,,False
+/close/closure,te,360,CLS/000004 ZV193A,ప్రతిపాదించండి Handover against the scheduled completion: 15 days · Record Retention and securities released or settled,0,0,0,0,0,1,True,False
+/close/closure,te,820,CLS/000004 ZV193A,ప్రతిపాదించండి Handover against the scheduled completion: 15 days · Record Retention and securities released or settled,0,0,0,,0,0,,False
+/close/lessons,te,360,నేర్చుకున్న పాఠాలు,"Working context: ZV193, All projects · Submit LL/ZV193/7 for review",0,0,0,0,0,0,,False
+/close/lessons,te,820,నేర్చుకున్న పాఠాలు,Submit LL/ZV193/7 for review · Submit LL/ZV193/6 for review,0,0,0,,0,0,,False
+/close/benchmarks,te,360,బెంచ్‌మార్క్‌లు,"Working context: ZV193, All projects · ఇష్టమైనవాటికి జోడించండి",0,0,0,0,0,0,,False
+/close/benchmarks,te,820,బెంచ్‌మార్క్‌లు,ఇష్టమైనవాటికి జోడించండి · Final operating margin,0,0,0,,0,0,,False
+/payroll/components,te,360,వేతన అంశాలు మరియు జీతాల నిర్మాణాలు,LWF_EE · Labour welfare fund (employee) Statutory LWF_EE · Not remuneration · not tax · PF_ADMIN · PF administration charges Statutory PF_ADMIN · Not remuneration · not taxa,0,0,0,0,0,0,,False
+/payroll/components,te,820,వేతన అంశాలు మరియు జీతాల నిర్మాణాలు,LWF_EE · Labour welfare fund (employee) Statutory LWF_EE · Not remuneration · not tax · PF_ADMIN · PF administration charges Statutory PF_ADMIN · Not remuneration · not taxa,0,0,0,,0,0,,False
+/payroll/assignments,te,360,ఉద్యోగుల వేతన కేటాయింపులు మరియు సవరణలు,"PAS/000001 ₹ 6,00,000.00 ZV19401 Ravi Kumar · New · from 2026-04-01 ఆమోదించబడింది · PAS/000002 ₹ 4,80,000.00 ZV19402 Sita Devi · New · from 2026-04-01 ఆమోదించబడింది",0,0,0,0,0,0,,False
+/payroll/assignments,te,820,ఉద్యోగుల వేతన కేటాయింపులు మరియు సవరణలు,"PAS/000001 ₹ 6,00,000.00 ZV19401 Ravi Kumar · New · from 2026-04-01 ఆమోదించబడింది · PAS/000002 ₹ 4,80,000.00 ZV19402 Sita Devi · New · from 2026-04-01 ఆమోదించబడింది",0,0,0,,0,0,,False
+/payroll/statutory,te,360,చట్టబద్ధ పరామితులు,"BONUS · ALL from 2025-11-21 System row · Code on Wages, 2019, Chapter IV (bonus); the · ESI · ALL from 2019-07-01 System row · ESI (Central) Rules: contributions 0.75 % / 3.",0,0,0,0,0,0,,False
+/payroll/statutory,te,820,చట్టబద్ధ పరామితులు,"BONUS · ALL from 2025-11-21 System row · Code on Wages, 2019, Chapter IV (bonus); the · ESI · ALL from 2019-07-01 System row · ESI (Central) Rules: contributions 0.75 % / 3.",0,0,0,,0,0,,False
+/payroll/calendar,te,360,వేతన క్యాలెండర్,"ఉద్యోగుల వేతన కేటాయింపులు మరియు సవరణలు · Working context: ZV194, All projects",0,0,0,0,0,1,True,False
+/payroll/calendar,te,820,వేతన క్యాలెండర్,ఉద్యోగుల వేతన కేటాయింపులు మరియు సవరణలు · ఇష్టమైనవాటికి జోడించండి,0,0,0,,0,0,,False
+/payroll/runs,te,360,వేతన గణన,"PRUN/000001 · 2026-10 ₹ 78,956.00 Locked 2 employee(s) · PRUN/000002 · 2026-11 ₹ 76,510.04 Draft 2 employee(s)",0,0,0,0,0,0,,False
+/payroll/runs,te,820,వేతన గణన,"PRUN/000001 · 2026-10 ₹ 78,956.00 Locked 2 employee(s) · PRUN/000002 · 2026-11 ₹ 76,510.04 Draft 2 employee(s)",0,0,0,,0,0,,False
+/payroll/register,te,360,వేతన రిజిస్టర్ మరియు తేడాలు,"Working context: ZV194, All projects · ఇష్టమైనవాటికి జోడించండి",0,0,0,0,0,0,,False
+/payroll/register,te,820,వేతన రిజిస్టర్ మరియు తేడాలు,ఇష్టమైనవాటికి జోడించండి · Print the register,0,0,0,,0,0,,False
+/payroll/wage-runs,te,360,వేతన రన్,"WAGE/000001 · ZV195 Site ₹ 3,612.00 Approved 2026-11-23 – 2026-11-29 · 2 worker(s) ·  · WAGE/000002 · ZV195 Site ₹ 3,612.00 Draft 2026-11-30 – 2026-12-06 · 2 worker(s)",0,0,0,0,0,1,True,False
+/payroll/wage-runs,te,820,వేతన రన్,"WAGE/000001 · ZV195 Site ₹ 3,612.00 Approved 2026-11-23 – 2026-11-29 · 2 worker(s) ·  · WAGE/000002 · ZV195 Site ₹ 3,612.00 Draft 2026-11-30 – 2026-12-06 · 2 worker(s)",0,0,0,,0,0,,False
+/payroll/wage-register,te,360,వేతన రిజిస్టర్ మరియు హాజరు పట్టిక,"Working context: ZV195, All projects · ఇష్టమైనవాటికి జోడించండి",0,0,0,0,0,0,,False
+/payroll/wage-register,te,820,వేతన రిజిస్టర్ మరియు హాజరు పట్టిక,ఇష్టమైనవాటికి జోడించండి · Export register (CSV),0,0,0,,0,0,,False
+/payroll/contractor-wages,te,360,కాంట్రాక్టర్ వేతన ధృవీకరణ,"Working context: ZV195, All projects · ZV195 Departmental Gang · 2026-11",0,0,0,0,0,0,,False
+/payroll/contractor-wages,te,820,కాంట్రాక్టర్ వేతన ధృవీకరణ,ZV195 Departmental Gang · 2026-11 · ZV195 Shree Labour · 2026-11,0,0,0,,0,0,,False
+/payroll/compliance,te,360,చట్టబద్ధ క్యాలెండర్ మరియు దాఖలాలు,"Working context: ZV195, All projects · Labour registers & Form 16",0,0,0,0,0,0,,False
+/payroll/compliance,te,820,చట్టబద్ధ క్యాలెండర్ మరియు దాఖలాలు,Labour registers & Form 16 · ఇష్టమైనవాటికి జోడించండి,0,0,0,,0,0,,False
+/payroll/registers,te,360,"కార్మిక రిజిస్టర్లు, ఫారం 16 మరియు బోనస్ / గ్రాట్యుటీ","Working context: ZV195, All projects · చట్టబద్ధ క్యాలెండర్ మరియు దాఖలాలు",0,0,0,0,0,1,True,False
+/payroll/registers,te,820,"కార్మిక రిజిస్టర్లు, ఫారం 16 మరియు బోనస్ / గ్రాట్యుటీ",చట్టబద్ధ క్యాలెండర్ మరియు దాఖలాలు · ఇష్టమైనవాటికి జోడించండి,0,0,0,,0,0,,False
+/payroll/posting,te,360,వేతనాలు పోస్ట్ చేసి చెల్లింపు సృష్టించండి,PRUN/ZV196/2026-10 · 2026-10 Not posted 2 employees · 0 paid · 0 in a transfer · 0 he · PRUN/ZV196/2026-09 · 2026-09 Posted · JNL/000001 2 employees · 0 paid · 2 in a transf,0,0,0,0,0,0,,False
+/payroll/posting,te,820,వేతనాలు పోస్ట్ చేసి చెల్లింపు సృష్టించండి,PRUN/ZV196/2026-10 · 2026-10 Not posted 2 employees · 0 paid · 0 in a transfer · 0 he · PRUN/ZV196/2026-09 · 2026-09 Posted · JNL/000001 2 employees · 0 paid · 2 in a transf,0,0,0,,0,0,,False
+/payroll/fnf,te,360,పూర్తి మరియు తుది పరిష్కారం,FNF/000001 · ZV1962 Sita Devi Draft Last working day 2026-10-31 · Pay by 2026-11-03 · · Prepare the settlement of ZV1963 Arjun Rao,0,0,0,0,0,0,,False
+/payroll/fnf,te,820,పూర్తి మరియు తుది పరిష్కారం,FNF/000001 · ZV1962 Sita Devi Draft Last working day 2026-10-31 · Pay by 2026-11-03 · · Prepare the settlement of ZV1963 Arjun Rao,0,0,0,,0,0,,False
+/payroll/my-payslips,te,360,నా జీతం స్లిప్పులు,ఇష్టమైనవాటికి జోడించండి · Download September 2026,0,0,0,0,0,0,,False
+/payroll/my-payslips,te,820,నా జీతం స్లిప్పులు,ఇష్టమైనవాటికి జోడించండి · Download September 2026,0,0,0,,0,0,,False
+/payroll/declarations,te,360,పన్ను ప్రకటనలు,"Working context: ZV196, All projects · ఇష్టమైనవాటికి జోడించండి",0,0,0,0,0,0,,False
+/payroll/declarations,te,820,పన్ను ప్రకటనలు,ఇష్టమైనవాటికి జోడించండి · Verify,0,0,0,,0,0,,False

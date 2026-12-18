@@ -1,3 +1,4 @@
+// Part 30.06 covers load models and CI reporting against the performance limits.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -18,7 +19,7 @@ function verdict(t, results, ci = true) {
   });
 }
 
-test('Node smoke requires a measurement for each month-end report', (t) => {
+test('FR-01 FR-02 Node smoke requires a measurement for each month-end report', (t) => {
   const pass = verdict(t, sample());
   assert.equal(pass.status, 0, pass.stderr);
   assert.doesNotMatch(pass.stdout, /::error/);
@@ -30,7 +31,7 @@ test('Node smoke requires a measurement for each month-end report', (t) => {
   assert.equal(verdict(t, rows).status, 1);
 });
 
-test('failed smoke journeys expose the measured value and error count on GitHub without changing the verdict', (t) => {
+test('FR-02 failed smoke journeys expose the measured value and error count on GitHub without changing the verdict', (t) => {
   const rows = sample();
   rows[2].errors = 2;
   rows[3].p95 = 3001;
@@ -43,4 +44,15 @@ test('failed smoke journeys expose the measured value and error count on GitHub 
   const local = verdict(t, rows, false);
   assert.equal(local.status, 1);
   assert.doesNotMatch(local.stdout, /::error/);
+});
+
+test('FR-02 the CI failure includes latency distribution and request count without response bodies', (t) => {
+  const row = { model: 'USERS', journey: 'Navigation menu', sloKind: 'RECORD', requests: 73, errors: 0,
+    p50: 18, p95: 328.38, p99: 1526, max: 1581, _sample: 'private response text' };
+  const run = verdict(t, [...sample(), row]);
+  assert.equal(run.status, 1);
+  const annotation = run.stdout.split('\n').find(line => line.startsWith('::error'));
+  assert.match(annotation, /Navigation menu.*328\.38 ms \/ 300 ms.*requests 73.*p50 18 ms.*p99 1526 ms.*max 1581 ms/);
+  assert.doesNotMatch(run.stdout, /private response text/);
+  assert.equal(verdict(t, [...sample(), { ...row, p95: 300 }]).status, 0);
 });

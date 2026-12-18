@@ -94,7 +94,12 @@ test('AC-01 baselines are approved and frozen; variance, quality, the baseline b
   await page.locator('[data-testid="q-row"][data-code="HIGH_DURATION"]').getByTestId('q-drill').click(); await expect(page.getByTestId('q-drill-row')).toHaveCount(1); await expect(page.getByTestId('q-drill-row')).toContainText('A20');
   await shot(page, 'quality', info); await noOverflow(page);
   // ---- the Gantt carries the bars of the current baseline ----
-  await page.goto(`/plan/gantt?scheduleId=${sch.id}`); await expect(page.getByTestId('pgt-baseline')).toBeChecked(); await expect(page.getByTestId('pgt-base')).toHaveCount(4);
+  await page.goto(`/plan/gantt?scheduleId=${sch.id}`); await expect(page.getByTestId('pgt-baseline')).toBeChecked();
+  if (info.project.name === 'mobile') {
+    await expect(page.getByTestId('pgt-view')).toHaveValue('table');
+    await page.getByTestId('pgt-view').selectOption('chart');
+  }
+  await expect(page.getByTestId('pgt-base')).toHaveCount(4);
   await page.getByTestId('pgt-baseline').uncheck(); await expect(page.getByTestId('pgt-base')).toHaveCount(0); await page.getByTestId('pgt-baseline').check(); await shot(page, 'gantt-baseline', info);
   // ---- a revision: its kind, reason and summary; the change against the current baseline is worked out ----
   await page.goto(`/plan/baselines?id=${id}`); await page.getByTestId('bl-amend').click(); await page.getByTestId('bl-amend-kind').selectOption('EOT');

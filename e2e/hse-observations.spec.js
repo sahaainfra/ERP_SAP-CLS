@@ -1,8 +1,42 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './role-test.js';
 import { api, company, hseViewport, noOverflow, open, world } from './hse-helpers.js';
 import { menu } from './shell-helpers.js';
 import { evidence } from './output.js';
+
+// A shard shares one address for exports. If the server limits a GET, verify
+// the warning, respect Retry-After once and still require the real download.
+async function downloadObservation(page, button, pathname) {
+  const click = async () => {
+    const [response] = await Promise.all([
+      page.waitForResponse(r => r.request().method() === 'GET' && new URL(r.url()).pathname === pathname),
+      button.click(),
+    ]);
+    return response;
+  };
+  const checkResponse = async () => {
+    const warning = page.getByRole('alert').filter({ hasText: /export|download/i });
+    let response = await click();
+    if (response.status() === 429) {
+      // The downloader throws on a non-OK status without consuming the body.
+      // Chromium can leave that stream open. Use the HTTP headers and the UI.
+      expect(response.headers()['content-type']).toMatch(/^application\/json\b/);
+      const seconds = Number(response.headers()['retry-after']);
+      expect(Number.isInteger(seconds) && seconds >= 1 && seconds <= 60).toBe(true);
+      await expect(warning).toBeVisible();
+      await new Promise(resolve => setTimeout(resolve, seconds * 1000));
+      response = await click();
+    }
+    expect(response.status()).toBe(200);
+    await expect(warning).toHaveCount(0);
+    if (pathname.endsWith('/export')) {
+      expect(new URL(response.url()).searchParams.get('q')).toBe('Walkway');
+      expect(response.headers()['x-export-rows']).toBe('1');
+    }
+  };
+  const [file] = await Promise.all([page.waitForEvent('download'), checkResponse()]);
+  return file;
+}
 
 for (const tablet of [false, true]) {
   test('P559 observation register' + (tablet ? ' on tablet' : ''), async ({ browser, request }, info) => {
@@ -46,7 +80,7 @@ for (const tablet of [false, true]) {
       await page.getByTestId('hse-print').click();
       await expect(page.getByRole('alert').filter({ hasText: /export|download/i })).toBeVisible();
       await page.unroute(printPath);
-      const [pdf] = await Promise.all([page.waitForEvent('download'), page.getByTestId('hse-print').click()]);
+      const pdf = await downloadObservation(page, page.getByTestId('hse-print'), `/api/v1/hse/observations/${record.id}/print`);
       expect((await readFile(await pdf.path())).subarray(0, 5).toString()).toBe('%PDF-');
     }
     await page.goBack();
@@ -57,7 +91,7 @@ for (const tablet of [false, true]) {
     await page.getByTestId('ob-export').click();
     await expect(page.getByRole('alert').filter({ hasText: /export|download/i })).toBeVisible();
     await page.unroute(csvPath);
-    const [csv] = await Promise.all([page.waitForEvent('download'), page.getByTestId('ob-export').click()]);
+    const csv = await downloadObservation(page, page.getByTestId('ob-export'), '/api/v1/hse/observations/export');
     const data = await readFile(await csv.path(), 'utf8');
     expect(data).toContain(record.docNo);
     expect(data).not.toContain(other.docNo);

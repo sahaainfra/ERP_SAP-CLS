@@ -3,6 +3,7 @@ import { ClipboardList, CheckCheck, Scale, MessagesSquare, Plus } from 'lucide-r
 import { api } from '../../platform/api/index.js';
 import { useLang, useT, setLang } from '../../platform/i18n/index.js';
 import { Link } from '../core/pages/ui.jsx';
+import PageHeader from '../../platform/design/PageHeader.jsx';
 import './WorkDesk.css';
 
 const tabs = ['monitor', 'approvals', 'rates', 'chat'];
@@ -41,6 +42,16 @@ async function photo(file) {
   throw Error();
 }
 export default function WorkDesk() {
+  const t = useT('shell');
+  return (
+    <>
+      <PageHeader id="work-desk-title" title={t('work.management')} srOnly />
+      <WorkQueue />
+    </>
+  );
+}
+
+function WorkQueue() {
   const lang = useLang(),
     t = useT('desk');
   const query = new URLSearchParams(window.location.search);

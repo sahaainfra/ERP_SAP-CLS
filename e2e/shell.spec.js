@@ -4,7 +4,7 @@ import { menu, registryMenu, userMenu } from './shell-helpers.js';
 // Development-header mode (port 3100). The application shell (part 03.05): the menu per role, the route guard, the working context, the
 // launchpad with favourites and recent records, the bell, the keyboard, and the navigation registry's change by request and approval.
 // Each viewport works in its own company.
-const pick = (info, desktop, mobile) => (info.project.name === 'desktop' ? desktop : mobile);
+const deviceUser = (info, name) => `${name}-${info.project.name[0]}`;
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Math.random().toString(36).slice(2, 12)}` });
 function watch(page) {
   const errors = [];
@@ -34,7 +34,10 @@ const as = async (browser, info, company, roles, user, path) => {
   return page;
 };
 
-async function world(request, code) {
+async function world(request, info, prefix) {
+  // Repeats share the server database. Keep the first run's codes for existing evidence.
+  const repeat = info.repeatEachIndex ? `R${info.repeatEachIndex}` : '';
+  const code = prefix + info.project.name[0].toUpperCase() + repeat;
   const post = async (path, roles, company, data, user = 'e2e-setup') => {
     const res = await request.post(`/api/v1${path}`, { headers: H(roles, company, user), data });
     expect(res.status(), `${path}: ${await res.text()}`).toBeLessThan(300);
@@ -63,11 +66,11 @@ async function world(request, code) {
 
 test('T-01 FR-01 FR-02 three roles see exactly the entries they may open; the technical console is apart from the business groups', async ({ browser, request }, info) => {
   test.setTimeout(120_000);
-  const w = await world(request, pick(info, 'SHMD', 'SHMM'));
+  const w = await world(request, info, 'SHM');
   const errors = [];
-  const pm = await as(browser, info, w.company, 'PM', pick(info, 'e2e-shell-pm-d', 'e2e-shell-pm-m'), '/home');
-  const sys = await as(browser, info, w.company, 'SYSADM', pick(info, 'e2e-shell-sys-d', 'e2e-shell-sys-m'), '/home');
-  const acc = await as(browser, info, w.company, 'ACCMGR', pick(info, 'e2e-shell-acc-d', 'e2e-shell-acc-m'), '/home');
+  const pm = await as(browser, info, w.company, 'PM', deviceUser(info, 'e2e-shell-pm'), '/home');
+  const sys = await as(browser, info, w.company, 'SYSADM', deviceUser(info, 'e2e-shell-sys'), '/home');
+  const acc = await as(browser, info, w.company, 'ACCMGR', deviceUser(info, 'e2e-shell-acc'), '/home');
   for (const p of [pm, sys, acc]) errors.push(...watch(p));
   // a project manager: Home, the procurement register, own account pages; no administration, no console
   const pmNav = await menu(pm);
@@ -98,8 +101,8 @@ test('T-01 FR-01 FR-02 three roles see exactly the entries they may open; the te
 });
 
 test('T-02 FR-08 a page the role may not open shows the no-permission state, and the API behind it answers 403', async ({ browser, request }, info) => {
-  const w = await world(request, pick(info, 'SHGD', 'SHGM'));
-  const user = pick(info, 'e2e-guard-d', 'e2e-guard-m');
+  const w = await world(request, info, 'SHG');
+  const user = deviceUser(info, 'e2e-guard');
   const page = await as(browser, info, w.company, 'PM', user, '/admin/users');
   const errors = watch(page);
   await expect(page.getByTestId('no-permission')).toBeVisible();
@@ -115,10 +118,10 @@ test('T-02 FR-08 a page the role may not open shows the no-permission state, and
 
 test('T-03 FR-03 the working context filters the list, fills the form, is remembered per person, and asks before it costs unsaved work', async ({ browser, request }, info) => {
   test.setTimeout(150_000);
-  const w = await world(request, pick(info, 'SHCD', 'SHCM'));
+  const w = await world(request, info, 'SHC');
   await w.make('Footing in A', w.p1, w.s1);
   await w.make('Pier cap in B', w.p2, w.s2);
-  const user = pick(info, 'e2e-ctx-d', 'e2e-ctx-m');
+  const user = deviceUser(info, 'e2e-ctx');
   const page = await as(browser, info, w.company, 'PM', user, '/admin/sample-requests');
   const errors = watch(page);
   await expect(page.getByText('2 requests, page 1 of 1')).toBeVisible();
@@ -169,9 +172,9 @@ test('T-03 FR-03 the working context filters the list, fills the form, is rememb
 
 test('FR-06 the launchpad: what is waiting, tiles for the role, favourites in the person\'s order, recent records, and the bell for the approver', async ({ browser, request }, info) => {
   test.setTimeout(150_000);
-  const w = await world(request, pick(info, 'SHLD', 'SHLM'));
+  const w = await world(request, info, 'SHL');
   const rec = await w.make('Slab S2 steel', w.p1, w.s1, { submit: true });
-  const accUser = pick(info, 'e2e-lp-acc-d', 'e2e-lp-acc-m');
+  const accUser = deviceUser(info, 'e2e-lp-acc');
   const acc = await as(browser, info, w.company, 'ACCMGR', accUser, '/home');
   const errors = watch(acc);
   // the approver: one request waiting, on the card and on the bell
@@ -183,7 +186,7 @@ test('FR-06 the launchpad: what is waiting, tiles for the role, favourites in th
   await expect(acc.getByTestId('no-favourites')).toBeVisible();
   await expect(acc.getByTestId('no-recent')).toBeVisible();
   // the requester: opens the record (it becomes a recent record) and pins the record and a page
-  const pmUser = pick(info, 'e2e-lp-pm-d', 'e2e-lp-pm-m');
+  const pmUser = deviceUser(info, 'e2e-lp-pm');
   const pm = await as(browser, info, w.company, 'PM', pmUser, `/admin/sample-requests?open=${rec.id}`);
   errors.push(...watch(pm));
   await expect(pm.getByRole('heading', { name: rec.docNo })).toBeVisible();
@@ -214,8 +217,8 @@ test('FR-06 the launchpad: what is waiting, tiles for the role, favourites in th
 
 test('FR-04 FR-07 header and keyboard: search or go to, quick create, g-shortcuts, the shortcut list, language and the collapsible menu', async ({ browser, request }, info) => {
   test.setTimeout(120_000);
-  const w = await world(request, pick(info, 'SHKD', 'SHKM'));
-  const page = await as(browser, info, w.company, 'PM', pick(info, 'e2e-key-d', 'e2e-key-m'), '/home');
+  const w = await world(request, info, 'SHK');
+  const page = await as(browser, info, w.company, 'PM', deviceUser(info, 'e2e-key'), '/home');
   const errors = watch(page);
   const desktop = info.project.name === 'desktop';
   // the skip link is the first thing a keyboard reaches
@@ -280,7 +283,7 @@ test('FR-04 FR-07 header and keyboard: search or go to, quick create, g-shortcut
 test('FR-07 the phone menu: opening it moves focus into it, Escape closes it and gives focus back, a link opens its page and closes the menu', async ({ browser, request }, info) => {
   test.skip(info.project.name !== 'mobile', 'the menu is a drawer on a phone only');
   test.setTimeout(90_000);
-  const w = await world(request, 'SHDM');
+  const w = await world(request, info, 'SHD');
   const page = await as(browser, info, w.company, 'PM', 'e2e-drawer-m', '/home');
   const errors = watch(page);
   const nav = page.locator('#sh-nav');
@@ -302,19 +305,30 @@ test('FR-07 the phone menu: opening it moves focus into it, Escape closes it and
 });
 
 test('AC-05 FR-01 FR-08 FR-09 the registry is changed by request and approval: a page may need a project; history, export and import follow', async ({ browser, request }, info) => {
-  test.skip(info.project.name === 'mobile', 'the registry is shared by both viewports, so it is changed once');
+  test.skip(info.project.name === 'mobile', 'the registry change is covered on desktop and tablet');
   test.setTimeout(180_000);
-  const w = await world(request, 'SHRD');
+  const w = await world(request, info, 'SHR');
   const errors = [];
   const sys1 = await as(browser, info, w.company, 'SYSADM', 'e2e-reg-sys1', '/admin/navigation');
   errors.push(...watch(sys1));
   const restore = async () => {
     const sys = (user) => H('SYSADM', w.company, user);
-    const list = await (await request.get('/api/v1/ui/navigation/registry', { headers: sys('e2e-reg-sys1') })).json();
-    const bills = list.data.entries.find((e) => e.code === 'admin-sample-bills');
+    const readBills = async () => {
+      // The long UI flow may outlive an idle keep-alive socket. Only retry connection resets on the read.
+      const result = await request.get('/api/v1/ui/navigation/registry', { headers: sys('e2e-reg-sys1'), maxRetries: 1 });
+      expect(result.status()).toBe(200);
+      const list = await result.json();
+      return list.data.entries.find(e => e.code === 'admin-sample-bills');
+    };
+    const bills = await readBills();
     if (bills.label === 'Sample Bills' && !bills.requiresContext) return;
     const r = await request.post('/api/v1/ui/navigation/changes', { headers: sys('e2e-reg-sys1'), data: { code: 'admin-sample-bills', changes: { label: 'Sample Bills', requiresContext: null }, reason: 'Restore after the shell test' } });
-    if (r.status() === 201) await request.post(`/api/v1/core/change-requests/${(await r.json()).data.id}/act`, { headers: sys('e2e-reg-sys2'), data: { action: 'approve', comment: 'restored' } });
+    expect(r.status()).toBe(201);
+    const approved = await request.post(`/api/v1/core/change-requests/${(await r.json()).data.id}/act`, { headers: sys('e2e-reg-sys2'), data: { action: 'approve', comment: 'restored' } });
+    expect(approved.ok()).toBe(true);
+    const restored = await readBills();
+    expect(restored.label).toBe('Sample Bills');
+    expect(restored.requiresContext).toBeFalsy();
   };
   try {
     await expect(sys1.getByRole('heading', { name: 'Navigation Registry', exact: true })).toBeVisible();
@@ -373,10 +387,10 @@ test('AC-05 FR-01 FR-08 FR-09 the registry is changed by request and approval: a
 
 test('PACK-07 the context switcher by keyboard alone: type and Enter, arrows over the recent contexts, Escape gives focus back; recent contexts follow the person', async ({ browser, request }, info) => {
   test.setTimeout(150_000);
-  const w = await world(request, pick(info, 'SHXD', 'SHXM'));
+  const w = await world(request, info, 'SHX');
   const flag = await request.patch('/api/v1/core/feature-flags/ff.ui.pack07', { headers: H('SYSADM', w.company, 'e2e-setup'), data: { scope: { level: 'company', companyId: w.company }, enabled: true, reason: 'e2e: PACK-07 switcher' } });
   expect(flag.status(), await flag.text()).toBe(200);
-  const user = pick(info, 'e2e-kbd-d', 'e2e-kbd-m');
+  const user = deviceUser(info, 'e2e-kbd');
   const page = await as(browser, info, w.company, 'PM', user, '/admin/sample-requests');
   const errors = watch(page);
   const button = page.getByTestId('context-button');

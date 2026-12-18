@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { setImmediate } from 'node:timers/promises';
 import assert from 'node:assert/strict';
 import '../src/server/modules/registry.js';
 import { createLogger } from '../src/server/platform/http/logger.js';
@@ -315,4 +316,31 @@ test('a record of a company that has no organisation row yet is indexed, not dea
   assert.equal(idx.upsert('sample_document', id), 'added');
   assert.equal(api.db.prepare("SELECT COUNT(*) AS n FROM core_search_index WHERE company_id = 77").get().n, 1);
   await api.close();
+});
+
+test('scheduled search repair gives requests a turn between committed batches and reads later records afresh', async (t) => {
+  const api = await startApi();
+  t.after(() => api.close());
+  const { db } = api;
+  db.exec(`WITH RECURSIVE seq(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM seq WHERE n < 1200)
+    INSERT INTO core_sample_documents (company_id, doc_date, title, status, created_by, source_type)
+    SELECT 1, '2026-10-15', 'Import ' || n, 'DRAFT', 'tester', 'test' FROM seq`);
+  const jobs = runtimeOf(db).jobs;
+  const count = () => db.prepare("SELECT count(*) AS n FROM core_search_index WHERE entity = 'sample_document'").get().n;
+  jobs.enqueue('ui.search_reconcile');
+  let finished = false;
+  const repair = jobs.runNext().finally(() => { finished = true; });
+  while (!finished && !count()) await setImmediate();
+  const partial = count();
+  const inTransaction = db.isTransaction;
+  db.exec("UPDATE core_sample_documents SET title = 'Edited during import' WHERE title = 'Import 1200'");
+  db.exec("DELETE FROM core_sample_documents WHERE title = 'Import 1'");
+  const job = await repair;
+  assert.equal(job.status, 'SUCCEEDED');
+  assert.ok(partial > 0 && partial < 1200, `first opportunity to serve a request was after ${partial} records`);
+  assert.equal(inTransaction, false);
+  assert.ok(job.result.checked >= 1200 && job.result.indexed >= 1200 && job.result.removed >= 1);
+  assert.equal(count(), 1199);
+  assert.equal(db.prepare("SELECT count(*) AS n FROM core_search_index WHERE title = 'Import 1'").get().n, 0);
+  assert.equal(db.prepare("SELECT count(*) AS n FROM core_search_index WHERE title = 'Edited during import'").get().n, 1);
 });

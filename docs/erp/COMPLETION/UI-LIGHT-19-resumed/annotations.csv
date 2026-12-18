@@ -1,0 +1,132 @@
+run,job_id,project,location,case
+49954844383,153975370425,,,job exceeded time limit
+49954844383,153975370425,tablet,messaging-pages.spec.js:216:1,"FR-04 P125 Safety Number comparison, verification recovery, self and non-member"
+49954844383,153975370543,,,job exceeded time limit
+49954844383,153975370543,desktop,pack14-dpr-accessibility.spec.js:26:3,"DPR keyboard, accessible names and retry in en"
+49954844383,153975370543,desktop,offline.spec.js:356:1,"FR-06 BR-01 P118 Conflict Resolution totals, choices, retries and scope"
+49954844383,153975370543,desktop,offline.spec.js:166:1,"FR-03 FR-04 FR-08 P116 Field Forms validation, recovery, navigation and access"
+49954844383,153975370543,desktop,notifications.spec.js:235:1,P091 notification preferences in the personal role shell
+49954844383,153975370543,desktop,hse-observations.spec.js:8:3,P559 observation register on tablet
+49954844383,153975370616,mobile,engg.spec.js:62:1,"AC-01 T-01 T-02 register, IFC approval, controlled copy, supersession, comparison, transmittal and responses, in the browser"
+49954844383,153975370635,,,job exceeded time limit
+49954844383,153975370635,mobile,qa-inspect.spec.js:46:1,"Quality: template designer with preview, ITP applied to an activity, an inspection performed with a failing reading and approved"
+49954844383,153975370635,mobile,portal-p2501.spec.js:21:1,"external portal sign-in, account workflows and supplier transactions fit the viewport"
+49954844383,153975370635,mobile,plan-gantt.spec.js:59:1,"AC-01 planners edit the schedule on the Gantt, histograms show the resource loading, the programme exports as PDF"
+49954844383,153975370635,mobile,plan-baselines.spec.js:58:1,"AC-01 baselines are approved and frozen; variance, quality, the baseline bars, a revision and the import of an MS Project file work"
+49954844383,153975370635,mobile,page-patterns.spec.js:21:1,"FR-01 P066 sample figures, chart tables and downloads agree"
+49954844383,153975370635,mobile,ui-speed.spec.js:62:3,"FR-01 first usable control, stable layout and page width on /tasks"
+49954844383,153975370635,mobile,ui-speed.spec.js:62:3,"FR-01 first usable control, stable layout and page width on /home"
+49954844383,153975370667,,,job exceeded time limit
+49954844383,153975370667,tablet,a0-visual.spec.js:34:3,"T-01 FR-05 visual baseline of every page, light theme, at 360, 768 and 1280 px"
+49954844383,153975370667,desktop,w08-site-control.spec.js:136:3,"progress periods, productivity, project control and material requests › FR-244 P404 Productivity Variance: the grouping in the address, a loss checked before it is s"
+49954844383,153975370667,desktop,w08-proc-orders.spec.js:286:3,"comparative statements, orders, rate contracts, service orders and expediting › FR-268 P428 Service Entry Sheets: the search kept on Back, the sheet certified by ano"
+49954844383,153975370667,desktop,tasks.spec.js:440:1,"P099 new task: draft scope, validation, idempotent retry, instruction routing, restricted roles"
+49954844383,153975370667,desktop,tasks.spec.js:173:1,"P097 personal task scope, Back and export recovery"
+49954844383,153975370667,desktop,shell-visual.spec.js:8:3,FR-01 FR-04 shell navigation and header in high-contrast
+49954844383,153975370667,desktop,rate-analysis.spec.js:162:3,PACK-29 the rate analysis register in te
+49954844383,153975370772,tablet,bill-hub-p631.spec.js:8:1,"P631 invoice hub filters, invoice navigation and access"
+49954844383,153975370849,desktop,bill-qty-p616.spec.js:70:1,"FR-02 FR-03 BR-01 P618 deviations: New and export by permission, the export keeps the search, the forms checked, withdraw asks in the page"
+49954844383,153975370849,desktop,bill-hub-p631.spec.js:8:1,"P631 invoice hub filters, invoice navigation and access"
+49954844383,153975370849,desktop,bd-pages.spec.js:97:1,"FR-102 P262 my disciplinary cases: only the person's own without the file, the answer checked and asked first, India time, denied"
+49954844383,153975370849,desktop,bd-pages.spec.js:42:1,"FR-101 P261 disciplinary cases: the cases the server's, the case in the address, a new case and a step checked before sending with the values kept, a drop asked firs"
+49954844383,153975370849,desktop,a0-visual.spec.js:34:3,"T-01 FR-05 visual baseline of every page, high-contrast theme, at 360, 768 and 1280 px"
+49954844383,153975370849,desktop,a0-visual.spec.js:34:3,"T-01 FR-05 visual baseline of every page, dark theme, at 360, 768 and 1280 px"
+49954844383,153975370849,desktop,a0-visual.spec.js:34:3,"T-01 FR-05 visual baseline of every page, light theme, at 360, 768 and 1280 px"
+49954844383,153975370874,mobile,bill-qty-p616.spec.js:70:1,"FR-02 FR-03 BR-01 P618 deviations: New and export by permission, the export keeps the search, the forms checked, withdraw asks in the page"
+49964332551,154006950261,,,job exceeded time limit
+49964332551,154006950261,mobile,qa-inspect.spec.js:46:1,"Quality: template designer with preview, ITP applied to an activity, an inspection performed with a failing reading and approved"
+49964332551,154006950261,mobile,portal-p2501.spec.js:21:1,"external portal sign-in, account workflows and supplier transactions fit the viewport"
+49964332551,154006950261,mobile,plan-gantt.spec.js:59:1,"AC-01 planners edit the schedule on the Gantt, histograms show the resource loading, the programme exports as PDF"
+49964332551,154006950261,mobile,plan-baselines.spec.js:58:1,"AC-01 baselines are approved and frozen; variance, quality, the baseline bars, a revision and the import of an MS Project file work"
+49964332551,154006950261,mobile,page-patterns.spec.js:21:1,"FR-01 P066 sample figures, chart tables and downloads agree"
+49964332551,154006950261,mobile,ui-speed.spec.js:62:3,"FR-01 first usable control, stable layout and page width on /tasks"
+49964332551,154006950261,mobile,ui-speed.spec.js:62:3,"FR-01 first usable control, stable layout and page width on /home"
+49964332551,154006950748,,,job exceeded time limit
+49964332551,154006950748,tablet,a0-visual.spec.js:34:3,"T-01 FR-05 visual baseline of every page, light theme, at 360, 768 and 1280 px"
+49964332551,154006950748,desktop,workflow.spec.js:297:1,"P071 P072 scoped monitor and approval at desktop, tablet and phone widths"
+49964332551,154006950748,desktop,w08-fleet-plant.spec.js:146:3,"the allocation, calendar, log and fuel pages › FR-333 P493 Gantt: the period and zoom kept in the address, a period out of order said first, a draft moved by a butto"
+49964332551,154006950748,desktop,tasks.spec.js:265:1,"P098 task form, conflicts, duplicates, return and verify, restricted roles"
+49964332551,154006950748,desktop,shell-visual.spec.js:8:3,FR-01 FR-04 shell navigation and header in high-contrast
+49964332551,154006950748,desktop,rate-analysis.spec.js:162:3,PACK-29 the rate analysis register in te
+49964332551,154006950768,,,job exceeded time limit
+49964332551,154006950794,desktop,gst-p661.spec.js:76:1,"P662 e-way bills: the store opens them under their own route, the vehicle form checks and keeps what was typed, a changed bill asks to reload, the new form is refuse"
+49964332551,154006950794,desktop,a0-visual.spec.js:34:3,"T-01 FR-05 visual baseline of every page, high-contrast theme, at 360, 768 and 1280 px"
+49964332551,154006950794,desktop,a0-visual.spec.js:34:3,"T-01 FR-05 visual baseline of every page, dark theme, at 360, 768 and 1280 px"
+49964332551,154006950794,desktop,a0-visual.spec.js:34:3,"T-01 FR-05 visual baseline of every page, light theme, at 360, 768 and 1280 px"
+49964332551,154006950851,mobile,ctr-baseline-p600.spec.js:9:1,P600–P609 baseline
+49964332551,154006950851,tablet,w08-site-control.spec.js:136:3,"progress periods, productivity, project control and material requests › FR-244 P404 Productivity Variance: the grouping in the address, a loss checked before it is s"
+49964332551,154006950934,tablet,inbox.spec.js:463:1,P082 field decisions retain reasons during recovery and submit once
+49964332551,154006951163,,,job exceeded time limit
+49964332551,154006951163,desktop,p107-new-document.spec.js:67:1,"P107 respects menu, flag and revision checkout"
+49964332551,154006951163,desktop,offline-pack66.spec.js:70:1,PACK-66 airplane mode: the crew punch with its group photo is kept on the phone and recorded for every member when the connection returns
+49964332551,154006951163,desktop,list-sort-filter.spec.js:7:1,"FR-01 FR-02 FR-03 sort, quick chips, staged filters, saved views and debounced search"
+49974891850,154061708277,desktop,portal-p2501.spec.js:21:1,"external portal sign-in, account workflows and supplier transactions fit the viewport"
+49974891850,154061708277,desktop,pay-p2403.spec.js:60:1,"AC-01 labour wages from the punches approved SACC → PM → HRMGR, paid and acknowledged on the phone; the register; a contractor's wage sheet held for variances, on de"
+49974891850,154061708277,desktop,notifications.spec.js:152:1,P089 and P090 report and notification views
+49974891850,154061708277,desktop,matrix.spec.js:217:1,P073 filters and reads a matrix version at three viewport sizes
+49974891850,154061708277,desktop,hse-security-register-camp-report.spec.js:7:1,Security register and live camp occupancy in the HSE engineer shell
+49974891850,154061708402,tablet,pages.spec.js:24:1,FR-01 FR-02 FR-03 BR-02 every page passes the checks of the Page Completion Checklist that a machine can make
+49974891850,154061708470,tablet,shell-visual.spec.js:8:3,FR-01 FR-04 shell navigation and header in high-contrast
+49974891850,154061708470,tablet,rmc-registers-board.spec.js:8:3,P584–P586 scoped RMC routes on tablet
+49974891850,154061708470,tablet,rmc-delivery-tickets.spec.js:7:1,P588 delivery ticket register
+49974891850,154061708470,tablet,qa-tests.spec.js:57:1,"Quality: receiving inspection, a failed and a passed test, calibration, compliance and the catalogue"
+49974891850,154061708470,tablet,qa-pour.spec.js:49:1,"Quality: pour card with approved inspections, pour and cubes, a failing result raised as an NCR, acceptance and traceability"
+49974891850,154061708470,tablet,proj-risk-pages.spec.js:258:1,"FR-166 P326 Risk: reached from the register and not the menu, the assessment said first, a change by another person refused, a reading checked, the closure justified"
+49974891850,154061708470,tablet,portal-p2501.spec.js:21:1,"external portal sign-in, account workflows and supplier transactions fit the viewport"
+49974891850,154061708470,tablet,pay-p691.spec.js:23:1,"P691 wage run: a new run checked, refused where it overlaps, computed; a worker's wages checked and refused on a stale version; delete asked on the page; the payment"
+49974891850,154061708472,tablet,a0-visual.spec.js:34:3,"T-01 FR-05 visual baseline of every page, light theme, at 360, 768 and 1280 px"
+49974891850,154061708472,desktop,workflow.spec.js:297:1,"P071 P072 scoped monitor and approval at desktop, tablet and phone widths"
+49974891850,154061708472,desktop,templates.spec.js:227:1,P111 generated documents at three viewport sizes
+49974891850,154061708472,desktop,shell-visual.spec.js:8:3,FR-01 FR-04 shell navigation and header in high-contrast
+49974891850,154061708483,desktop,excel.spec.js:333:1,"FR-01 BR-01 P115 Import Template Designer draft, validation, retry and maker-checker"
+49974891850,154061708483,desktop,ctr-route-access.spec.js:63:3,"P618 /bill/deviations respects menu access, recovers after a failed read and follows its flag"
+49974891850,154061708483,desktop,a0-visual.spec.js:34:3,"T-01 FR-05 visual baseline of every page, high-contrast theme, at 360, 768 and 1280 px"
+49974891850,154061708483,desktop,a0-visual.spec.js:34:3,"T-01 FR-05 visual baseline of every page, dark theme, at 360, 768 and 1280 px"
+49974891850,154061708483,desktop,a0-visual.spec.js:34:3,"T-01 FR-05 visual baseline of every page, light theme, at 360, 768 and 1280 px"
+49974891850,154061708490,mobile,tst-golive.spec.js:28:1,"Go-live consoles: integration matrix green with a latency probe, reconciliation health, page completion audit"
+49974891850,154061708490,mobile,portal-p2501.spec.js:21:1,"external portal sign-in, account workflows and supplier transactions fit the viewport"
+49974891850,154061708490,mobile,pay-p691.spec.js:23:1,"P691 wage run: a new run checked, refused where it overlaps, computed; a worker's wages checked and refused on a stale version; delete asked on the page; the payment"
+49974891850,154061708490,mobile,p106-document.spec.js:65:1,"P106 document menu, empty route, restricted user and company flag"
+49974891850,154061708490,mobile,ui-speed.spec.js:62:3,"FR-01 first usable control, stable layout and page width on /tasks"
+49974891850,154061708495,desktop,pages.spec.js:24:1,FR-01 FR-02 FR-03 BR-02 every page passes the checks of the Page Completion Checklist that a machine can make
+49985253127,154075681552,tablet,a0-visual.spec.js:34:3,"T-01 FR-05 visual baseline of every page, light theme, at 360, 768 and 1280 px"
+49985253127,154075681552,desktop,templates.spec.js:148:1,P108–P110 administrative forms at three sizes
+49985253127,154075681552,desktop,shell-visual.spec.js:8:3,FR-01 FR-04 shell navigation and header in high-contrast
+49985253127,154075681818,desktop,excel.spec.js:333:1,"FR-01 BR-01 P115 Import Template Designer draft, validation, retry and maker-checker"
+49985253127,154075681818,desktop,a0-visual.spec.js:34:3,"T-01 FR-05 visual baseline of every page, high-contrast theme, at 360, 768 and 1280 px"
+49985253127,154075681818,desktop,a0-visual.spec.js:34:3,"T-01 FR-05 visual baseline of every page, dark theme, at 360, 768 and 1280 px"
+49985253127,154075681818,desktop,a0-visual.spec.js:34:3,"T-01 FR-05 visual baseline of every page, light theme, at 360, 768 and 1280 px"
+49985253127,154075681899,tablet,rmc-registers-board.spec.js:8:3,P584–P586 scoped RMC routes on tablet
+49985253127,154075681899,tablet,rmc-delivery-tickets.spec.js:7:1,P588 delivery ticket register
+49985253127,154075681899,tablet,qa-tests.spec.js:57:1,"Quality: receiving inspection, a failed and a passed test, calibration, compliance and the catalogue"
+49985253127,154075681899,tablet,qa-pour.spec.js:49:1,"Quality: pour card with approved inspections, pour and cubes, a failing result raised as an NCR, acceptance and traceability"
+49985253127,154075681899,tablet,proj-risk-pages.spec.js:258:1,"FR-166 P326 Risk: reached from the register and not the menu, the assessment said first, a change by another person refused, a reading checked, the closure justified"
+49985253127,154075681899,tablet,proc-rc.spec.js:43:1,"Rate contract: made and approved, call-off at the contract rate, the ceiling, price variation; service order and service entry sheet"
+49985253127,154075681899,tablet,portal-p2501.spec.js:21:1,"external portal sign-in, account workflows and supplier transactions fit the viewport"
+49985253127,154075681899,tablet,p016-connectors.spec.js:71:1,"P016 SYSADM menu opens the list, failed reads recover, and disabling the flag guards the route"
+49985253127,154075681979,desktop,pages.spec.js:24:1,FR-01 FR-02 FR-03 BR-02 every page passes the checks of the Page Completion Checklist that a machine can make
+49985253127,154075681988,desktop,portal-p2501.spec.js:21:1,"external portal sign-in, account workflows and supplier transactions fit the viewport"
+49985253127,154075681988,desktop,pay-p2403.spec.js:60:1,"AC-01 labour wages from the punches approved SACC → PM → HRMGR, paid and acknowledged on the phone; the register; a contractor's wage sheet held for variances, on de"
+49985253127,154075681988,desktop,p107-new-document.spec.js:67:1,"P107 respects menu, flag and revision checkout"
+49985253127,154075681990,tablet,pages.spec.js:24:1,FR-01 FR-02 FR-03 BR-02 every page passes the checks of the Page Completion Checklist that a machine can make
+49985253127,154075681995,mobile,tst-golive.spec.js:28:1,"Go-live consoles: integration matrix green with a latency probe, reconciliation health, page completion audit"
+49985253127,154075681995,mobile,portal-p2501.spec.js:21:1,"external portal sign-in, account workflows and supplier transactions fit the viewport"
+49985253127,154075681995,mobile,p106-document.spec.js:65:1,"P106 document menu, empty route, restricted user and company flag"
+49985253127,154075681995,mobile,ui-speed.spec.js:62:3,"FR-01 first usable control, stable layout and page width on /tasks"
+49985253127,154075681995,mobile,ui-speed.spec.js:62:3,"FR-01 first usable control, stable layout and page width on /home"
+49985253127,154075682410,tablet,hse-toolbox-library.spec.js:114:1,Toolbox page bounds and independent library lists recover in the current role
+50007965516,154150075731,mobile,pack11-dialogs.spec.js:98:1,PACK-11 List Report filter sheet on a phone: Escape closes it and focus returns to the Filters button
+50007965516,154150075731,mobile,pa-p2310.spec.js:44:1,"AC-01 a month recognised by the project controls manager, approved by the accounts manager and the CFO; project trial balance and WIP on desktop and phone"
+50007965516,154150075731,mobile,ui-speed.spec.js:75:3,"FR-01 first usable control, stable layout and page width on /tasks"
+50007965516,154150075731,mobile,ui-speed.spec.js:75:3,"FR-01 first usable control, stable layout and page width on /home"
+50007965516,154150075771,desktop,migration.spec.js:30:1,"FR-06 FR-07 BR-02 the tracker: progress by module, filters, a defect blocks verification, the owner verifies, the module is signed off, the export"
+50007965516,154150075781,tablet,a0-visual.spec.js:34:3,"T-01 FR-05 visual baseline of every page, light theme, at 360, 768 and 1280 px"
+50007965516,154150075781,desktop,shell-visual.spec.js:8:3,FR-01 FR-04 shell navigation and header in high-contrast
+50007965516,154150075865,tablet,portal-p2501.spec.js:21:1,"external portal sign-in, account workflows and supplier transactions fit the viewport"
+50007965516,154150075865,tablet,pack14-dpr-accessibility.spec.js:26:3,"DPR keyboard, accessible names and retry in en"
+50007965516,154150075989,desktop,eng-activity-samples.spec.js:9:1,"FR-04 P120 Project Activity Feed totals, IST dates, pages, address and scope"
+50007965516,154150075989,desktop,a0-visual.spec.js:34:3,"T-01 FR-05 visual baseline of every page, high-contrast theme, at 360, 768 and 1280 px"
+50007965516,154150075989,desktop,a0-visual.spec.js:34:3,"T-01 FR-05 visual baseline of every page, dark theme, at 360, 768 and 1280 px"
+50007965516,154150075989,desktop,a0-visual.spec.js:34:3,"T-01 FR-05 visual baseline of every page, light theme, at 360, 768 and 1280 px"
+50007965516,154150076424,tablet,labour-pages.spec.js:391:1,"FR-69 P229 my attendance: the days and totals of the month the server's, the month in the address kept on reload and Back, a month to come refused, today's punch in "
+50007965516,154150076424,tablet,i18n.spec.js:34:1,"T-01 AC-01 the field screens, the shell and the palette in Hindi: every text is Hindi, none is missing, and English comes back"

@@ -1,0 +1,19 @@
+Build,Browser project,Route,Median ready (ms),Worst shift after ready,Worst overall shift,Maximum overflow (px),Visits
+Before,desktop,/tasks,1882,0.01832,0.01832,0,3
+Before,desktop,/finance/dashboard,1275,0.00079,0.00129,0,3
+Before,mobile,/tasks,1004,0.07155,0.07155,0,3
+Before,mobile,/finance/dashboard,862,0.00992,0.00992,0,3
+Reserved counts,desktop,/tasks,1700,0.00283,0.00283,0,3
+Reserved counts,desktop,/finance/dashboard,1725,0.00079,0.00121,0,3
+Reserved counts,mobile,/tasks,958,0.00204,0.00204,0,3
+Reserved counts,mobile,/finance/dashboard,1456,0.00992,0.00992,0,3
+Reserved counts and preloaded typeface,desktop,/home,1527,0.00405,0.00512,0,3
+Reserved counts and preloaded typeface,desktop,/hr/employees,1040,0.00135,0.00135,0,3
+Reserved counts and preloaded typeface,desktop,/tasks,1069,0.00179,0.00179,0,3
+Reserved counts and preloaded typeface,desktop,/finance/dashboard,1347,0.00079,0.00087,0,3
+Reserved counts and preloaded typeface,desktop,/proc/dashboard,1259,0.00446,0.00452,0,3
+Reserved counts and preloaded typeface,mobile,/home,1561,0.00577,0.00577,0,3
+Reserved counts and preloaded typeface,mobile,/hr/employees,830,0.00514,0.00514,0,3
+Reserved counts and preloaded typeface,mobile,/tasks,473,0.00491,0.00491,0,3
+Reserved counts and preloaded typeface,mobile,/finance/dashboard,589,0,0,0,3
+Reserved counts and preloaded typeface,mobile,/proc/dashboard,606,0.0041,0.0041,0,3

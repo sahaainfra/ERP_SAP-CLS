@@ -59,7 +59,7 @@ async function world(request, code) {
 
 test('AC-01 labour wages from the punches approved SACC → PM → HRMGR, paid and acknowledged on the phone; the register; a contractor\'s wage sheet held for variances, on desktop and phone', async ({ browser, request }, info) => {
   test.setTimeout(240_000);
-  const phone = info.project.name === 'mobile'; const w = await world(request, phone ? 'WRM' : 'WRD');
+  const phone = info.project.name === 'mobile'; const w = await world(request, 'WAGE2403' + info.project.name[0].toUpperCase());
   const se = await as(browser, info, { user: w.u('SE'), roles: 'SE', company: w.company });
   await se.page.goto('/payroll/wage-runs'); await se.page.getByTestId('wr-site').selectOption(String(w.site)); await se.page.getByTestId('wr-contractor').selectOption(String(w.dept));
   await se.page.getByTestId('wr-from').fill('2026-11-02'); await se.page.getByTestId('wr-create').click();

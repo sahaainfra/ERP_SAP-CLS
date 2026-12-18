@@ -26,3 +26,14 @@ export function trackPageRequests(page, { dataOnly = false } = {}) {
     return Date.now() - lastChange < 750 ? ['Recent page activity'] : [];
   };
 }
+
+// Listen before navigation so the response cannot be missed on a fast connection.
+export async function openWithReport(page, path, reportPath) {
+  if (!reportPath) return page.goto(path);
+  const [report] = await Promise.all([
+    page.waitForResponse(res => res.request().method() === 'GET' && new URL(res.url()).pathname === reportPath),
+    page.goto(path),
+  ]);
+  if (!report.ok()) throw new Error(`GET ${reportPath} failed with HTTP ${report.status()}`);
+  await report.finished();
+}

@@ -201,14 +201,14 @@ jobs:
         run: tail -50 "$RUNNER_TEMP/minio.log"
 
   e2e:
-    name: E2E shard ${{ matrix.shard }} of 8
+    name: E2E ${{ matrix.shard }}
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci')
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, pages-desktop, pages-tablet, ui-desktop, ui-tablet, ui-mobile, crawl, accessibility, manuals]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -217,8 +217,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      # desktop and mobile viewports; Chrome is preinstalled on the runner. Each shard starts its own throw-away databases.
-      - run: npx playwright test --shard=${{ matrix.shard }}/8 --trace off
+      # Desktop, tablet and mobile viewports. Chrome is preinstalled on the runner. Each shard starts its own throw-away databases.
+      - run: node scripts/ci_e2e.mjs "${{ matrix.shard }}"
       # PACK-48 (AUD-DEF-017): the run writes its evidence to test-results/evidence, never into tracked files
       - run: node scripts/git_clean_check.mjs
       # audit step 0.2 and PACK-46: the cross-company probe of every read and write route on what the shard's tests left in the database

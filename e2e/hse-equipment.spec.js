@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './role-test.js';
 import { api, company, db, noOverflow, open, world } from './hse-helpers.js';
 import { evidence } from './output.js';
 import { menu } from './shell-helpers.js';

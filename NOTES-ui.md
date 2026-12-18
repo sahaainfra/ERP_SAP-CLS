@@ -832,3 +832,92 @@ The working branch `resume/finance-18-20261216-1524` now includes test and perfo
 - The production build, installable app check, 226.8 KB gzip initial bundle, secret scan and 26 regression gates passed. All 29 targeted Node checks, 10 desktop business-development tests, three desktop administration tests and 24 mobile finance and Data Health tests passed. The combined mobile rerun passed all three affected cases. All 12 P057 scanner checks passed across the three profiles. These counts overlap.
 - [Draft PR #169](https://github.com/sahaainfra/ERP_SAP-CLS/pull/169) on `review/finance-18-20261216` targets this working branch. The separate PNG proposal commit is `0e84626c7a5dce9ef9d9956d6164456d910bc8ed`. Its review branch head is `bb631b8ebfbaed2c88566746d6b25140c11e3f84`. All 846 unapproved SUPADM references and both images of each of the 423 signed-in pairs match the inventories. A fresh comparison against the PR files passed all 72 samples for Chart of Accounts, Trial Balance, Posting Rules and Category Mapping in both projects, three widths and three themes. The official stored comparison on the working branch remains red.
 - [PR CI](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49859515175) failed [dependency review](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49859515175/job/153640208300). GitHub reported the feature unavailable and returned HTTP 403 on the comparison API. An administrator needs to check [Dependency graph](https://github.com/sahaainfra/ERP_SAP-CLS/settings/security_analysis), allow indexing and rerun the check (D-840). Full working-branch CI remains unverified. Keep the existing 1% threshold. The independent reviewer must inspect the images at 100%, name the reviewed groups in a GitHub approval and explain any exclusions. Record their decision in the [finance report](docs/erp/COMPLETION/UI-LIGHT-18.md). Do not merge or start Prompt 19.
+
+## Prompt 19 · Project close-out and payroll · 16 December 2026
+
+The new Prompt 19 request resumed work from the verified finance checkpoint `e075bf443c653e72093b31a526825aafc7f41645`. During verification, PR #170 merged. The working branch `ui-light-19-close-pay-e075bf443` fast-forwarded to `73fabd4e8b0045f4cb3259edfffebea69341a587` before the final build and workflow run. The earlier finance review history remains separate. No approval exception carries forward.
+
+All 14 close and 15 payroll routes opened with test data. The generated, ignored `reports/ui-coverage.md` has 29 new ticks and retains 284 previous ones. A tick records page inspection. Check the results and carry-over below before release.
+
+### Changes and decisions
+
+- In `src/client/modules/close`, updated Commissioning, Handover, Dlp and Closure. Added `CloseTable.jsx` and `close.css`. Complete row sets use the shared TableTools, SortableTh and useTableControls. These cover system check sheets and test packs, handover items and assets, one period's complaints, closure checklist and retention details. The default order follows the response. Status chips use values present in the rows. The phone layout uses labelled cards.
+- Checklist progress uses the whole checklist, including when a filter is active. Readiness, certificate and check-sheet rows use existing statuses. The API does not supply an assigned owner for each step. Automatic steps are labelled as such. Other steps show the recorded actor, requester or issuer with that person's actual role in the record, or indicate that no owner is listed. No assignment is inferred.
+- In `src/client/modules/pay`, updated RunPages, SetupPages, StatPages, WagePages, SettlePages and payParts. Added `pay.css`. The existing cards, form fields, download actions, amount columns, tabs and steps use the shared light theme with mobile sizing and action clearance. Employee and component descriptions use Truncate. Amount formatting, validation, confirmation text, permissions, API requests, workflow transitions and storage are unchanged.
+- Locale changes are in `src/shared/i18n/locales` under en/hi/te close, the Telugu entry point and Telugu pp, pr, ps, st and wr catalogues. Telugu still uses existing English fallback for some content. Business translations need native-speaker review.
+
+### Tables that need server sort
+
+Keep the existing server order, filters, counts and paging on capped or paged data. This includes commissioning systems, pack and certificate registers, handovers, client asset register, DLP periods, complaint register, closeouts, lessons and benchmarks. Several lists stop at 500 rows. Complaints stop at 1,000. Assets and the benchmark source can reach 2,000. The asset register pages by 25. Payroll assignment, payroll run and wage run lists also have paging. No new local sort of an incomplete result was added. There are no List Report instances or plain tables in the payroll module to retrofit.
+
+### Review evidence
+
+- The standard captures use the repository defaults. Feature-off and missing-ID states can hide the working page. A second set used the existing tnc, ho, dlp, cls, pay, wage and settle fixture worlds with appropriate roles, detail IDs and run IDs. The English images cover desktop, tablet and phone. Screens changed after the first pass were recaptured.
+- [Layout results](docs/erp/COMPLETION/UI-LIGHT-19-layout.csv) cover 203 checks. All 29 pages ran in English, Hindi and Telugu at 360 and 820 px, plus English at 1280 px. No document overflow, clipped numeric cells, unresolved small standalone controls, horizontal clipping of unlabelled controls, small phone form text or page errors in the sampled states. All 33 observed action bars cleared the bottom navigation. The CSV records the two longest action labels sampled on each page, limited to 85 characters each. These checks do not cover every dialog, role or data value.
+- Separate phone probes checked 66 labelled table cards. Search, reset, status chips and ascending and descending sorts worked on commissioning sheets, handover items and the closeout checklist. Progress stayed at 0/2, 1/10 and 5/12 respectively. Checks caught and corrected four 40 px action buttons. On tablets the short status labels now have space for the icon and word.
+- All 15 payroll pages matched the checkpoint's ordered numeric text in the populated phone sample, comparing 1,097 numeric fragments including dates, identifiers and amounts. This is a display comparison with synthetic records. The source comparison found the same 81 amount calls, 294 field names, 62 link targets and 148 request/query calls. The existing row IDs and note labels are preserved in the reusable components.
+- The scoped a0 visual test failed at payroll components at 360 px. In light, dark and high contrast the differences were 28,828, 12,602 and 17,398 pixels respectively. The actual images were byte-identical to the same run on the unmodified checkpoint. These show an access denial with a different shell and development role from the stored reference. Tablet has no saved payroll images and failed once per theme. The mobile project skips the spec because the spec sets its own three widths. No stored close-out baselines exist. Later snapshots were not reached. No baseline was changed or approved.
+- The standard capture runs each passed 87/87. Comparing PNG hashes, 71 standard pairs and 78 populated pairs changed out of 87 each. The separate local review archive includes the English images, CSV, mobile accessibility output, numeric comparison and screenshot failures for review. The generated coverage report and unapproved PNGs are outside Git.
+
+### Validation
+
+- Passed lint, typecheck, secret scan, hardcoded-text check, i18n coverage, UI v3 page audit, production build and bundle budget. The final initial download was 226.9 KB gzip vs 226.8 KB before. Largest script 171.7 KB gzip. The language check reported Hindi 100% and Telugu 49.1% across the application.
+- The four screen, page, UI and accessibility specs passed their applicable scoped cases (4 desktop, 3 tablet and 3 mobile, 5 project skips). The separate mobile crawl passed all 755 registered pages in 48.2 minutes. The initial 360 px report flagged two checkbox inputs within larger labels. After sizing the inputs, the repeat mobile sweep recorded 29 pages and zero axe violations, overflow, sub-44 px targets, small inputs or page errors.
+- Updated the phone interactions in e2e/close-p705, close-p709, pay-p691 and pay-p696. On narrow screens, the close tests now open More before checking CSV export and the payroll tests dismiss the open drawer after checking navigation links. The export, role, menu and form assertions remain in place. Targeted ESLint passed on these tests. The three previously blocked CSV exports passed in the subsequent phone run.
+- A repeat P714 desktop run timed out waiting for the saved lesson's local draft to disappear. The same test passed in the original desktop run. Four Node tests had failed when a session interruption stopped the suite after 502 passes. These covered helpdesk articles and three BI volume cases (control tower, execution and scenarios). This interrupted attempt has no final suite verdict.
+
+### Final workflow run
+
+The [per-case results](docs/erp/COMPLETION/UI-LIGHT-19-workflows.csv) cover all 13 scoped workflow specs. All 120 cases passed on the final build, including P714 on each device. Mobile took 11.5 minutes, tablet 10.9 and desktop 12.1. The earlier blocked exports, menu interactions and lesson draft cleanup passed without weakening assertions.
+
+### Final Node run
+
+The restarted `ERP_TEST_TIME_FACTOR=3 npm test` ran to completion in 79 minutes 17 seconds on the Prompt 19 source. Of 2,394 tests, 2,376 passed, 1 failed, 17 skipped and none were cancelled. All four earlier helpdesk and BI failures passed in this run. The 17 skips comprise five PostgreSQL, eight S3, three combined storage and ClamAV, and one ClamAV-only check. The local environment lacks PG_TEST_URL, S3_TEST_ENDPOINT and CLAMAV_TEST_HOST.
+
+The only failure was the repository test-to-part mapping threshold in `tests/tst-catalogue.test.js:33`. The scanner test reproduced separately on unmodified main `73fabd4e8` and on implementation `a009578ec`. Both map 3,459 of 3,847 tests (89.91%) and require more than 90%. In an isolated copy, the two test files from PR #171 at `4d74c1d760857ff0932ec79b142541aa43668b34` raised the count to 3,464 (90.04%). A reduced fixture lacked `docs/erp/PROGRESS.csv`, so the separate coverage report failed there. Repeating with the full tracker passed all nine tests in tst-catalogue, cls-setup and perf-smoke-verdict. The proposal remains outside this branch. Its isolated result does not make the full run green.
+
+### Cold Fast 3G
+
+Three visits per page and build in fresh Chromium contexts, 360 × 740, cache and service workers disabled. Playwright/CDP used 150 ms latency, 1.6 Mbps down and 750 kbps up, without CPU throttling or competing test suites. Selected the largest populated mobile DOMs. Compliance had 538 descendants under main. Closure grew from 358 to 474 and handover from 287 to 487, so both close-out pages were measured. All times in ms are medians except the last column, which is the worst single task.
+
+| Page | Build | Boot shell | Route skeleton | Heading | Ready | Longest task, median | Worst task |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Payroll compliance | Before | 1004 | 2598 | 3485 | 4543 | 158 | 184 |
+| Payroll compliance | After | 1028 | 2614 | 3449 | 4309 | 80 | 94 |
+| Project closure | Before | 1001 | 3231 | 4224 | 5101 | 89 | 468 |
+| Project closure | After | 968 | 3165 | 4150 | 5074 | 116 | 205 |
+| Handover | Before | 964 | 2718 | 3755 | 4474 | 82 | 135 |
+| Handover | After | 960 | 2733 | 3738 | 4420 | 67 | 174 |
+
+Ready means a heading and module content without a busy indicator or skeleton, measured from navigation. The shared boot shell appeared first. Route skeletons were not immediate. No stalled load occurred, but long tasks remained, up to 205 ms after. The small sample does not establish an improvement. The optional financial-links panel returned 404 on every closure visit in both builds. The existing client hides it when unavailable. No flag or API changed.
+
+### PR 172 regression follow-up
+
+17 December 2026. The [initial full run](https://github.com/sahaainfra/ERP_SAP-CLS/actions/runs/49932527108) was on `e0d13b3a2`. It included #171's mapping fix and a lockfile-only upgrade of Vite and Rolldown. The catalogue, security and service jobs passed. The hosted browser failures and timeouts blocked verify.
+
+| Area | Follow-up change |
+| --- | --- |
+| Shared lists | ListReport captures the visible search at export time, even during the 300 ms debounce. The same query is reused after token refresh. |
+| List interactions | The user and role tests verify ascending and descending aria-sort on the column header. The guarantee register test operates the phone chips in the toolbar and checks sheet focus. |
+| Test data | The award and rate-analysis seeds use separate company codes per browser project. Phone template selection opens More. The award scenario records an elapsed upload time. P725 checks a closed day and then exercises Today's report, including the IST cut-off. |
+| Setup | The BD seed builder honors bounded Retry-After on 429 with the same identity and idempotency key. Normal business actions and expected denials still fail immediately. See tests/cls-setup.test.js. |
+| Installation checks | The ITADM clean-installation assertion uses the real migrated in-memory API in its own worker. The other data-health checks continue on the shared API. |
+| Audit probes | Eleven finance probes use the existing page request tracker before navigation. They wait for page requests and ignore continuous presence and notification traffic. The 30-minute probe limits are unchanged. |
+| Task controls | MyTasksPage reserves the three permanent count tiles during loading. The previous layout moved the controls by 88 px on desktop and 176 px on a phone. |
+
+No server code, migrations, permissions, business rules, workflow definitions, screenshot references or CI thresholds changed. To inspect the exact files run `git diff --name-status e0d13b3a2..HEAD`.
+
+#### Local results before the follow-up push
+
+- The clean production build used Vite 8.3.7. The preloaded Latin 400 font in index.html resolves to the same hashed WOFF2 file as the shell stylesheet. Bundle budget passed at 227.0 KB gzip, with 171.7 KB for the largest script. Lint, type checking and secret scanning passed.
+- Two overlapping Node runs passed 10/10 (setup, catalogue and performance verdict) and 53/53 (UI, task, dashboard, list and catalogue tests). These are focused reruns, not a new complete Node suite.
+- Across the focused Chromium reruns, 61 distinct test and device combinations passed on their last attempts, including 11 speed and breakpoint cases. The desktop copy of the phone-only breakpoint case was skipped as designed. The two previously timed-out probes took 2.4 minutes (P646 tablet) and 3.0 minutes (P671 phone) in the test body. The initial trial of the clean server timed out loading server modules through the test transformer. The native worker passed on all three projects. The storage and business logic remain unchanged.
+- The earlier 120/120 Prompt 19 rerun on `e0d13b3a2` used the default repository assertions. Follow-up runs use the same Playwright local configuration on separate ports with disposable SQLite databases. Rebuild first, then run `PW_EXE=/usr/bin/chromium npx playwright test -c playwright.local.config.js --trace off e2e/ui-speed.spec.js --project=mobile --project=desktop`. Each route uses three cold visits. Run each project separately for `e2e/close-*.spec.js` and `e2e/pay-*.spec.js`.
+- The speed suite on `03f99cd5d` measured zero overflow across 30 visits. The worst post-readiness shift for /tasks dropped from 0.01832 to 0.00179 on desktop and from 0.07155 to 0.00491 on mobile. Mobile /finance/dashboard measured 0.00000. Median first usable control times were 1,069 ms and 473 ms for tasks and 1,347 ms and 589 ms for finance, desktop and mobile respectively. These local measurements used no network throttling. The earlier Fast 3G results remain separate.
+- The visual comparison sample covers nine combinations of width and theme for /ai/features plus the high-contrast header. The stored AI screen shows SYSADM and the current fixture shows SUPADM. Both show an access refusal with different navigation and typography. No screenshot was approved or overwritten. The sample does not cover all routes or verify authorized AI content.
+
+### Carry over
+
+- Compare the latest GitHub Actions results with the cited run. Retest surviving failures on disposable data, keeping the full suite enabled. Only merge after verify and security pass for the actual PR head.
+- Compare and independently review the historical visual baselines under docs/erp/E2E_EVIDENCE.md §3. The screenshot gate remains red. Do not replace a baseline to silence the mismatch.
+- Review the cold-start delay in the shared boot path and the remaining long tasks in a separate, appropriately scoped change. The module code cannot show a lazy route's skeleton before the shell and route load. Keep the earlier language and finance review tasks open.

@@ -26,13 +26,26 @@ async function measureScreen(page, path, role, selector) {
   const settled = trackPageRequests(page);
   await page.addInitScript(({ identity, selector }) => {
     localStorage.setItem('erp.dev.identity', JSON.stringify(identity));
-    const metric = { ready: null, shift: 0, afterReady: 0 };
+    const metric = { ready: null, shift: 0, afterReady: 0, largestLateShift: null };
     window.erpSpeed = metric;
     new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) {
         if (entry.hadRecentInput) continue;
         metric.shift += entry.value;
-        if (metric.ready !== null && entry.startTime >= metric.ready) metric.afterReady += entry.value;
+        if (metric.ready !== null && entry.startTime >= metric.ready) {
+          metric.afterReady += entry.value;
+          if (entry.value > (metric.largestLateShift?.value ?? 0)) {
+            // GitHub annotations survive even when trace downloads are unavailable.
+            // Record geometry and element types only, never document content.
+            const rect = ({ x, y, width, height }) => [x, y, width, height].map(Math.round);
+            metric.largestLateShift = {
+              value: entry.value,
+              sources: (entry.sources ?? []).map(({ node, previousRect, currentRect }) => ({
+                tag: node?.nodeName, from: rect(previousRect), to: rect(currentRect),
+              })),
+            };
+          }
+        }
       }
     }).observe({ type: 'layout-shift', buffered: true });
     function measure() {
@@ -72,7 +85,7 @@ for (const [path, role, selector] of screens) {
         if (info.project.name === 'mobile') expect(result.width).toBe(360);
         expect.soft(result.overflow).toBe(0);
         expect.soft(result.shift).toBeLessThanOrEqual(0.1);
-        expect.soft(result.afterReady).toBeLessThanOrEqual(0.01);
+        expect.soft(result.afterReady, `Largest post-ready shift on ${path}: ${JSON.stringify(result.largestLateShift)}`).toBeLessThanOrEqual(0.01);
       } finally {
         await page.close();
       }

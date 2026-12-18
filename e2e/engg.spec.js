@@ -61,7 +61,7 @@ const shot = async (page, name, info) => page.screenshot({ path: `${OUT}/${info.
 // and the response codes are recorded on it. A person without the right sees the no-permission state. On a computer and a phone, no console errors, no horizontal scroll.
 test('AC-01 T-01 T-02 register, IFC approval, controlled copy, supersession, comparison, transmittal and responses, in the browser', async ({ browser, request }, info) => {
   test.setTimeout(240_000);
-  const t = info.project.name === 'mobile' ? 'egm' : 'egd';
+  const t = `eg${info.project.name[0]}`;
   const c = await company(request, t.toUpperCase());
   const s = seed(c, t); const doc1 = s.u('doc1'); const doc2 = s.u('doc2'); const des = s.u('des'); const pm = s.u('pm'); const se = s.u('se');
   const no = `${t.toUpperCase()}-STR-101`;
@@ -87,6 +87,8 @@ test('AC-01 T-01 T-02 register, IFC approval, controlled copy, supersession, com
   // attach the file and send the IFC revision for approval
   await d.page.getByTestId('file-input').setInputFiles({ name: 'pier4-a.png', mimeType: 'image/png', buffer: PNG });
   await expect(d.page.getByTestId('file-pier4-a.png')).toBeVisible({ timeout: 20_000 });
+  // An uploaded revision is listed before the scanner clears it for viewing.
+  await expect(d.page.getByTestId('scan-pier4-a.png')).toHaveText('Clean', { timeout: 20_000 });
   await d.page.getByTestId('rev-submit-A').click();
   await expect(d.page.getByTestId('dwg-note')).toContainText('Sent to document control');
   await expect(d.page.getByTestId('rev-A')).toHaveAttribute('data-status', 'SUBMITTED');
@@ -131,6 +133,7 @@ test('AC-01 T-01 T-02 register, IFC approval, controlled copy, supersession, com
   await expect(d.page.getByTestId('dwg-note')).toContainText('draft');
   await d.page.getByTestId('file-input').setInputFiles({ name: 'pier4-b.png', mimeType: 'image/png', buffer: PNG2 });
   await expect(d.page.getByTestId('file-pier4-b.png')).toBeVisible({ timeout: 20_000 });
+  await expect(d.page.getByTestId('scan-pier4-b.png')).toHaveText('Clean', { timeout: 20_000 });
   await d.page.getByTestId('rev-submit-B').click();
   await expect(d.page.getByTestId('rev-B')).toHaveAttribute('data-status', 'SUBMITTED');
   const wf2 = (await api(request, c, 'DOC', doc1, 'get', `/engg/drawings/${id}`)).revisions.find((r) => r.label === 'B').workflowInstanceId;
@@ -209,7 +212,7 @@ test('AC-01 T-01 T-02 register, IFC approval, controlled copy, supersession, com
 });
 
 test('AC-03 a person without the right sees the no-permission state', async ({ browser, request }, info) => {
-  const t = info.project.name === 'mobile' ? 'egn' : 'egk';
+  const t = `egn${info.project.name[0]}`;
   const c = await company(request, t.toUpperCase());
   seed(c, t);
   const { page } = await open(browser, info, c, 'BD', `${t}-bd`, '/engg/drawings');

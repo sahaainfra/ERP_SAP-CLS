@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { existsSync, readFileSync } from 'node:fs';
 import { pageCode, registeredPages } from './pages.js';
+import { selectVisualPages } from './visual-pages.js';
 import { trackPageRequests } from './page-requests.js';
 
 // Development-header mode (port 3100). Part 03.10, FR-05, T-01: the visual regression baseline. Every page of the application, as a super administrator
@@ -19,10 +20,7 @@ const only = process.env.VISUAL_ROUTES_FILE ? new Set(readFileSync(process.env.V
 // D-914: a page without a recorded baseline is not compared (Playwright would write one and fail): it waits for a reviewed baseline
 // (docs/erp/E2E_EVIDENCE.md, `npm run test:visual:update` with VISUAL_ROUTES_FILE naming it) and is listed in the run's annotations.
 const hasBaseline = (route) => existsSync(new URL(`./a0-visual.spec.js-snapshots/${pageCode(route).replace(/[^A-Za-z0-9-]/g, "-")}-light-1280-desktop-linux.png`, import.meta.url));
-const updating = process.argv.includes('--update-snapshots') || process.argv.includes('-u');
-const candidates = registeredPages().filter((p) => !p.onboardingOnly && (!only || only.has(p.route)));
-const pages = candidates.filter((p) => updating || hasBaseline(p.route));
-const withoutBaseline = candidates.filter((p) => !updating && !hasBaseline(p.route)).map((p) => p.route);
+const registry = registeredPages();
 
 async function company(request, code) {
   const res = await request.post('/api/v1/iam/org/companies', { headers: H('SYSADM', 1, 'e2e-setup'), data: { code, legalName: `${code} Infra Pvt Ltd`, shortName: code } });
@@ -33,9 +31,11 @@ async function company(request, code) {
 for (const theme of THEMES) {
   test(`T-01 FR-05 visual baseline of every page, ${theme} theme, at 360, 768 and 1280 px`, async ({ browser, request }, info) => {
     test.skip(info.project.name === 'mobile', 'the three widths are set here');
+    const { pages, withoutBaseline } = selectVisualPages(registry, only, info.config.updateSnapshots, hasBaseline);
     if (withoutBaseline.length) info.annotations.push({ type: 'no baseline yet (D-914)', description: withoutBaseline.join(', ') });
     test.setTimeout(7_200_000); // 633 pages x 3 widths at part 166.2: about 1 900 screenshots a theme
-    const c = await company(request, `VIS${theme.slice(0, 2).toUpperCase()}`);
+    // Desktop and tablet can share one database in an unsharded run.
+    const c = await company(request, `VIS${theme.slice(0, 2).toUpperCase()}${info.project.name === 'tablet' ? 'T' : ''}`);
     const context = await browser.newContext({ baseURL: info.project.use.baseURL, viewport: SIZES[2], reducedMotion: 'reduce' });
     await context.addInitScript(([v, th]) => { localStorage.setItem('erp.dev.identity', JSON.stringify(v)); localStorage.setItem('erp.appearance', JSON.stringify({ theme: th, density: 'comfortable', language: 'en' })); localStorage.setItem('erp.shell.closed-groups', JSON.stringify([])); }, [{ user: 'e2e-visual', roles: 'SUPADM', company: String(c) }, theme]);
     const page = await context.newPage();

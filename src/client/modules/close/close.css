@@ -1,0 +1,91 @@
+.close-tnc .close-progress {
+  display: block;
+  inline-size: 100%;
+  block-size: var(--erp-space-3);
+  border: 0;
+  border-radius: var(--erp-radius-pill);
+  overflow: hidden;
+  appearance: none;
+  color: var(--erp-color-border-focus);
+  background: var(--erp-color-bg-surface-sunken);
+  margin-block-end: var(--erp-space-4);
+}
+.close-progress::-webkit-progress-bar { background: var(--erp-color-bg-surface-sunken); }
+.close-progress::-webkit-progress-value { background: var(--erp-color-border-focus); }
+.close-progress::-moz-progress-bar { background: var(--erp-color-border-focus); }
+.close-tnc :is(.table-scroll, .plain-table, .actions-row > *, .filters > *) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.close-tnc .data-table { inline-size: 100%; }
+.close-tnc .data-table .num { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: end; }
+.close-tnc .data-table .lr-sort { min-block-size: var(--erp-target-min); }
+.close-tnc .data-table .t-clamp-2 { max-inline-size: 32ch; }
+.close-tnc .ff-actionbar { grid-column: 1 / -1; }
+.close-tnc [data-testid="sys-readiness"] .plain-list > li {
+  padding-block: var(--erp-space-3);
+  border-block-end: 1px solid var(--erp-color-border-subtle);
+}
+.close-tnc .close-step-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--erp-space-2);
+}
+.close-tnc .close-step-title > .t-clamp-2 { min-inline-size: 0; }
+@media (width >= 600px) {
+  /* Keep the short status and its icon legible even when evidence takes space. */
+  .close-tnc .data-table .close-step-status {
+    min-inline-size: calc(2 * var(--erp-target-large) + var(--erp-space-6));
+  }
+}
+@media (width < 600px) {
+  :root main .close-tnc :is(input:not([type=checkbox],[type=radio]), select, textarea) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    font-size: max(1rem, var(--erp-font-size-body-lg));
+    scroll-margin-block-end: calc(var(--sh-clearance, 0px) + 3 * var(--erp-target-large));
+  }
+  :root[data-ui-v3] main .close-tnc .data-table .btn {
+    min-inline-size: var(--erp-target-min);
+    min-block-size: var(--erp-target-min);
+  }
+  :root[data-ui-v3] main .close-tnc .check > input[type="checkbox"] {
+    min-inline-size: var(--erp-target-min);
+    min-block-size: var(--erp-target-min);
+    margin: 0;
+    flex: none;
+  }
+  .close-tnc .ff-actionbar { bottom: var(--sh-clearance, 0px); }
+  .close-tnc .table-scroll { overflow: visible; border: 0; background: transparent; }
+  .close-tnc .data-table, .close-tnc .data-table :is(tbody, tfoot) { display: block; inline-size: 100%; }
+  .close-tnc .data-table thead { display: none; }
+  .close-tnc .data-table :is(tbody, tfoot) > tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin-block: var(--erp-space-3);
+    padding: var(--erp-space-4);
+    border: 1px solid var(--erp-color-border-subtle);
+    border-radius: var(--erp-radius-2xl);
+    background: var(--erp-color-bg-surface);
+  }
+  .close-tnc .data-table tr > :is(td, th) {
+    display: block;
+    padding: var(--erp-space-2) 0;
+    min-inline-size: 0;
+    inline-size: 100%;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+  .close-tnc .data-table .t-clamp-2 { max-inline-size: 100%; }
+  .close-tnc .data-table [data-label]::before {
+    display: block;
+    content: attr(data-label);
+    color: var(--erp-color-text-secondary);
+    text-align: start;
+    font: var(--erp-type-caption);
+    white-space: normal;
+  }
+  .close-tnc .data-table tfoot > tr { background: var(--erp-color-bg-surface-sunken); }
+  .close-tnc .data-table .dc-current { border-color: var(--erp-color-border-focus); }
+  .fin-masters.close-dl .data-table .dc-current > td { box-shadow: none; }
+}

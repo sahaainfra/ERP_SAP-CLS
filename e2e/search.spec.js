@@ -1,10 +1,11 @@
 import { test, expect } from '@playwright/test';
 import { setTheme } from './shell-helpers.js';
+import { openWithReport } from './page-requests.js';
 
 // Development-header mode (port 3100). Part 03.08: the command palette (Ctrl/Cmd+K, grouped records, pages and actions, keyboard only), the
 // Advanced Search page (filters, kinds, paging, saved filters, export) and the Search Administration page (index status, rebuild, analytics).
-// Run on a desktop and a phone.
-const pick = (info, desktop, mobile) => (info.project.name === 'desktop' ? desktop : mobile);
+// Each device creates its own companies, including when all projects share a database.
+const device = info => info.project.name[0];
 const H = (roles, company, user) => ({ 'x-erp-user': user, 'x-erp-roles': roles, 'x-erp-company': String(company), 'content-type': 'application/json', 'idempotency-key': `e2e-${Date.now()}-${Math.random().toString(36).slice(2)}` });
 function watch(page) {
   const errors = [];
@@ -13,12 +14,12 @@ function watch(page) {
   return errors;
 }
 const noOverflow = async (page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-const as = async (browser, info, company, roles, user, path) => {
+const as = async (browser, info, company, roles, user, path, reportPath) => {
   const { baseURL, viewport, hasTouch } = info.project.use;
   const context = await browser.newContext({ baseURL, viewport, hasTouch, acceptDownloads: true });
   const page = await context.newPage();
   await page.addInitScript((v) => localStorage.setItem('erp.dev.identity', JSON.stringify(v)), { user, roles, company: String(company) });
-  await page.goto(path);
+  await openWithReport(page, path, reportPath);
   return page;
 };
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
@@ -56,8 +57,8 @@ async function indexed(request, w, q, pm) {
 
 test('FR-02 FR-03 AC-01 the palette opens with Ctrl+K anywhere, groups records, pages and actions, and works from the keyboard', async ({ browser, request }, info) => {
   test.setTimeout(120_000);
-  const pm = pick(info, 'e2e-pm-sd', 'e2e-pm-sm');
-  const w = await world(request, pick(info, 'SRD', 'SRM'), pm);
+  const pm = 'e2e-pm-s' + device(info);
+  const w = await world(request, 'SR' + device(info).toUpperCase(), pm);
   await indexed(request, w, 'shuttering', pm);
   const page = await as(browser, info, w.company, 'PM', pm, '/work');
   const errors = watch(page);
@@ -115,8 +116,8 @@ test('FR-02 FR-03 AC-01 the palette opens with Ctrl+K anywhere, groups records, 
 
 test('FR-05 Advanced Search: filters by kind, project and status, paging, saved filters, export, empty and no-result states', async ({ browser, request }, info) => {
   test.setTimeout(120_000);
-  const pm = pick(info, 'e2e-pm-ad', 'e2e-pm-am');
-  const w = await world(request, pick(info, 'SAD', 'SAM'), pm);
+  const pm = 'e2e-pm-a' + device(info);
+  const w = await world(request, 'SA' + device(info).toUpperCase(), pm);
   await indexed(request, w, 'shuttering', pm);
   await indexed(request, w, 'reinforcement', pm);
   const page = await as(browser, info, w.company, 'PM', pm, '/search');
@@ -172,12 +173,15 @@ test('FR-05 Advanced Search: filters by kind, project and status, paging, saved 
 
 test('BR-02 FR-06 Search Administration: index status, a rebuild with a reason, and the searches that found nothing', async ({ browser, request }, info) => {
   test.setTimeout(120_000);
-  const pm = pick(info, 'e2e-pm-xd', 'e2e-pm-xm');
-  const w = await world(request, pick(info, 'SXD', 'SXM'), pm);
+  const pm = 'e2e-pm-x' + device(info);
+  const w = await world(request, 'SX' + device(info).toUpperCase(), pm);
   await indexed(request, w, 'shuttering', pm);
   // a search that finds nothing, so it shows in the analytics
-  await request.get('/api/v1/ui/search?q=zzunfound', { headers: H('PM', w.company, pm) });
-  const page = await as(browser, info, w.company, 'ITADM', 'e2e-it', '/admin/search');
+  const miss = await request.get('/api/v1/ui/search?q=zzunfound', { headers: H('PM', w.company, pm) });
+  expect(miss.status()).toBe(200);
+  expect((await miss.json()).data.total).toBe(0);
+  const analytics = '/api/v1/ui/search/analytics';
+  const page = await as(browser, info, w.company, 'ITADM', 'e2e-it', '/admin/search', analytics);
   const errors = watch(page);
   await expect(page.getByRole('heading', { name: 'Search Administration', level: 1 })).toBeVisible();
   const row = page.getByRole('row', { name: /Sample material requests/ });
@@ -192,8 +196,10 @@ test('BR-02 FR-06 Search Administration: index status, a rebuild with a reason, 
   await noOverflow(page);
   expect(errors).toEqual([]);
   // the system administrator reads the analytics but cannot rebuild
-  const sys = await as(browser, info, w.company, 'SYSADM', 'e2e-sys', '/admin/search');
+  const sys = await as(browser, info, w.company, 'SYSADM', 'e2e-sys', '/admin/search', analytics);
   await expect(sys.getByRole('heading', { name: 'Search Administration', level: 1 })).toBeVisible();
+  await expect(sys.getByRole('cell', { name: 'zzunfound' }).first()).toBeVisible();
+  await expect(sys.getByRole('row', { name: /Sample material requests/ })).toBeVisible();
   await expect(sys.getByRole('button', { name: /^Rebuild/ })).toHaveCount(0);
   // a project manager has no such page
   const denied = await as(browser, info, w.company, 'PM', pm, '/admin/search');

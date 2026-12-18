@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { test, expect } from '@playwright/test';
+import { test, expect } from './role-test.js';
 import { api, company, db, fill, jpeg, noOverflow, open, world } from './hse-helpers.js';
 import { menu } from './shell-helpers.js';
 import { evidence } from './output.js';
@@ -12,13 +12,15 @@ test('Toolbox register and induction library', async ({ browser, request }, info
   const post = (path, data) => api(request, c, 'HSEO', s.u('ho'), 'post', path, data);
   const talk = await post('/hse/toolbox-talks', { projectId: s.A, siteId: s.site, topicText: 'Walkway inspection' });
   await post('/hse/toolbox-topics', { code: 'WALK', title: 'Walkway inspection', frequency: 'DAILY' });
-  const { page } = await open(browser, info, c, 'CSUP', s.u('cs'), '/hse/toolbox');
+  const reportPath = '/api/v1/hse/toolbox-talks';
+  const { page } = await open(browser, info, c, 'CSUP', s.u('cs'), '/hse/toolbox', { reportPath });
   const list = page.getByTestId('list-hse.toolbox_talks');
   const row = list.locator('a[href="/hse/toolbox?id=' + talk.id + '"]').first();
   await expect(row).toBeVisible();
   await noOverflow(page);
   await page.screenshot({ path: evidence('docs/erp/screenshots/p547/' + device + '.png'), fullPage: true });
-  const engineer = (await open(browser, info, c, 'HSEE', s.u('he'), '/hse/library')).page;
+  const { page: engineer, settle } = await open(browser, info, c, 'HSEE', s.u('he'), '/hse/library', { probe: true });
+  await settle();
   const topics = engineer.getByTestId('list-hse.toolbox_topics');
   await expect(topics).toContainText('Walkway inspection');
   await noOverflow(engineer);
@@ -42,7 +44,7 @@ test('Toolbox register and induction library', async ({ browser, request }, info
   await page.goto('/hse/library');
   await expect(page.getByTestId('no-permission')).toBeVisible();
   await expect((await menu(page)).locator('a[href="/hse/library"]')).toHaveCount(0);
-  const manager = (await open(browser, info, c, 'PM', s.u('pm'), '/hse/toolbox')).page;
+  const manager = (await open(browser, info, c, 'PM', s.u('pm'), '/hse/toolbox', { reportPath })).page;
   await expect(manager.getByTestId('list-count')).toHaveText('(1)');
   await expect(manager.getByTestId('hse-tbt-new')).toHaveCount(0);
   if (device === 'desktop') {
@@ -97,7 +99,10 @@ test('Officer maintains induction content and supervisor records talk evidence',
   await page.getByTestId('hse-tp-title').fill('Walkway briefing');
   await page.getByTestId('hse-tp-save').click();
   await expect(page.getByTestId('list-hse.toolbox_topics')).toContainText('Walkway briefing');
-  const supervisor = (await open(browser, info, c, 'CSUP', s.u('supervisor'), '/hse/toolbox?new=1')).page;
+  await page.context().close();
+  const { page: supervisor } = await open(browser, info, c, 'CSUP', s.u('supervisor'), '/hse/toolbox?new=1', {
+    reportPath: '/api/v1/hse/toolbox-talks/options',
+  });
   await supervisor.getByTestId('hse-project').selectOption(String(s.A));
   await supervisor.getByTestId('hse-site').selectOption(String(s.site));
   await supervisor.getByTestId('hse-tbt-topic').selectOption({ label: 'Walkway briefing' });

@@ -1,0 +1,50 @@
+.pay-page :is(.mdm-panel, .pay-card, .pay-open, .lp-list, .pay-line > *, .pay-row > *, .actions-row > *) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.pay-page .mdm-panel {
+  border: 1px solid var(--erp-color-border-subtle);
+  border-radius: var(--erp-radius-2xl);
+  padding: var(--erp-space-5);
+  background: var(--erp-color-bg-surface);
+}
+.pay-page .pay-card { grid-template-columns: minmax(0, 1fr); }
+.pay-page .pay-card:has(.pay-open:hover) { background: var(--erp-color-bg-hover); }
+.pay-page .pay-row :is(.num, .pay-total), .pay-page .pay-line .num {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+.pay-page .pay-row > :is(strong, .t-clamp-1) { min-inline-size: 0; overflow-wrap: anywhere; }
+.pay-page .pay-steps > li {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  border-radius: var(--erp-radius-pill);
+  min-block-size: var(--erp-target-min);
+}
+.pay-page .pay-steps > [aria-current] {
+  background: var(--erp-color-status-info-bg);
+  color: var(--erp-color-status-info-fg);
+}
+.pay-page [role=tablist] > button.btn {
+  min-inline-size: var(--erp-target-min);
+  min-block-size: var(--erp-target-min);
+  max-inline-size: 100%;
+}
+.pay-page .ff-actionbar { grid-column: 1 / -1; }
+.pay-page .ff-actionbar:empty { display: none; }
+@media (width < 600px) {
+  .pay-page .mdm-panel { padding: var(--erp-space-4); }
+  .pay-page .pay-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pay-page .pay-steps > li { padding-inline: var(--erp-space-3); }
+  .pay-page .actions-row.ff-actionbar { position: sticky; bottom: var(--sh-clearance, 0px); }
+  .pay-page .ff-actionbar .btn-primary { min-block-size: var(--erp-target-large); }
+  :root main .pay-page :is(input:not([type=checkbox],[type=radio]), select, textarea) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    font-size: max(1rem, var(--erp-font-size-body-lg));
+    scroll-margin-block-end: calc(var(--sh-clearance, 0px) + 3 * var(--erp-target-large));
+  }
+}

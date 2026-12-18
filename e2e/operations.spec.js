@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 import { openSecondaryActions } from './shell-helpers.js';
 import { isolatedCompany } from './fixtures.js';
 
-// Both viewport projects share one database, so each test uses its own company per project.
+// The read-only queue check uses companies known only by id.
 const company = (info, desktop, mobile) => (info.project.name === 'desktop' ? desktop : mobile);
 
 async function open(page, roles, path, companyId, user = 'e2e-ops') {
@@ -89,12 +89,17 @@ test('AC-02 AC-05 Dead-letter queue: empty state, filters, and view-only for a r
   expect(errors).toEqual([]);
 });
 
-test('AC-06 Schedules: ITADM previews a cron and asks for a change; SYSADM approves it and the schedule changes', async ({ page }, info) => {
-  const companyId = company(info, '57', '58');
+test('AC-06 Schedules: ITADM previews a cron and asks for a change; SYSADM approves it and the schedule changes', async ({ page, request }, info) => {
+  const companyId = String((await isolatedCompany(request, 'OPSCH', info)).id);
+  // Approval requests belong to a company, but the schedule itself is shared across the installation.
+  const [code, originalCron] = {
+    desktop: ['core.housekeeping_daily', '0 3 * * *'],
+    tablet: ['ui.export_purge_daily', '15 1 * * *'],
+    mobile: ['core.integrity_nightly', '30 1 * * *'],
+  }[info.project.name];
   const errors = await open(page, 'ITADM', '/admin/operations/schedules', companyId, 'e2e-it');
   await expect(page.getByRole('heading', { name: 'Scheduled Jobs' })).toBeVisible();
-  const row = page.getByTestId(`schedule-${info.project.name === 'desktop' ? 'core.housekeeping_daily' : 'core.integrity_nightly'}`);
-  const code = info.project.name === 'desktop' ? 'core.housekeeping_daily' : 'core.integrity_nightly';
+  const row = page.getByTestId(`schedule-${code}`);
   await expect(row).toContainText('Enabled');
   await page.getByRole('button', { name: `Request a change to ${code}` }).click();
   const dlg = page.getByRole('dialog', { name: `Change ${code}` });
@@ -105,15 +110,27 @@ test('AC-06 Schedules: ITADM previews a cron and asks for a change; SYSADM appro
   await dlg.getByLabel(/Reason/).fill('move after the backup window');
   await dlg.getByRole('button', { name: 'Send for approval' }).click();
   await expect(page.getByText(/sent for approval/)).toBeVisible();
-  await expect(row).toContainText('0 3 * * *'.replace('0 3', code.includes('housekeeping') ? '0 3' : '30 1'));
+  await expect(row).toContainText(originalCron);
 
   const sys = await page.context().newPage();
-  await open(sys, 'SYSADM', '/admin/operations/schedules', companyId, 'e2e-sys');
+  const [pending, sysErrors] = await Promise.all([
+    sys.waitForResponse((response) => {
+      const url = new URL(response.url());
+      return response.request().method() === 'GET' && url.pathname === '/api/v1/core/change-requests'
+        && url.searchParams.get('filter[type]') === 'schedule_change' && url.searchParams.get('filter[status]') === 'SUBMITTED';
+    }),
+    open(sys, 'SYSADM', '/admin/operations/schedules', companyId, 'e2e-sys'),
+  ]);
+  expect(pending.status()).toBe(200);
+  await pending.finished();
   await expect(sys.getByText('Schedule changes waiting for a decision')).toBeVisible();
-  await sys.getByRole('button', { name: 'Approve' }).first().click();
+  const proposal = sys.getByTestId(/^schedule-request-/).filter({ hasText: code });
+  await expect(proposal).toHaveCount(1);
+  await proposal.getByRole('button', { name: 'Approve' }).click();
   await expect(sys.getByText(/approved and applied/)).toBeVisible();
   await expect(sys.getByTestId(`schedule-${code}`)).toContainText('15 4 * * *');
   await noOverflow(sys);
+  expect(sysErrors).toEqual([]);
   expect(errors.filter((e) => !/400/.test(e))).toEqual([]); // the 400 is the deliberate invalid cron preview
 });
 
